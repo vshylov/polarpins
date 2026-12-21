@@ -22,9 +22,10 @@
 - **The screen** of a runner is smaller than that of most computers, and its scale is 100%. A window
   that does not fit looks as if it had not been painted, so tests that compare what is on the screen
   keep their windows inside it and check that (`IsWhollyOnScreen`).
-- **The minutes** of a private repository are limited, and Windows minutes cost more. The jobs have
-  short time limits for this.
-- **Time.** The runners of a private repository have two processors, those of a public one four. The
+- **The minutes** on the runners of GitHub cost nothing for a public repository. Until 2026-12-21
+  this one was private, and its minutes were limited, so the jobs have short time limits. They
+  still end a job that hangs.
+- **Time.** The runners of a public repository have four processors, those of a private one two. The
   compiler takes the files side by side, the code of the tests is not optimized, the two slow test
   programs run side by side, and the build for the coverage uses precompiled headers, see
   [decision 0075](decisions/0075-the-tests-are-built-for-speed-of-building-and-run-side-by-side.md).
@@ -67,10 +68,10 @@ whole is cut off: `tools/site_widths.py`, see
 
 ## Protecting main
 
-GitHub protects the branches and tags of a private repository only on a paid plan, so nothing
-protects `main` yet. The owner chose to wait until the repository is public, see the
-[roadmap](roadmap.md#before-the-first-public-release). Then the owner turns on the two rulesets in
-`.github/rulesets`, once, from the top folder of the repository:
+Two rulesets protect `main` and the release tags since 2026-12-21, when the repository became
+public. GitHub protects the branches and tags of a private repository only on a paid plan, so
+nothing protected them before. The rulesets are the files in `.github/rulesets`, which the owner
+turned on once, from the top folder of the repository:
 
 ```powershell
 gh api --method POST repos/vshylov/polarpins/rulesets --input .github/rulesets/main.json
@@ -111,7 +112,9 @@ To set it up, the owner:
 1. imports the repository in SonarQube Cloud, where its key becomes `vshylov_polarpins`. If it is
    not in the list, the SonarQube Cloud app on GitHub has no access to it yet. New code is
    **Previous version**. With a number of days, all the code would be new at first, and the first
-   analysis would fail the quality gate;
+   analysis would fail the quality gate. A project stays with the repository that it was imported
+   from: for another repository, it is deleted and imported again, see
+   [lessons.md](lessons.md#build-and-tools);
 2. turns off the **automatic analysis** under *Administration > Analysis Method* at once, because it
    starts by itself when the project is imported. While it is on, the analysis of CI fails. It also
    cannot use the coverage or how the code is compiled;

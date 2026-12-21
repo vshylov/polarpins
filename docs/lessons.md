@@ -1609,6 +1609,14 @@ a window before.
 - **An option that takes a number can get 0.** `if arguments.letters:` took `--letters 0` for "no
   size was named": `tools/site_widths.py` then measured with the two usual sizes and said that
   all was well. Ask `is None`, and refuse a number that cannot be meant where the option is read.
+- **A project of SonarQube Cloud cannot be bound to another repository.** Its documentation names
+  *Administration > General Settings > Repository binding*, but in 2026-12 the project of Polar
+  Pins had no such page, and others have reported the same. When the public repository was made
+  ([decision 0081](decisions/0081-the-public-repository-begins-with-one-commit.md)), the old
+  project was deleted and the new repository imported. The free plan would not have taken both,
+  each with 35,000 lines in private projects. The states of the issues marked by hand went with
+  the old project: write them down before, with the rule, the file and the line of each, and mark
+  them again after the first analysis.
 - **GitHub prints the variables of a repository in the logs of workflows,** and anyone can read the
   logs of a public repository. A value that names the AWS account, such as the ARN of a role, goes
   into a secret. A condition (`if:`) cannot see secrets, so check a variable there.
