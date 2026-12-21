@@ -363,51 +363,17 @@ item here.
 - [x] Decide what becomes of the seven photos from Pexels in the history. Small copies of them were
       in `site/pictures` until 2026-12
       ([decision 0072](decisions/0072-the-photos-of-the-help-are-made-with-image-models.md)). They
-      stay in the history of the repository of today, which is not published: the public one
-      begins with one commit, since 2026-12-18
+      stay in the history of the private archive: the public repository begins with one commit,
+      since 2026-12-18
       ([decision 0081](decisions/0081-the-public-repository-begins-with-one-commit.md)).
-- [ ] Just before, look through the files of `main` for secrets and personal data once more: those
-      that `git archive main` gives, in a folder of their own, with `gitleaks dir` and a search for
-      the e-mail and the IP address of the owner. These files are all that the public repository
-      gets: the history, the pull requests and the logs of the workflows stay in the archive.
-- [ ] Make the public repository, see
-      [decision 0081](decisions/0081-the-public-repository-begins-with-one-commit.md):
-      1. Merge or close every pull request, so that no session pushes to one, and remove the
-         worktrees of sessions that have ended. Rename `vshylov/polarpins` to
-         `vshylov/polarpins-archive` and archive it. It stays private.
-         Right away, point the clones of today at it, which their worktrees follow:
-         `git remote set-url origin https://github.com/vshylov/polarpins-archive.git`. Their
-         `origin` names `vshylov/polarpins`, which leads to the new repository once it is made,
-         and a push from an old clone would bring the whole history there, the photos from Pexels
-         with it.
-      2. Make a new private `vshylov/polarpins` with the description "Puts your favorite photos on
-         the Windows desktop", the address `https://polarpins.com`, issues but no wiki and no
-         projects, branches deleted after a merge, and pull requests that only collaborators can
-         open ([decision 0094](decisions/0094-only-the-owner-changes-polar-pins.md)).
-      3. Before anything is pushed to it, give it the labels of the archive
-         (`gh label clone vshylov/polarpins-archive --repo vshylov/polarpins`), the variables and
-         the secret of the site after the stack of the site has been deployed again with its
-         subject ([website.md](website.md#hosting)), and a new `SONAR_TOKEN`, as GitHub does not
-         show the old one. Let the GitHub apps that are given chosen repositories, such as that of
-         SonarQube Cloud, see it, and change the binding of the project `vshylov_polarpins` to it
-         in SonarQube Cloud ([ci.md](ci.md#sonarqube-cloud)). The first push starts CI and
-         publishes the site, which need all of these.
-      4. Push one commit to it from a new, empty folder, never from a clone of today: the files of
-         `main` that `git archive main` gives, after `git init`, committed by the owner under the
-         address that GitHub gives for commits. A folder without the history has none to push by
-         mistake. See that CI, the analysis and the site pass on `main`, that the issues that were
-         marked by hand in SonarQube Cloud kept their state, and that Dependabot can still open its
-         pull requests. The quality gate on `main` may fail until the version is next raised
-         ([decision 0081](decisions/0081-the-public-repository-begins-with-one-commit.md)). Take
-         the old token away in SonarQube Cloud.
-      5. Make it public. Then turn on the rulesets for `main` and the release tags, see
-         [ci.md](ci.md#protecting-main), turn on secret scanning with push protection, private
-         vulnerability reporting and the alerts of Dependabot, and check that the notes and links
-         work for someone who is not signed in.
-      6. Clone it anew, into the folder of the clone of today, after renaming that one: editors and
-         agents keep their settings and notes by the path of the folder. The folders that Git
-         ignores, such as `out` and `.idea`, can be moved over. The clones of today, and their
-         worktrees, belong to the archive.
+- [x] Just before, look through the files of `main` for secrets and personal data once more. The
+      owner did on 2026-12-21, in the files that `git archive main` gave, with `gitleaks dir` and a
+      search for the e-mail and the IP address of the owner. These files are all that the public
+      repository got.
+- [x] Make the public repository. It is public since 2026-12-21 and begins with one commit, and the
+      one of before is the private `vshylov/polarpins-archive`
+      ([decision 0081](decisions/0081-the-public-repository-begins-with-one-commit.md), which says
+      how it was made).
 - [ ] Rehearse a release, see [releasing.md](releasing.md), and then make the first one. A
       rehearsal in the private repository made the files on 2026-12-20, and they worked
       ([tried.md](tried.md#the-files-of-a-release-which-are-not-signed)). Since then the download

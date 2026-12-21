@@ -1,8 +1,8 @@
 # Checks every pull request and every push to main. docs/ci.md explains the jobs.
 #
-# Windows runners use up the included minutes of a private repository faster than
-# Linux ones, so what needs no Windows runs on Linux, and a pull request that only
-# changes documents is not built.
+# While the repository was private, Windows runners used up its included minutes
+# faster than Linux ones, so what needs no Windows runs on Linux, and a pull request
+# that only changes documents is not built.
 name: CI
 
 on:
