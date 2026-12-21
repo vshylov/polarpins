@@ -31,7 +31,10 @@ The version of the profile format is another number, in `src/core/profile_format
    | `sha256sums.txt` | The SHA-256 of both |
 
    In a public repository, the files are also attested:
-   `gh attestation verify FILE --repo vshylov/polarpins`.
+   `gh attestation verify FILE --repo vshylov/polarpins`. When a file passes, it prints nothing but
+   its exit code 0, and `--format json` shows what was attested: the workflow, the tag and the
+   commit. The attestation is in the public log of Sigstore for good, also when the release is
+   deleted.
 4. Try the files of the draft. `.\tools\release_in_sandbox.ps1 -Tag vX.Y.Z` downloads them with
    `gh`, checks them against `sha256sums.txt`, and tries them in Windows Sandbox, out of sight, in
    less than two minutes:
@@ -66,7 +69,9 @@ The version of the profile format is another number, in `src/core/profile_format
 
 To rehearse all this, tag a branch with a suffix, such as `v0.6.0-rc1`. The notes may then come from
 `[Unreleased]`, and the draft is marked as a pre-release. Delete the draft and the tag afterwards:
-`gh release delete v0.6.0-rc1 --cleanup-tag`. The first rehearsal is in
+`gh release delete v0.6.0-rc1 --cleanup-tag`. The ruleset of the release tags leaves out tags with
+a hyphen, so that this can be done ([ci.md](ci.md#protecting-main)), but a tag without one cannot
+be deleted or moved once it is pushed. The rehearsals are in
 [tried.md](tried.md#the-files-of-a-release-which-are-not-signed).
 
 ## The installer

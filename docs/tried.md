@@ -2138,6 +2138,31 @@ repository cannot.
   draft to download, a function in the place of `gh` copied the files of 0.6.0-rc1 from `dist` for
   `-Tag`: the real download was not tried again.
 
+On 2026-12-21 the owner rehearsed once more, in the public repository: the tag `v0.6.0-rc2` on
+`main` at `438103b`. `release.yml` took 7 minutes, as the runners of a public repository have four
+processors, and made a draft marked as a pre-release, with the same three files.
+
+- The files were attested. One attestation, of the kind SLSA provenance v1, names all three with
+  their SHA-256, `release.yml` at the tag as the workflow that built them, the commit, and the
+  repository as public, and is entered in the public log of Sigstore, `rekor.sigstore.dev`.
+  `gh attestation verify FILE --repo vshylov/polarpins` passed for each file. It printed nothing
+  but its exit code 0, and the details only with `--format json`. A copy of the installer with
+  one more byte failed, as GitHub has no attestation of it.
+- `tools/release_in_sandbox.ps1 -Tag v0.6.0-rc2` downloaded the draft with `gh`, the first real
+  download, and all its 35 checks passed in 85 seconds, on Windows build 26100.10251. The entry
+  among the installed apps had the version `0.6.0-rc2`.
+- The owner downloaded the files on Windows 11, where Smart App Control was off:
+  - Chrome downloaded both without a word. The first start of the installer, and of
+    `PolarPins.exe` from the archive, brought SmartScreen, as with the other browsers.
+  - Edge held the installer back again, and it was kept with "Keep".
+  - Setup installed the program, installed it again over the same version, and uninstalled it
+    without a problem.
+  - A photo added to the portable copy was there again after a new start. The help opened in
+    English and in another language.
+- `gh release delete v0.6.0-rc2 --cleanup-tag` deleted the draft and the tag, while the ruleset of
+  the release tags was on: it leaves out tags with a hyphen.
+- Not tried: Smart App Control, and an update from an older version, as there is none yet.
+
 ## The site
 
 ### The site outside Edge

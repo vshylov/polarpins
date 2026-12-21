@@ -260,8 +260,7 @@ item here.
 ### Releases
 
 - **[The files of a release, which are not signed](tried.md#the-files-of-a-release-which-are-not-signed).**
-  Not tried: what Chrome, Windows 11 and Smart App Control say about them, what the steps of Edge
-  are after it holds the installer back, an update from an older version, and attested files.
+  Not tried: what Smart App Control says about them, and an update from an older version.
 
 ### The site
 
@@ -374,13 +373,14 @@ item here.
       one of before is the private `vshylov/polarpins-archive`
       ([decision 0081](decisions/0081-the-public-repository-begins-with-one-commit.md), which says
       how it was made).
-- [ ] Rehearse a release, see [releasing.md](releasing.md), and then make the first one. A
-      rehearsal in the private repository made the files on 2026-12-20, and they worked
-      ([tried.md](tried.md#the-files-of-a-release-which-are-not-signed)). Since then the download
-      page and the README say how to start them, as they are not signed
+- [x] Rehearse a release, see [releasing.md](releasing.md). Two rehearsals made the files and they
+      worked: on 2026-12-20 in the private repository, and on 2026-12-21 in the public one, which
+      attested them ([tried.md](tried.md#the-files-of-a-release-which-are-not-signed)). The
+      download page and the README say how to start them, as they are not signed
       ([decision 0093](decisions/0093-the-files-are-signed-by-signpath-foundation-once-it-accepts-polar-pins.md)).
-      Rehearse once more in the public repository, which attests the files, keeps the ruleset of
-      the release tags, and is the only one whose files the site can link to.
+- [ ] Make the first release. Its tag is protected by the ruleset of the release tags, so it cannot
+      be deleted or moved afterwards. The links of the site to its files are tried after it is
+      published, while the site is still closed.
 - [ ] Open the site, see [website.md](website.md).
 
 ## Before the first copy is sold
