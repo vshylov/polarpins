@@ -1,0 +1,290 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Mail to addresses of the domain of Polar Pins, such as the one that the code of
+  conduct names: SES receives it, keeps it in a private bucket for 30 days, and a
+  function forwards it to the owner. How to deploy it is in docs/website.md. It is
+  in us-east-1, where SES receives mail.
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: polarpins.com
+  HostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+    Description: The public hosted zone of the domain.
+  Recipients:
+    Type: CommaDelimitedList
+    Default: conduct@polarpins.com
+    Description: >-
+      The addresses that are forwarded. The first one is also the sender of the
+      forwarded mail.
+  ForwardTo:
+    Type: String
+    AllowedPattern: "[^@\\s]+@[^@\\s]+"
+    Description: >-
+      Where the mail goes. While SES lets this account send only to verified
+      addresses, SES writes there once, and the link in that mail has to be
+      opened. Never put the address into the repository.
+
+Resources:
+  # The domain signs what is forwarded, and bounces go to an address of its own, so
+  # that both DKIM and SPF speak for the domain in the From of the mail, and the
+  # mailbox of the owner can trust it. SES checks the records by itself.
+  DomainIdentity:
+    Type: AWS::SES::EmailIdentity
+    Properties:
+      EmailIdentity: !Ref DomainName
+      MailFromAttributes:
+        MailFromDomain: !Sub "mail.${DomainName}"
+        BehaviorOnMxFailure: USE_DEFAULT_VALUE
+
+  MailFromExchange:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub "mail.${DomainName}"
+      Type: MX
+      TTL: "3600"
+      ResourceRecords: [!Sub "10 feedback-smtp.${AWS::Region}.amazonses.com"]
+
+  MailFromSpf:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub "mail.${DomainName}"
+      Type: TXT
+      TTL: "3600"
+      ResourceRecords: ['"v=spf1 include:amazonses.com ~all"']
+
+  ForwardToIdentity:
+    Type: AWS::SES::EmailIdentity
+    Properties:
+      EmailIdentity: !Ref ForwardTo
+
+  DkimRecords:
+    Type: AWS::Route53::RecordSetGroup
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      RecordSets:
+        - Name: !GetAtt DomainIdentity.DkimDNSTokenName1
+          Type: CNAME
+          TTL: "1800"
+          ResourceRecords: [!GetAtt DomainIdentity.DkimDNSTokenValue1]
+        - Name: !GetAtt DomainIdentity.DkimDNSTokenName2
+          Type: CNAME
+          TTL: "1800"
+          ResourceRecords: [!GetAtt DomainIdentity.DkimDNSTokenValue2]
+        - Name: !GetAtt DomainIdentity.DkimDNSTokenName3
+          Type: CNAME
+          TTL: "1800"
+          ResourceRecords: [!GetAtt DomainIdentity.DkimDNSTokenValue3]
+
+  MailExchange:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: MX
+      TTL: "3600"
+      ResourceRecords: [!Sub "10 inbound-smtp.${AWS::Region}.amazonaws.com"]
+
+  # Asks nothing of receivers yet, but tells them that the domain has a policy.
+  Dmarc:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub "_dmarc.${DomainName}"
+      Type: TXT
+      TTL: "3600"
+      ResourceRecords: ['"v=DMARC1; p=none"']
+
+  # AWS makes up the name. Mail is deleted after 30 days.
+  MailBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      LifecycleConfiguration:
+        Rules:
+          - Id: DeleteOldMail
+            Status: Enabled
+            ExpirationInDays: 30
+
+  MailBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MailBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: SesStoresMail
+            Effect: Allow
+            Principal:
+              Service: ses.amazonaws.com
+            Action: s3:PutObject
+            Resource: !Sub "${MailBucket.Arn}/incoming/*"
+            Condition:
+              StringEquals:
+                AWS:SourceAccount: !Ref AWS::AccountId
+              ArnLike:
+                AWS:SourceArn: !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:receipt-rule-set/${RuleSet}:receipt-rule/*"
+          - Sid: OnlyEncryptedConnections
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt MailBucket.Arn
+              - !Sub "${MailBucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  ForwarderLogs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-forwarder"
+      RetentionInDays: 30
+
+  ForwarderRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: Forward
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${MailBucket.Arn}/incoming/*"
+              - Effect: Allow
+                Action: ses:SendRawEmail
+                Resource:
+                  - !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${DomainName}"
+                  - !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${ForwardTo}"
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt ForwarderLogs.Arn
+
+  # Writes only the id of a message to its log, never what it says or who wrote it.
+  Forwarder:
+    Type: AWS::Lambda::Function
+    DependsOn: ForwarderLogs
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-forwarder"
+      Runtime: python3.13
+      Handler: index.handler
+      Role: !GetAtt ForwarderRole.Arn
+      Timeout: 60
+      MemorySize: 256
+      Environment:
+        Variables:
+          BUCKET: !Ref MailBucket
+          SENDER: !Select [0, !Ref Recipients]
+          FORWARD_TO: !Ref ForwardTo
+      Code:
+        ZipFile: |
+          import email
+          import email.policy
+          import email.utils
+          import os
+
+          import boto3
+
+          s3 = boto3.client("s3")
+          ses = boto3.client("ses")
+
+
+          def handler(event, context):
+              for record in event["Records"]:
+                  mail = record["ses"]["mail"]
+                  receipt = record["ses"]["receipt"]
+                  if receipt["virusVerdict"]["status"] == "FAIL":
+                      print("Not forwarded, a virus:", mail["messageId"])
+                      continue
+                  data = s3.get_object(Bucket=os.environ["BUCKET"],
+                                       Key="incoming/" + mail["messageId"])["Body"].read()
+                  message = email.message_from_bytes(data, policy=email.policy.SMTP)
+                  name, address = email.utils.parseaddr(str(message.get("From", "")))
+                  # A report that a forwarded message could not be delivered would be
+                  # forwarded again, for ever.
+                  if not mail.get("source") or address.lower().startswith("mailer-daemon@"):
+                      print("Not forwarded, a report of delivery:", mail["messageId"])
+                      continue
+                  author = message.get("Reply-To") or message.get("From", "")
+                  for header in ("From", "Reply-To", "Sender", "Return-Path",
+                                 "DKIM-Signature", "Message-ID"):
+                      del message[header]
+                  message["From"] = email.utils.formataddr(
+                      ((name or address) + " via Polar Pins", os.environ["SENDER"]))
+                  if author:
+                      message["Reply-To"] = author
+                  if receipt["spamVerdict"]["status"] == "FAIL":
+                      subject = message.get("Subject", "")
+                      del message["Subject"]
+                      message["Subject"] = "[Spam?] " + subject
+                  ses.send_raw_email(Source=os.environ["SENDER"],
+                                     Destinations=[os.environ["FORWARD_TO"]],
+                                     RawMessage={"Data": message.as_bytes()})
+                  print("Forwarded:", mail["messageId"])
+
+  ForwarderPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Forwarder
+      Action: lambda:InvokeFunction
+      Principal: ses.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:receipt-rule-set/${RuleSet}:receipt-rule/*"
+
+  # An account has one active set of rules in a region. CloudFormation cannot make
+  # it active: docs/website.md says how.
+  RuleSet:
+    Type: AWS::SES::ReceiptRuleSet
+    Properties:
+      RuleSetName: !Sub "${AWS::StackName}-rules"
+
+  # SES checks the permissions when it gets the rule, so they come first.
+  Rule:
+    Type: AWS::SES::ReceiptRule
+    DependsOn: [MailBucketPolicy, ForwarderPermission]
+    Properties:
+      RuleSetName: !Ref RuleSet
+      Rule:
+        Name: forward
+        Enabled: true
+        ScanEnabled: true
+        TlsPolicy: Optional
+        Recipients: !Ref Recipients
+        Actions:
+          - S3Action:
+              BucketName: !Ref MailBucket
+              ObjectKeyPrefix: incoming/
+          - LambdaAction:
+              FunctionArn: !GetAtt Forwarder.Arn
+              InvocationType: Event
+
+Outputs:
+  RuleSetName:
+    Value: !Ref RuleSet
+  BucketName:
+    Value: !Ref MailBucket
+  FunctionName:
+    Value: !Ref Forwarder

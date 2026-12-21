@@ -1,0 +1,15 @@
+name: Idea
+description: Something Polar Pins could do, or do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do, and why
+      description: What gets in the way now, rather than only a solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work

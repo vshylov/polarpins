@@ -1,0 +1,407 @@
+﻿<!DOCTYPE html>
+<html lang="pl">
+
+<!--
+%APPNAME%=home
+ O programie=about
+  Możliwości=features
+  Wymagania systemowe=requirements
+  Licencja=license
+  Podziękowania=credits
+ Pierwsze kroki=begin
+ Ikona w obszarze powiadomień=trayicon
+ Zdjęcia na pulpicie=photos
+  Dodawanie=photos-adding
+  Usuwanie=photos-deleting
+  Zmiana rozmiaru i obracanie=photos-resizing
+  Przesuwanie i blokowanie=photos-moving
+  Tasowanie zdjęć=photos-shuffling
+  Zmiana obrazu i przycinanie=photos-cropping
+ Okno właściwości zdjęcia=propwnd
+ Styl domyślny=defaultstyle
+ Edytor zdjęć=cropboard
+  Zaznaczanie obszaru=cropboard-area
+  Powiększanie=cropboard-zoom
+  Obracanie i przerzucanie=cropboard-editing
+  Zamiana obrazu=cropboard-changing
+  Stosowanie i odrzucanie zmian=cropboard-applying
+  Opcje=cropboard-options
+ Menedżer zdjęć=photomanager
+  Praca z kilkoma zdjęciami=photomanager-multi
+  Przeciąganie miniatur=photomanager-dragndrop
+  Wyblakłe miniatury=photomanager-blended
+  Kopia zapasowa i przywracanie profilu=photomanager-backup
+  Opcje=photomanager-options
+ Okno opcji programu=optionwnd
+  Sekcja „Program”=optionwnd-program
+  Sekcja „Zdjęcia”=optionwnd-photos
+  Sekcja „Menedżer zdjęć”=optionwnd-photomanager
+  Sekcja „Edytor zdjęć”=optionwnd-cropboard
+-->
+
+<head>
+<meta charset="utf-8" />
+<title>%APPNAME%</title>
+</head>
+
+<body>
+
+<header class="cover">
+<p class="eyebrow">Pomoc</p>
+<h1 id="home">%APPNAME%</h1>
+</header>
+
+<main class="sheet">
+
+<h2 id="about">O programie</h2>
+
+<p>%APPNAME% umieszcza ulubione zdjęcia na pulpicie systemu Windows, na tle tapety. Wyglądają jak zdjęcia natychmiastowe: każde ma ramkę, cień i podpis.</p>
+
+<p>Można się z nimi obchodzić jak z papierowymi zdjęciami na prawdziwym biurku: przesuwać je myszą, obracać, układać jedno na drugim i tasować. Zdjęcia leżą pod oknami programów i pozostają na miejscu, gdy zminimalizujesz wszystkie okna skrótem <kbd>Win+D</kbd>.</p>
+
+<p>Program ma niewielkie wymagania (zobacz <a href="#requirements">Wymagania systemowe</a>): nie obciąża procesora, a obrazy, których w danej chwili nie potrzebuje, usuwa z pamięci.</p>
+
+<h3 id="features">Możliwości</h3>
+
+<ul class="features">
+<li>Obrazy JPG, PNG, BMP, GIF i TIFF, a także WebP i HEIC, jeśli system Windows ma ich kodeki</li>
+<li>Dodawanie zdjęć z plików, ze schowka i przez przeciąganie z Eksploratora plików</li>
+<li>Swobodne przesuwanie, zmiana rozmiaru, obracanie i tasowanie zdjęć</li>
+<li>Własna ramka, cień i podpis dla każdego zdjęcia</li>
+<li>Przycinanie, obracanie i przerzucanie obrazów w Edytorze zdjęć</li>
+<li>Blokowanie zdjęć, które chroni je przed przypadkowymi zmianami</li>
+<li>Obsługa kilku monitorów i dostosowywanie układu zdjęć do rozdzielczości ekranu</li>
+<li>Menedżer zdjęć: wszystkie zdjęcia w jednym oknie, operacje na kilku zdjęciach naraz i przywracanie zdjęć, które znalazły się poza ekranem</li>
+<li>Kopia zapasowa wszystkich zdjęć i ustawień w archiwum ZIP oraz ich przywracanie</li>
+<li>Uruchamianie z systemem Windows, także w sposób „inteligentny”</li>
+<li>Interfejs i pomoc w językach: angielskim, chińskim (uproszczonym), czeskim, francuskim, hiszpańskim, japońskim, koreańskim, niemieckim, polskim, portugalskim (brazylijskim i europejskim), rosyjskim, ukraińskim i włoskim</li>
+</ul>
+
+<h3 id="requirements">Wymagania systemowe</h3>
+
+<ul>
+<li>64-bitowy system Windows 10 w wersji 1703 lub nowszej albo Windows 11</li>
+</ul>
+
+<h3 id="license">Licencja</h3>
+
+<p>Copyright © 2026 Vladimir Shylov</p>
+
+<p>%APPNAME% jest wolnym oprogramowaniem. Można go używać, zmieniać i rozpowszechniać na warunkach licencji GNU General Public License, wyłącznie w wersji 3 (<a href="https://www.gnu.org/licenses/gpl-3.0.html">gnu.org/licenses/gpl-3.0.html</a>), z dodatkowymi warunkami. Program jest rozpowszechniany BEZ ŻADNEJ GWARANCJI, w zakresie dozwolonym przez prawo.</p>
+
+<p>Licencja znajduje się w pliku LICENSE.txt, a dodatkowe warunki w pliku NOTICE.txt. Oba pliki są w języku angielskim i są dołączone do programu; znajdują się także przy jego kodzie źródłowym pod adresem <a href="https://github.com/vshylov/polarpins">github.com/vshylov/polarpins</a>. Części pochodzące od innych autorów, na przykład ikony na paskach narzędzi, mają własne warunki.</p>
+
+<h3 id="credits">Podziękowania</h3>
+
+<p>Ikony na paskach narzędzi i w spisie treści to Fugue Icons, których autorem jest Yusuke Kamiyamane (<a href="https://p.yusukekamiyamane.com/">p.yusukekamiyamane.com</a>), udostępnione na licencji Creative Commons Attribution 3.0 (<a href="https://creativecommons.org/licenses/by/3.0/">creativecommons.org/licenses/by/3.0/</a>). Ich wersje o rozmiarze 32 pikseli, przeznaczone dla dużych skal wyświetlania, przygotował Chris Billington (<a href="https://github.com/chrisjbillington/fugue-2x-icons">github.com/chrisjbillington/fugue-2x-icons</a>).</p>
+
+<h2 id="begin">Pierwsze kroki</h2>
+
+<ol class="steps">
+<li>Programu %APPNAME% nie trzeba instalować: uruchom plik %APPNAME%.exe, a jego ikona pojawi się w obszarze powiadomień, obok zegara. Jeśli jej nie widać, jest wśród ukrytych ikon: kliknij strzałkę na skraju obszaru powiadomień.</li>
+<li>Za pierwszym razem na środku monitora głównego pojawia się pięć zdjęć, a pod nimi <a href="#photomanager">Menedżer zdjęć</a>. Program narysował je sam, aby było na czym próbować: przeciągaj je, obracaj, zmieniaj ich wygląd. To zdjęcia jak wszystkie inne. Usuń je, gdy nie będą już potrzebne: nie pojawią się ponownie.</li>
+<li>Aby dodać własne zdjęcia, kliknij ikonę prawym przyciskiem myszy i wybierz „Dodaj zdjęcia...”. Wybrane obrazy pojawią się na pulpicie. Przeciągnij je myszą tam, gdzie mają leżeć. Wszystkie pozostałe polecenia są w menu, które otwiera się po kliknięciu <a href="#photos">zdjęcia</a> prawym przyciskiem myszy.</li>
+<li>Aby zobaczyć wszystkie zdjęcia naraz, otwórz Menedżera zdjęć, klikając ikonę lewym przyciskiem myszy.</li>
+</ol>
+
+<p>Aby otworzyć tę pomoc, wybierz „Pomoc...” w menu ikony albo naciśnij <kbd>F1</kbd> w Menedżerze zdjęć lub w Edytorze zdjęć. Aby znaleźć słowo w pomocy, naciśnij <kbd>Ctrl+F</kbd>.</p>
+
+<h2 id="trayicon">Ikona w obszarze powiadomień</h2>
+
+<figure class="taskbar"><img src="img/screenshots/tray_icon_menu_pl.png" width="281" alt="Menu ikony w obszarze powiadomień" /></figure>
+
+<p>Ikona w obszarze powiadomień to główny element sterujący programu. Kliknięcie lewym przyciskiem myszy otwiera <a href="#photomanager">Menedżera zdjęć</a>, a kliknięcie prawym przyciskiem otwiera menu:</p>
+
+<ul>
+<li>„Menedżer zdjęć...” otwiera Menedżera zdjęć, tak samo jak kliknięcie lewym przyciskiem.</li>
+<li>„Dodaj zdjęcia...” i „Wklej zdjęcia” <a href="#photos-adding">dodają zdjęcia</a> na pulpit.</li>
+<li>„Zmiana rozmiaru i obracanie” pokazuje lub ukrywa <a href="#photos-resizing">uchwyty</a> na wszystkich zdjęciach naraz.</li>
+<li>„Zablokuj zdjęcia” <a href="#photos-moving">blokuje</a> wszystkie zdjęcia na ich miejscach.</li>
+<li>„Styl domyślny...” ustawia <a href="#defaultstyle">wygląd nowych zdjęć</a>.</li>
+<li>„Opcje...” otwiera <a href="#optionwnd">okno opcji programu</a>, a „Pomoc...” otwiera tę pomoc.</li>
+<li>„Zamknij” kończy działanie programu. Zdjęcia znikają z pulpitu i wracają przy następnym uruchomieniu.</li>
+</ul>
+
+<h2 id="photos">Zdjęcia na pulpicie</h2>
+
+<figure class="photo"><img src="img/screenshots/photo_wnds.jxr" width="669" alt="Cztery zdjęcia na pulpicie, które zachodzą na siebie" /></figure>
+
+<p>Prawie wszystko, co można zrobić ze zdjęciem, jest w jego menu kontekstowym, które otwiera się po kliknięciu zdjęcia prawym przyciskiem myszy.</p>
+
+<h3 id="photos-adding">Dodawanie</h3>
+
+<figure><img src="img/screenshots/addphotos_menu_pl.png" width="257" alt="Polecenie „Dodaj zdjęcia...” w menu ikony w obszarze powiadomień" /></figure>
+
+<p>Zdjęcia można dodawać na kilka sposobów:</p>
+
+<ul>
+<li>Wybierz „Dodaj zdjęcia...” w menu <a href="#trayicon">ikony w obszarze powiadomień</a> albo „Dodaj nowe zdjęcia...” w menu kontekstowym dowolnego zdjęcia i wskaż jeden lub kilka plików</li>
+<li>W <a href="#photomanager">Menedżerze zdjęć</a> wybierz „Zdjęcie → Otwórz z plików...”</li>
+<li>Przeciągnij pliki obrazów z Eksploratora plików na zdjęcie, które już jest na pulpicie, albo do okna Menedżera zdjęć</li>
+<li>Skopiuj obraz lub pliki obrazów do schowka i wybierz „Wklej zdjęcia” w menu ikony lub zdjęcia albo „Zdjęcie → Wklej ze schowka” w Menedżerze zdjęć</li>
+</ul>
+
+<p class="note">Pliki trzeba upuścić właśnie na zdjęcie. Plik upuszczony na puste miejsce pulpitu nie trafia do programu: system Windows umieszcza go na pulpicie jako zwykły plik.</p>
+
+<p>Jeden bok zdjęcia może być najwyżej cztery razy dłuższy od drugiego. Dłuższy i węższy obraz, na przykład długa panorama albo obraz całej strony internetowej, nie zostanie dodany: na pulpicie byłby cienkim paskiem, który trudno dostrzec i chwycić. Aby pokazać jego część, otwórz obraz w <a href="#cropboard-changing">Edytorze zdjęć</a> wybranego zdjęcia i zaznacz tę część.</p>
+
+<p>Zdjęcie dodane z menu innego zdjęcia albo upuszczone na nie leży na wierzchu tego zdjęcia i przejmuje jego rozmiar, ramkę, cień i styl podpisu. To samo dzieje się, gdy upuścisz plik na miniaturę w Menedżerze zdjęć oraz gdy dodajesz zdjęcia z jego menu „Zdjęcie”, a ostatnio kliknięta miniatura jest zaznaczona. Zdjęcie dodane w każdy inny sposób otrzymuje <a href="#defaultstyle">styl domyślny</a>.</p>
+
+<p class="note">%APPNAME% przechowuje własną kopię każdego obrazu. Po dodaniu zdjęcia można zmienić nazwę oryginalnego pliku, przenieść go lub usunąć: zdjęcie na pulpicie pozostanie bez zmian.</p>
+
+<h3 id="photos-deleting">Usuwanie</h3>
+
+<figure><img src="img/screenshots/delphotos_menu_pl.png" width="270" alt="Polecenie „Usuń” w menu kontekstowym zdjęcia" /></figure>
+
+<p>Aby usunąć zdjęcie z pulpitu, wybierz „Usuń” w jego menu kontekstowym. Kilka zdjęć naraz łatwiej usunąć w <a href="#photomanager-multi">Menedżerze zdjęć</a>.</p>
+
+<p>Program prosi o potwierdzenie usunięcia. Aby wyłączyć to pytanie, zaznacz „Nie pytaj ponownie” w samym oknie potwierdzenia albo wyłącz opcję „<a href="#optionwnd-photos">Potwierdzaj usuwanie</a>”.</p>
+
+<p class="note warn">Usuwana jest tylko kopia obrazu, którą przechowuje %APPNAME%: oryginalny plik pozostaje na swoim miejscu. Usunięcia nie można cofnąć: zdjęcie można jedynie dodać ponownie.</p>
+
+<h3 id="photos-resizing">Zmiana rozmiaru i obracanie</h3>
+
+<figure class="photo"><img src="img/screenshots/photo_wnd_grip.jxr" width="235" alt="Zdjęcie z uchwytem" /></figure>
+
+<p>Wybierz „Zmiana rozmiaru i obracanie” w menu kontekstowym zdjęcia albo kliknij zdjęcie dwukrotnie. Pojawi się na nim uchwyt: okrągły punkt na końcu linii, która zaczyna się w środku zdjęcia. Przeciągnij uchwyt: im dalej jest od środka, tym większe zdjęcie, a przesuwanie go wokół środka obraca zdjęcie.</p>
+
+<p>Aby ukryć uchwyt, wybierz to samo polecenie jeszcze raz albo ponownie kliknij zdjęcie dwukrotnie.</p>
+
+<p>„Zmiana rozmiaru i obracanie” w menu <a href="#trayicon">ikony w obszarze powiadomień</a> pokazuje i ukrywa uchwyty na wszystkich zdjęciach naraz, a to samo polecenie w <a href="#photomanager-multi">Menedżerze zdjęć</a> robi to na zaznaczonych.</p>
+
+<p>Można się też obejść bez uchwytu. Wskaż zdjęcie i, trzymając naciśnięty klawisz <kbd>Ctrl</kbd>, obracaj kółkiem myszy: zdjęcie się obraca. Z naciśniętym klawiszem <kbd>Shift</kbd> kółko zmienia rozmiar zdjęcia.</p>
+
+<h3 id="photos-moving">Przesuwanie i blokowanie</h3>
+
+<p>Aby przesunąć zdjęcie, przeciągnij je myszą. Można je przeciągnąć także na inny monitor.</p>
+
+<p>Aby zdjęć nie dało się przesunąć przypadkiem, można je zablokować: wybierz „Zablokuj zdjęcia” w menu kontekstowym dowolnego zdjęcia albo <a href="#trayicon">ikony w obszarze powiadomień</a>. Blokowane są wszystkie zdjęcia naraz: nie można ich przesuwać, obracać ani zmieniać ich rozmiaru, a ich uchwyty znikają. Ich menu i wszystkie pozostałe polecenia nadal działają.</p>
+
+<p>Aby odblokować zdjęcia, wybierz to samo polecenie jeszcze raz. Zdjęcia zostają odblokowane także wtedy, gdy włączysz „Zmiana rozmiaru i obracanie”.</p>
+
+<h3 id="photos-shuffling">Tasowanie zdjęć</h3>
+
+<p>Zdjęcia mogą zachodzić na siebie, tak jak papierowe. Polecenia „Przesuń na wierzch” i „Przesuń na spód” w menu kontekstowym zdjęcia kładą je na wszystkich pozostałych albo pod nimi.</p>
+
+<p>Dzięki opcji „<a href="#optionwnd-photos">Naturalne tasowanie</a>”, która jest domyślnie włączona, kolejność można zmieniać także myszą, tak jak przy papierowych zdjęciach: wyciągnij zdjęcie spod tych, które na nim leżą, i, nie zwalniając przycisku myszy, połóż je na nich.</p>
+
+<h3 id="photos-cropping">Zmiana obrazu i przycinanie</h3>
+
+<figure class="photo"><img src="img/screenshots/photo_crop_pl.jxr" width="342" alt="Polecenie „Zmień obraz i przytnij...” w menu kontekstowym zdjęcia" /></figure>
+
+<p>Polecenie „Zmień obraz i przytnij...” w menu kontekstowym zdjęcia otwiera <a href="#cropboard">Edytor zdjęć</a>. Można w nim wybrać, która część obrazu jest widoczna na pulpicie, obrócić lub przerzucić obraz albo zamienić go na inny. Podpis, ramka i miejsce zdjęcia na pulpicie pozostają bez zmian.</p>
+
+<h2 id="propwnd">Okno właściwości zdjęcia</h2>
+
+<figure><img src="img/screenshots/properties_wnd_pl.png" width="382" alt="Okno właściwości zdjęcia" /></figure>
+
+<p>Okno właściwości ustawia wygląd zdjęcia. Aby je otworzyć, wybierz „Właściwości...” w menu kontekstowym zdjęcia.</p>
+
+<ul class="optlist">
+<li><strong>Podpis</strong> – tekst pod obrazem, jego czcionka, wyrównanie, styl (pogrubienie, kursywa, podkreślenie), rozmiar i kolor. Przy czcionce, która ma kilka grubości, przycisk pogrubienia ma strzałkę i otwiera ich listę.</li>
+<li><strong>Ramka</strong> – szerokość i kolor ramki wokół obrazu.</li>
+<li><strong>Cień</strong> – rozmiar i kolor cienia.</li>
+</ul>
+
+<p>Zmiany widać na zdjęciu od razu. „OK” je zachowuje, „Anuluj” przywraca zdjęciu wcześniejszy wygląd, a „Domyślne” nadaje zdjęciu <a href="#defaultstyle">styl domyślny</a>, nie zmieniając tekstu podpisu.</p>
+
+<p>Aby wybrać kolor, kliknij kolorowe pole po prawej stronie suwaka. Program pamięta ostatnio wybrane kolory i proponuje je ponownie.</p>
+
+<p>Aby zmienić kilka zdjęć naraz, zaznacz je w <a href="#photomanager-multi">Menedżerze zdjęć</a> i wybierz „Zdjęcie → Właściwości...”. Tekstu podpisu nie można wtedy zmienić, ponieważ każde zdjęcie ma własny.</p>
+
+<h2 id="defaultstyle">Styl domyślny</h2>
+
+<figure><img src="img/screenshots/defaultstyle_wnd_pl.jxr" width="634" alt="Okno domyślnego stylu zdjęć z przykładowym zdjęciem" /></figure>
+
+<p>Styl domyślny to wygląd, który otrzymuje nowe zdjęcie: jego ramka, cień oraz czcionka, wyrównanie, styl, rozmiar i kolor podpisu. Aby go zmienić, wybierz „Styl domyślny...” w menu <a href="#trayicon">ikony w obszarze powiadomień</a> albo „Opcje → Styl domyślny...” w <a href="#photomanager">Menedżerze zdjęć</a>.</p>
+
+<p>Okno działa tak jak <a href="#propwnd">okno właściwości zdjęcia</a>, a zdjęcie po jego prawej stronie pokazuje styl w trakcie zmian. Nie ma w nim podpisu do wpisania, ponieważ każde zdjęcie ma własny. „OK” zachowuje styl, „Anuluj” zostawia go bez zmian, a „Domyślne” przywraca wygląd, z którym program jest dostarczany.</p>
+
+<p>Styl dotyczy zdjęć, które dodasz od tej chwili. Te, które są już na pulpicie, zachowują swój wygląd. Aby nadać jednemu z nich styl domyślny, kliknij „Domyślne” w jego oknie właściwości. W przypadku kilku zdjęć najpierw zaznacz je w Menedżerze zdjęć.</p>
+
+<p class="note">Zdjęcie <a href="#photos-adding">dodane z menu innego zdjęcia</a> albo upuszczone na nie przejmuje wygląd tego zdjęcia, a nie styl domyślny.</p>
+
+<h2 id="cropboard">Edytor zdjęć</h2>
+
+<figure><img src="img/screenshots/cropboard_wnd_pl.jxr" width="666" alt="Okno Edytora zdjęć" /></figure>
+
+<p>Edytor zdjęć pokazuje cały obraz zdjęcia. Można w nim wybrać obszar widoczny na pulpicie, obrócić lub przerzucić obraz i zamienić go na inny. Aby otworzyć Edytor zdjęć, wybierz „Zmień obraz i przytnij...” w menu kontekstowym zdjęcia albo w menu „Zdjęcie” <a href="#photomanager">Menedżera zdjęć</a>.</p>
+
+<h3 id="cropboard-area">Zaznaczanie obszaru</h3>
+
+<p>Naciśnij lewy przycisk myszy w jednym rogu wybranego obszaru, przeciągnij do przeciwległego rogu i zwolnij przycisk. To, co zostanie poza ramką, nie będzie widoczne na pulpicie.</p>
+
+<p>Zaznaczenie można poprawić: przeciągnij dowolny z ośmiu uchwytów na jego rogach i bokach albo przeciągnij samo zaznaczenie, chwytając je w środku, aby je przesunąć. Aby zacząć od nowa, narysuj nową ramkę poza zaznaczeniem albo wybierz „Edycja → Usuń zaznaczenie” (<kbd>Ctrl+D</kbd>): bez zaznaczenia zdjęcie pokazuje cały obraz.</p>
+
+<p>Pasek stanu pokazuje współrzędne zaznaczonego obszaru w pikselach obrazu oraz bieżące powiększenie.</p>
+
+<p>„Edycja → Kopiuj zaznaczenie” (<kbd>Ctrl+C</kbd>) kopiuje zaznaczony obszar do schowka, a „Kopiuj cały obraz” (<kbd>Ctrl+Shift+C</kbd>) kopiuje cały obraz.</p>
+
+<p><a href="#cropboard-options">Siatka</a> pomaga skomponować obraz.</p>
+
+<h3 id="cropboard-zoom">Powiększanie</h3>
+
+<p>Na początku cały obraz mieści się w oknie i zmienia rozmiar razem z nim: w menu „Powiększenie” zaznaczone jest polecenie „Dopasuj automatycznie do okna” (klawisz <kbd>*</kbd> włącza je i wyłącza). „Powiększ” (klawisz <kbd>+</kbd> lub <kbd>strzałka w górę</kbd>) i „Pomniejsz” (klawisz <kbd>−</kbd> lub <kbd>strzałka w dół</kbd>) zmieniają powiększenie, a „Resetuj powiększenie” (klawisz <kbd>/</kbd>) pokazuje obraz w skali 100%.</p>
+
+<p>Domyślnie powiększenie zmienia także kółko myszy. W <a href="#cropboard-options">opcjach</a> można ustawić, aby zamiast tego przewijało obraz.</p>
+
+<h3 id="cropboard-editing">Obracanie i przerzucanie</h3>
+
+<p>„Obróć w lewo” (<kbd>Ctrl+strzałka w lewo</kbd>) i „Obróć w prawo” (<kbd>Ctrl+strzałka w prawo</kbd>) w menu „Obraz” obracają obraz o 90°; na pasku narzędzi są przyciski dla obu poleceń. „Przerzuć w poziomie” i „Przerzuć w pionie” tworzą jego lustrzane odbicie. Zaznaczony obszar obraca się i przerzuca razem z obrazem.</p>
+
+<h3 id="cropboard-changing">Zamiana obrazu</h3>
+
+<p>Zdjęciu można dać inny obraz. Są na to trzy sposoby:</p>
+
+<ul>
+<li>Otwórz plik poleceniem „Plik → Otwórz obraz...” (<kbd>Ctrl+O</kbd>)</li>
+<li>Przeciągnij plik obrazu z Eksploratora plików do okna Edytora zdjęć</li>
+<li>Wklej obraz ze schowka poleceniem „Edycja → Wklej” (<kbd>Ctrl+V</kbd>)</li>
+</ul>
+
+<p>Zdjęcie na pulpicie otrzyma nowy obraz dopiero wtedy, gdy zastosujesz zmiany.</p>
+
+<h3 id="cropboard-applying">Stosowanie i odrzucanie zmian</h3>
+
+<p>Dopóki nie zastosujesz zmian, zdjęcie na pulpicie pozostaje takie, jakie było. Aby je zastosować, wybierz „Plik → Zastosuj zmiany”, kliknij „Zastosuj” na pasku narzędzi albo naciśnij <kbd>Enter</kbd>.</p>
+
+<p>Aby odrzucić zmiany, zamknij Edytor zdjęć bez ich stosowania, na przykład klawiszem <kbd>Esc</kbd>.</p>
+
+<p>Zmian nie można zastosować, gdy zapisywana jest <a href="#photomanager-backup">kopia zapasowa profilu</a>: program prosi, aby poczekać, aż kopia będzie gotowa.</p>
+
+<p>Nie można ich zastosować także wtedy, gdy zdjęcie byłoby zbyt długie i wąskie: jeden bok zdjęcia może być najwyżej cztery razy dłuższy od drugiego. Dotyczy to zaznaczonego obszaru albo całego obrazu, gdy nic nie jest zaznaczone. Program o tym informuje, a Edytor zdjęć pozostaje otwarty, aby można było zmienić zaznaczenie.</p>
+
+<h3 id="cropboard-options">Opcje</h3>
+
+<p>Opcje Edytora zdjęć są w jego menu „Opcje”:</p>
+
+<ul class="optlist">
+<li><strong>Zamknij po zastosowaniu zmian</strong> – Edytor zdjęć zamyka się sam, gdy tylko zmiany zostaną zastosowane. Wyłącz tę opcję, aby okno pozostawało otwarte.</li>
+<li><strong>Działanie kółka myszy</strong> – co robi kółko myszy nad obrazem: zmienia powiększenie albo przewija obraz w górę i w dół lub w lewo i w prawo.</li>
+<li><strong>Siatka</strong> – linie na obrazie, które pomagają skomponować zdjęcie, tak jak w wizjerze aparatu: według reguły trójpodziału albo złotego podziału. Dzielą zaznaczony obszar albo cały obraz, gdy nic nie jest zaznaczone. Domyślnie siatka jest wyłączona.</li>
+</ul>
+
+<p>Te same opcje są w sekcji „<a href="#optionwnd-cropboard">Edytor zdjęć</a>” okna opcji programu.</p>
+
+<h2 id="photomanager">Menedżer zdjęć</h2>
+
+<figure><img src="img/screenshots/photomanager_wnd_pl.jxr" width="533" alt="Okno Menedżera zdjęć" /></figure>
+
+<p>Menedżer zdjęć pokazuje miniatury wszystkich zdjęć na pulpicie razem z ich podpisami. To miejsce do pracy z kilkoma zdjęciami naraz i do odnajdywania tych, które znalazły się poza ekranem. Aby go otworzyć, kliknij <a href="#trayicon">ikonę w obszarze powiadomień</a> lewym przyciskiem myszy albo wybierz „Menedżer zdjęć...” w jej menu.</p>
+
+<p>Menu „Zdjęcie” jest bardzo podobne do menu kontekstowego zdjęcia na pulpicie i działa na zaznaczone miniatury. Kliknięcie miniatury prawym przyciskiem myszy otwiera to samo menu, a dwukrotne kliknięcie otwiera <a href="#propwnd">okno właściwości</a>.</p>
+
+<p>Suwak w prawym dolnym rogu okna zmienia rozmiar miniatur.</p>
+
+<h3 id="photomanager-multi">Praca z kilkoma zdjęciami</h3>
+
+<figure class="piece"><img src="img/screenshots/mass_operations.jxr" width="360" alt="Trzy miniatury zaznaczone ramką" /></figure>
+
+<p>Zaznacz kilka miniatur: przeciągnij wokół nich ramkę, klikaj je, trzymając naciśnięty klawisz <kbd>Ctrl</kbd> lub <kbd>Shift</kbd>, albo naciśnij <kbd>Ctrl+A</kbd>, aby zaznaczyć wszystkie. Menu „Zdjęcie” pozwala wtedy:</p>
+
+<ul>
+<li><a href="#photos-shuffling">Przesunąć zdjęcia na wierzch albo na spód</a></li>
+<li>Włączyć lub wyłączyć dla nich <a href="#photos-resizing">zmianę rozmiaru i obracanie</a></li>
+<li>Ujednolicić je: polecenia podmenu „Ujednolić” nadają wszystkim zaznaczonym zdjęciom kąt, szerokość, wysokość albo styl (ramkę, cień i wygląd podpisu) zdjęcia, które jest dla nich wzorem</li>
+<li>Wprowadzić trochę nieładu: polecenia podmenu „Losowo zmienić” zmieniają trochę, losowo, kąt, rozmiar albo położenie każdego zaznaczonego zdjęcia</li>
+<li>Zmienić ich <a href="#propwnd">właściwości</a></li>
+<li>Usunąć je</li>
+</ul>
+
+<p>Jedno z zaznaczonych zdjęć jest wzorem dla pozostałych, a jego miniatura jest wyróżniona mocniej: tło jest ciemniejsze, a obrys grubszy. Przy motywie kontrastowym miniaturę otacza zamiast tego pierścień. Z reguły jest to zdjęcie, którego miniatura została kliknięta jako ostatnia, a po przeciągnięciu ramki pierwsze ze zdjęć w niej. Aby wzorem było inne zdjęcie, kliknij jego miniaturę prawym przyciskiem myszy: zaznaczenie pozostaje bez zmian i otwiera się to samo menu „Zdjęcie”. <a href="#cropboard">Edytor zdjęć</a> otwiera się tylko dla zdjęcia, które jest wzorem.</p>
+
+<p>Polecenia „Losowo zmienić” obracają zdjęcie o 2 do 6 stopni, powiększają je lub pomniejszają o 4 do 10 procent albo przesuwają je o 4 do 10 procent jego rozmiaru. O tym, o ile i w którą stronę, decyduje przypadek, osobno dla każdego zdjęcia, więc zdjęcia ujednolicone poleceniem „Ujednolić” wyglądają jak położone ręcznie. Działa to także dla jednego zdjęcia, a zdjęcie na ekranie na nim pozostaje.</p>
+
+<h3 id="photomanager-dragndrop">Przeciąganie miniatur</h3>
+
+<p>Miniatury można przeciągać myszą, jedną albo wszystkie zaznaczone razem:</p>
+
+<ul>
+<li>W oknie Menedżera zdjęć, aby zmienić ich kolejność. Linia pokazuje, gdzie trafią. W tym celu musi być włączona opcja „Zezwalaj na zmianę kolejności zdjęć”. Kolejność miniatur nie ma wpływu na to, gdzie zdjęcia leżą na pulpicie.</li>
+<li>Na pulpit, aby przenieść zdjęcia w miejsce, w którym zwolnisz przycisk myszy: wszystkie zbierają się w tym punkcie. Każde zdjęcie wisi na nim środkiem swojej górnej krawędzi, a przy krawędzi ekranu przesuwa się tylko o tyle, aby było widoczne w całości. To wygodny sposób na odzyskanie zdjęć, które są poza ekranem. W tym celu trzeba włączyć opcję „Zezwalaj na upuszczanie zdjęć na pulpit”.</li>
+</ul>
+
+<p>Aby anulować rozpoczęte przeciąganie, naciśnij <kbd>Esc</kbd> albo kliknij prawym przyciskiem myszy.</p>
+
+<h3 id="photomanager-blended">Wyblakłe miniatury</h3>
+
+<figure class="piece"><img src="img/screenshots/blended_thumbs.jxr" width="480" alt="Wyblakłe miniatury wśród zwykłych" /></figure>
+
+<p>Wyblakła miniatura oznacza, że zdjęcie jest poza ekranem: nie widać go i nie można go dosięgnąć myszą. Aby je odzyskać, zaznacz miniaturę i wybierz „Zdjęcie → Przywróć na ekran”: zdjęcie przenosi się na środek ekranu, na którym jest Menedżer zdjęć. To polecenie jest w menu tylko wtedy, gdy zaznaczona jest co najmniej jedna taka miniatura.</p>
+
+<h3 id="photomanager-backup">Kopia zapasowa i przywracanie profilu</h3>
+
+<p>Profil to wszystko, co przechowuje %APPNAME%: zdjęcia z ich położeniem, podpisami i wyglądem, opcje programu ze stylem domyślnym oraz dodane przez ciebie tłumaczenia programu. Znajduje się w folderze %APPDATA%\PolarPins.</p>
+
+<p>Wersja przenośna przechowuje natomiast profil obok programu, w folderze „Data”. Archiwum ZIP programu %APPNAME% zawiera ten folder, więc program można zabrać ze sobą razem ze zdjęciami. Każda inna kopia staje się przenośna przy następnym uruchomieniu, jeśli obok pliku PolarPins.exe utworzysz pusty folder o nazwie „Data”. Zdjęcia, które już masz, same się tam nie przeniosą: najpierw utwórz kopię zapasową profilu, a potem przywróć profil w wersji przenośnej. Jednocześnie może działać tylko jedna kopia programu %APPNAME%.</p>
+
+<p>Profil można zapisać w jednym archiwum ZIP, na przykład aby przenieść zdjęcia na inny komputer. W tym celu wybierz „Menedżer → Utwórz kopię zapasową profilu...” i wskaż, gdzie zapisać archiwum. Eksplorator plików potrafi je otworzyć, a obrazy są w jego folderze „images”. Podczas zapisywania kopii zapasowej można dalej pracować ze zdjęciami, ale zmiany wprowadzone w <a href="#cropboard">Edytorze zdjęć</a> można zastosować dopiero wtedy, gdy kopia będzie gotowa. Jeśli obrazu któregoś zdjęcia nie można odczytać, zdjęcie zostaje pominięte, a program o tym informuje.</p>
+
+<p>Aby przywrócić profil, wybierz „Menedżer → Przywróć profil...” i wskaż archiwum. Program najpierw sprawdza całą kopię zapasową, a potem pyta, czy zastąpić profil. Jeśli tylko część obrazów w kopii jest uszkodzona lub ich brakuje, program przed twoją decyzją informuje, ilu zdjęć nie da się przywrócić. Jeśli odmówisz albo kopia okaże się uszkodzona, profil pozostanie bez zmian.</p>
+
+<p class="note warn">Jeśli się zgodzisz, zdjęcia z kopii zapasowej zajmą miejsce <strong>wszystkich</strong> obecnych zdjęć, a jej ustawienia miejsce bieżących. Obecne zdjęcia i ustawienia zostaną usunięte i nie można tego cofnąć. Jeśli mogą być jeszcze potrzebne, najpierw utwórz ich kopię zapasową.</p>
+
+<h3 id="photomanager-options">Opcje</h3>
+
+<p>Opcje Menedżera zdjęć są w jego menu „Opcje”:</p>
+
+<ul class="optlist">
+<li><strong>Zezwalaj na zmianę kolejności zdjęć</strong> – miniatury można przeciągać, aby zmienić ich kolejność.</li>
+<li><strong>Zezwalaj na upuszczanie zdjęć na pulpit</strong> – miniatury można przeciągać na pulpit, a zdjęcia przenoszą się w miejsce, w którym zwolnisz przycisk myszy.</li>
+<li><strong>Przesuwaj zaznaczone zdjęcia na wierzch</strong> – gdy Menedżer zdjęć jest aktywnym oknem, zaznaczone w nim zdjęcia leżą na pulpicie na wierzchu pozostałych, a pozostałe są przyciemnione. Widać dzięki temu, które zdjęcia są zaznaczone.</li>
+<li><strong>Rozmiar miniatur</strong> – bok miniatury w pikselach, od 32 do 256. To samo robi suwak na pasku stanu.</li>
+</ul>
+
+<p>Te same opcje są w sekcji „<a href="#optionwnd-photomanager">Menedżer zdjęć</a>” okna opcji programu.</p>
+
+<p>Ostatnie polecenie menu, „Styl domyślny...”, nie jest opcją Menedżera zdjęć: ustawia <a href="#defaultstyle">wygląd nowych zdjęć</a>.</p>
+
+<h2 id="optionwnd">Okno opcji programu</h2>
+
+<figure><img src="img/screenshots/options_wnd_pl.png" width="410" alt="Okno opcji programu" /></figure>
+
+<p>To okno zawiera wszystkie opcje programu. Aby je otworzyć, wybierz „Opcje...” w menu <a href="#trayicon">ikony w obszarze powiadomień</a>. Zmiany zaczynają obowiązywać po kliknięciu „OK”. Strzałka po prawej stronie tytułu sekcji zwija ją i rozwija.</p>
+
+<h3 id="optionwnd-program">Sekcja „Program”</h3>
+
+<ul class="optlist">
+<li><strong>Uruchamiaj z systemem Windows</strong> – to pole wyboru ma trzy stany. Zaznaczone: program uruchamia się przy każdym logowaniu do systemu Windows. Kreska w miejscu znacznika włącza „inteligentny autostart”: program uruchamia się z systemem Windows tylko wtedy, gdy działał podczas jego zamykania, a po samodzielnym zamknięciu programu pozostaje zamknięty. Niezaznaczone: program nie uruchamia się sam. W <a href="#photomanager-backup">wersji przenośnej</a>, która przechowuje profil obok programu, to pole wyboru jest niedostępne.</li>
+<li><strong>Język interfejsu</strong> – język programu i tej pomocy. Oprócz wbudowanych języków lista pokazuje tłumaczenia umieszczone jako pliki w folderze „languages” profilu. Przy takim tłumaczeniu pomoc jest po angielsku, chyba że jego plik wskazuje stronę pomocy w innym języku. Przy pierwszym uruchomieniu %APPNAME% przyjmuje język systemu Windows, jeśli go ma, a w przeciwnym razie angielski.</li>
+<li><strong>Używaj koloru akcentu systemu Windows</strong> – przyciski, pola wyboru, suwaki i zaznaczone elementy w oknach programu przyjmują kolor akcentu wybrany w systemie Windows (Ustawienia &gt; Personalizacja &gt; Kolory) zamiast własnego niebieskiego. Gdy ten kolor się zmieni, program od razu się dostosuje. Przy motywie kontrastowym pozostają kolory motywu. Domyślnie ta opcja jest wyłączona.</li>
+</ul>
+
+<h3 id="optionwnd-photos">Sekcja „Zdjęcia”</h3>
+
+<ul class="optlist">
+<li><strong>Naturalne tasowanie</strong> – zdjęcie można przesunąć na wierzch myszą: wyciągnij je spod tych, które na nim leżą, i połóż je na nich. Szczegóły są w temacie „<a href="#photos-shuffling">Tasowanie zdjęć</a>”.</li>
+<li><strong>Dostosowuj do rozdzielczości ekranu</strong> – gdy zmienia się rozdzielczość ekranu, zdjęcia przesuwają się i zmieniają rozmiar razem z nią, dzięki czemu pulpit wygląda tak jak wcześniej. Gdy ta opcja jest wyłączona, zdjęcia zachowują rozmiar i odległość od lewego górnego rogu ekranu.</li>
+<li><strong>Przesuwaj edytowane zdjęcia na wierzch</strong> – gdy okno właściwości albo Edytor zdjęć jest aktywnym oknem, zdjęcie, nad którym w nim pracujesz, leży na wierzchu pozostałych, a pozostałe są przyciemnione.</li>
+<li><strong>Potwierdzaj usuwanie</strong> – program prosi o potwierdzenie, zanim usunie zdjęcia.</li>
+</ul>
+
+<h3 id="optionwnd-photomanager">Sekcja „Menedżer zdjęć”</h3>
+
+<ul class="optlist">
+<li><strong>Rozmiar miniatur</strong> – bok miniatury w pikselach, od 32 do 256.</li>
+<li><strong>Zezwalaj na zmianę kolejności</strong> – miniatury można przeciągać, aby zmienić ich kolejność.</li>
+<li><strong>Zezwalaj na upuszczanie zdjęć na pulpit</strong> – miniatury można przeciągać na pulpit, a zdjęcia przenoszą się w miejsce, w którym zwolnisz przycisk myszy.</li>
+<li><strong>Przesuwaj zaznaczone zdjęcia na wierzch</strong> – gdy Menedżer zdjęć jest aktywnym oknem, zaznaczone w nim zdjęcia leżą na pulpicie na wierzchu pozostałych, a pozostałe są przyciemnione.</li>
+</ul>
+
+<p>Te same opcje są w menu „Opcje” <a href="#photomanager-options">Menedżera zdjęć</a>.</p>
+
+<h3 id="optionwnd-cropboard">Sekcja „Edytor zdjęć”</h3>
+
+<ul class="optlist">
+<li><strong>Zamykaj automatycznie</strong> – Edytor zdjęć zamyka się sam, gdy tylko zmiany zostaną zastosowane.</li>
+<li><strong>Działanie kółka myszy</strong> – co robi kółko myszy nad obrazem: zmienia powiększenie albo przewija obraz w górę i w dół lub w lewo i w prawo.</li>
+<li><strong>Siatka</strong> – linie na obrazie, które pomagają skomponować zdjęcie, tak jak w wizjerze aparatu: według reguły trójpodziału albo złotego podziału. Dzielą zaznaczony obszar albo cały obraz, gdy nic nie jest zaznaczone. Domyślnie siatka jest wyłączona.</li>
+</ul>
+
+<p>Te same opcje są w menu „Opcje” <a href="#cropboard-options">Edytora zdjęć</a>.</p>
+
+</main>
+
+</body>
+
+</html>

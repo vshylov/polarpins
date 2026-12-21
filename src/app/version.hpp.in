@@ -1,0 +1,11 @@
+// Copyright (C) 2026 Vladimir Shylov
+// SPDX-License-Identifier: GPL-3.0-only
+// NOTICE.txt has the additional permission and terms under section 7.
+
+#pragma once
+
+// CMake makes version.hpp from this file. The version is set once, in the
+// project command of CMakeLists.txt. app.rc includes it, so only #define lines
+// and comments, see resource.hpp.
+#define POLARPINS_VERSION_NUMBERS @PROJECT_VERSION_MAJOR@, @PROJECT_VERSION_MINOR@, @PROJECT_VERSION_PATCH@, 0
+#define POLARPINS_VERSION_TEXT "@PROJECT_VERSION@"

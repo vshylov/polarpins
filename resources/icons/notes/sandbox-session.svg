@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="128" viewBox="0 0 104 32">
+  <!-- The session for Windows Sandbox: a castle of sand.
+     Four drawings side by side, for the same views as those of the paper under them. See README.txt. -->
+  <view id="for-16" viewBox="0 0 16 16"/>
+  <view id="for-20" viewBox="20 0 20 20"/>
+  <view id="for-24" viewBox="44 0 24 24"/>
+  <view id="for-32" viewBox="72 0 32 32"/>
+  <g fill="#5A3A06" fill-rule="evenodd">
+    <!-- 16 px -->
+    <path d="M8,5 H11 V6 H9 V8 H10 V7 H11 V10 H12 V9 H13 V14 H9 V12 H7 V14 H3 V9 H4 V10 H5 V7 H6 V8 H8Z"/>
+    <!-- 20 px -->
+    <path transform="translate(20 0)" d="M10,6 H13 V8 H11 V10 H12 V9 H13 V12 H14 V13 H15 V12 H16 V17 H11 V14 H9 V17 H4 V12 H5 V13 H6 V12 H7 V9 H8 V10 H10Z"/>
+    <!-- 24 px -->
+    <path transform="translate(44 0)" d="M12,7 H16 V9 H13 V12 H14 V11 H16 V15 H17 V16 H18 V15 H19 V21 H14 V18 A2,2 0 0 0 10,18 V21 H5 V15 H6 V16 H7 V15 H8 V11 H10 V12 H12Z"/>
+    <!-- 32 px and more -->
+    <g transform="translate(88 5.2) rotate(-5) translate(-8 4)">
+      <path d="M8,5 V1.4 L11.6,2.6 L8,3.8" stroke="#5A3A06" stroke-width="0.9" stroke-linejoin="round"/>
+      <path d="M1.6,7.4 H3.2 V8.6 H4.3 V7.4 H5.2 V5 H6.5 V6.1 H7.4 V5 H8.6 V6.1 H9.5 V5 H10.8 V7.4 H11.7 V8.6 H12.8 V7.4 H14.4 V14.4 H9.4 V11.8 A1.4,1.4 0 0 0 6.6,11.8 V14.4 H1.6Z"/>
+    </g>
+  </g>
+</svg>

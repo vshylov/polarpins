@@ -1,0 +1,13 @@
+# Keeps the pinned actions up to date. Each update changes the commit and the
+# version in the comment together.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci

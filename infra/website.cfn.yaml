@@ -1,0 +1,355 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  The site of Polar Pins: a private S3 bucket behind CloudFront, its certificate and
+  DNS records, and the role GitHub Actions publishes the site with. How to deploy
+  it is in docs/website.md. It has to be in us-east-1, where CloudFront takes its
+  certificates from.
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: polarpins.com
+    Description: The domain of the site. www redirects to it.
+  HostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+    Description: The public hosted zone of the domain.
+  GitHubSubject:
+    Type: String
+    AllowedPattern: "repo:[^:*]+:ref:refs/heads/main"
+    Description: >-
+      The subject of the GitHub tokens that may publish the site. In a repository
+      made since the summer of 2026 it has numbers that stay the same when the
+      names change, so it cannot be put together from the names. docs/website.md
+      says how to find it.
+  AllowedIps:
+    Type: String
+    Default: ""
+    Description: >-
+      While the site is closed, the IPv4 addresses that can see it, separated by
+      commas. Everyone else gets 403, even for pages in the cache. Empty opens the
+      site to everyone. Never put real addresses into the repository.
+  OldDomainName:
+    Type: String
+    Default: ""
+    Description: >-
+      A domain that the site had before, or empty. It and its www redirect to
+      DomainName with the same path.
+  OldHostedZoneId:
+    Type: String
+    Default: ""
+    Description: The public hosted zone of OldDomainName, or empty.
+
+Conditions:
+  Closed: !Not [!Equals [!Ref AllowedIps, ""]]
+  HasOldDomain: !Not [!Equals [!Ref OldDomainName, ""]]
+
+Resources:
+  # AWS makes up the name. A name with dots would not match the certificate of S3.
+  Bucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Bucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: OnlyThisDistributionReads
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${Bucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+          - Sid: OnlyEncryptedConnections
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt Bucket.Arn
+              - !Sub "${Bucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  # The record that proves a domain is ours is the same for it and its wildcard,
+  # so it is asked for once. Asked for twice, Route 53 refuses to write it.
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !Ref DomainName
+      SubjectAlternativeNames: !If
+        - HasOldDomain
+        - - !Sub "*.${DomainName}"
+          - !Ref OldDomainName
+          - !Sub "*.${OldDomainName}"
+        - - !Sub "*.${DomainName}"
+      ValidationMethod: DNS
+      DomainValidationOptions: !If
+        - HasOldDomain
+        - - DomainName: !Ref DomainName
+            HostedZoneId: !Ref HostedZoneId
+          - DomainName: !Ref OldDomainName
+            HostedZoneId: !Ref OldHostedZoneId
+        - - DomainName: !Ref DomainName
+            HostedZoneId: !Ref HostedZoneId
+
+  OriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Ref AWS::StackName
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Runs before the cache is looked up. Keeps everyone out while the site is
+  # closed, sends www and the old domain to the domain itself, and finds the
+  # pages that Zola puts into folders, because a private bucket does not look
+  # for index.html.
+  ViewerRequest:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub "${AWS::StackName}-viewer-request"
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Closed site, other names and folders
+        Runtime: cloudfront-js-2.0
+      FunctionCode: !Sub |
+        var allowed = '${AllowedIps}'.split(',').map(function (ip) {
+          return ip.trim();
+        }).filter(function (ip) {
+          return ip !== '';
+        });
+
+        function handler(event) {
+          var request = event.request;
+          if (allowed.length > 0 && allowed.indexOf(event.viewer.ip) < 0) {
+            return {
+              statusCode: 403,
+              statusDescription: 'Forbidden',
+              headers: {
+                'content-type': { value: 'text/html; charset=utf-8' },
+                'cache-control': { value: 'no-store' },
+                'x-robots-tag': { value: 'noindex' }
+              },
+              body: '<!doctype html><html lang="en"><meta charset="utf-8">' +
+                '<title>Polar Pins</title>' +
+                '<body style="margin:0;min-height:100vh;display:grid;place-content:center;' +
+                'text-align:center;background:#090d30;color:#eaf0fb;font:18px system-ui">' +
+                '<h1>Polar Pins</h1><p>This site is not open yet.</p></body></html>'
+            };
+          }
+          var host = request.headers.host ? request.headers.host.value : '';
+          if (host !== '${DomainName}') {
+            return {
+              statusCode: 301,
+              statusDescription: 'Moved Permanently',
+              headers: { location: { value: 'https://${DomainName}' + request.uri } }
+            };
+          }
+          if (request.uri.endsWith('/')) {
+            request.uri += 'index.html';
+          } else if (request.uri.split('/').pop().indexOf('.') < 0) {
+            request.uri += '/index.html';
+          }
+          return request;
+        }
+
+  # What the managed policy of AWS sends, and a policy for the content: the site
+  # has no scripts and loads nothing from elsewhere.
+  ResponseHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub "${AWS::StackName}-headers"
+        SecurityHeadersConfig:
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: >-
+              default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none';
+              form-action 'none'; frame-ancestors 'none'
+            Override: true
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: strict-origin-when-cross-origin
+            Override: true
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 31536000
+            Override: true
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub "The site at ${DomainName}"
+        # A name can belong to only one distribution: the old domain has to be
+        # taken off the one that had it before it can be given here.
+        Aliases: !If
+          - HasOldDomain
+          - - !Ref DomainName
+            - !Sub "www.${DomainName}"
+            - !Ref OldDomainName
+            - !Sub "www.${OldDomainName}"
+          - - !Ref DomainName
+            - !Sub "www.${DomainName}"
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        # The list of a closed site has IPv4 addresses, so everyone has to come
+        # over IPv4 then. The AAAA records may stay: they have no answer.
+        IPV6Enabled: !If [Closed, false, true]
+        PriceClass: PriceClass_100
+        ViewerCertificate:
+          AcmCertificateArn: !Ref Certificate
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+        Origins:
+          - Id: bucket
+            DomainName: !GetAtt Bucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: bucket
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6  # CachingOptimized of AWS
+          ResponseHeadersPolicyId: !Ref ResponseHeaders
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt ViewerRequest.FunctionMetadata.FunctionARN
+        # CloudFront may not list the bucket, so S3 answers 403 for a missing file.
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 404
+            ResponsePagePath: /404.html
+            ErrorCachingMinTTL: 60
+          - ErrorCode: 404
+            ResponseCode: 404
+            ResponsePagePath: /404.html
+            ErrorCachingMinTTL: 60
+
+  Records:
+    Type: AWS::Route53::RecordSetGroup
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      RecordSets:
+        # Z2FDTNDATAQYW2 is the zone of every CloudFront distribution.
+        - Name: !Ref DomainName
+          Type: A
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+        - Name: !Ref DomainName
+          Type: AAAA
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+        - Name: !Sub "www.${DomainName}"
+          Type: A
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+        - Name: !Sub "www.${DomainName}"
+          Type: AAAA
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+
+  OldRecords:
+    Type: AWS::Route53::RecordSetGroup
+    Condition: HasOldDomain
+    Properties:
+      HostedZoneId: !Ref OldHostedZoneId
+      RecordSets:
+        - Name: !Ref OldDomainName
+          Type: A
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+        - Name: !Ref OldDomainName
+          Type: AAAA
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+        - Name: !Sub "www.${OldDomainName}"
+          Type: A
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+        - Name: !Sub "www.${OldDomainName}"
+          Type: AAAA
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+
+  # GitHub Actions takes this role with a token of the workflow, so no keys are
+  # stored anywhere. An account can have only one provider of these tokens, and
+  # this account already had it, so the stack does not make one.
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: !Sub "Publishes the site at ${DomainName} from GitHub Actions"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Ref GitHubSubject
+      Policies:
+        - PolicyName: publish-site
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt Bucket.Arn
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                Resource: !Sub "${Bucket.Arn}/*"
+              - Effect: Allow
+                Action: cloudfront:CreateInvalidation
+                Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+Outputs:
+  BucketName:
+    Description: The variable SITE_BUCKET of the repository.
+    Value: !Ref Bucket
+  DistributionId:
+    Description: The variable SITE_DISTRIBUTION of the repository.
+    Value: !Ref Distribution
+  DeployRoleArn:
+    Description: The secret SITE_DEPLOY_ROLE of the repository.
+    Value: !GetAtt DeployRole.Arn
+  DistributionDomain:
+    Value: !GetAtt Distribution.DomainName

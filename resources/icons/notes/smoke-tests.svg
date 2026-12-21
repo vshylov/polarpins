@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="128" viewBox="0 0 104 32">
+  <!-- Smoke tests: a flame. A flame has no straight edges, so all four drawings are the same one.
+     Four drawings side by side, for the same views as those of the paper under them. See README.txt. -->
+  <view id="for-16" viewBox="0 0 16 16"/>
+  <view id="for-20" viewBox="20 0 20 20"/>
+  <view id="for-24" viewBox="44 0 24 24"/>
+  <view id="for-32" viewBox="72 0 32 32"/>
+  <g fill="#0F4A2C" fill-rule="evenodd">
+    <!-- 16 px -->
+    <path transform="translate(2.4 3.9) scale(0.7)" d="M8.2,1 C8.8,4.2 12.9,5.8 12.9,10 A4.9,4.9 0 0 1 3.1,10 C3.1,7.4 4.8,6.4 5.2,4.2 C6.3,4.8 6.9,5.8 7,6.8 C8,5.4 8.6,3.4 8.2,1Z M8.2,8.4 C8.6,10 10.2,10.5 10.2,12.2 A2.1,2.1 0 0 1 6,12.2 C6,10.8 7.7,10.2 8.2,8.4Z"/>
+    <!-- 20 px -->
+    <path transform="translate(23.4 4.7) scale(0.83)" d="M8.2,1 C8.8,4.2 12.9,5.8 12.9,10 A4.9,4.9 0 0 1 3.1,10 C3.1,7.4 4.8,6.4 5.2,4.2 C6.3,4.8 6.9,5.8 7,6.8 C8,5.4 8.6,3.4 8.2,1Z M8.2,8.4 C8.6,10 10.2,10.5 10.2,12.2 A2.1,2.1 0 0 1 6,12.2 C6,10.8 7.7,10.2 8.2,8.4Z"/>
+    <!-- 24 px -->
+    <path transform="translate(48 6.2)" d="M8.2,1 C8.8,4.2 12.9,5.8 12.9,10 A4.9,4.9 0 0 1 3.1,10 C3.1,7.4 4.8,6.4 5.2,4.2 C6.3,4.8 6.9,5.8 7,6.8 C8,5.4 8.6,3.4 8.2,1Z M8.2,8.4 C8.6,10 10.2,10.5 10.2,12.2 A2.1,2.1 0 0 1 6,12.2 C6,10.8 7.7,10.2 8.2,8.4Z"/>
+    <!-- 32 px and more -->
+    <g transform="translate(88 5.2) rotate(-5) translate(-8 4)">
+      <path d="M8.2,1 C8.8,4.2 12.9,5.8 12.9,10 A4.9,4.9 0 0 1 3.1,10 C3.1,7.4 4.8,6.4 5.2,4.2 C6.3,4.8 6.9,5.8 7,6.8 C8,5.4 8.6,3.4 8.2,1Z M8.2,8.4 C8.6,10 10.2,10.5 10.2,12.2 A2.1,2.1 0 0 1 6,12.2 C6,10.8 7.7,10.2 8.2,8.4Z"/>
+    </g>
+  </g>
+</svg>

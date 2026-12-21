@@ -1,0 +1,407 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<!--
+%APPNAME%=home
+ About the program=about
+  Features=features
+  System requirements=requirements
+  License=license
+  Credits=credits
+ Getting started=begin
+ Notification area icon=trayicon
+ Photos on the desktop=photos
+  Adding=photos-adding
+  Deleting=photos-deleting
+  Resizing and rotating=photos-resizing
+  Moving and locking=photos-moving
+  Shuffling photos=photos-shuffling
+  Changing the picture and cropping=photos-cropping
+ Photo properties window=propwnd
+ Default style=defaultstyle
+ Crop Board=cropboard
+  Selecting the area=cropboard-area
+  Zooming=cropboard-zoom
+  Rotating and flipping=cropboard-editing
+  Replacing the picture=cropboard-changing
+  Applying and canceling changes=cropboard-applying
+  Options=cropboard-options
+ Photo Manager=photomanager
+  Working with several photos=photomanager-multi
+  Dragging thumbnails=photomanager-dragndrop
+  Faded thumbnails=photomanager-blended
+  Backing up and restoring the profile=photomanager-backup
+  Options=photomanager-options
+ Program settings window=optionwnd
+  “Program” section=optionwnd-program
+  “Photos” section=optionwnd-photos
+  “Photo Manager” section=optionwnd-photomanager
+  “Crop Board” section=optionwnd-cropboard
+-->
+
+<head>
+<meta charset="utf-8" />
+<title>%APPNAME%</title>
+</head>
+
+<body>
+
+<header class="cover">
+<p class="eyebrow">Help</p>
+<h1 id="home">%APPNAME%</h1>
+</header>
+
+<main class="sheet">
+
+<h2 id="about">About the program</h2>
+
+<p>%APPNAME% puts your favorite photos on the Windows desktop, over the wallpaper. They look like instant photos: each one has a frame, a shadow and a caption.</p>
+
+<p>You can handle them as you would paper photos on a real desk: move them with the mouse, turn them, let them overlap and shuffle them. The photos lie under the windows of your programs and stay in place when you minimize all windows with <kbd>Win+D</kbd>.</p>
+
+<p>The program asks little of the computer (see <a href="#requirements">System requirements</a>): it does not load the processor, and it unloads the pictures that it does not need at the moment from memory.</p>
+
+<h3 id="features">Features</h3>
+
+<ul class="features">
+<li>JPG, PNG, BMP, GIF and TIFF pictures, and WebP and HEIC if Windows has their codecs</li>
+<li>Adding photos from files, from the clipboard and by dragging them from File Explorer</li>
+<li>Moving, resizing, rotating and shuffling photos freely</li>
+<li>A frame, a shadow and a caption of its own for every photo</li>
+<li>Cropping, rotating and flipping pictures in the Crop Board</li>
+<li>Locking photos against accidental changes</li>
+<li>Support for several monitors, and adapting the layout of the photos to the screen resolution</li>
+<li>The Photo Manager: all photos in one window, actions on several photos at once, and bringing back photos that are off the screen</li>
+<li>Backing up all the photos and settings to a Zip archive, and restoring them</li>
+<li>Starting with Windows, including a “smart” way of doing it</li>
+<li>The interface and the help in English, Chinese (Simplified), Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese as in Brazil and as in Portugal, Russian, Spanish and Ukrainian</li>
+</ul>
+
+<h3 id="requirements">System requirements</h3>
+
+<ul>
+<li>64-bit Windows 10 version 1703 or later, or Windows 11</li>
+</ul>
+
+<h3 id="license">License</h3>
+
+<p>Copyright © 2026 Vladimir Shylov</p>
+
+<p>%APPNAME% is free software. You may use, change and share it under the GNU General Public License, version 3 only (<a href="https://www.gnu.org/licenses/gpl-3.0.html">gnu.org/licenses/gpl-3.0.html</a>), with additional terms. There is NO WARRANTY, to the extent permitted by law.</p>
+
+<p>The license is in the file LICENSE.txt, and the additional terms are in NOTICE.txt. Both come with the program, and they are also with its source code at <a href="https://github.com/vshylov/polarpins">github.com/vshylov/polarpins</a>. The parts by others, such as the icons on the toolbars, have their own terms.</p>
+
+<h3 id="credits">Credits</h3>
+
+<p>The icons on the toolbars and in the contents are Fugue Icons by Yusuke Kamiyamane (<a href="https://p.yusukekamiyamane.com/">p.yusukekamiyamane.com</a>), licensed under the Creative Commons Attribution 3.0 License (<a href="https://creativecommons.org/licenses/by/3.0/">creativecommons.org/licenses/by/3.0/</a>). Their 32-pixel versions for large display scales were made by Chris Billington (<a href="https://github.com/chrisjbillington/fugue-2x-icons">github.com/chrisjbillington/fugue-2x-icons</a>).</p>
+
+<h2 id="begin">Getting started</h2>
+
+<ol class="steps">
+<li>%APPNAME% does not need to be installed: run %APPNAME%.exe, and its icon appears in the notification area, next to the clock. If you cannot see it, it is among the hidden icons: click the arrow at the edge of the notification area.</li>
+<li>The first time, five photos appear in the middle of the main monitor, with the <a href="#photomanager">Photo Manager</a> below them. The program has drawn them itself, so that you have something to try: drag them, turn them, change their look. They are photos like any other. Delete them when you no longer need them: they do not come back.</li>
+<li>To add your own photos, right-click the icon and select “Add photos...”. The pictures that you choose appear on the desktop. Drag them with the mouse to where you want them. All other actions are in the menu that opens when you right-click a <a href="#photos">photo</a>.</li>
+<li>To see all your photos at once, open the Photo Manager by clicking the icon with the left mouse button.</li>
+</ol>
+
+<p>To open this help, select “Help...” in the menu of the icon, or press <kbd>F1</kbd> in the Photo Manager or in the Crop Board. To find a word in the help, press <kbd>Ctrl+F</kbd>.</p>
+
+<h2 id="trayicon">Notification area icon</h2>
+
+<figure class="taskbar"><img src="img/screenshots/tray_icon_menu.png" width="227" alt="The menu of the notification area icon" /></figure>
+
+<p>The icon in the notification area is the main control of the program. A click with the left mouse button opens the <a href="#photomanager">Photo Manager</a>, and a click with the right button opens a menu:</p>
+
+<ul>
+<li>“Photo Manager...” opens the Photo Manager, just as a left click does.</li>
+<li>“Add photos...” and “Paste photos” <a href="#photos-adding">add photos</a> to the desktop.</li>
+<li>“Resize and rotate” shows or hides the <a href="#photos-resizing">grips</a> on all photos at once.</li>
+<li>“Lock photos” <a href="#photos-moving">locks</a> all photos in place.</li>
+<li>“Default style...” sets the <a href="#defaultstyle">look of new photos</a>.</li>
+<li>“Settings...” opens the <a href="#optionwnd">program settings window</a>, and “Help...” opens this help.</li>
+<li>“Close” quits the program. The photos leave the desktop and come back the next time you start it.</li>
+</ul>
+
+<h2 id="photos">Photos on the desktop</h2>
+
+<figure class="photo"><img src="img/screenshots/photo_wnds.jxr" width="669" alt="Four photos on the desktop that overlap each other" /></figure>
+
+<p>Almost everything that you can do with a photo is in its context menu, which opens when you right-click the photo.</p>
+
+<h3 id="photos-adding">Adding</h3>
+
+<figure><img src="img/screenshots/addphotos_menu.png" width="203" alt="The item “Add photos...” in the menu of the notification area icon" /></figure>
+
+<p>There are several ways to add photos:</p>
+
+<ul>
+<li>Select “Add photos...” in the menu of the <a href="#trayicon">notification area icon</a>, or “Add new photos...” in the context menu of any photo, and choose one or more files</li>
+<li>In the <a href="#photomanager">Photo Manager</a>, select “Photo → Open from files...”</li>
+<li>Drag picture files from File Explorer onto a photo that is already on the desktop, or into the Photo Manager window</li>
+<li>Copy a picture or picture files to the clipboard and select “Paste photos” in the menu of the icon or of a photo, or “Photo → Paste from clipboard” in the Photo Manager</li>
+</ul>
+
+<p class="note">Be sure to drop the files on a photo. A file dropped on an empty part of the desktop does not reach the program: Windows puts it on the desktop as an ordinary file.</p>
+
+<p>One side of a photo can be at most four times as long as the other. A longer and narrower picture, such as a long panorama or a picture of a whole web page, is not added: on the desktop it would be a thin strip that is hard to see and to take hold of. To show a part of it, open the picture in the <a href="#cropboard-changing">Crop Board</a> of a photo and select that part.</p>
+
+<p>A photo that is added from the menu of another photo, or dropped on it, lies on top of that photo and takes its size, frame, shadow and caption style. The same happens when you drop a file on a thumbnail in the Photo Manager, and when you add photos from its “Photo” menu while the thumbnail that you clicked last is selected. A photo that is added in any other way gets the <a href="#defaultstyle">default style</a>.</p>
+
+<p class="note">%APPNAME% keeps its own copy of every picture. After adding a photo you can rename, move or delete the original file: the photo on the desktop stays as it is.</p>
+
+<h3 id="photos-deleting">Deleting</h3>
+
+<figure><img src="img/screenshots/delphotos_menu.png" width="244" alt="The item “Delete” in the context menu of a photo" /></figure>
+
+<p>To remove a photo from the desktop, select “Delete” in its context menu. Several photos at once are easier to delete in the <a href="#photomanager-multi">Photo Manager</a>.</p>
+
+<p>The program asks you to confirm the deletion. To turn this question off, check “Don’t ask again” in the confirmation window itself, or turn off the “<a href="#optionwnd-photos">Confirm delete</a>” option.</p>
+
+<p class="note warn">Only the copy of the picture that %APPNAME% keeps is deleted: the original file stays where it is. A deletion cannot be undone: you can only add the photo again.</p>
+
+<h3 id="photos-resizing">Resizing and rotating</h3>
+
+<figure class="photo"><img src="img/screenshots/photo_wnd_grip.jxr" width="235" alt="A photo with the grip on it" /></figure>
+
+<p>Select “Resize and rotate” in the context menu of a photo, or double-click the photo. A grip appears on it: a round handle at the end of a line that starts at the center of the photo. Drag the grip: the farther it is from the center, the larger the photo, and moving it around the center turns the photo.</p>
+
+<p>To hide the grip, select the same item again or double-click the photo once more.</p>
+
+<p>“Resize and rotate” in the menu of the <a href="#trayicon">notification area icon</a> shows and hides the grips on all photos at once, and the same item in the <a href="#photomanager-multi">Photo Manager</a> does so on the selected ones.</p>
+
+<p>You can also do without the grip. Point at a photo and, holding down <kbd>Ctrl</kbd>, roll the mouse wheel: the photo turns. With <kbd>Shift</kbd> held down, the wheel changes the size of the photo.</p>
+
+<h3 id="photos-moving">Moving and locking</h3>
+
+<p>To move a photo, drag it with the mouse. You can drag it to another monitor as well.</p>
+
+<p>To keep the photos from being moved by accident, you can lock them: select “Lock photos” in the context menu of any photo or of the <a href="#trayicon">notification area icon</a>. All photos are locked at once: they cannot be moved, turned or resized, and their grips disappear. Their menus and all other actions still work.</p>
+
+<p>To unlock the photos, select the same item again. They are also unlocked when you turn on “Resize and rotate”.</p>
+
+<h3 id="photos-shuffling">Shuffling photos</h3>
+
+<p>Photos can overlap, as paper photos do. “Bring to front” and “Send to back” in the context menu of a photo put it on top of all the others or under them.</p>
+
+<p>With the “<a href="#optionwnd-photos">Natural shuffling</a>” option, which is on by default, you can also change the order with the mouse, as you would with paper photos: pull the photo out from under the ones that lie on it and, without releasing the mouse button, put it on top of them.</p>
+
+<h3 id="photos-cropping">Changing the picture and cropping</h3>
+
+<figure class="photo"><img src="img/screenshots/photo_crop.jxr" width="317" alt="The item “Change picture and crop...” in the context menu of a photo" /></figure>
+
+<p>“Change picture and crop...” in the context menu of a photo opens the <a href="#cropboard">Crop Board</a>. There you can choose which part of the picture is shown on the desktop, rotate or flip the picture, or replace it with another one. The caption, the frame and the place of the photo on the desktop stay as they are.</p>
+
+<h2 id="propwnd">Photo properties window</h2>
+
+<figure><img src="img/screenshots/properties_wnd.png" width="382" alt="The photo properties window" /></figure>
+
+<p>The properties window sets the look of a photo. To open it, select “Properties...” in the context menu of the photo.</p>
+
+<ul class="optlist">
+<li><strong>Caption</strong> — the text under the picture, its font, alignment, style (bold, italic, underlined), size and color. For a font that comes in several weights, the bold button has an arrow and opens the list of them.</li>
+<li><strong>Frame</strong> — the width and the color of the frame around the picture.</li>
+<li><strong>Shadow</strong> — the size and the color of the shadow.</li>
+</ul>
+
+<p>The changes show on the photo at once. “OK” keeps them, “Cancel” gives the photo back the look that it had, and “Defaults” gives the photo the <a href="#defaultstyle">default style</a> without touching the text of the caption.</p>
+
+<p>To choose a color, click the colored box to the right of a slider. The program remembers the colors that you have chosen lately and offers them again.</p>
+
+<p>To change several photos at once, select them in the <a href="#photomanager-multi">Photo Manager</a> and select “Photo → Properties...”. The text of the caption cannot be changed then, because every photo has its own.</p>
+
+<h2 id="defaultstyle">Default style</h2>
+
+<figure><img src="img/screenshots/defaultstyle_wnd.jxr" width="634" alt="The window of the default photo style, with a sample photo" /></figure>
+
+<p>The default style is the look that a new photo gets: its frame, its shadow, and the font, alignment, style, size and color of its caption. To change it, select “Default style...” in the menu of the <a href="#trayicon">notification area icon</a>, or “Options → Default style...” in the <a href="#photomanager">Photo Manager</a>.</p>
+
+<p>The window works like the <a href="#propwnd">photo properties window</a>, and the photo on its right shows the style as you change it. There is no caption to type, because every photo has its own. “OK” keeps the style, “Cancel” leaves it as it was, and “Defaults” brings back the look that the program comes with.</p>
+
+<p>The style is for the photos that you add from now on. Those that are on the desktop keep their look. To give one of them the default style, click “Defaults” in its properties window. For several photos, select them in the Photo Manager first.</p>
+
+<p class="note">A photo that is <a href="#photos-adding">added from the menu of another photo</a>, or dropped on it, takes the look of that photo and not the default style.</p>
+
+<h2 id="cropboard">Crop Board</h2>
+
+<figure><img src="img/screenshots/cropboard_wnd.jxr" width="666" alt="The Crop Board window" /></figure>
+
+<p>The Crop Board shows the whole picture of a photo. Here you can choose the area that is shown on the desktop, rotate or flip the picture, and replace it with another one. To open the Crop Board, select “Change picture and crop...” in the context menu of a photo or in the “Photo” menu of the <a href="#photomanager">Photo Manager</a>.</p>
+
+<h3 id="cropboard-area">Selecting the area</h3>
+
+<p>Press the left mouse button at one corner of the area that you want, drag to the opposite corner and release the button. Whatever is left outside the frame will not be shown on the desktop.</p>
+
+<p>You can adjust the selection: drag any of the eight handles on its corners and sides, or drag the selection itself from inside to move it. To start again, draw a new frame outside the selection, or select “Edit → Remove selection” (<kbd>Ctrl+D</kbd>): without a selection the photo shows the whole picture.</p>
+
+<p>The status bar shows the coordinates of the selected area in pixels of the picture, and the current zoom.</p>
+
+<p>“Edit → Copy selection” (<kbd>Ctrl+C</kbd>) copies the selected area to the clipboard, and “Copy entire picture” (<kbd>Ctrl+Shift+C</kbd>) copies the whole picture.</p>
+
+<p>A <a href="#cropboard-options">grid</a> helps you to compose the picture.</p>
+
+<h3 id="cropboard-zoom">Zooming</h3>
+
+<p>At first the whole picture fits into the window and changes its size with it: “Auto fit to window” is checked in the “Zoom” menu (the <kbd>*</kbd> key turns it on and off). “Zoom in” (the <kbd>+</kbd> key or the <kbd>Up arrow</kbd>) and “Zoom out” (the <kbd>−</kbd> key or the <kbd>Down arrow</kbd>) change the zoom, and “Reset zoom” (the <kbd>/</kbd> key) shows the picture at 100%.</p>
+
+<p>By default the mouse wheel changes the zoom as well. You can make it scroll the picture instead in the <a href="#cropboard-options">options</a>.</p>
+
+<h3 id="cropboard-editing">Rotating and flipping</h3>
+
+<p>“Rotate left” (<kbd>Ctrl+Left arrow</kbd>) and “Rotate right” (<kbd>Ctrl+Right arrow</kbd>) in the “Picture” menu turn the picture by 90°; the toolbar has buttons for both. “Flip horizontal” and “Flip vertical” mirror it. The selected area turns and flips together with the picture.</p>
+
+<h3 id="cropboard-changing">Replacing the picture</h3>
+
+<p>A photo can be given another picture. There are three ways to do it:</p>
+
+<ul>
+<li>Open a file with “File → Open picture...” (<kbd>Ctrl+O</kbd>)</li>
+<li>Drag a picture file from File Explorer into the Crop Board window</li>
+<li>Paste a picture from the clipboard with “Edit → Paste” (<kbd>Ctrl+V</kbd>)</li>
+</ul>
+
+<p>The photo on the desktop gets the new picture only when you apply the changes.</p>
+
+<h3 id="cropboard-applying">Applying and canceling changes</h3>
+
+<p>Until you apply the changes, the photo on the desktop stays as it was. To apply them, select “File → Apply changes”, click “Apply changes” on the toolbar or press <kbd>Enter</kbd>.</p>
+
+<p>To discard the changes, close the Crop Board without applying them, for example with the <kbd>Esc</kbd> key.</p>
+
+<p>The changes cannot be applied while a <a href="#photomanager-backup">backup of the profile</a> is being saved: the program asks you to wait until the backup is ready.</p>
+
+<p>Nor can they be applied if the photo would be too long and narrow: one side of a photo can be at most four times as long as the other. This holds for the selected area, or for the whole picture when nothing is selected. The program says so, and the Crop Board stays open, so that you can change the selection.</p>
+
+<h3 id="cropboard-options">Options</h3>
+
+<p>The options of the Crop Board are in its “Options” menu:</p>
+
+<ul class="optlist">
+<li><strong>Close after applying changes</strong> — the Crop Board closes by itself as soon as the changes have been applied. Turn this off to keep the window open.</li>
+<li><strong>Mouse wheel action</strong> — what the mouse wheel does over the picture: changes the zoom, or scrolls the picture up and down or left and right.</li>
+<li><strong>Grid</strong> — lines over the picture that help to compose the photo, as in the viewfinder of a camera: by the rule of thirds or by the golden ratio. They divide the selected area, or the whole picture when nothing is selected. The grid is off by default.</li>
+</ul>
+
+<p>The same options are in the “<a href="#optionwnd-cropboard">Crop Board</a>” section of the program settings window.</p>
+
+<h2 id="photomanager">Photo Manager</h2>
+
+<figure><img src="img/screenshots/photomanager_wnd.jxr" width="533" alt="The Photo Manager window" /></figure>
+
+<p>The Photo Manager shows thumbnails of all the photos on the desktop, together with their captions. It is the place to work with several photos at once and to find the ones that have ended up off the screen. To open it, click the <a href="#trayicon">notification area icon</a> with the left mouse button, or select “Photo Manager...” in its menu.</p>
+
+<p>The “Photo” menu is much like the context menu of a photo on the desktop, and it acts on the selected thumbnails. A right click on a thumbnail opens the same menu, and a double click opens the <a href="#propwnd">properties window</a>.</p>
+
+<p>The slider in the bottom right corner of the window changes the size of the thumbnails.</p>
+
+<h3 id="photomanager-multi">Working with several photos</h3>
+
+<figure class="piece"><img src="img/screenshots/mass_operations.jxr" width="360" alt="Three thumbnails selected with a frame" /></figure>
+
+<p>Select several thumbnails: drag a frame around them, click them while holding down <kbd>Ctrl</kbd> or <kbd>Shift</kbd>, or press <kbd>Ctrl+A</kbd> to select all of them. Then the “Photo” menu lets you:</p>
+
+<ul>
+<li><a href="#photos-shuffling">Bring the photos to the front or send them to the back</a></li>
+<li>Turn <a href="#photos-resizing">resizing and rotating</a> on or off for them</li>
+<li>Make them the same: the items of the “Make same” submenu give all the selected photos the angle, the width, the height or the style (the frame, the shadow and the look of the caption) of the photo that leads them</li>
+<li>Make them less tidy: the items of the “Randomize” submenu change the angle, the size or the place of each selected photo a little, by chance</li>
+<li>Change their <a href="#propwnd">properties</a></li>
+<li>Delete them</li>
+</ul>
+
+<p>One of the selected photos leads the others, and its thumbnail is marked more strongly: the background is darker and the outline is thicker. With a contrast theme, the thumbnail has a ring around it instead. As a rule, it is the photo whose thumbnail you clicked last, and after you have dragged a frame, the first of the photos in it. To let another one lead, click its thumbnail with the right mouse button: the selection stays as it is, and the same “Photo” menu opens. The <a href="#cropboard">Crop Board</a> opens for the leading photo alone.</p>
+
+<p>The items of “Randomize” turn a photo by 2 to 6 degrees, make it 4 to 10 percent larger or smaller, or move it by 4 to 10 percent of its size. Chance decides how much and which way, for each photo on its own, so photos that “Make same” has made alike look as if they had been put down by hand. This works for a single photo too, and a photo on the screen stays on it.</p>
+
+<h3 id="photomanager-dragndrop">Dragging thumbnails</h3>
+
+<p>You can drag thumbnails with the mouse, one of them or all the selected ones together:</p>
+
+<ul>
+<li>Within the Photo Manager window, to change their order. A line shows where they will go. For this the “Allow reordering photos” option must be on. The order of the thumbnails has no effect on where the photos lie on the desktop.</li>
+<li>To the desktop, to move the photos to the point where you release the mouse button: all of them gather at that point. Each photo hangs from it by the middle of its top edge, and near the edge of the screen moves just far enough to be seen whole. This is a handy way to get back photos that are off the screen. For this you need to turn on the “Allow dropping photos to desktop” option.</li>
+</ul>
+
+<p>To cancel a drag that you have started, press <kbd>Esc</kbd> or click the right mouse button.</p>
+
+<h3 id="photomanager-blended">Faded thumbnails</h3>
+
+<figure class="piece"><img src="img/screenshots/blended_thumbs.jxr" width="480" alt="Faded thumbnails among ordinary ones" /></figure>
+
+<p>A faded thumbnail means that the photo is off the screen: you cannot see it or reach it with the mouse. To bring it back, select the thumbnail and select “Photo → Return to screen”: the photo moves to the middle of the screen where the Photo Manager is. This item is in the menu only while at least one such thumbnail is selected.</p>
+
+<h3 id="photomanager-backup">Backing up and restoring the profile</h3>
+
+<p>The profile is everything that %APPNAME% keeps: the photos with their places, captions and looks, the program options with the default style, and the translations of the program that you have added. It is in the folder %APPDATA%\PolarPins.</p>
+
+<p>A portable copy keeps its profile beside the program instead, in the folder “Data”. The Zip archive of %APPNAME% has this folder, so you can take the program along together with its photos. Any other copy becomes a portable one at its next start if you make an empty folder named “Data” beside PolarPins.exe. The photos that you already have do not move there by themselves: back up the profile first, and then restore it in the portable copy. Only one copy of %APPNAME% runs at a time.</p>
+
+<p>You can save the profile to a single Zip archive, for example to move your photos to another computer. To do this, select “Manager → Back up profile...” and choose where to save the archive. File Explorer can open it, and the pictures are in its “images” folder. While the backup is being saved you can go on working with your photos, but changes made in the <a href="#cropboard">Crop Board</a> can be applied only when it is ready. If the picture of a photo cannot be read, the photo is left out, and the program tells you so.</p>
+
+<p>To restore the profile, select “Manager → Restore profile...” and choose the archive. The program first checks the whole backup and then asks whether to replace the profile. If only some of the pictures in the backup are damaged or missing, the program tells you how many photos cannot be restored before you decide. If you refuse, or the backup turns out to be damaged, your profile stays as it was.</p>
+
+<p class="note warn">If you agree, the photos of the backup take the place of <strong>all</strong> your current photos, and its settings the place of the current ones. The current photos and settings are deleted, and this cannot be undone. If you may still need them, back them up first.</p>
+
+<h3 id="photomanager-options">Options</h3>
+
+<p>The options of the Photo Manager are in its “Options” menu:</p>
+
+<ul class="optlist">
+<li><strong>Allow reordering photos</strong> — thumbnails can be dragged to change their order.</li>
+<li><strong>Allow dropping photos to desktop</strong> — thumbnails can be dragged to the desktop, and the photos move to the point where you release the mouse button.</li>
+<li><strong>Bring forward selected photos</strong> — while the Photo Manager is the active window, the photos selected in it lie on top of the others on the desktop, and the others are dimmed. This shows which photos are selected.</li>
+<li><strong>Thumbnail size</strong> — the side of a thumbnail in pixels, from 32 to 256. The slider in the status bar does the same.</li>
+</ul>
+
+<p>The same options are in the “<a href="#optionwnd-photomanager">Photo Manager</a>” section of the program settings window.</p>
+
+<p>The last item of the menu, “Default style...”, is not an option of the Photo Manager: it sets the <a href="#defaultstyle">look of new photos</a>.</p>
+
+<h2 id="optionwnd">Program settings window</h2>
+
+<figure><img src="img/screenshots/options_wnd.png" width="353" alt="The program settings window" /></figure>
+
+<p>This window holds all the settings of the program. To open it, select “Settings...” in the menu of the <a href="#trayicon">notification area icon</a>. The changes take effect when you click “OK”. The arrow to the right of the title of a section folds and unfolds it.</p>
+
+<h3 id="optionwnd-program">“Program” section</h3>
+
+<ul class="optlist">
+<li><strong>Start with Windows</strong> — this check box has three states. Checked: the program starts every time you sign in to Windows. A dash in place of the check mark turns on “smart autorun”: the program starts with Windows only if it was running when you shut Windows down, and after you have closed it yourself it stays closed. Unchecked: the program does not start by itself. In a <a href="#photomanager-backup">portable copy</a>, which keeps its profile beside the program, this check box cannot be used.</li>
+<li><strong>Interface language</strong> — the language of the program and of this help. Besides the built-in languages, the list shows the translations that you have put as files into the “languages” folder of the profile. With one of them the help is in English, unless its file names the help page of another language. At its first start %APPNAME% takes the language of Windows, if it has it, and English otherwise.</li>
+<li><strong>Use the Windows accent color</strong> — the buttons, check boxes, sliders and selected items in the windows of the program take the accent color chosen in Windows (Settings &gt; Personalization &gt; Colors) instead of their own blue. When that color is changed, the program follows at once. With a contrast theme the colors of the theme remain. This option is off by default.</li>
+</ul>
+
+<h3 id="optionwnd-photos">“Photos” section</h3>
+
+<ul class="optlist">
+<li><strong>Natural shuffling</strong> — a photo can be brought to the front with the mouse: pull it out from under the ones that lie on it and put it on top of them. See “<a href="#photos-shuffling">Shuffling photos</a>” for details.</li>
+<li><strong>Adapt to screen resolution</strong> — when the screen resolution changes, the photos move and change their size with it, so the desktop looks as it did before. With this option off, the photos keep their size and their distance from the top left corner of the screen.</li>
+<li><strong>Bring forward edited photos</strong> — while the properties window or the Crop Board is the active window, the photo that you work on in it lies on top of the others, and the others are dimmed.</li>
+<li><strong>Confirm delete</strong> — the program asks for confirmation before it deletes photos.</li>
+</ul>
+
+<h3 id="optionwnd-photomanager">“Photo Manager” section</h3>
+
+<ul class="optlist">
+<li><strong>Thumbnail size</strong> — the side of a thumbnail in pixels, from 32 to 256.</li>
+<li><strong>Allow reordering</strong> — thumbnails can be dragged to change their order.</li>
+<li><strong>Allow dropping photos to desktop</strong> — thumbnails can be dragged to the desktop, and the photos move to the point where you release the mouse button.</li>
+<li><strong>Bring forward selected photos</strong> — while the Photo Manager is the active window, the photos selected in it lie on top of the others on the desktop, and the others are dimmed.</li>
+</ul>
+
+<p>The same settings are in the “Options” menu of the <a href="#photomanager-options">Photo Manager</a>.</p>
+
+<h3 id="optionwnd-cropboard">“Crop Board” section</h3>
+
+<ul class="optlist">
+<li><strong>Auto close</strong> — the Crop Board closes by itself as soon as the changes have been applied.</li>
+<li><strong>Mouse wheel action</strong> — what the mouse wheel does over the picture: changes the zoom, or scrolls the picture up and down or left and right.</li>
+<li><strong>Grid</strong> — lines over the picture that help to compose the photo, as in the viewfinder of a camera: by the rule of thirds or by the golden ratio. They divide the selected area, or the whole picture when nothing is selected. The grid is off by default.</li>
+</ul>
+
+<p>The same settings are in the “Options” menu of the <a href="#cropboard-options">Crop Board</a>.</p>
+
+</main>
+
+</body>
+
+</html>

@@ -1,0 +1,231 @@
+// Copyright (C) 2026 Vladimir Shylov
+// SPDX-License-Identifier: GPL-3.0-only
+// NOTICE.txt has the additional permission and terms under section 7.
+
+#include <cmath>
+#include <vector>
+
+#include "core/crop_view.hpp"
+#include "test_framework.hpp"
+
+using namespace polarpins::core;
+
+namespace {
+
+CropView MakeView(int imageWidth, int imageHeight, double zoom, int viewWidth, int viewHeight,
+                  int scrollX = 0, int scrollY = 0) {
+    return {imageWidth, imageHeight, zoom, scrollX, scrollY, viewWidth, viewHeight};
+}
+
+}  // namespace
+
+TEST(SmallPictureIsCenteredInTheView) {
+    CHECK((MakeView(200, 100, 1, 400, 300).ImageRect() == ScreenRect{100, 100, 300, 200}));
+}
+
+TEST(LargePictureIsScrolled) {
+    CHECK((MakeView(1000, 500, 1, 400, 300, 50, 20).ImageRect() == ScreenRect{-50, -20, 950, 480}));
+}
+
+TEST(ZoomedSizeIsTruncated) {
+    const CropView view = MakeView(333, 101, 0.5, 400, 300);
+    CHECK(view.ZoomedWidth() == 166);
+    CHECK(view.ZoomedHeight() == 50);
+}
+
+TEST(SelectionMapsToTheZoomedPicture) {
+    // 500x250 on screen, centered at 50, 75.
+    const CropView view = MakeView(1000, 500, 0.5, 600, 400);
+    CHECK((view.ToClient(PixelRect{100, 50, 200, 100}) == ScreenRect{100, 100, 200, 150}));
+    CHECK((view.ToClient(PixelRect{0, 0, 1000, 500}) == view.ImageRect()));
+}
+
+// The line around the selection would tremble on one side while the other
+// side is dragged.
+TEST(EdgeOfTheSelectionStaysWhileTheOppositeOneMoves) {
+    const CropView view = MakeView(300, 400, 0.7425, 600, 400);
+    const ScreenRect before = view.ToClient(PixelRect{75, 100, 150, 200});
+    for (int moved = 0; moved < 40; ++moved) {
+        const ScreenRect after =
+            view.ToClient(PixelRect{75 + moved, 100 + moved, 150 - moved, 200 - moved});
+        CHECK(after.right == before.right && after.bottom == before.bottom);
+    }
+}
+
+TEST(SelectionWithoutAPictureIsEmpty) {
+    const ScreenRect rect = MakeView(0, 0, 1, 400, 300).ToClient(PixelRect{10, 10, 50, 50});
+    CHECK(rect.width() == 0 && rect.height() == 0);
+}
+
+TEST(ClientPointsMapBackToThePicture) {
+    const CropView view = MakeView(1000, 500, 0.5, 600, 400);
+    const PointF corner = view.ToImage({50, 75});
+    CHECK_NEAR(corner.x, 0, 0.001);
+    CHECK_NEAR(corner.y, 0, 0.001);
+    const PointF inside = view.ToImage({100, 100});
+    CHECK_NEAR(inside.x, 100, 0.001);
+    CHECK_NEAR(inside.y, 50, 0.001);
+    const PointF end = view.ToImage({550, 325});
+    CHECK_NEAR(end.x, 1000, 0.001);
+    CHECK_NEAR(end.y, 500, 0.001);
+}
+
+TEST(PictureBelowOnePixelStillMapsToFinitePoints) {
+    const PointF point = MakeView(50, 50, kMinCropZoom, 400, 300).ToImage({10, 10});
+    CHECK(std::isfinite(point.x) && std::isfinite(point.y));
+    CHECK((MakeView(0, 0, 1, 400, 300).ToImage({10, 10}).x == 0));
+}
+
+TEST(ZoomKeepsTheMiddleOfTheView) {
+    const CropView before = MakeView(1000, 1000, 1, 400, 400, 300, 300);
+    const CropView after = ZoomAroundCenter(before, 2);
+    CHECK(after.zoom == 2);
+    CHECK(after.scrollX == 800 && after.scrollY == 800);
+    const PointF middleBefore = before.ToImage({200, 200});
+    const PointF middleAfter = after.ToImage({200, 200});
+    CHECK_NEAR(middleAfter.x, middleBefore.x, 0.001);
+    CHECK_NEAR(middleAfter.y, middleBefore.y, 0.001);
+}
+
+TEST(ZoomStopsAtTheSmallestZoom) {
+    CHECK(ZoomAroundCenter(MakeView(1000, 1000, 1, 400, 400), 0).zoom == kMinCropZoom);
+}
+
+TEST(ScrollRevealsOnlyPointsOutsideTheView) {
+    const CropView view = MakeView(1000, 1000, 1, 400, 300);
+    CHECK((ScrollToReveal(view, {200, 150}) == ScreenPoint{0, 0}));
+    CHECK((ScrollToReveal(view, {400, 300}) == ScreenPoint{0, 0}));
+    CHECK((ScrollToReveal(view, {-10, 50}) == ScreenPoint{-10, 0}));
+    CHECK((ScrollToReveal(view, {50, -20}) == ScreenPoint{0, -20}));
+    CHECK((ScrollToReveal(view, {410, 330}) == ScreenPoint{10, 30}));
+}
+
+TEST(HandlesSitOnTheSelectionEdges) {
+    const CropView view = MakeView(1000, 1000, 1, 1000, 1000);
+    const ScreenRect selection{100, 200, 300, 400};
+    CHECK(
+        (CropHandleRect(view, selection, CropHandle::TopLeft, 6) == ScreenRect{97, 197, 103, 203}));
+    CHECK((CropHandleRect(view, selection, CropHandle::TopCenter, 6) ==
+           ScreenRect{197, 197, 203, 203}));
+    CHECK((CropHandleRect(view, selection, CropHandle::MiddleRight, 6) ==
+           ScreenRect{297, 297, 303, 303}));
+    CHECK((CropHandleRect(view, selection, CropHandle::BottomRight, 6) ==
+           ScreenRect{297, 397, 303, 403}));
+}
+
+TEST(HandlesStayInsideThePicture) {
+    const CropView view = MakeView(1000, 1000, 1, 1000, 1000);
+    const ScreenRect whole = view.ImageRect();
+    CHECK((CropHandleRect(view, whole, CropHandle::TopLeft, 6) == ScreenRect{0, 0, 6, 6}));
+    CHECK((CropHandleRect(view, whole, CropHandle::BottomRight, 6) ==
+           ScreenRect{994, 994, 1000, 1000}));
+}
+
+// A handle lies on the edge of the selection, half of it outside, also where
+// that edge is the picture's own: the view shows room around a small picture.
+TEST(HandlesOfASmallPictureReachIntoTheRoomAroundIt) {
+    const CropView view = MakeView(200, 100, 1, 400, 300);
+    const ScreenRect whole = view.ImageRect();
+    CHECK((whole == ScreenRect{100, 100, 300, 200}));
+    CHECK((CropHandleRect(view, whole, CropHandle::TopLeft, 14) == ScreenRect{93, 93, 107, 107}));
+    CHECK((CropHandleRect(view, whole, CropHandle::BottomRight, 14) ==
+           ScreenRect{293, 193, 307, 207}));
+}
+
+TEST(HandlesStayInsideTheView) {
+    // Three pixels of room on every side, less than half a handle.
+    const CropView view = MakeView(394, 294, 1, 400, 300);
+    const ScreenRect whole = view.ImageRect();
+    CHECK((CropHandleRect(view, whole, CropHandle::TopLeft, 14) == ScreenRect{0, 0, 14, 14}));
+    CHECK((CropHandleRect(view, whole, CropHandle::BottomRight, 14) ==
+           ScreenRect{386, 286, 400, 300}));
+}
+
+TEST(HandlesOfAScrolledPictureStayInsideIt) {
+    // Wider than the view and scrolled, but not as tall: -50..950 by 100..200.
+    const CropView view = MakeView(1000, 100, 1, 400, 300, 50, 0);
+    const ScreenRect whole = view.ImageRect();
+    CHECK((CropHandleRect(view, whole, CropHandle::TopLeft, 14) == ScreenRect{-50, 93, -36, 107}));
+    CHECK((CropHandleRect(view, whole, CropHandle::BottomRight, 14) ==
+           ScreenRect{936, 193, 950, 207}));
+}
+
+TEST(HandleTargetIsLargerThanTheBox) {
+    const CropView view = MakeView(1000, 1000, 1, 1000, 1000);
+    const ScreenRect selection{100, 200, 300, 400};
+    // The top-left box is 97..103, its target 96..104 without the far edges.
+    CHECK(CropHandleAt(view, selection, {96, 196}, 6, 1) == CropHandle::TopLeft);
+    CHECK(CropHandleAt(view, selection, {103, 203}, 6, 1) == CropHandle::TopLeft);
+    CHECK(CropHandleAt(view, selection, {95, 196}, 6, 1) == CropHandle::None);
+    CHECK(CropHandleAt(view, selection, {104, 204}, 6, 1) == CropHandle::None);
+    CHECK(CropHandleAt(view, selection, {200, 300}, 6, 1) == CropHandle::None);
+    CHECK(CropHandleAt(view, selection, {300, 400}, 6, 1) == CropHandle::BottomRight);
+}
+
+TEST(LastHandleWinsOnATinySelection) {
+    const CropView view = MakeView(1000, 1000, 1, 1000, 1000);
+    CHECK(CropHandleAt(view, {100, 100, 102, 102}, {100, 100}, 6, 1) == CropHandle::BottomRight);
+}
+
+TEST(CropBoardHeightFollowsThePicture) {
+    CHECK(CropBoardClientHeight(4.0 / 3, 640, 800) == 480);
+    CHECK(CropBoardClientHeight(4, 640, 800) == 320);    // at least half the width
+    CHECK(CropBoardClientHeight(1, 640, 200) == 320);    // even past the limit
+    CHECK(CropBoardClientHeight(0.5, 640, 800) == 768);  // at most 1.2 times the width
+    CHECK(CropBoardClientHeight(0.5, 640, 600) == 600);
+}
+
+TEST(GridOfThirdsLiesAsFarFromBothEdges) {
+    const std::vector<ScreenRect> lines = CropGridLines(CropGrid::Thirds, {10, 20, 310, 170}, 1);
+    CHECK(lines.size() == 4);
+    if (lines.size() == 4) {
+        // 100 pixels before the first vertical line and after the second.
+        CHECK((lines[0] == ScreenRect{110, 20, 111, 170}));
+        CHECK((lines[1] == ScreenRect{209, 20, 210, 170}));
+        CHECK((lines[2] == ScreenRect{10, 70, 310, 71}));
+        CHECK((lines[3] == ScreenRect{10, 119, 310, 120}));
+    }
+}
+
+TEST(GridOfTheGoldenRatioDividesAtAbout0382) {
+    const std::vector<ScreenRect> lines =
+        CropGridLines(CropGrid::GoldenRatio, {10, 20, 310, 170}, 1);
+    CHECK(lines.size() == 4);
+    if (lines.size() == 4) {
+        CHECK((lines[0] == ScreenRect{124, 20, 125, 170}));  // 300 × 0.382 = 114.6
+        CHECK((lines[1] == ScreenRect{195, 20, 196, 170}));
+        CHECK((lines[2] == ScreenRect{10, 77, 310, 78}));  // 150 × 0.382 = 57.3
+        CHECK((lines[3] == ScreenRect{10, 112, 310, 113}));
+    }
+}
+
+TEST(GridLineThickerThanAPixelIsCenteredOnItsPlace) {
+    const std::vector<ScreenRect> lines = CropGridLines(CropGrid::Thirds, {0, 0, 300, 300}, 2);
+    CHECK(lines.size() == 4);
+    if (lines.size() == 4) {
+        CHECK((lines[0] == ScreenRect{99, 0, 101, 300}));
+        CHECK((lines[1] == ScreenRect{199, 0, 201, 300}));
+    }
+}
+
+TEST(GridHasNoLinesWhenOffOrWithoutRoom) {
+    CHECK(CropGridLines(CropGrid::Off, {0, 0, 300, 300}, 1).empty());
+    CHECK(CropGridLines(CropGrid::Thirds, {10, 10, 10, 300}, 1).empty());
+    CHECK(CropGridLines(CropGrid::Thirds, {0, 0, 300, 300}, 0).empty());
+}
+
+TEST(GridFromTheProfileIsOffUnlessKnown) {
+    CHECK(CropGridFrom(0) == CropGrid::Off);
+    CHECK(CropGridFrom(1) == CropGrid::Thirds);
+    CHECK(CropGridFrom(2) == CropGrid::GoldenRatio);
+    CHECK(CropGridFrom(3) == CropGrid::Off);
+    CHECK(CropGridFrom(-1) == CropGrid::Off);
+}
+
+TEST(WheelActionFromTheProfileIsZoomUnlessKnown) {
+    CHECK(CropWheelActionFrom(0) == CropWheelAction::Zoom);
+    CHECK(CropWheelActionFrom(1) == CropWheelAction::ScrollVertical);
+    CHECK(CropWheelActionFrom(2) == CropWheelAction::ScrollHorizontal);
+    CHECK(CropWheelActionFrom(3) == CropWheelAction::Zoom);
+    CHECK(CropWheelActionFrom(-1) == CropWheelAction::Zoom);
+}

@@ -1,0 +1,149 @@
+# Releases and the installer
+
+## Versions
+
+The version is set once, in the `project` command of `CMakeLists.txt`. The program takes it from
+there, for its file (`src/app/version.hpp.in`) and for its manifest (`src/app/app.manifest.in`),
+and so does the installer. The versions follow
+[Semantic Versioning](https://semver.org/). Until 1.0.0, new features raise the middle number and
+fixes raise the last one.
+
+The version of the profile format is another number, in `src/core/profile_format.hpp`.
+
+## Making a release
+
+1. On a branch:
+   - set the version in `CMakeLists.txt`;
+   - in `CHANGELOG.md`, rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD` and add a new, empty
+     `[Unreleased]` above it.
+
+   `python tools/release_guard.py --tag vX.Y.Z` says whether the release can be made. Open a pull
+   request, and wait until CI passes and the owner merges it.
+2. The owner puts a tag on the merge commit and pushes it: `git tag vX.Y.Z`,
+   `git push origin vX.Y.Z`. Nobody else pushes tags.
+3. `release.yml` checks the tag again, builds and tests the program, makes the files and puts them
+   into a **draft** release that only the owner can see:
+
+   | File | What it is |
+   | --- | --- |
+   | `polarpins-X.Y.Z-x64-setup.exe` | The installer |
+   | `polarpins-X.Y.Z-x64.zip` | The portable copy, with an empty folder `Data` that makes it one, the changelog, `LICENSE.txt` and `NOTICE.txt`. `tools/make_portable_copy.ps1` makes it |
+   | `sha256sums.txt` | The SHA-256 of both |
+
+   In a public repository, the files are also attested:
+   `gh attestation verify FILE --repo vshylov/polarpins`.
+4. Try the files of the draft. `.\tools\release_in_sandbox.ps1 -Tag vX.Y.Z` downloads them with
+   `gh`, checks them against `sha256sums.txt`, and tries them in Windows Sandbox, out of sight, in
+   less than two minutes:
+   - the portable copy: its profile is in `Data` beside it and nothing is in `%APPDATA%`, its
+     photos are the same after its folder has moved, and Setup refuses while it runs;
+   - Setup, silent and for the current user: the files, the shortcut, the entry among the installed
+     apps, a new start with the same photos, and the startup entry;
+   - Setup again while the program runs: it closes the program and starts it again, and the photos
+     and the startup entry stay;
+   - uninstalling while the program runs: the profile stays, and the program, the shortcut and the
+     startup entry do not.
+
+   It prints every check, and fails if one did not pass. Without `-Tag` it tries the files that
+   `tools/make_installer.ps1` and `tools/make_portable_copy.ps1` have made in `dist`, so a release
+   can be tried before it is tagged.
+
+   Then a person tries what the script cannot, best on a computer or a virtual machine without
+   Polar Pins:
+   - Download the files in browsers, such as Edge and Firefox: Windows warns only about files that
+     are marked as coming from the internet, and those that `gh` downloads are not. The README and
+     the download page say what Edge and SmartScreen show for the files, which are not signed, and
+     should still be right.
+   - Go through the pages of Setup as a user would, and start the program from the last one.
+   - Add a photo by hand, quit and start the program again. The photo is still there.
+   - Open the help in English and in another language, in the installed program and in the
+     portable copy.
+   - Install it over the version before while that one runs, once there is one. Setup closes it,
+     and the photos and settings stay. The script installs the files only over themselves.
+5. The owner publishes the draft.
+6. Set `release` in `site/zola.toml` to the version. This shows the download buttons on the site, so
+   it comes **after** publishing. The links work only if the repository is public, too.
+
+To rehearse all this, tag a branch with a suffix, such as `v0.6.0-rc1`. The notes may then come from
+`[Unreleased]`, and the draft is marked as a pre-release. Delete the draft and the tag afterwards:
+`gh release delete v0.6.0-rc1 --cleanup-tag`. The first rehearsal is in
+[tried.md](tried.md#the-files-of-a-release-which-are-not-signed).
+
+## The installer
+
+`packaging/windows/polarpins.iss` is compiled with Inno Setup 7.1.0. `tools/install_inno.ps1`
+installs exactly this version and checks its SHA-256, and CI uses the same script.
+
+```powershell
+cmake --build --preset release --target PolarPins
+.\tools\make_installer.ps1      # the result is in dist
+```
+
+- **For the current user only**, into `%LOCALAPPDATA%\Programs\Polar Pins`, without administrator
+  rights. The program writes its log beside itself, and its startup entry is of the user.
+- **Closing the program.** Before an update or uninstalling, the installer runs the installed
+  program with `--quit`, as its own menu does, and waits until its mutex is gone. If it is still
+  there after 15 seconds, or a portable copy runs and nothing is installed, it asks the user to
+  close it and changes nothing. The Restart Manager of Windows is turned off for this.
+- **Starting it again.** After an update that has closed the program, the installer always starts
+  it. With "smart autorun", closing the program deletes its startup entry, and only its next start
+  brings the entry back.
+- **The startup entry** is made only by the program, because it follows its own options at every
+  start. The uninstaller deletes it only if it starts the installed copy.
+- **Uninstalling** also deletes the log. It never deletes the profile, which has the photos.
+- **`AppId` never changes.** It is how an update finds the installed version.
+- **The languages of the installer are those of the program.** Inno Setup has its own pages in
+  each of them, and `polarpins.iss` has the four texts of Polar Pins. Setup offers the language
+  of Windows, or the first of its list that is the same language of another country, so the
+  order of `[Languages]` matters: English first, and Portuguese as in Portugal before that of
+  Brazil. The choice is not handed over to the program, which asks Windows itself at its first
+  start. Japanese and Chinese name the fonts that the program names for them, in `[LangOptions]`
+  ([decision 0034](decisions/0034-setup-names-fonts-and-a-dark-picture.md)). Every page of
+  Setup and of the uninstaller was looked at in all fourteen on 2026-12-07, on a Windows in
+  English, Polish and Czech at 100% in the light theme only; which language Setup offers by
+  itself on another Windows has not been tried, see [the roadmap](roadmap.md). In the light
+  theme the message boxes, such as the question before leaving Setup, are those of Windows,
+  and their Yes and No are in the language of Windows. In the dark theme Inno Setup draws them
+  in the language of Setup.
+- **Light and dark.** `WizardStyle=modern dynamic` follows the theme of Windows. `wizard.png`, the
+  picture at the top right of the pages, is named for both themes, or the dark one would show
+  that of Inno Setup.
+- **The license.** The installer shows `NOTICE.txt` without asking anyone to accept it, and puts it
+  and `LICENSE.txt` beside the program. `NOTICE.txt` is in ASCII only, so it needs no byte order
+  mark.
+
+To try it without touching the desktop, run it silently on a hidden desktop:
+`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /DIR=... /LOG=...`. `--quit` finds only the
+programs on its own desktop, so Polar Pins has to be started on the same one, with `--profile=` and
+a temporary folder, and with `--no-welcome` if the photos of a first start would be in the way.
+That is how these were tried on 2026-12-01: installing, updating and uninstalling while the program
+runs, with "smart autorun" as well, and a startup entry of this copy and of another one. After an
+update the program starts with the real profile, so try that only where there is none.
+
+## Signing
+
+The files are not signed, so Windows SmartScreen warns about them. They will be signed by
+SignPath Foundation as soon as it accepts Polar Pins
+([decision 0093](decisions/0093-the-files-are-signed-by-signpath-foundation-once-it-accepts-polar-pins.md)).
+Copies in the Microsoft Store are signed by Microsoft.
+
+[SignPath Foundation](https://signpath.org/terms) signs open source programs for free. In 2026-12 its
+terms asked for:
+
+- An OSI-approved license for all components, and no proprietary ones, except System Libraries as
+  the GPL defines them. The GPL is such a license. The loader of WebView2, for which no public
+  source code was found, and the photos from Pexels are gone since 2026-12
+  ([decision 0085](decisions/0085-the-help-shows-its-page-without-a-browser.md),
+  [decision 0072](decisions/0072-the-photos-of-the-help-are-made-with-image-models.md)). What is
+  left of others in the program are the runtime libraries of Visual C++ and the icons, which are
+  under Creative Commons Attribution 3.0, not under a license for software. Ask about them when
+  applying.
+- A project that has been released in the form that is to be signed, and that has "a certain
+  verifiable reputation" if it is a program.
+- Files built from the source code in a verifiable way, two-factor authentication for everyone in
+  the project, a code signing policy on its home page, and the words "Free code signing provided by
+  SignPath.io, certificate by SignPath Foundation".
+
+The certificate is issued to SignPath Foundation, which Windows then shows as the publisher, and
+each signing is approved by hand. The steps are on the
+[roadmap](roadmap.md#once-people-use-polar-pins).

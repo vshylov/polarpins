@@ -1,0 +1,21 @@
+# The site of Polar Pins, https://polarpins.com. How it is built and published is in
+# docs/website.md. The version of Zola is set in .github/workflows/site.yml, and
+# the same one has to be used on a computer: other versions have other templates.
+
+base_url = "https://polarpins.com"
+title = "Polar Pins"
+description = "Polar Pins puts your favorite photos on the Windows desktop, as if they were pinned to a wall."
+default_language = "en"
+compile_sass = true
+minify_html = true
+build_search_index = false
+generate_feeds = false
+
+[link_checker]
+internal_level = "error"
+
+[extra]
+author = "Vladimir Shylov"
+# The version that can be downloaded, such as "1.0.0". Empty until the first release.
+release = ""
+repository = "https://github.com/vshylov/polarpins"

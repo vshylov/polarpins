@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="128" viewBox="0 0 104 32">
+  <!-- The yellow paper of the tools, on its pin. Four drawings side by side, each with a view of its own.
+     paper-tests.svg has the same shapes in green: change both. See README.txt. -->
+  <view id="for-16" viewBox="0 0 16 16"/>
+  <view id="for-20" viewBox="20 0 20 20"/>
+  <view id="for-24" viewBox="44 0 24 24"/>
+  <view id="for-32" viewBox="72 0 32 32"/>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#FFEFA6"/>
+      <stop offset="1" stop-color="#FFD557"/>
+    </linearGradient>
+    <radialGradient id="pinHead" cx="0.36" cy="0.30" r="0.78">
+      <stop offset="0" stop-color="#FFA596"/>
+      <stop offset="0.38" stop-color="#F0463E"/>
+      <stop offset="1" stop-color="#9E1717"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0.8" stdDeviation="0.8" flood-color="#000818" flood-opacity="0.38"/>
+    </filter>
+    <filter id="blurPin" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="0.45"/>
+    </filter>
+  </defs>
+  <!-- 16 px: the edge, the paper, the fold, the pin. Every straight edge lies on the pixel grid. -->
+  <g>
+    <path d="M0,1 H16 V12.4 L12.4,16 H0Z" fill="#5A3A06" fill-opacity="0.5"/>
+    <path d="M1,2 H15 V12 L12,15 H1Z" fill="url(#paper)"/>
+    <path d="M15,12 H12 V15Z" fill="#C98F14"/>
+    <circle cx="8" cy="2.2" r="2.2" fill="url(#pinHead)"/>
+    <circle cx="7.3" cy="1.4" r="0.66" fill="#FFFFFF" opacity="0.75"/>
+  </g>
+  <!-- 20 px -->
+  <g transform="translate(20 0)">
+    <path d="M0,1 H20 V15.4 L15.4,20 H0Z" fill="#5A3A06" fill-opacity="0.5"/>
+    <path d="M1,2 H19 V15 L15,19 H1Z" fill="url(#paper)"/>
+    <path d="M19,15 H15 V19Z" fill="#C98F14"/>
+    <circle cx="10" cy="2.7" r="2.7" fill="url(#pinHead)"/>
+    <circle cx="9.1" cy="1.7" r="0.8" fill="#FFFFFF" opacity="0.75"/>
+  </g>
+  <!-- 24 px -->
+  <g transform="translate(44 0)">
+    <path d="M0,2 H24 V18.4 L18.4,24 H0Z" fill="#5A3A06" fill-opacity="0.5"/>
+    <path d="M1,3 H23 V18 L18,23 H1Z" fill="url(#paper)"/>
+    <path d="M23,18 H18 V23Z" fill="#C98F14"/>
+    <circle cx="12" cy="3.2" r="3.2" fill="url(#pinHead)"/>
+    <circle cx="11" cy="2" r="0.95" fill="#FFFFFF" opacity="0.75"/>
+  </g>
+  <!-- 32 px and more: tilted, with a shadow and a corner that curls -->
+  <g transform="translate(88 5.2)">
+    <g filter="url(#shadow)">
+      <g transform="rotate(-5)">
+        <path d="M-12,-1.6 H12 V17.6 L6.6,23 H-12Z" fill="url(#paper)" stroke="#5A3A06" stroke-opacity="0.35" stroke-width="0.35"/>
+        <path d="M12,17.6 L6.6,23 C7.4,21 7.4,19.4 6.9,17.9 C8.6,18.4 10.2,18.4 12,17.6Z" fill="#D9A21F"/>
+        <!-- shadow of the pin on the paper -->
+        <ellipse cx="1" cy="0.5" rx="3" ry="2.2" fill="#000818" opacity="0.3" filter="url(#blurPin)"/>
+      </g>
+    </g>
+    <circle cx="0" cy="-1.2" r="3.2" fill="url(#pinHead)"/>
+    <circle cx="0" cy="-1.2" r="3.05" fill="none" stroke="#6E0F0F" stroke-opacity="0.5" stroke-width="0.3"/>
+    <ellipse cx="-1.1" cy="-2.5" rx="1.05" ry="0.7" transform="rotate(-32 -1.1 -2.5)" fill="#FFFFFF" opacity="0.8"/>
+  </g>
+</svg>

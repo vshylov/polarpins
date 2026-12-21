@@ -1,0 +1,1946 @@
+// The look of polarpins.com. The site allows no inline styles and no scripts, so where a photo
+// lies, how it is turned and what moves is all described here.
+
+// So many of --r, the rem of the bars and the pictures: see :root.
+@function r($units) {
+  @return calc(#{$units} * var(--r));
+}
+
+// So many of --px, the pixel of the pictures: see :root.
+@function px($pixels) {
+  @return calc(#{$pixels} * var(--px));
+}
+
+// The colors of the night, of the northern lights and of the pin come from the icon of the
+// program.
+:root {
+  --sky: #0a1543;
+  --aurora: #45eca9;
+  --pin: #d2322b;
+  --pin-head: radial-gradient(circle at 36% 30%, #ffa596, #f0463e 42%, #9e1717);
+
+  --paper: #f3f5fa;
+  --card: #ffffff;
+  --ink: #131936;
+  --soft: #4c5673;
+  --line: #dae1ee;
+  --link: #1a4886;
+  --mark: #1a4886;
+
+  // Only fonts that the visitor already has: the site loads none.
+  --display: "Sitka Banner", "Sitka Display", "Sitka Heading", Georgia, "Times New Roman", serif;
+  --text: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --ui: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  // A rem that stops growing where the window is less than 20 of the reader's letters wide: with
+  // the usual letters that is a window of 320 px. The text of a page is in rem, and goes to the
+  // next line when a reader has set larger letters. What cannot do that is in --r, and is then
+  // no larger than the narrowest window has room for: the bar at the top and the taskbar, which
+  // have one line each, a heading, whose words are too large to be cut, the pictures that the
+  // style sheet puts together, and the room that a page, a card and a button leave at their
+  // sides. A heading that grows with the window has only its least size in --r.
+  --r: min(1rem, 5vw);
+  // A pixel of the pictures: of what has its size in pixels, as the pictures of the windows of
+  // the program, which are shown as large as they were taken. It is a pixel with the usual
+  // letters and with larger ones. With smaller letters it is a sixteenth of --r, and gets
+  // smaller with them, as the boxes of these pictures do. A reader with small letters then
+  // sees the page of a wider window, made smaller, and not large pictures in small boxes.
+  --px: min(1px, var(--r) / 16);
+  // The height of the bar at the top.
+  --top: calc(4 * var(--r));
+  // One logical pixel of the desktop on the first screen: it shrinks with the window. Its limits
+  // are in the pixels of the pictures: the first screen is at most 54rem high, and lower with
+  // smaller letters, so the largest desktop has to be lower there, too.
+  --u: clamp(0.62 * var(--px), min(100vw / 1440, 100vh / 870), 1.12 * var(--px));
+}
+
+// Without the bars of a phone's browser, where a browser knows that unit.
+@supports (height: 100svh) {
+  :root {
+    --u: clamp(0.62 * var(--px), min(100vw / 1440, 100svh / 870), 1.12 * var(--px));
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0a0f27;
+    --card: #121935;
+    --ink: #e9eefb;
+    --soft: #a7b3cf;
+    --line: #242d50;
+    --link: #9fc8ff;
+    --mark: #45eca9;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--top) + 1rem);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.6 var(--text);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+a {
+  color: var(--link);
+}
+
+// An address of mail is one long word. At 320 px with letters of 24 px it had no room.
+a[href^="mailto:"] {
+  overflow-wrap: anywhere;
+}
+
+img {
+  max-width: 100%;
+}
+
+// A picture with the class "cut" keeps the height that the page gives it, see below.
+img:where(:not(.cut)) {
+  height: auto;
+}
+
+:focus-visible {
+  outline: 3px solid #5aa9ff;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+// The page is at most 70 letters wide, and not so many pixels: the windows in which the columns
+// stand side by side are counted in letters as well, and the columns need that room. With larger
+// letters and a width in pixels, a column of words was as wide as one word.
+.wrap {
+  width: min(70rem, 100% - #{r(2.5)});
+  margin-inline: auto;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+
+  &:focus {
+    left: 1rem;
+    top: 1rem;
+    z-index: 40;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--card);
+  }
+}
+
+// A small line over a heading. Its mark is the head of the pin, as the icon draws it.
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1.15rem;
+  color: var(--soft);
+  font: 600 0.8rem/1 var(--ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 0.66rem;
+    height: 0.66rem;
+    border-radius: 50%;
+    background: var(--pin-head);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+  }
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.9em;
+  padding: 0.05em 0.5em 0.12em;
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 0.42em;
+  background: var(--card);
+  color: var(--ink);
+  font: 600 0.82em/1.5 var(--ui);
+  text-align: center;
+}
+
+// The keys of a shortcut stay on one line: a browser may break a line at a key.
+.combo {
+  white-space: nowrap;
+}
+
+code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--line);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font: 0.9em "Cascadia Mono", Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+// --- The bar at the top: a sheet of acrylic over whatever is under it
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--top);
+  border-bottom: 1px solid rgb(255 255 255 / 9%);
+  background: rgb(7 11 40 / 72%);
+  color: #fff;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+
+  // The name and the button are on one line, so their sizes are in --r.
+  .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: r(1);
+    height: 100%;
+  }
+
+  a {
+    color: #e6edfb;
+    text-decoration: none;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+
+    [aria-current] {
+      color: #fff;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.45em;
+    }
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: r(0.6);
+    color: #fff;
+    font: 600 #{r(1.22)} var(--ui);
+
+    img {
+      width: px(34);
+    }
+  }
+
+  // Quiet until the pointer is on it: the red button of the first screen is the one to see first.
+  .get {
+    padding: r(0.38) r(1.05);
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 55%);
+    color: #fff;
+    font-size: r(1.0625);
+    font-weight: 600;
+    transition: background 0.2s, box-shadow 0.2s;
+
+    &[aria-current] {
+      background: rgb(255 255 255 / 16%);
+      text-decoration: none;
+    }
+
+    &:hover {
+      background: var(--pin);
+      box-shadow: inset 0 0 0 1.5px var(--pin);
+    }
+  }
+}
+
+// --- The buttons
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin: 0 0 1rem;
+}
+
+.button {
+  display: inline-block;
+  padding: r(0.82) r(1.45);
+  border-radius: 0.65rem;
+  // The lighter end is as dark as white letters need: 4.5 to 1.
+  background: linear-gradient(#da3830, #c82c25);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 8px 22px rgb(210 50 43 / 38%);
+  color: #fff;
+  font: 600 1.03rem var(--ui);
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 12px 26px rgb(210 50 43 / 46%);
+  }
+
+  // The second button on a dark ground.
+  &.quiet {
+    background: rgb(255 255 255 / 10%);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 50%);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+
+    &:hover {
+      background: rgb(255 255 255 / 18%);
+      box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 70%);
+    }
+  }
+
+  // The second button on a light ground.
+  &.plain {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--soft);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 42%, transparent);
+    color: var(--ink);
+
+    &:hover {
+      box-shadow: inset 0 0 0 1.5px var(--ink);
+    }
+  }
+
+  // Not a link: there is nothing to download yet.
+  &.soon,
+  &.soon:hover {
+    background: rgb(255 255 255 / 10%);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 36%);
+    transform: none;
+  }
+}
+
+.note {
+  margin: 0;
+  color: #b9c8e6;
+  font-size: 0.95rem;
+}
+
+// --- A photo as the program draws it: the frame is 6% of the longer side, and the paper under
+// the picture is 2.9 times as high. A class of its own gives each photo its size (--side), its
+// place (--x and --y, where its center is) and its angle (--a).
+
+.pin {
+  --f: calc(var(--side) * 0.06);
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  margin: 0;
+  padding: var(--f) var(--f) calc(var(--f) * 2.9);
+  background: #ebebeb linear-gradient(140deg, #f4f4f4, #e2e2e2);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 60%),
+    0 0 0 1px rgb(0 0 0 / 14%),
+    0 calc(var(--side) * 0.012) calc(var(--side) * 0.045) rgb(0 4 20 / 52%);
+  transform: translate(-50%, -50%) rotate(var(--a));
+
+  img {
+    display: block;
+    max-width: none;
+  }
+
+  &.tall > img {
+    width: auto;
+    height: calc(var(--side) * 0.766);
+  }
+
+  &.wide > img {
+    width: calc(var(--side) * 0.88);
+    height: auto;
+  }
+
+  // The caption is a picture of its words. The color is for the words themselves, which a browser
+  // shows where the picture is missing.
+  figcaption {
+    position: absolute;
+    inset: auto var(--f) 0;
+    display: grid;
+    place-items: center;
+    height: calc(var(--f) * 2.9);
+    color: #161616;
+    font-size: calc(var(--side) * 0.088);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  // As high as tools/make_site_captions.ps1 draws it: 1.5 times the size of the letters.
+  figcaption img {
+    width: auto;
+    height: 1.5em;
+  }
+}
+
+// --- The first screen is a desktop
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  min-height: min(100vh, 54rem);
+  min-height: min(100svh, 54rem);
+  margin-top: calc(-1 * var(--top));
+  // The words stand at the left, where the wallpaper has two small peaks: white, and in most
+  // windows behind the last line. So this is the wallpaper without them, peaks.svg. The big
+  // peaks begin further to the right, behind the photos. The wallpaper covers the first screen
+  // and grows with the width of the window, while the first screen is 54rem high at most: from
+  // about 136rem on, the slope of the nearest big peak would come up behind the ends of the
+  // lines. There the wallpaper sinks behind the taskbar as fast as that slope would rise, by
+  // 14.75 px for every 100 px of width.
+  background: var(--sky) url("images/peaks.svg") center calc(100% + max(0px, 14.75vw - 20rem)) /
+    cover no-repeat;
+  color: #fff;
+
+  // A shade behind the words.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(
+      46rem 30rem at 20% 46%,
+      rgb(6 9 32 / 66%),
+      rgb(6 9 32 / 38%) 45%,
+      rgb(6 9 32 / 0%) 72%
+    );
+  }
+
+  // The words lie over the photos, but the pointer reaches the photos beside them.
+  > .wrap {
+    position: relative;
+    z-index: 2;
+    padding-block: calc(var(--top) + 3rem) 6.5rem;
+    pointer-events: none;
+  }
+
+  // The photos beside the words do not grow with the letters of the reader, and begin 76 units
+  // to the left of the middle. With the usual letters the words are 480 px wide. With larger
+  // ones they get wider only where the photos leave them room: they would lie over the photos
+  // and their captions. The last limit is the first photo itself: its upper left corner is 37
+  // units to the right of where the photos begin, and the words end 13 units before it. Where
+  // the two columns begin, the window has less room than 480 px, and a line of the words ended
+  // on the frame of that photo.
+  .words {
+    max-width: min(30rem, max(480px, 50% - 76 * var(--u)), 50% - 52 * var(--u));
+    pointer-events: auto;
+  }
+
+  .eyebrow {
+    color: #c6d4f0;
+  }
+
+  h1 {
+    margin: 0 0 1.3rem;
+    font-family: var(--display);
+    font-size: clamp(#{r(2.7)}, 5.1vw, 4.5rem);
+    font-weight: 600;
+    line-height: 1.03;
+    letter-spacing: -0.015em;
+    text-shadow: 0 2px 30px rgb(6 9 32 / 55%);
+  }
+
+  .lead {
+    margin: 0 0 1.9rem;
+    color: #dde7fa;
+    font-size: 1.2rem;
+    line-height: 1.55;
+  }
+}
+
+// The photos of the first screen. Their sizes and places are in the pixels of a desktop of 900 by
+// 720, and --i is the order in which they come.
+//
+// A photo under the pointer comes out on top as in the program, where this is called "natural
+// shuffling": it is pulled out from under the photo that lies on it, and pushed back over it. The
+// two slide apart, change their order where they do not touch, and slide together again. They
+// stay like that until the other one is pointed at.
+//
+// There are no scripts here, so the style sheet itself has to remember which photo is on top. Each
+// pair of photos that overlap has a number for that: 1 if the first of the two, which lies lower
+// at the start, is on top now. The number changes when the photo under the pointer is back in its
+// place. When the pointer leaves, the number goes back as well, but only after eleven days, so
+// it stays as it is. At the start it is -1 and not 0: a transition to the value that it already
+// goes to would not begin, and the photo could never go back.
+$pairs: (dog mona) (houses dog) (dog road) (houses sloth);
+$shuffled: dog mona houses sloth road;
+
+@each $low, $high in $pairs {
+  @property --#{$low}-over-#{$high} {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: -1;
+  }
+}
+
+// How far the photo has come, from 0 to 1. Half way it is out, and goes over the other one.
+@each $photo in $shuffled {
+  @property --pull-#{$photo} {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+}
+
+// How far the photo has risen, from 0 to 1.
+@property --lift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+// What the desktop does while the pointer is on this photo, or on none. A transition is told the
+// names of the properties and not their values, so there is no var() around them.
+@function shuffling($pointed: null) {
+  $list: ();
+
+  @each $photo in $shuffled {
+    $time: if($photo == $pointed, var(--shuffle) linear, var(--return) ease-in-out);
+    $list: append($list, unquote("--pull-#{$photo}") $time, comma);
+  }
+
+  @each $low, $high in $pairs {
+    $wait: if($low == $pointed or $high == $pointed, var(--shuffle), 1000000s);
+    $list: append($list, unquote("--#{$low}-over-#{$high}") 0s $wait, comma);
+  }
+
+  @return $list;
+}
+
+.desk {
+  // The way back is the shorter one, so two photos are never more than half way at once, and a
+  // photo that is more than half way is the one on top.
+  --shuffle: 0.6s;
+  --return: 0.5s;
+  --rise: 0.4s;
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - 344 * var(--u));
+  left: calc(50% - 76 * var(--u));
+  width: calc(900 * var(--u));
+  height: calc(720 * var(--u));
+  transition: shuffling();
+  // The photos are painted apart from the wallpaper. Without this, the browser paints the wallpaper
+  // under a photo that moves anew in every frame, and it is a drawing with blurred lights.
+  will-change: transform;
+
+  // A browser that does not know @property takes the numbers from here. A photo is then on top at
+  // once, and only while the pointer is on it.
+  @each $low, $high in $pairs {
+    --#{$low}-over-#{$high}: -1;
+  }
+
+  @each $photo in $shuffled {
+    --pull-#{$photo}: 0;
+  }
+
+  @each $photo in $shuffled {
+    &:has(.p-#{$photo}:hover) {
+      --pull-#{$photo}: 1;
+      transition: shuffling($photo);
+
+      @each $low, $high in $pairs {
+        @if $low == $photo {
+          --#{$low}-over-#{$high}: 1;
+        } @else if $high == $photo {
+          --#{$low}-over-#{$high}: 0;
+        }
+      }
+    }
+  }
+}
+
+// The place of a photo. It takes the pointer and does not move, so the photo cannot slide away
+// from under the pointer. --x, --y and --a are said below for each photo, and also
+// - --z, its place in the order, and --pull, how far it has come;
+// - --under, 1 if another one lies on it;
+// - --dx and --dy, how far it has slid, in pixels of the desktop.
+.spot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  // A photo that has risen is over all the others: it is a little larger, and could touch one that
+  // it does not touch in its place.
+  z-index: calc(var(--z) + 10 * clamp(0, (var(--up) - 0.05) * 1000, 1));
+  transform: translate(-50%, -50%) rotate(var(--a));
+  --lift: 0;
+  transition: --lift var(--rise) cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  &:hover {
+    --lift: 1;
+  }
+
+  // Out and back for each photo: 1 half way, and slow at both ends and where it turns.
+  @each $photo in $shuffled {
+    $t: var(--pull-#{$photo});
+    --out-#{$photo}: calc(16 * #{$t} * #{$t} * (1 - #{$t}) * (1 - #{$t}));
+  }
+
+  // For each pair: was the first one on top before the pointer came (--was), is it on top now
+  // (--now), and how far apart are the two (--apart)? They part only if the photo under the
+  // pointer is the lower one.
+  @each $low, $high in $pairs {
+    $pair: #{$low}-#{$high};
+    --was-#{$pair}: max(0, var(--#{$low}-over-#{$high}));
+    --now-#{$pair}: clamp(
+      0,
+      max(var(--was-#{$pair}), (var(--pull-#{$low}) - 0.5) * 10000) -
+        max(0, (var(--pull-#{$high}) - 0.5) * 10000),
+      1
+    );
+    --apart-#{$pair}: calc(
+      (1 - var(--was-#{$pair})) * var(--out-#{$low}) + var(--was-#{$pair}) * var(--out-#{$high})
+    );
+  }
+
+  // How far the photo has risen as it is seen (--up): one that lies under another rises only when
+  // it is out, while the two slide together (--over).
+  --out: calc(16 * var(--pull) * var(--pull) * (1 - var(--pull)) * (1 - var(--pull)));
+  --over: calc(clamp(0, (var(--pull) - 0.5) * 10000, 1) * (1 - var(--out)));
+  --up: calc(var(--lift) * (1 - var(--under) * (1 - var(--over))));
+
+  // The ways of the two photos in the middle, from which others count theirs. The dog goes to the
+  // right from under the Mona Lisa, and to the left from under the houses. If it lies under both,
+  // it goes to the right, and the houses further than it.
+  --dog-dx: calc(
+    41 * var(--apart-dog-mona) - 28 * var(--apart-houses-dog) * (1 - var(--apart-dog-mona))
+  );
+  --dog-dy: calc(-10 * var(--apart-dog-mona));
+  --houses-dx: calc(
+    (var(--dog-dx) + 56) * var(--apart-houses-dog) - 14 * var(--apart-houses-sloth) *
+      (1 - var(--apart-houses-dog))
+  );
+  --houses-dy: calc(
+    var(--dog-dy) * var(--apart-houses-dog) + 4 * var(--apart-houses-sloth) *
+      (1 - var(--apart-houses-dog))
+  );
+
+  --pull: 0;
+  --under: 0;
+  --dx: 0;
+  --dy: 0;
+  --z: 6;
+
+  .pin {
+    position: relative;
+    left: auto;
+    top: auto;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 60%),
+      0 0 0 1px rgb(0 0 0 / 14%),
+      0 calc(var(--side) * (0.012 + 0.038 * var(--up)))
+        calc(var(--side) * (0.045 + 0.075 * var(--up))) rgb(0 4 20 / calc(52% + 8% * var(--up)));
+    // Turned back first, so that it slides along the desktop and not along its own edges.
+    transform: rotate(calc(-1 * var(--a)))
+      translate(calc(var(--dx) * var(--u)), calc(var(--dy) * var(--u) - 2% * var(--up)))
+      rotate(calc(var(--a) * (1 - 0.55 * var(--up)))) scale(calc(1 + 0.045 * var(--up)));
+    // "backwards" and not "both": afterwards the photo has to be free to rise under the pointer.
+    animation: land 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(var(--i) * 90ms + 120ms);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: rotate(calc(-1 * var(--a))) translate(0, -2.4rem) rotate(calc(var(--a) * 2.4))
+      scale(1.14);
+  }
+}
+
+// The four pairs hang together at the dog, so its place in the order is fixed and the others are
+// over or under it. The gourds and the staircase touch no other photo. The numbers for --dx and
+// --dy come from the corners of the photos: where the order of two changes, they are 14 units
+// apart, also while another pair moves. A photo whose place, size or angle changes needs them
+// anew, and one that begins to touch another photo needs a pair.
+.p-mona {
+  --side: calc(300 * var(--u));
+  --x: calc(150 * var(--u));
+  --y: calc(236 * var(--u));
+  --a: -8deg;
+  --i: 2;
+  --z: calc(4 - 2 * var(--now-dog-mona));
+  --pull: var(--pull-mona);
+  --under: var(--was-dog-mona);
+  --dx: calc(-27 * var(--apart-dog-mona));
+  --dy: calc(2 * var(--apart-dog-mona));
+}
+
+.p-houses {
+  --side: calc(312 * var(--u));
+  --x: calc(500 * var(--u));
+  --y: calc(200 * var(--u));
+  --a: 1.5deg;
+  --i: 0;
+  --z: calc(2 + 2 * var(--now-houses-dog));
+  --pull: var(--pull-houses);
+  --under: calc(1 - var(--was-houses-dog) * var(--was-houses-sloth));
+  --dx: var(--houses-dx);
+  --dy: var(--houses-dy);
+}
+
+.p-dog {
+  --side: calc(272 * var(--u));
+  --x: calc(326 * var(--u));
+  --y: calc(296 * var(--u));
+  --a: 7deg;
+  --i: 1;
+  --z: 3;
+  --pull: var(--pull-dog);
+  --under: calc(
+    1 - var(--was-dog-mona) * (1 - var(--was-houses-dog)) * var(--was-dog-road)
+  );
+  --dx: var(--dog-dx);
+  --dy: var(--dog-dy);
+}
+
+.p-sloth {
+  --side: calc(300 * var(--u));
+  --x: calc(708 * var(--u));
+  --y: calc(252 * var(--u));
+  --a: -6deg;
+  --i: 3;
+  --z: calc(3 + 2 * var(--now-houses-dog) - 2 * var(--now-houses-sloth));
+  --pull: var(--pull-sloth);
+  --under: var(--was-houses-sloth);
+  --dx: calc((var(--houses-dx) + 28) * var(--apart-houses-sloth));
+  --dy: calc((var(--houses-dy) - 8) * var(--apart-houses-sloth));
+}
+
+.p-gourds {
+  --side: calc(262 * var(--u));
+  --x: calc(556 * var(--u));
+  --y: calc(560 * var(--u));
+  --a: 5deg;
+  --i: 4;
+}
+
+.p-road {
+  --side: calc(300 * var(--u));
+  --x: calc(254 * var(--u));
+  --y: calc(578 * var(--u));
+  --a: -4deg;
+  --i: 5;
+  --z: calc(4 - 2 * var(--now-dog-road));
+  --pull: var(--pull-road);
+  --under: var(--was-dog-road);
+  --dx: calc(4 * var(--apart-dog-road));
+  --dy: calc(28 * var(--apart-dog-road));
+}
+
+.p-stairs {
+  --side: calc(232 * var(--u));
+  --x: calc(812 * var(--u));
+  --y: calc(548 * var(--u));
+  --a: 10deg;
+  --i: 6;
+}
+
+// The taskbar says that this is a desktop. Its icons are plain shapes, not those of Windows.
+.taskbar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  height: r(3);
+  padding-inline: r(0.9);
+  border-top: 1px solid rgb(255 255 255 / 11%);
+  background: rgb(20 25 42 / 64%);
+  color: #fff;
+  font: #{r(0.72)}/1.3 var(--ui);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+
+  .apps {
+    grid-column: 2;
+    display: flex;
+    gap: r(0.62);
+
+    i {
+      width: r(1.5);
+      height: r(1.5);
+      border-radius: r(0.4);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
+    }
+  }
+
+  .tray {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: r(0.85);
+  }
+
+  .chev {
+    width: r(0.5);
+    height: r(0.5);
+    border-top: 1.5px solid #fff;
+    border-left: 1.5px solid #fff;
+    opacity: 0.85;
+    transform: translateY(r(0.15)) rotate(45deg);
+  }
+
+  // The icon of Polar Pins, with the name that Windows shows over it.
+  .here {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: r(2);
+    height: r(2);
+    border-radius: r(0.36);
+    background: rgb(255 255 255 / 13%);
+
+    img {
+      width: px(18);
+    }
+  }
+
+  .tip {
+    position: absolute;
+    right: r(-0.5);
+    bottom: calc(100% + #{r(0.65)});
+    padding: r(0.32) r(0.65);
+    border: 1px solid rgb(255 255 255 / 15%);
+    border-radius: r(0.3);
+    background: rgb(32 37 56 / 94%);
+    box-shadow: 0 5px 16px rgb(0 0 0 / 38%);
+    font-size: r(0.76);
+    white-space: nowrap;
+  }
+
+  .clock {
+    text-align: right;
+  }
+}
+
+.a1 {
+  background: linear-gradient(135deg, #8fd6ff, #2f7fe6);
+}
+
+.a2 {
+  background: linear-gradient(135deg, #ffe08a, #f2a630);
+}
+
+.a3 {
+  background: linear-gradient(135deg, #9fe6a0, #2f9e63);
+}
+
+.a4 {
+  background: linear-gradient(135deg, #cfc2ff, #7a5fe0);
+}
+
+.a5 {
+  background: linear-gradient(135deg, #ffb59c, #e8603f);
+}
+
+.a6 {
+  background: linear-gradient(135deg, #e7ecf5, #9aa7bf);
+}
+
+// --- The layers of the desktop
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 2rem;
+  padding-block: 5rem 3.5rem;
+
+  // The page says the words first, and shows the drawing first.
+  .scene3d {
+    order: -1;
+  }
+}
+
+.split h2,
+.tile h2 {
+  margin: 0 0 0.8rem;
+  font-family: var(--display);
+  font-size: clamp(#{r(1.75)}, 2.7vw, 2.3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+}
+
+.split .words h2 {
+  font-size: clamp(#{r(2)}, 3.4vw, 2.9rem);
+}
+
+.split p:not(.eyebrow),
+.tile p:not(.eyebrow) {
+  margin: 0;
+  color: var(--soft);
+}
+
+.split .words p:not(.eyebrow) {
+  font-size: 1.15rem;
+}
+
+// The drawing takes its size from this box, so that it also fits beside the words when the window
+// leaves the two of them little room.
+.scene3d {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+
+  &:hover .pics {
+    transform: translateZ(calc(var(--gap) * 1.22));
+  }
+
+  &:hover .wins {
+    transform: translateZ(calc(var(--gap) * 2.44));
+  }
+}
+
+// The three layers are seen from above and from a side, --gap apart. Their sizes are in units of
+// --s, which is one --r where the box has room for that. Turned, a layer is 30 units wide, and
+// the names of the layers stand to the right of it: --names is the room for the longest of them.
+.iso {
+  // The names are as wide as the font of the reader makes them, and the site loads no font. So
+  // their room is counted in `ch`, the width of a "0": the longest name is 11.3 of them in
+  // Segoe UI, and 10.5 to 12.1 in the fonts that stand in for it elsewhere. The rest is the line
+  // before a name and the gaps at both ends of it. The font of the names is set here, and the
+  // layers and photos inherit it, so that a `ch` is the same wherever --s is worked out.
+  --names: calc(2.75 * var(--r) + 12.5ch);
+  font: 600 #{r(0.98)} var(--ui);
+  // A browser that cannot measure the box works its width out from the window: beside the words
+  // the box has seven twelfths of the page. The narrow windows have a rule of their own.
+  --s: min(var(--r), ((100vw - 4.5rem) * 7 / 12 - var(--names)) / 30);
+  --gap: calc(7.6 * var(--s));
+  position: relative;
+  width: calc(25.5 * var(--s));
+  aspect-ratio: 16 / 10;
+  // What the turned layers take around the lowest one as it lies flat: the two upper layers
+  // above it, a corner at each side, and the names.
+  margin:
+    calc(14.5 * var(--s))
+    calc(2.25 * var(--s) + var(--names))
+    calc(1.5 * var(--s))
+    calc(2.25 * var(--s));
+  transform: rotateX(57deg) rotateZ(-36deg);
+  transform-style: preserve-3d;
+}
+
+// Where the browser can measure the box, it does. The longer selector is there to win over the
+// rule for the narrow windows.
+@supports (width: 1cqw) {
+  .scene3d .iso {
+    --s: min(var(--r), (100cqw - var(--names)) / 30);
+  }
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.7rem;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.wall {
+  background: var(--sky) url("images/wallpaper.svg") center bottom / cover no-repeat;
+  box-shadow: 0 0 0 1px rgb(9 13 48 / 30%), 1.8rem 1.8rem 2.8rem rgb(9 13 48 / 32%);
+}
+
+.pics {
+  background: color-mix(in srgb, var(--mark) 8%, transparent);
+  box-shadow: inset 0 0 0 2px var(--mark);
+  transform: translateZ(var(--gap));
+
+  .pin {
+    --side: calc(7.4 * var(--s));
+  }
+}
+
+.wins {
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--soft) 50%, transparent);
+  transform: translateZ(calc(var(--gap) * 2));
+
+  .shot {
+    position: absolute;
+    right: 5%;
+    bottom: 7%;
+    width: 60%;
+  }
+}
+
+.l-dog {
+  --x: 24%;
+  --y: 42%;
+  --a: -8deg;
+}
+
+.l-houses {
+  --x: 53%;
+  --y: 55%;
+  --a: 6deg;
+}
+
+.l-road {
+  --x: 78%;
+  --y: 38%;
+  --a: -4deg;
+}
+
+// The names of the layers face the reader. Their font is that of `.iso`.
+.tag {
+  position: absolute;
+  top: 100%;
+  left: 100%;
+  color: var(--soft);
+  white-space: nowrap;
+  transform: rotateZ(36deg) rotateX(-57deg) translate(r(0.5), -70%);
+  transform-origin: 0 0;
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: r(1.7);
+    height: 1.5px;
+    margin-right: r(0.55);
+    background: currentcolor;
+    opacity: 0.55;
+    vertical-align: middle;
+  }
+
+  &.on {
+    color: var(--ink);
+  }
+}
+
+// --- The tiles
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding-top: 1.25rem;
+}
+
+.tile {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(19 25 54 / 4%), 0 12px 32px rgb(19 25 54 / 5%);
+
+  .words {
+    align-self: center;
+    padding: r(2.1) r(2.3) r(2.4);
+  }
+}
+
+// A piece of the desktop: the wallpaper, a photo or two, and a window over them. A photo can take
+// its size from the width of this box, in cqw.
+.stage {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  min-height: r(21);
+  margin: r(0.6);
+  border-radius: 1rem;
+  background: var(--sky) url("images/wallpaper.svg") 62% 26% / 240% auto no-repeat;
+
+  .shot {
+    position: absolute;
+    filter: drop-shadow(0 1.2rem 1.6rem rgb(0 4 20 / 45%));
+  }
+}
+
+// Most stages are a piece of the sky: of the mountains they would show only the tips.
+.look .stage,
+.manager .stage,
+.crop .stage,
+.props .stage {
+  background-image: url("images/sky.svg");
+}
+
+// In these tiles the picture is over the words, which the page says first.
+.look .stage,
+.crop .stage,
+.props .stage {
+  order: -1;
+}
+
+.arrange {
+  grid-column: span 7;
+  // In a window that is just wide enough for two tiles, the picture leaves more to the words.
+  grid-template-columns: minmax(0, 1fr) min(20rem, 28vw);
+
+  .stage {
+    background-position: 90% 30%;
+    background-size: 330% auto;
+  }
+
+  // As large as it was taken, also where the stage is narrower. The number is its width: with
+  // it, the picture gets smaller with small letters, see --px.
+  .grip {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    max-width: px(235);
+    transform: translate(-50%, -50%);
+  }
+}
+
+.keys {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.98rem;
+  list-style: none;
+
+  // What the keys do. A narrow tile puts it on a line of its own, and leaves the keys together.
+  .does {
+    color: var(--soft);
+
+    // An arrow and a space that does not break.
+    &::before {
+      content: "\2192\00a0";
+    }
+  }
+}
+
+.look {
+  grid-column: span 5;
+  grid-template-rows: auto 1fr;
+
+  .stage {
+    min-height: r(17.5);
+    background-position: 34% 34%;
+    background-size: 250% auto;
+  }
+
+  .pin {
+    --side: calc(11.2 * var(--r));
+  }
+}
+
+// The three photos lie side by side, and their stage does not get wider with the letters of the
+// reader. So none is larger than half of it: larger ones would lie over the captions of their
+// neighbors. With the usual letters they are that large in the narrowest stage.
+@supports (width: 1cqw) {
+  .look .pin {
+    --side: min(11.2 * var(--r), 50cqw);
+  }
+}
+
+.v-light {
+  --x: 20%;
+  --y: 52%;
+  --a: -6deg;
+}
+
+.v-dark {
+  --x: 50%;
+  --y: 49%;
+  --a: 3deg;
+  background: #1c1c20 linear-gradient(140deg, #26262b, #151518);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 9%),
+    0 0 0 1px rgb(0 0 0 / 30%),
+    0 0.15rem 0.5rem rgb(0 4 20 / 55%);
+
+  figcaption {
+    color: #f3efe6;
+  }
+}
+
+// Without a frame the picture is all there is.
+.v-bare {
+  --x: 80.5%;
+  --y: 50%;
+  --a: -3deg;
+  padding: 0;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 14%), 0 0.2rem 0.9rem rgb(0 4 20 / 60%);
+
+  &.pin img {
+    height: calc(var(--side) * 0.86);
+  }
+}
+
+.manager {
+  grid-column: span 12;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+
+  .stage {
+    min-height: r(31);
+    background-position: 72% 34%;
+    background-size: 170% auto;
+  }
+
+  // The number is the width that the picture was taken with, see --px.
+  .shot {
+    top: 50%;
+    right: 6%;
+    max-width: min(80%, #{px(533)});
+    transform: translateY(-50%);
+  }
+}
+
+.s-antelope {
+  --side: calc(15 * var(--r));
+  --x: 12%;
+  --y: 40%;
+  --a: -9deg;
+}
+
+.s-gourds {
+  --side: calc(14.5 * var(--r));
+  --x: 20%;
+  --y: 82%;
+  --a: 7deg;
+}
+
+.crop {
+  grid-column: span 7;
+  grid-template-rows: auto 1fr;
+
+  .stage {
+    min-height: r(25);
+    background-position: 22% 30%;
+    background-size: 210% auto;
+  }
+
+  .shot {
+    top: r(1.8);
+    right: 5%;
+    width: min(#{px(540)}, 86%);
+  }
+}
+
+.s-stairs {
+  --side: calc(15 * var(--r));
+  --x: 10%;
+  --y: 62%;
+  --a: -7deg;
+}
+
+.props {
+  grid-column: span 5;
+  grid-template-rows: auto 1fr;
+
+  .stage {
+    min-height: r(25);
+    background-position: 97% 30%;
+    background-size: 290% auto;
+  }
+
+  .shot {
+    top: r(1.5);
+    right: 4%;
+    width: min(#{px(330)}, 76%);
+  }
+}
+
+.s-mona {
+  --side: calc(15.5 * var(--r));
+  --x: 17%;
+  --y: 58%;
+  --a: -8deg;
+}
+
+// --- What stays yours, on the night sky again
+
+.yours {
+  position: relative;
+  isolation: isolate;
+  margin-top: 5.5rem;
+  background: var(--sky) url("images/sky.svg") 62% 50% / cover no-repeat;
+  color: #fff;
+  text-align: center;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(rgb(6 9 32 / 30%), rgb(6 9 32 / 58%));
+  }
+
+  .wrap {
+    padding-block: 5.5rem 6rem;
+  }
+
+  .eyebrow {
+    justify-content: center;
+    color: #c6d4f0;
+  }
+
+  h2 {
+    margin: 0 0 1rem;
+    font-family: var(--display);
+    font-size: clamp(#{r(2.3)}, 4.6vw, 3.7rem);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+  }
+
+  .lead {
+    max-width: 35rem;
+    margin: 0 auto 3.2rem;
+    color: #dde7fa;
+    font-size: 1.2rem;
+  }
+
+  a {
+    color: #bfe0ff;
+  }
+}
+
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  text-align: left;
+
+  > div {
+    padding: r(1.6) r(1.7) r(1.8);
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 1.2rem;
+    background: rgb(255 255 255 / 8%);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
+
+  svg {
+    display: block;
+    width: px(32);
+    height: px(32);
+    color: var(--aurora);
+  }
+
+  h3 {
+    margin: 1rem 0 0.4rem;
+    font: 600 1.18rem/1.25 var(--ui);
+  }
+
+  p {
+    margin: 0;
+    color: #cfdaf2;
+    font-size: 1rem;
+  }
+}
+
+// --- The facts and the last word
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  align-items: start;
+  gap: 2rem 3rem;
+  padding-block: 5.5rem 1.5rem;
+
+  h2 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(#{r(2)}, 3.4vw, 2.9rem);
+    font-weight: 600;
+    line-height: 1.08;
+  }
+
+  dl {
+    margin: 0;
+    border-top: 1px solid var(--line);
+
+    > div {
+      display: grid;
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+      gap: 1.5rem;
+      padding-block: 1.05rem;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+
+  dt {
+    font: 600 1rem/1.7 var(--ui);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--soft);
+  }
+}
+
+.final {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2.6rem;
+  margin-block: 3.5rem 5rem;
+  padding: r(2.6) r(3.2);
+  border-radius: 1.6rem;
+  background: var(--sky) url("images/sky.svg") 78% 40% / cover no-repeat;
+  color: #fff;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(6 9 32 / 62%), rgb(6 9 32 / 30%) 60%, rgb(6 9 32 / 0%));
+  }
+
+  .big {
+    width: px(168);
+    filter: drop-shadow(0 1rem 1.6rem rgb(0 4 20 / 50%));
+  }
+
+  h2 {
+    margin: 0 0 1.3rem;
+    font-family: var(--display);
+    font-size: clamp(#{r(1.9)}, 3.4vw, 2.7rem);
+    font-weight: 600;
+    line-height: 1.08;
+  }
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.98rem;
+
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.6rem;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+  }
+}
+
+// --- The other pages: a head on the sky, and the text under it
+
+.pagehead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: calc(-1 * var(--top));
+  padding-top: var(--top);
+  background: var(--sky) url("images/sky.svg") 70% 42% / cover no-repeat;
+  color: #fff;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(6 9 32 / 62%), rgb(6 9 32 / 12%));
+  }
+
+  .wrap {
+    padding-block: 3.4rem 3.8rem;
+  }
+
+  // Cards lie over its lower edge.
+  &.deep .wrap {
+    padding-bottom: 6.2rem;
+  }
+
+  .eyebrow {
+    color: #c6d4f0;
+  }
+
+  h1 {
+    margin: 0 0 0.6rem;
+    font-family: var(--display);
+    font-size: clamp(#{r(2.7)}, 5.1vw, 4.2rem);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+  }
+
+  .lead {
+    margin: 0;
+    color: #dde7fa;
+    font-size: 1.2rem;
+  }
+
+  a {
+    color: #bfe0ff;
+  }
+}
+
+.text {
+  max-width: 46rem;
+  padding-block: 3.2rem 5rem;
+
+  h2 {
+    margin: 2.8rem 0 0.9rem;
+    font: 600 #{r(1.9)}/1.12 var(--display);
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  li {
+    margin-block: 0.4rem;
+  }
+}
+
+// The page that is not there: its photo has come off, too, and lies at the lower edge.
+.lost {
+  min-height: min(34rem, 100vh);
+
+  .wrap {
+    padding-bottom: r(15);
+  }
+}
+
+.fallen {
+  --side: calc(14 * var(--r));
+  --x: 76%;
+  --y: 86%;
+  --a: 19deg;
+}
+
+// --- The Download page
+
+// The two cards lie over the lower edge of the head.
+.choose {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: -3.2rem;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: r(2) r(2.3) r(2.1);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(19 25 54 / 5%), 0 16px 40px rgb(19 25 54 / 9%);
+
+  h2 {
+    margin: 0;
+    font: 600 #{r(2)}/1.1 var(--display);
+  }
+
+  p {
+    margin: 0;
+    color: var(--soft);
+  }
+
+  .button {
+    margin-top: auto;
+  }
+
+  .file {
+    font: 0.86rem "Cascadia Mono", Consolas, monospace;
+  }
+}
+
+.both {
+  grid-column: 1 / -1;
+  max-width: 47rem;
+  margin: 0.6rem 0 0;
+  color: var(--soft);
+}
+
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3.5rem;
+  padding-block: 5rem 1rem;
+}
+
+.start h2,
+.more h2 {
+  margin: 0 0 1rem;
+  font-family: var(--display);
+  font-size: clamp(#{r(1.9)}, 3.2vw, 2.7rem);
+  font-weight: 600;
+  line-height: 1.08;
+}
+
+// The steps are numbered with the heads of pins.
+.steps {
+  display: grid;
+  gap: 1.15rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  color: var(--soft);
+  list-style: none;
+  counter-reset: step;
+
+  // The number and the gap after it are in --r: in a narrow window they leave the room to the
+  // sentence beside them, which needs it more.
+  li {
+    display: grid;
+    grid-template-columns: r(2.1) minmax(0, 1fr);
+    align-items: start;
+    gap: r(1);
+    counter-increment: step;
+
+    &::before {
+      content: counter(step);
+      display: grid;
+      place-items: center;
+      width: r(2.1);
+      height: r(2.1);
+      border-radius: 50%;
+      background: var(--pin-head);
+      box-shadow: 0 2px 5px rgb(158 23 23 / 35%);
+      color: #fff;
+      font: 700 #{r(0.98)} var(--ui);
+    }
+  }
+}
+
+// The corner of the desktop where the icon is, with its menu open.
+.corner {
+  min-height: r(25);
+  margin: 0;
+  background-position: 30% 30%;
+  background-size: 230% auto;
+
+  // As large as it was taken, also where the stage is narrower. The numbers are its width and
+  // the height of its upper part, which is all that `.cut` shows: with them, the picture gets
+  // smaller with small letters, see --px.
+  .shot {
+    right: r(1.6);
+    bottom: r(3.3);
+    max-width: px(227);
+    max-height: px(233);
+  }
+
+  .taskbar {
+    grid-template-columns: minmax(0, 1fr);
+
+    .tray {
+      grid-column: 1;
+    }
+  }
+}
+
+// The page gives such a picture a smaller height than it has, and only its upper part is shown.
+.cut {
+  object-fit: cover;
+  object-position: top;
+}
+
+.c-dog {
+  --side: calc(15 * var(--r));
+  --x: 26%;
+  --y: 44%;
+  --a: -7deg;
+}
+
+// The parts of the page's text, side by side.
+.more {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 2rem 4rem;
+  padding-block: 4.5rem 5rem;
+
+  p {
+    margin: 0 0 1rem;
+    color: var(--soft);
+  }
+
+  ul {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    color: var(--soft);
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    padding-left: 1.7rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.5em;
+      left: 0.2rem;
+      width: 0.62rem;
+      height: 0.62rem;
+      border-radius: 50%;
+      background: var(--pin-head);
+    }
+  }
+}
+
+// --- Narrow windows
+
+@media (max-width: 62rem) {
+  :root {
+    --u: calc(100vw / 800);
+  }
+
+  // The words, then the photos under them. The words are over the sky here, so the wallpaper
+  // has all its peaks, and stands on the lower edge.
+  .hero {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background-image: url("images/wallpaper.svg");
+    background-position: center bottom;
+
+    &::before {
+      background: linear-gradient(rgb(6 9 32 / 70%), rgb(6 9 32 / 30%) 45%, rgb(6 9 32 / 0%) 62%);
+    }
+
+    > .wrap {
+      padding-block: calc(var(--top) + 2.2rem) 0.5rem;
+    }
+
+    .words {
+      max-width: 36rem;
+    }
+  }
+
+  .desk {
+    position: relative;
+    top: 0;
+    left: calc(50% - 400 * var(--u));
+    flex: none;
+    margin: r(1.5) 0 r(4.2);
+  }
+
+  .taskbar .apps i:nth-child(n + 5) {
+    display: none;
+  }
+
+  .split,
+  .facts,
+  .choose,
+  .start,
+  .more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split .scene3d {
+    order: 0;
+  }
+
+  // The box of the drawing has the whole width of the page here.
+  .iso {
+    --s: min(var(--r), (100vw - 2.5 * var(--r) - var(--names)) / 30);
+  }
+
+  // One tile under another, in one column: twelve columns would keep their eleven gaps, which
+  // are wider than a narrow window once the letters of the reader are large.
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tile,
+  .arrange,
+  .manager {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // One tile under another: each has its words first, so that no two pictures meet.
+  .look .stage,
+  .crop .stage,
+  .props .stage {
+    order: 0;
+  }
+
+  // The stage is wide now: it shows the whole width of the wallpaper, down to its mountains.
+  .arrange .stage {
+    min-height: r(23);
+    background-position: 90% 100%;
+    background-size: cover;
+  }
+
+  // High enough for the whole window.
+  .manager .stage {
+    min-height: r(29);
+  }
+
+  .trio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .final {
+    grid-template-columns: minmax(0, 1fr);
+    padding: r(2) r(1.6);
+
+    .big {
+      width: 7rem;
+    }
+  }
+
+  .pagehead .wrap {
+    padding-block: 2.4rem 3rem;
+  }
+
+  .pagehead.deep .wrap {
+    padding-bottom: 5.4rem;
+  }
+
+  .lost .wrap {
+    padding-bottom: r(15);
+  }
+}
+
+@media (max-width: 36rem) {
+  .top nav a:not(.get) {
+    display: none;
+  }
+
+  .taskbar .apps i:nth-child(n + 4),
+  .taskbar .chev {
+    display: none;
+  }
+
+  // Here the drawing has sizes of its own: larger photos on a smaller layer, and smaller names
+  // after a shorter line.
+  .iso {
+    --gap: calc(4 * var(--r));
+    --names: calc(2.05 * var(--r) + 12.5ch);
+    // In a font with wide names, the layer gives way to them. As above, the width of the box is
+    // worked out from the window where the browser cannot measure it.
+    width: min(46vw, 100vw - 2.5 * var(--r) - var(--names));
+    margin: r(7.4) var(--names) 0 0;
+    font-size: r(0.8);
+  }
+
+  @supports (width: 1cqw) {
+    .scene3d .iso {
+      width: min(46vw, 100cqw - var(--names));
+    }
+  }
+
+  .scene3d {
+    height: r(20);
+  }
+
+  .pics .pin {
+    --side: calc(3.9 * var(--r));
+  }
+
+  .tag::before {
+    width: r(1);
+  }
+
+  .tile .words {
+    padding: r(1.6) r(1.5) r(1.8);
+  }
+
+  .manager .stage,
+  .crop .stage,
+  .props .stage {
+    min-height: r(19);
+  }
+
+  .manager .shot {
+    right: 4%;
+    max-width: min(86%, #{px(533)});
+  }
+
+  // The window is shown whole, so its stage is high enough for it: at 86% of the width of the
+  // stage the picture is 68% of that width high, and three quarters leave it some air. The
+  // picture is never larger than it was taken, 419 px high, so the stage stops there, too. In
+  // the window of a phone all of that is less than the least height, and nothing changes. An
+  // empty box with a padding does it: a padding in percent is counted from the width. With
+  // `aspect-ratio`, the least height would make the stage wider than its tile.
+  .manager .stage::before {
+    content: "";
+    display: block;
+    padding-top: min(75%, #{px(456)});
+  }
+
+  .stage .pin {
+    --side: calc(10 * var(--r));
+  }
+
+  .look .stage .pin {
+    --side: calc(7.4 * var(--r));
+  }
+
+  @supports (width: 1cqw) {
+    .look .stage .pin {
+      --side: min(7.4 * var(--r), 50cqw);
+    }
+  }
+
+  .facts dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+
+  .choice {
+    padding: r(1.6) r(1.5) r(1.7);
+  }
+
+  // Out of the way of the menu.
+  .c-dog {
+    --x: 21%;
+    --y: 31%;
+  }
+
+  .fallen {
+    --side: calc(11 * var(--r));
+    --x: 68%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .desk .pin,
+  .layer,
+  .button,
+  .top .get {
+    animation: none;
+    transition: none;
+  }
+
+  // The photos change places at once. The transitions stay: they remember which one is on top.
+  .desk {
+    --shuffle: 0s;
+    --return: 0s;
+    --rise: 0s;
+  }
+}

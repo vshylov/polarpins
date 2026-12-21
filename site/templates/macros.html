@@ -1,0 +1,73 @@
+{# A picture that Zola makes smaller, as WebP, in three sizes: for screens with one pixel to a
+   logical one, with one and a half and with two. Many screens of Windows are between one and
+   two, and without the middle size they would all load the largest. The link ends with the hash
+   of the source, so it changes with the source and browsers may keep the copy for long. `cut`
+   leaves out that many pixels at the lower edge: the style of the class "cut" then shows only
+   the upper part. #}
+{% macro webp(path, width, height, alt="", class="", eager=false, cut=0) %}
+{%- set wider = width * 1.5 -%}
+{%- set higher = height * 1.5 -%}
+{%- set one = resize_image(path=path, width=width, height=height, op="fit", format="webp", quality=82) -%}
+{%- set middle = resize_image(path=path, width=wider | round | int, height=higher | round | int, op="fit", format="webp", quality=82) -%}
+{%- set two = resize_image(path=path, width=width * 2, height=height * 2, op="fit", format="webp", quality=82) -%}
+{%- set hash = get_hash(path=path, sha_type=256, base64=false) | truncate(length=12, end="") -%}
+<img src="{{ one.url | safe }}?h={{ hash }}" srcset="{{ middle.url | safe }}?h={{ hash }} 1.5x, {{ two.url | safe }}?h={{ hash }} 2x" width="{{ one.width }}" height="{{ one.height - cut }}"
+  {%- if class %} class="{{ class }}"{% endif %}{% if not eager %} loading="lazy"{% endif %} alt="{{ alt }}">
+{%- endmacro webp %}
+
+{# A picture of the help, which has two pixels to each logical one. #}
+{% macro shot(name, alt, class="shot", cut=0) %}
+{%- set path = "screenshots/" ~ name ~ ".webp" -%}
+{%- set size = get_image_metadata(path=path) -%}
+{%- set half_width = size.width / 2 -%}
+{%- set half_height = size.height / 2 -%}
+{{ self::webp(path=path, width=half_width | round | int, height=half_height | round | int, alt=alt, class=class, cut=cut) }}
+{%- endmacro shot %}
+
+{# A photo as the program shows it. The style sheet draws the paper and the shadow, and `class`
+   says where the photo lies and how it is turned. The caption is a picture, because only Windows
+   has its fonts: tools/make_site_captions.ps1 draws it and names it after the text and `font`,
+   which is serif, hand or script. A new caption needs a new picture, or the site is not built. #}
+{% macro pin(photo, class="", caption="", font="serif", eager=false) %}
+{%- set path = "pictures/" ~ photo ~ ".jpg" -%}
+{%- set size = get_image_metadata(path=path) -%}
+<figure class="pin {% if size.width > size.height %}wide{% else %}tall{% endif %}{% if class %} {{ class }}{% endif %}">
+  {{- self::webp(path=path, width=320, height=320, eager=eager) -}}
+  {%- if caption -%}
+  {%- set words = caption | slugify -%}
+  {%- set lettering = "captions/" ~ words ~ "-" ~ font ~ ".svg" -%}
+  {%- set box = get_image_metadata(path=lettering) -%}
+  <figcaption><img src="{{ get_url(path=lettering, cachebust=true) | safe }}" width="{{ box.width }}" height="{{ box.height }}"
+    {%- if not eager %} loading="lazy"{% endif %} alt="{{ caption }}"></figcaption>
+  {%- endif -%}
+</figure>
+{%- endmacro pin %}
+
+{# The address of a file of the release: it ends with "-setup.exe" or ".zip". #}
+{% macro release_file(ending) -%}
+{{ config.extra.repository | safe }}/releases/download/v{{ config.extra.release }}/polarpins-{{ config.extra.release }}-x64{{ ending }}
+{%- endmacro release_file %}
+
+{# The buttons, or a note while there is nothing to download yet. #}
+{% macro download() %}
+{% if config.extra.release %}
+<p class="buttons">
+  <a class="button" href="{{ self::release_file(ending='-setup.exe') }}">Download the installer</a>
+  <a class="button quiet" href="{{ self::release_file(ending='.zip') }}">Portable copy</a>
+</p>
+<p class="note">Version {{ config.extra.release }}, for 64-bit Windows 10 and 11</p>
+{% else %}
+<p class="buttons"><span class="button soon">Coming soon</span></p>
+<p class="note">For 64-bit Windows 10 and 11</p>
+{% endif %}
+{% endmacro download %}
+
+{# The notification area of the taskbar that the pages draw, with the icon of the program. #}
+{% macro tray(tip=false) %}
+<div class="tray">
+  <span class="chev"></span>
+  <span class="here"><img src="{{ get_url(path='images/tray.svg', cachebust=true) | safe }}" width="18" height="18" alt="">
+    {%- if tip %}<span class="tip">Polar Pins</span>{% endif %}</span>
+  <span class="clock">12:00<br>01/12/2026</span>
+</div>
+{% endmacro tray %}

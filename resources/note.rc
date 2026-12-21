@@ -1,0 +1,8 @@
+// Copyright (C) 2026 Vladimir Shylov
+// SPDX-License-Identifier: GPL-3.0-only
+// NOTICE.txt has the additional permission and terms under section 7.
+
+// The icon of a test program or a tool: a note on a pin (resources/icons/notes). polarpins_note in
+// CMakeLists.txt says which one. Explorer shows the icon with the lowest number, so a program that
+// has the icons of Polar Pins for its windows shows its note all the same.
+1 ICON POLARPINS_NOTE

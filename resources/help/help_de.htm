@@ -1,0 +1,407 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+
+<!--
+%APPNAME%=home
+ Über das Programm=about
+  Funktionen=features
+  Systemanforderungen=requirements
+  Lizenz=license
+  Danksagungen=credits
+ Erste Schritte=begin
+ Symbol im Infobereich=trayicon
+ Fotos auf dem Desktop=photos
+  Hinzufügen=photos-adding
+  Löschen=photos-deleting
+  Größe ändern und drehen=photos-resizing
+  Verschieben und sperren=photos-moving
+  Fotos mischen=photos-shuffling
+  Bild ändern und zuschneiden=photos-cropping
+ Eigenschaftenfenster eines Fotos=propwnd
+ Standardstil=defaultstyle
+ Fotoeditor=cropboard
+  Bereich auswählen=cropboard-area
+  Zoomen=cropboard-zoom
+  Drehen und spiegeln=cropboard-editing
+  Bild ersetzen=cropboard-changing
+  Änderungen übernehmen und verwerfen=cropboard-applying
+  Optionen=cropboard-options
+ Foto-Manager=photomanager
+  Mit mehreren Fotos arbeiten=photomanager-multi
+  Miniaturansichten ziehen=photomanager-dragndrop
+  Verblasste Miniaturansichten=photomanager-blended
+  Profil sichern und wiederherstellen=photomanager-backup
+  Optionen=photomanager-options
+ Optionsfenster des Programms=optionwnd
+  Abschnitt „Programm“=optionwnd-program
+  Abschnitt „Fotos“=optionwnd-photos
+  Abschnitt „Foto-Manager“=optionwnd-photomanager
+  Abschnitt „Fotoeditor“=optionwnd-cropboard
+-->
+
+<head>
+<meta charset="utf-8" />
+<title>%APPNAME%</title>
+</head>
+
+<body>
+
+<header class="cover">
+<p class="eyebrow">Hilfe</p>
+<h1 id="home">%APPNAME%</h1>
+</header>
+
+<main class="sheet">
+
+<h2 id="about">Über das Programm</h2>
+
+<p>%APPNAME% legt Ihre Lieblingsfotos auf den Windows-Desktop, über das Hintergrundbild. Die Fotos sehen aus wie Sofortbilder: Jedes hat einen Rahmen, einen Schatten und eine Beschriftung.</p>
+
+<p>Sie können mit ihnen umgehen wie mit Papierfotos auf einem echten Schreibtisch: sie mit der Maus verschieben, drehen, einander überlappen lassen und mischen. Die Fotos liegen unter den Fenstern Ihrer Programme und bleiben an ihrem Platz, wenn Sie mit <kbd>Win+D</kbd> alle Fenster minimieren.</p>
+
+<p>Das Programm verlangt dem Computer wenig ab (siehe <a href="#requirements">Systemanforderungen</a>): Es belastet den Prozessor nicht und entfernt die Bilder, die es gerade nicht braucht, aus dem Arbeitsspeicher.</p>
+
+<h3 id="features">Funktionen</h3>
+
+<ul class="features">
+<li>Bilder in den Formaten JPG, PNG, BMP, GIF und TIFF sowie WebP und HEIC, wenn Windows die Codecs dafür hat</li>
+<li>Fotos aus Dateien, aus der Zwischenablage und durch Ziehen aus dem Datei-Explorer hinzufügen</li>
+<li>Fotos frei verschieben, in der Größe ändern, drehen und mischen</li>
+<li>Ein eigener Rahmen, ein eigener Schatten und eine eigene Beschriftung für jedes Foto</li>
+<li>Bilder im Fotoeditor zuschneiden, drehen und spiegeln</li>
+<li>Fotos gegen versehentliche Änderungen sperren</li>
+<li>Unterstützung für mehrere Monitore und Anpassung der Anordnung der Fotos an die Bildschirmauflösung</li>
+<li>Der Foto-Manager: alle Fotos in einem Fenster, Aktionen für mehrere Fotos auf einmal und Zurückholen von Fotos, die außerhalb des Bildschirms liegen</li>
+<li>Alle Fotos und Einstellungen in einem Zip-Archiv sichern und daraus wiederherstellen</li>
+<li>Start mit Windows, auch auf „intelligente“ Weise</li>
+<li>Benutzeroberfläche und Hilfe auf Chinesisch (vereinfacht), Deutsch, Englisch, Französisch, Italienisch, Japanisch, Koreanisch, Polnisch, Portugiesisch (Brasilien und Portugal), Russisch, Spanisch, Tschechisch und Ukrainisch</li>
+</ul>
+
+<h3 id="requirements">Systemanforderungen</h3>
+
+<ul>
+<li>64-Bit-Version von Windows 10 ab Version 1703 oder Windows 11</li>
+</ul>
+
+<h3 id="license">Lizenz</h3>
+
+<p>Copyright © 2026 Vladimir Shylov</p>
+
+<p>%APPNAME% ist freie Software. Sie dürfen das Programm unter der GNU General Public License, ausschließlich Version 3 (<a href="https://www.gnu.org/licenses/gpl-3.0.html">gnu.org/licenses/gpl-3.0.html</a>), mit zusätzlichen Bedingungen verwenden, ändern und weitergeben. Es besteht KEINERLEI GEWÄHRLEISTUNG, soweit dies gesetzlich zulässig ist.</p>
+
+<p>Die Lizenz steht in der Datei LICENSE.txt, die zusätzlichen Bedingungen stehen in NOTICE.txt. Beide Dateien sind auf Englisch und werden mit dem Programm ausgeliefert; sie liegen auch seinem Quellcode unter <a href="https://github.com/vshylov/polarpins">github.com/vshylov/polarpins</a> bei. Für die Teile von anderen Urhebern, etwa die Symbole auf den Symbolleisten, gelten eigene Bedingungen.</p>
+
+<h3 id="credits">Danksagungen</h3>
+
+<p>Die Symbole auf den Symbolleisten und im Inhaltsverzeichnis sind Fugue Icons von Yusuke Kamiyamane (<a href="https://p.yusukekamiyamane.com/">p.yusukekamiyamane.com</a>) und stehen unter der Lizenz Creative Commons Attribution 3.0 (<a href="https://creativecommons.org/licenses/by/3.0/">creativecommons.org/licenses/by/3.0/</a>). Die 32-Pixel-Versionen dieser Symbole für hohe Anzeigeskalierungen stammen von Chris Billington (<a href="https://github.com/chrisjbillington/fugue-2x-icons">github.com/chrisjbillington/fugue-2x-icons</a>).</p>
+
+<h2 id="begin">Erste Schritte</h2>
+
+<ol class="steps">
+<li>%APPNAME% muss nicht installiert werden: Starten Sie %APPNAME%.exe, und das Symbol des Programms erscheint im Infobereich neben der Uhr. Wenn Sie es nicht sehen, befindet es sich bei den ausgeblendeten Symbolen: Klicken Sie auf den Pfeil am Rand des Infobereichs.</li>
+<li>Beim ersten Start erscheinen in der Mitte des Hauptmonitors fünf Fotos und darunter der <a href="#photomanager">Foto-Manager</a>. Das Programm hat sie selbst gezeichnet, damit Sie etwas zum Ausprobieren haben: Ziehen Sie die Fotos an eine andere Stelle, drehen Sie sie, ändern Sie ihr Aussehen. Es sind Fotos wie alle anderen. Löschen Sie sie, wenn Sie sie nicht mehr brauchen: Die Fotos kommen nicht wieder.</li>
+<li>Um eigene Fotos hinzuzufügen, klicken Sie mit der rechten Maustaste auf das Symbol und wählen Sie „Fotos hinzufügen...“. Die Bilder, die Sie auswählen, erscheinen auf dem Desktop. Ziehen Sie sie mit der Maus an die gewünschte Stelle. Alle anderen Aktionen finden Sie in dem Menü, das sich öffnet, wenn Sie mit der rechten Maustaste auf ein <a href="#photos">Foto</a> klicken.</li>
+<li>Um alle Ihre Fotos auf einmal zu sehen, öffnen Sie den Foto-Manager, indem Sie mit der linken Maustaste auf das Symbol klicken.</li>
+</ol>
+
+<p>Um diese Hilfe zu öffnen, wählen Sie im Menü des Symbols „Hilfe...“ oder drücken Sie im Foto-Manager oder im Fotoeditor <kbd>F1</kbd>. Um in der Hilfe nach einem Wort zu suchen, drücken Sie <kbd>Ctrl+F</kbd>.</p>
+
+<h2 id="trayicon">Symbol im Infobereich</h2>
+
+<figure class="taskbar"><img src="img/screenshots/tray_icon_menu_de.png" width="268" alt="Das Menü des Symbols im Infobereich" /></figure>
+
+<p>Das Symbol im Infobereich ist das zentrale Bedienelement des Programms. Ein Klick mit der linken Maustaste öffnet den <a href="#photomanager">Foto-Manager</a>, ein Klick mit der rechten Maustaste öffnet ein Menü:</p>
+
+<ul>
+<li>„Foto-Manager...“ öffnet den Foto-Manager, genau wie ein Klick mit der linken Maustaste.</li>
+<li>„Fotos hinzufügen...“ und „Fotos einfügen“ <a href="#photos-adding">fügen dem Desktop Fotos hinzu</a>.</li>
+<li>„Größe ändern und drehen“ blendet die <a href="#photos-resizing">Griffe</a> auf allen Fotos gleichzeitig ein oder aus.</li>
+<li>„Fotos sperren“ <a href="#photos-moving">sperrt</a> alle Fotos an ihrem Platz.</li>
+<li>„Standardstil...“ legt das <a href="#defaultstyle">Aussehen neuer Fotos</a> fest.</li>
+<li>„Optionen...“ öffnet das <a href="#optionwnd">Optionsfenster des Programms</a>, und „Hilfe...“ öffnet diese Hilfe.</li>
+<li>„Schließen“ beendet das Programm. Die Fotos verschwinden vom Desktop und kommen beim nächsten Start des Programms zurück.</li>
+</ul>
+
+<h2 id="photos">Fotos auf dem Desktop</h2>
+
+<figure class="photo"><img src="img/screenshots/photo_wnds.jxr" width="669" alt="Vier Fotos auf dem Desktop, die einander überlappen" /></figure>
+
+<p>Fast alles, was Sie mit einem Foto tun können, finden Sie in seinem Kontextmenü. Es öffnet sich, wenn Sie mit der rechten Maustaste auf das Foto klicken.</p>
+
+<h3 id="photos-adding">Hinzufügen</h3>
+
+<figure><img src="img/screenshots/addphotos_menu_de.png" width="244" alt="Der Eintrag „Fotos hinzufügen...“ im Menü des Symbols im Infobereich" /></figure>
+
+<p>Fotos lassen sich auf mehrere Arten hinzufügen:</p>
+
+<ul>
+<li>Wählen Sie im Menü des <a href="#trayicon">Symbols im Infobereich</a> „Fotos hinzufügen...“ oder im Kontextmenü eines beliebigen Fotos „Neue Fotos hinzufügen...“ und wählen Sie eine oder mehrere Dateien aus</li>
+<li>Wählen Sie im <a href="#photomanager">Foto-Manager</a> „Foto → Aus Dateien öffnen...“</li>
+<li>Ziehen Sie Bilddateien aus dem Datei-Explorer auf ein Foto, das schon auf dem Desktop liegt, oder in das Fenster des Foto-Managers</li>
+<li>Kopieren Sie ein Bild oder Bilddateien in die Zwischenablage und wählen Sie im Menü des Symbols oder eines Fotos „Fotos einfügen“ oder im Foto-Manager „Foto → Aus Zwischenablage einfügen“</li>
+</ul>
+
+<p class="note">Legen Sie die Dateien unbedingt auf einem Foto ab. Eine Datei, die auf einer leeren Stelle des Desktops abgelegt wird, erreicht das Programm nicht: Windows legt sie als gewöhnliche Datei auf dem Desktop ab.</p>
+
+<p>Eine Seite eines Fotos darf höchstens viermal so lang sein wie die andere. Ein längeres und schmaleres Bild, etwa ein langes Panorama oder das Bild einer ganzen Webseite, wird nicht hinzugefügt: Auf dem Desktop wäre es ein dünner Streifen, der schwer zu sehen und schwer zu greifen ist. Um einen Teil davon zu zeigen, öffnen Sie das Bild im <a href="#cropboard-changing">Fotoeditor</a> eines Fotos und wählen Sie diesen Teil aus.</p>
+
+<p>Ein Foto, das über das Menü eines anderen Fotos hinzugefügt oder auf diesem abgelegt wird, liegt über diesem Foto und übernimmt dessen Größe, Rahmen, Schatten und Beschriftungsstil. Dasselbe geschieht, wenn Sie eine Datei auf einer Miniaturansicht im Foto-Manager ablegen und wenn Sie Fotos über dessen Menü „Foto“ hinzufügen, während die Miniaturansicht ausgewählt ist, auf die Sie zuletzt geklickt haben. Ein Foto, das auf andere Weise hinzugefügt wird, erhält den <a href="#defaultstyle">Standardstil</a>.</p>
+
+<p class="note">%APPNAME% bewahrt von jedem Bild eine eigene Kopie auf. Nachdem Sie ein Foto hinzugefügt haben, können Sie die Originaldatei umbenennen, verschieben oder löschen: Das Foto auf dem Desktop bleibt, wie es ist.</p>
+
+<h3 id="photos-deleting">Löschen</h3>
+
+<figure><img src="img/screenshots/delphotos_menu_de.png" width="268" alt="Der Eintrag „Löschen“ im Kontextmenü eines Fotos" /></figure>
+
+<p>Um ein Foto vom Desktop zu entfernen, wählen Sie in seinem Kontextmenü „Löschen“. Mehrere Fotos auf einmal lassen sich einfacher im <a href="#photomanager-multi">Foto-Manager</a> löschen.</p>
+
+<p>Das Programm bittet Sie, das Löschen zu bestätigen. Um diese Nachfrage abzuschalten, aktivieren Sie im Bestätigungsfenster selbst „Nicht mehr nachfragen“ oder schalten Sie die Option „<a href="#optionwnd-photos">Löschen bestätigen</a>“ aus.</p>
+
+<p class="note warn">Gelöscht wird nur die Kopie des Bilds, die %APPNAME% aufbewahrt: Die Originaldatei bleibt, wo sie ist. Das Löschen kann nicht rückgängig gemacht werden: Sie können das Foto nur erneut hinzufügen.</p>
+
+<h3 id="photos-resizing">Größe ändern und drehen</h3>
+
+<figure class="photo"><img src="img/screenshots/photo_wnd_grip.jxr" width="235" alt="Ein Foto mit dem Griff darauf" /></figure>
+
+<p>Wählen Sie im Kontextmenü eines Fotos „Größe ändern und drehen“ oder doppelklicken Sie auf das Foto. Auf dem Foto erscheint ein Griff: ein runder Ziehpunkt am Ende einer Linie, die in der Mitte des Fotos beginnt. Ziehen Sie den Griff: Je weiter er von der Mitte entfernt ist, desto größer wird das Foto, und wenn Sie ihn um die Mitte herum bewegen, dreht sich das Foto.</p>
+
+<p>Um den Griff auszublenden, wählen Sie denselben Eintrag noch einmal oder doppelklicken Sie erneut auf das Foto.</p>
+
+<p>„Größe ändern und drehen“ im Menü des <a href="#trayicon">Symbols im Infobereich</a> blendet die Griffe auf allen Fotos gleichzeitig ein und aus, und derselbe Eintrag im <a href="#photomanager-multi">Foto-Manager</a> tut dies auf den ausgewählten Fotos.</p>
+
+<p>Es geht auch ohne den Griff. Zeigen Sie auf ein Foto, halten Sie <kbd>Ctrl</kbd> gedrückt und drehen Sie das Mausrad: Das Foto dreht sich. Bei gedrückter Taste <kbd>Shift</kbd> ändert das Mausrad die Größe des Fotos.</p>
+
+<h3 id="photos-moving">Verschieben und sperren</h3>
+
+<p>Um ein Foto zu verschieben, ziehen Sie es mit der Maus. Sie können es auch auf einen anderen Monitor ziehen.</p>
+
+<p>Damit die Fotos nicht versehentlich verschoben werden, können Sie sie sperren: Wählen Sie im Kontextmenü eines beliebigen Fotos oder des <a href="#trayicon">Symbols im Infobereich</a> „Fotos sperren“. Alle Fotos werden gleichzeitig gesperrt: Sie lassen sich dann weder verschieben noch drehen noch in der Größe ändern, und ihre Griffe verschwinden. Die Menüs der Fotos und alle anderen Aktionen funktionieren weiterhin.</p>
+
+<p>Um die Fotos zu entsperren, wählen Sie denselben Eintrag noch einmal. Die Fotos werden auch entsperrt, wenn Sie „Größe ändern und drehen“ einschalten.</p>
+
+<h3 id="photos-shuffling">Fotos mischen</h3>
+
+<p>Fotos können einander überlappen, wie Papierfotos. „In den Vordergrund“ und „In den Hintergrund“ im Kontextmenü eines Fotos legen es über alle anderen oder unter sie.</p>
+
+<p>Mit der Option „<a href="#optionwnd-photos">Natürliches Mischen</a>“, die standardmäßig eingeschaltet ist, können Sie die Reihenfolge auch mit der Maus ändern, wie bei Papierfotos: Ziehen Sie das Foto unter denen hervor, die darauf liegen, und legen Sie es, ohne die Maustaste loszulassen, oben auf diese Fotos.</p>
+
+<h3 id="photos-cropping">Bild ändern und zuschneiden</h3>
+
+<figure class="photo"><img src="img/screenshots/photo_crop_de.jxr" width="341" alt="Der Eintrag „Bild ändern und zuschneiden...“ im Kontextmenü eines Fotos" /></figure>
+
+<p>„Bild ändern und zuschneiden...“ im Kontextmenü eines Fotos öffnet den <a href="#cropboard">Fotoeditor</a>. Dort können Sie festlegen, welcher Teil des Bilds auf dem Desktop gezeigt wird, das Bild drehen oder spiegeln oder es durch ein anderes ersetzen. Die Beschriftung, der Rahmen und der Platz des Fotos auf dem Desktop bleiben, wie sie sind.</p>
+
+<h2 id="propwnd">Eigenschaftenfenster eines Fotos</h2>
+
+<figure><img src="img/screenshots/properties_wnd_de.png" width="382" alt="Das Eigenschaftenfenster eines Fotos" /></figure>
+
+<p>Im Eigenschaftenfenster legen Sie das Aussehen eines Fotos fest. Um es zu öffnen, wählen Sie im Kontextmenü des Fotos „Eigenschaften...“.</p>
+
+<ul class="optlist">
+<li><strong>Beschriftung</strong> – der Text unter dem Bild sowie dessen Schriftart, Ausrichtung, Schriftstil (fett, kursiv, unterstrichen), Größe und Farbe. Bei einer Schriftart, die es in mehreren Schriftstärken gibt, hat die Schaltfläche für Fettschrift einen Pfeil und öffnet die Liste dieser Schriftstärken.</li>
+<li><strong>Rahmen</strong> – die Breite und die Farbe des Rahmens um das Bild.</li>
+<li><strong>Schatten</strong> – die Größe und die Farbe des Schattens.</li>
+</ul>
+
+<p>Die Änderungen sind sofort auf dem Foto zu sehen. „OK“ behält sie bei, „Abbrechen“ gibt dem Foto das Aussehen zurück, das es vorher hatte, und „Standardwerte“ gibt dem Foto den <a href="#defaultstyle">Standardstil</a>, ohne den Text der Beschriftung anzutasten.</p>
+
+<p>Um eine Farbe zu wählen, klicken Sie auf das farbige Feld rechts neben einem Schieberegler. Das Programm merkt sich die Farben, die Sie zuletzt gewählt haben, und bietet sie wieder an.</p>
+
+<p>Um mehrere Fotos auf einmal zu ändern, wählen Sie sie im <a href="#photomanager-multi">Foto-Manager</a> aus und wählen Sie „Foto → Eigenschaften...“. Der Text der Beschriftung lässt sich dann nicht ändern, weil jedes Foto seinen eigenen hat.</p>
+
+<h2 id="defaultstyle">Standardstil</h2>
+
+<figure><img src="img/screenshots/defaultstyle_wnd_de.jxr" width="634" alt="Das Fenster für den Standardstil der Fotos mit einem Beispielfoto" /></figure>
+
+<p>Der Standardstil ist das Aussehen, das ein neues Foto erhält: sein Rahmen, sein Schatten sowie Schriftart, Ausrichtung, Schriftstil, Größe und Farbe seiner Beschriftung. Um ihn zu ändern, wählen Sie im Menü des <a href="#trayicon">Symbols im Infobereich</a> „Standardstil...“ oder im <a href="#photomanager">Foto-Manager</a> „Optionen → Standardstil...“.</p>
+
+<p>Das Fenster funktioniert wie das <a href="#propwnd">Eigenschaftenfenster eines Fotos</a>, und das Foto rechts im Fenster zeigt den Stil, während Sie ihn ändern. Eine Beschriftung geben Sie hier nicht ein, weil jedes Foto seine eigene hat. „OK“ behält den Stil bei, „Abbrechen“ lässt ihn, wie er war, und „Standardwerte“ stellt das Aussehen wieder her, mit dem das Programm ausgeliefert wird.</p>
+
+<p>Der Stil gilt für die Fotos, die Sie von nun an hinzufügen. Die Fotos, die schon auf dem Desktop liegen, behalten ihr Aussehen. Um einem von ihnen den Standardstil zu geben, klicken Sie in seinem Eigenschaftenfenster auf „Standardwerte“. Bei mehreren Fotos wählen Sie diese zuerst im Foto-Manager aus.</p>
+
+<p class="note">Ein Foto, das <a href="#photos-adding">über das Menü eines anderen Fotos hinzugefügt</a> oder auf diesem abgelegt wird, übernimmt das Aussehen dieses Fotos und nicht den Standardstil.</p>
+
+<h2 id="cropboard">Fotoeditor</h2>
+
+<figure><img src="img/screenshots/cropboard_wnd_de.jxr" width="666" alt="Das Fenster des Fotoeditors" /></figure>
+
+<p>Der Fotoeditor zeigt das ganze Bild eines Fotos. Hier können Sie den Bereich auswählen, der auf dem Desktop gezeigt wird, das Bild drehen oder spiegeln und es durch ein anderes ersetzen. Um den Fotoeditor zu öffnen, wählen Sie im Kontextmenü eines Fotos oder im Menü „Foto“ des <a href="#photomanager">Foto-Managers</a> „Bild ändern und zuschneiden...“.</p>
+
+<h3 id="cropboard-area">Bereich auswählen</h3>
+
+<p>Drücken Sie die linke Maustaste an einer Ecke des gewünschten Bereichs, ziehen Sie zur gegenüberliegenden Ecke und lassen Sie die Maustaste los. Was außerhalb des Auswahlrahmens bleibt, wird auf dem Desktop nicht gezeigt.</p>
+
+<p>Sie können die Auswahl anpassen: Ziehen Sie einen der acht Ziehpunkte an ihren Ecken und Seiten, oder ziehen Sie die Auswahl selbst von innen, um sie zu verschieben. Um neu zu beginnen, ziehen Sie außerhalb der Auswahl einen neuen Auswahlrahmen auf oder wählen Sie „Bearbeiten → Auswahl aufheben“ (<kbd>Ctrl+D</kbd>): Ohne Auswahl zeigt das Foto das ganze Bild.</p>
+
+<p>Die Statusleiste zeigt die Koordinaten des ausgewählten Bereichs in Pixeln des Bilds und die aktuelle Zoomstufe.</p>
+
+<p>„Bearbeiten → Auswahl kopieren“ (<kbd>Ctrl+C</kbd>) kopiert den ausgewählten Bereich in die Zwischenablage, und „Gesamtes Bild kopieren“ (<kbd>Ctrl+Shift+C</kbd>) kopiert das ganze Bild.</p>
+
+<p>Ein <a href="#cropboard-options">Raster</a> hilft Ihnen bei der Bildgestaltung.</p>
+
+<h3 id="cropboard-zoom">Zoomen</h3>
+
+<p>Zunächst passt das ganze Bild in das Fenster und ändert seine Größe mit ihm: Im Menü „Zoom“ ist „Automatisch an Fenster anpassen“ mit einem Häkchen versehen (die Taste <kbd>*</kbd> schaltet dies ein und aus). „Vergrößern“ (Taste <kbd>+</kbd> oder <kbd>Pfeil nach oben</kbd>) und „Verkleinern“ (Taste <kbd>−</kbd> oder <kbd>Pfeil nach unten</kbd>) ändern die Zoomstufe, und „Zoom zurücksetzen“ (Taste <kbd>/</kbd>) zeigt das Bild bei 100&nbsp;%.</p>
+
+<p>Standardmäßig ändert auch das Mausrad die Zoomstufe. In den <a href="#cropboard-options">Optionen</a> können Sie einstellen, dass es stattdessen im Bild scrollt.</p>
+
+<h3 id="cropboard-editing">Drehen und spiegeln</h3>
+
+<p>„Nach links drehen“ (<kbd>Ctrl+Pfeil nach links</kbd>) und „Nach rechts drehen“ (<kbd>Ctrl+Pfeil nach rechts</kbd>) im Menü „Bild“ drehen das Bild um 90°; für beides gibt es auch Schaltflächen auf der Symbolleiste. „Horizontal spiegeln“ und „Vertikal spiegeln“ spiegeln es. Der ausgewählte Bereich wird zusammen mit dem Bild gedreht und gespiegelt.</p>
+
+<h3 id="cropboard-changing">Bild ersetzen</h3>
+
+<p>Ein Foto kann ein anderes Bild bekommen. Dafür gibt es drei Möglichkeiten:</p>
+
+<ul>
+<li>Öffnen Sie eine Datei mit „Datei → Bild öffnen...“ (<kbd>Ctrl+O</kbd>)</li>
+<li>Ziehen Sie eine Bilddatei aus dem Datei-Explorer in das Fenster des Fotoeditors</li>
+<li>Fügen Sie mit „Bearbeiten → Einfügen“ (<kbd>Ctrl+V</kbd>) ein Bild aus der Zwischenablage ein</li>
+</ul>
+
+<p>Das Foto auf dem Desktop bekommt das neue Bild erst, wenn Sie die Änderungen übernehmen.</p>
+
+<h3 id="cropboard-applying">Änderungen übernehmen und verwerfen</h3>
+
+<p>Solange Sie die Änderungen nicht übernehmen, bleibt das Foto auf dem Desktop, wie es war. Um sie zu übernehmen, wählen Sie „Datei → Änderungen übernehmen“, klicken Sie auf der Symbolleiste auf „Übernehmen“ oder drücken Sie <kbd>Enter</kbd>.</p>
+
+<p>Um die Änderungen zu verwerfen, schließen Sie den Fotoeditor, ohne sie zu übernehmen, zum Beispiel mit der Taste <kbd>Esc</kbd>.</p>
+
+<p>Während eine <a href="#photomanager-backup">Sicherung des Profils</a> gespeichert wird, können die Änderungen nicht übernommen werden: Das Programm bittet Sie zu warten, bis die Sicherung fertig ist.</p>
+
+<p>Die Änderungen können auch dann nicht übernommen werden, wenn das Foto zu lang und zu schmal würde: Eine Seite eines Fotos darf höchstens viermal so lang sein wie die andere. Das gilt für den ausgewählten Bereich oder, wenn nichts ausgewählt ist, für das ganze Bild. Das Programm weist Sie darauf hin, und der Fotoeditor bleibt geöffnet, damit Sie die Auswahl ändern können.</p>
+
+<h3 id="cropboard-options">Optionen</h3>
+
+<p>Die Optionen des Fotoeditors finden Sie in seinem Menü „Optionen“:</p>
+
+<ul class="optlist">
+<li><strong>Nach dem Übernehmen schließen</strong> – der Fotoeditor schließt sich von selbst, sobald die Änderungen übernommen wurden. Schalten Sie dies aus, damit das Fenster geöffnet bleibt.</li>
+<li><strong>Funktion des Mausrads</strong> – was das Mausrad über dem Bild tut: Es ändert die Zoomstufe oder scrollt im Bild nach oben und unten oder nach links und rechts.</li>
+<li><strong>Raster</strong> – Linien über dem Bild, die bei der Gestaltung des Fotos helfen, wie im Sucher einer Kamera: nach der Drittelregel oder nach dem Goldenen Schnitt. Die Linien teilen den ausgewählten Bereich oder, wenn nichts ausgewählt ist, das ganze Bild. Standardmäßig ist das Raster ausgeschaltet.</li>
+</ul>
+
+<p>Dieselben Optionen finden Sie im Optionsfenster des Programms im Abschnitt „<a href="#optionwnd-cropboard">Fotoeditor</a>“.</p>
+
+<h2 id="photomanager">Foto-Manager</h2>
+
+<figure><img src="img/screenshots/photomanager_wnd_de.jxr" width="533" alt="Das Fenster des Foto-Managers" /></figure>
+
+<p>Der Foto-Manager zeigt Miniaturansichten aller Fotos auf dem Desktop zusammen mit ihren Beschriftungen. Hier können Sie mit mehreren Fotos auf einmal arbeiten und die Fotos wiederfinden, die außerhalb des Bildschirms gelandet sind. Um den Foto-Manager zu öffnen, klicken Sie mit der linken Maustaste auf das <a href="#trayicon">Symbol im Infobereich</a> oder wählen Sie in dessen Menü „Foto-Manager...“.</p>
+
+<p>Das Menü „Foto“ ähnelt dem Kontextmenü eines Fotos auf dem Desktop und wirkt sich auf die ausgewählten Miniaturansichten aus. Ein Klick mit der rechten Maustaste auf eine Miniaturansicht öffnet dasselbe Menü, und ein Doppelklick öffnet das <a href="#propwnd">Eigenschaftenfenster</a>.</p>
+
+<p>Der Schieberegler in der rechten unteren Ecke des Fensters ändert die Größe der Miniaturansichten.</p>
+
+<h3 id="photomanager-multi">Mit mehreren Fotos arbeiten</h3>
+
+<figure class="piece"><img src="img/screenshots/mass_operations.jxr" width="360" alt="Drei Miniaturansichten, mit einem Auswahlrahmen ausgewählt" /></figure>
+
+<p>Wählen Sie mehrere Miniaturansichten aus: Ziehen Sie einen Auswahlrahmen um sie auf, klicken Sie bei gedrückter Taste <kbd>Ctrl</kbd> oder <kbd>Shift</kbd> auf sie oder drücken Sie <kbd>Ctrl+A</kbd>, um alle auszuwählen. Im Menü „Foto“ können Sie dann Folgendes tun:</p>
+
+<ul>
+<li><a href="#photos-shuffling">Die Fotos in den Vordergrund oder in den Hintergrund bringen</a></li>
+<li>Das <a href="#photos-resizing">Ändern der Größe und das Drehen</a> für diese Fotos ein- oder ausschalten</li>
+<li>Die Fotos angleichen: Die Einträge des Untermenüs „Angleichen“ geben allen ausgewählten Fotos den Winkel, die Breite, die Höhe oder den Stil (den Rahmen, den Schatten und das Aussehen der Beschriftung) des Fotos, das ihnen als Vorbild dient</li>
+<li>Etwas Unordnung hineinbringen: Die Einträge des Untermenüs „Zufällig ändern“ ändern den Winkel, die Größe oder die Lage jedes ausgewählten Fotos ein wenig, nach Zufall</li>
+<li>Die <a href="#propwnd">Eigenschaften</a> der Fotos ändern</li>
+<li>Die Fotos löschen</li>
+</ul>
+
+<p>Eines der ausgewählten Fotos dient den anderen als Vorbild, und seine Miniaturansicht ist stärker hervorgehoben: Der Hintergrund ist dunkler und die Umrandung dicker. Bei einem Kontrastdesign ist die Miniaturansicht stattdessen von einem Ring umgeben. In der Regel ist es das Foto, auf dessen Miniaturansicht Sie zuletzt geklickt haben, und nachdem Sie einen Auswahlrahmen aufgezogen haben, das erste der Fotos darin. Damit ein anderes Foto als Vorbild dient, klicken Sie mit der rechten Maustaste auf seine Miniaturansicht: Die Auswahl bleibt, wie sie ist, und dasselbe Menü „Foto“ öffnet sich. Der <a href="#cropboard">Fotoeditor</a> öffnet sich nur für das Foto, das als Vorbild dient.</p>
+
+<p>Die Einträge von „Zufällig ändern“ drehen ein Foto um 2 bis 6 Grad, machen es um 4 bis 10 Prozent größer oder kleiner oder verschieben es um 4 bis 10 Prozent seiner Größe. Wie viel und in welche Richtung, entscheidet der Zufall für jedes Foto einzeln, sodass Fotos, die „Angleichen“ gleich gemacht hat, wie von Hand hingelegt aussehen. Das geht auch mit einem einzigen Foto, und ein Foto auf dem Bildschirm bleibt darauf.</p>
+
+<h3 id="photomanager-dragndrop">Miniaturansichten ziehen</h3>
+
+<p>Sie können Miniaturansichten mit der Maus ziehen, eine einzelne oder alle ausgewählten zusammen:</p>
+
+<ul>
+<li>Im Fenster des Foto-Managers, um ihre Reihenfolge zu ändern. Eine Linie zeigt, wohin sie kommen. Dazu muss die Option „Neuanordnen der Fotos zulassen“ eingeschaltet sein. Die Reihenfolge der Miniaturansichten hat keinen Einfluss darauf, wo die Fotos auf dem Desktop liegen.</li>
+<li>Auf den Desktop, um die Fotos an die Stelle zu verschieben, an der Sie die Maustaste loslassen: Alle Fotos sammeln sich an diesem Punkt. Jedes Foto hängt mit der Mitte seiner Oberkante daran und rückt in der Nähe des Bildschirmrands gerade so weit, dass es ganz zu sehen ist. So holen Sie bequem Fotos zurück, die außerhalb des Bildschirms liegen. Dazu müssen Sie die Option „Ablegen von Fotos auf dem Desktop zulassen“ einschalten.</li>
+</ul>
+
+<p>Um ein begonnenes Ziehen abzubrechen, drücken Sie <kbd>Esc</kbd> oder klicken Sie mit der rechten Maustaste.</p>
+
+<h3 id="photomanager-blended">Verblasste Miniaturansichten</h3>
+
+<figure class="piece"><img src="img/screenshots/blended_thumbs.jxr" width="480" alt="Verblasste Miniaturansichten zwischen gewöhnlichen" /></figure>
+
+<p>Eine verblasste Miniaturansicht bedeutet, dass das Foto außerhalb des Bildschirms liegt: Sie können es weder sehen noch mit der Maus erreichen. Um es zurückzuholen, wählen Sie die Miniaturansicht aus und wählen Sie „Foto → Auf den Bildschirm zurückholen“: Das Foto wird in die Mitte des Bildschirms verschoben, auf dem sich der Foto-Manager befindet. Diesen Eintrag enthält das Menü nur, solange mindestens eine solche Miniaturansicht ausgewählt ist.</p>
+
+<h3 id="photomanager-backup">Profil sichern und wiederherstellen</h3>
+
+<p>Das Profil ist alles, was %APPNAME% aufbewahrt: die Fotos mit ihren Plätzen, ihren Beschriftungen und ihrem Aussehen, die Optionen des Programms mit dem Standardstil und die Übersetzungen des Programms, die Sie hinzugefügt haben. Es liegt im Ordner %APPDATA%\PolarPins.</p>
+
+<p>Eine portable Version bewahrt ihr Profil stattdessen neben dem Programm auf, im Ordner „Data“. Das Zip-Archiv von %APPNAME% enthält diesen Ordner, sodass Sie das Programm zusammen mit seinen Fotos mitnehmen können. Jede andere Kopie wird beim nächsten Start zu einer portablen, wenn Sie neben PolarPins.exe einen leeren Ordner mit dem Namen „Data“ anlegen. Fotos, die Sie schon haben, ziehen nicht von selbst dorthin um: Sichern Sie zuerst das Profil und stellen Sie es dann in der portablen Version wieder her. Es kann immer nur eine Kopie von %APPNAME% laufen.</p>
+
+<p>Sie können das Profil in einem einzigen Zip-Archiv speichern, zum Beispiel um Ihre Fotos auf einen anderen Computer zu übertragen. Wählen Sie dazu „Manager → Profil sichern...“ und wählen Sie aus, wo das Archiv gespeichert werden soll. Der Datei-Explorer kann es öffnen, und die Bilder liegen darin im Ordner „images“. Während die Sicherung gespeichert wird, können Sie mit Ihren Fotos weiterarbeiten, aber Änderungen aus dem <a href="#cropboard">Fotoeditor</a> lassen sich erst übernehmen, wenn die Sicherung fertig ist. Wenn das Bild eines Fotos nicht gelesen werden kann, wird das Foto ausgelassen, und das Programm teilt Ihnen dies mit.</p>
+
+<p>Um das Profil wiederherzustellen, wählen Sie „Manager → Profil wiederherstellen...“ und wählen Sie das Archiv aus. Das Programm prüft zuerst die gesamte Sicherung und fragt dann, ob das Profil ersetzt werden soll. Wenn nur einige der Bilder in der Sicherung beschädigt sind oder fehlen, teilt Ihnen das Programm vor Ihrer Entscheidung mit, wie viele Fotos nicht wiederhergestellt werden können. Wenn Sie ablehnen oder sich die Sicherung als beschädigt erweist, bleibt Ihr Profil, wie es war.</p>
+
+<p class="note warn">Wenn Sie zustimmen, treten die Fotos der Sicherung an die Stelle <strong>aller</strong> Ihrer jetzigen Fotos und die Einstellungen der Sicherung an die Stelle der aktuellen. Die jetzigen Fotos und die aktuellen Einstellungen werden gelöscht, und das kann nicht rückgängig gemacht werden. Wenn Sie sie vielleicht noch brauchen, sichern Sie sie vorher.</p>
+
+<h3 id="photomanager-options">Optionen</h3>
+
+<p>Die Optionen des Foto-Managers finden Sie in seinem Menü „Optionen“:</p>
+
+<ul class="optlist">
+<li><strong>Neuanordnen der Fotos zulassen</strong> – Miniaturansichten können gezogen werden, um ihre Reihenfolge zu ändern.</li>
+<li><strong>Ablegen von Fotos auf dem Desktop zulassen</strong> – Miniaturansichten können auf den Desktop gezogen werden, und die Fotos werden an die Stelle verschoben, an der Sie die Maustaste loslassen.</li>
+<li><strong>Ausgewählte Fotos in den Vordergrund holen</strong> – solange der Foto-Manager das aktive Fenster ist, liegen die darin ausgewählten Fotos auf dem Desktop über den anderen, und die anderen sind abgedunkelt. So sehen Sie, welche Fotos ausgewählt sind.</li>
+<li><strong>Größe der Miniaturansichten</strong> – die Seitenlänge einer Miniaturansicht in Pixeln, von 32 bis 256. Der Schieberegler in der Statusleiste bewirkt dasselbe.</li>
+</ul>
+
+<p>Dieselben Optionen finden Sie im Optionsfenster des Programms im Abschnitt „<a href="#optionwnd-photomanager">Foto-Manager</a>“.</p>
+
+<p>Der letzte Eintrag des Menüs, „Standardstil...“, ist keine Option des Foto-Managers: Er legt das <a href="#defaultstyle">Aussehen neuer Fotos</a> fest.</p>
+
+<h2 id="optionwnd">Optionsfenster des Programms</h2>
+
+<figure><img src="img/screenshots/options_wnd_de.png" width="400" alt="Das Optionsfenster des Programms" /></figure>
+
+<p>Dieses Fenster enthält alle Optionen des Programms. Um es zu öffnen, wählen Sie im Menü des <a href="#trayicon">Symbols im Infobereich</a> „Optionen...“. Die Änderungen werden wirksam, wenn Sie auf „OK“ klicken. Der Pfeil rechts neben der Überschrift eines Abschnitts klappt diesen ein und wieder aus.</p>
+
+<h3 id="optionwnd-program">Abschnitt „Programm“</h3>
+
+<ul class="optlist">
+<li><strong>Mit Windows starten</strong> – dieses Kontrollkästchen hat drei Zustände. Aktiviert: Das Programm startet jedes Mal, wenn Sie sich bei Windows anmelden. Ein Strich anstelle des Häkchens schaltet den „intelligenten Autostart“ ein: Das Programm startet nur dann mit Windows, wenn es beim Herunterfahren von Windows lief, und nachdem Sie es selbst geschlossen haben, bleibt es geschlossen. Deaktiviert: Das Programm startet nicht von selbst. In einer <a href="#photomanager-backup">portablen Version</a>, die ihr Profil neben dem Programm aufbewahrt, ist dieses Kontrollkästchen nicht verfügbar.</li>
+<li><strong>Anzeigesprache</strong> – die Sprache des Programms und dieser Hilfe. Neben den integrierten Sprachen zeigt die Liste die Übersetzungen, die Sie als Dateien in den Ordner „languages“ des Profils gelegt haben. Bei einer solchen Übersetzung erscheint die Hilfe auf Englisch, sofern ihre Datei nicht die Hilfeseite einer anderen Sprache nennt. Beim ersten Start übernimmt %APPNAME% die Sprache von Windows, sofern das Programm sie enthält, und andernfalls Englisch.</li>
+<li><strong>Akzentfarbe von Windows verwenden</strong> – die Schaltflächen, Kontrollkästchen, Schieberegler und ausgewählten Elemente in den Fenstern des Programms erhalten statt ihres eigenen Blaus die in Windows gewählte Akzentfarbe (Einstellungen &gt; Personalisierung &gt; Farben). Wird diese Farbe geändert, folgt das Programm sofort. Bei einem Kontrastdesign bleiben die Farben des Designs erhalten. Standardmäßig ist diese Option ausgeschaltet.</li>
+</ul>
+
+<h3 id="optionwnd-photos">Abschnitt „Fotos“</h3>
+
+<ul class="optlist">
+<li><strong>Natürliches Mischen</strong> – ein Foto kann mit der Maus in den Vordergrund geholt werden: Ziehen Sie es unter denen hervor, die darauf liegen, und legen Sie es oben auf diese Fotos. Einzelheiten finden Sie unter „<a href="#photos-shuffling">Fotos mischen</a>“.</li>
+<li><strong>An Bildschirmauflösung anpassen</strong> – wenn sich die Bildschirmauflösung ändert, verschieben sich die Fotos und ändern ihre Größe mit ihr, sodass der Desktop aussieht wie zuvor. Ist diese Option ausgeschaltet, behalten die Fotos ihre Größe und ihren Abstand zur linken oberen Ecke des Bildschirms.</li>
+<li><strong>Bearbeitete Fotos in den Vordergrund holen</strong> – solange das Eigenschaftenfenster oder der Fotoeditor das aktive Fenster ist, liegt das Foto, das Sie darin bearbeiten, über den anderen, und die anderen sind abgedunkelt.</li>
+<li><strong>Löschen bestätigen</strong> – das Programm bittet um Bestätigung, bevor es Fotos löscht.</li>
+</ul>
+
+<h3 id="optionwnd-photomanager">Abschnitt „Foto-Manager“</h3>
+
+<ul class="optlist">
+<li><strong>Größe der Miniaturansichten</strong> – die Seitenlänge einer Miniaturansicht in Pixeln, von 32 bis 256.</li>
+<li><strong>Neuanordnen zulassen</strong> – Miniaturansichten können gezogen werden, um ihre Reihenfolge zu ändern.</li>
+<li><strong>Ablegen von Fotos auf dem Desktop zulassen</strong> – Miniaturansichten können auf den Desktop gezogen werden, und die Fotos werden an die Stelle verschoben, an der Sie die Maustaste loslassen.</li>
+<li><strong>Ausgewählte Fotos in den Vordergrund holen</strong> – solange der Foto-Manager das aktive Fenster ist, liegen die darin ausgewählten Fotos auf dem Desktop über den anderen, und die anderen sind abgedunkelt.</li>
+</ul>
+
+<p>Dieselben Optionen finden Sie im Menü „Optionen“ des <a href="#photomanager-options">Foto-Managers</a>.</p>
+
+<h3 id="optionwnd-cropboard">Abschnitt „Fotoeditor“</h3>
+
+<ul class="optlist">
+<li><strong>Automatisch schließen</strong> – der Fotoeditor schließt sich von selbst, sobald die Änderungen übernommen wurden.</li>
+<li><strong>Funktion des Mausrads</strong> – was das Mausrad über dem Bild tut: Es ändert die Zoomstufe oder scrollt im Bild nach oben und unten oder nach links und rechts.</li>
+<li><strong>Raster</strong> – Linien über dem Bild, die bei der Gestaltung des Fotos helfen, wie im Sucher einer Kamera: nach der Drittelregel oder nach dem Goldenen Schnitt. Die Linien teilen den ausgewählten Bereich oder, wenn nichts ausgewählt ist, das ganze Bild. Standardmäßig ist das Raster ausgeschaltet.</li>
+</ul>
+
+<p>Dieselben Optionen finden Sie im Menü „Optionen“ des <a href="#cropboard-options">Fotoeditors</a>.</p>
+
+</main>
+
+</body>
+
+</html>

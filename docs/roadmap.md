@@ -1,0 +1,482 @@
+# Roadmap
+
+## Not tried yet
+
+Do not say that these work. What has been tried, on what and how, is in [tried.md](tried.md), and
+the title of an item leads to its part there. That part also says where a single trial left a
+detail open. When something of an item has been tried, write it down there and take it out of the
+item here.
+
+### Windows
+
+- **[Windows 10 before version 22H2](tried.md#windows-10-before-version-22h2).** Not tried: versions
+  1703 to 21H2, among them 1809 and 21H2, which live on as LTSC 2019 and LTSC 2021, and the other
+  items below that name Windows 10, such as Setup.
+- **[The protections of the program file](tried.md#the-protections-of-the-program-file)** on other
+  computers than one. Not tried: a processor without shadow stacks, and whether Windows 10 turned
+  them on.
+- **[The frame of a window in the corner of the screen](tried.md#the-frame-of-a-window-in-the-corner-of-the-screen).**
+  Not tried: other versions of Windows 11 than builds 26100 and 26300. Windows 10, where the windows
+  are shown as before: whether anything flashes there has not been looked at, and the changed
+  program has not been started there.
+- **Another Explorer.** Photos are owned by a window of Explorer that is not documented. Each big
+  update of Windows can change it. They were last tried on Windows 11 build 26300. The prototype
+  that compared the ways of attaching them is in the history from before the repository was
+  opened, see [decision 0001](decisions/0001-photo-windows-owned-by-the-desktop.md).
+- **Contrast themes** after a change of a window's look.
+
+### The profile, and files from elsewhere
+
+- **[Backups, profiles and language files that nobody thought of](tried.md#backups-profiles-and-language-files-that-nobody-thought-of).**
+  Not tried: longer runs of the fuzz targets. A list with numbers that no photo has and photo
+  windows on a real desktop, where Explorer is. A monitor of a list that is within the limits and
+  larger than any screen, which a photo keeps while nobody is connected: the memory that its window
+  then takes has not been measured.
+- **[A portable copy](tried.md#a-portable-copy).** Not known to have been tried: which file systems
+  the drive can have. Not tried: pulling the drive out at the moment when the program
+  writes to it, or while it adds photos, and closing the program while the drive is out.
+- **[Pictures too large for the memory of the computer, and exceptions that nobody has thought of](tried.md#pictures-too-large-for-the-memory-of-the-computer-and-exceptions-that-nobody-has-thought-of).**
+  Not tried: a computer that is really short of memory, where Windows refuses small pieces as well
+  and at any place. An exception on the real desktop. The seven procedures hung on controls with
+  something thrown in them: their handlers are the same line as that of the window procedure, and
+  none has a test of its own. What Windows does with an exception thrown in a procedure that it
+  calls from the kernel. The WIC of another Windows than build 26300: the test that refuses it
+  memory knows two names under which it may ask, and fails if it finds neither.
+- **[Lists and language files with far more lines than the program writes](tried.md#lists-and-language-files-with-far-more-lines-than-the-program-writes).**
+  Not tried: a file whose sections have names that were chosen to fall into one place of the hash
+  table of the sections. The keys are in a tree, which has no such names. A real desktop, where
+  Explorer waits together with the program.
+- **[Names of devices in a list of photos, in the settings and in a backup](tried.md#names-of-devices-in-a-list-of-photos-in-the-settings-and-in-a-backup).**
+  Not tried: a Windows 10, where the other names are devices. What the program did there with
+  `Picture=COM1.jpg`, or with a backup that has `languages/COM1.ini`, is known from what Windows
+  documents ("Naming Files, Paths, and Namespaces"), not from a run: whether reading a port that is
+  there made a thread of the loader wait for ever, and whether the bytes of such a language file
+  went out through the port. No test opens a port, a printer or the console, on purpose.
+- **[The extension of a restored picture](tried.md#the-extension-of-a-restored-picture).** Not
+  tried: a picture whose decoder is installed apart from Windows, such as AVIF, JPEG XL or the raw
+  format of a camera, restored without its extension. No such file was at hand. A raw format that is
+  a TIFF file inside may be read by the decoder of TIFF then, which would show the small picture
+  that the camera put into the file. A person can try it: add such a picture from "All files", save
+  a backup, restore it, and see whether the photo shows the same picture.
+- **[The list of the photos put together in core](tried.md#the-list-of-the-photos-put-together-in-core).**
+  Not tried: the number of photos in the question before a backup is restored, while photos
+  have no window. No test moves photos in the Photo Manager with the mouse, so that the new
+  order is saved then has only been tried by hand.
+- **[Every record in the list of the photos](tried.md#every-record-in-the-list-of-the-photos).**
+  Not tried: that a new photo is put among the others, which no test of the program sees. What
+  the photo windows do on a real desktop is in the item on the desk without Explorer.
+- **[A new picture is on disk before it gets its name](tried.md#a-new-picture-is-on-disk-before-it-gets-its-name).**
+  Not tried: a power failure itself, a disk that reports a flush before it has written, a hard disk,
+  where waiting takes longer, and a volume with FAT or exFAT, as a profile on a USB stick may have.
+  A person can try the first in a virtual machine: turn a large picture in the Crop Board, switch
+  the machine off within a second of the photo showing it, and see after the start that the photo
+  shows the picture, turned or not.
+- **A disk that is really full**, and a virus scanner or backup program that holds a file of the
+  profile. The tests use read-only files and files that are not shared, on a hidden desktop without
+  photos. For thumbnails they also hold the old one open for 0.3 seconds, sharing everything, as a
+  scanner would. On 2026-12-02 the owner tried a read-only `photos.ini` and one that was not shared
+  on the real desktop, and Polar Pins did what it should.
+
+### Closing, saving and the log
+
+- **[Closing while photos are being added](tried.md#closing-while-photos-are-being-added).** Not
+  tried: Windows shutting down (`WM_ENDSESSION`), which runs the same code as closing. How many
+  photos are kept depends on how far the loader has come, so the tests ask only for what holds in
+  every case.
+- **[Closing inside a menu, and saving after closing](tried.md#closing-inside-a-menu-and-saving-after-closing).**
+  Not tried: Windows really shutting down, which a test only tells the program of.
+- **Windows shutting down** while the profile cannot be saved.
+- **[The log off the thread of the photo windows](tried.md#the-log-off-the-thread-of-the-photo-windows).**
+  Not tried: a disk that really takes seconds, such as a network drive that is gone, a memory stick
+  or a disk that was asleep. The delays that were tried are made inside the test program. Nor
+  Windows really shutting down: the wait for the log after `WM_ENDSESSION` has no test, since the
+  smoke tests cannot hold the disk of the real program.
+
+### The help
+
+- **[The help asked for again while it opens](tried.md#the-help-asked-for-again-while-it-opens).**
+  Not known: whether a second request by hand has ever come in time. On a real desktop the window
+  opens in a few hundredths of a second and takes the keyboard, and nothing shows whether the second
+  F1 was early enough. The speed of the program was not measured, as the change adds no work.
+- **[The help for screen readers](tried.md#the-help-for-screen-readers).** Not tried: whether
+  Narrator and NVDA read the text of the page from its first word to its last, line by line and
+  word by word, go from heading to heading, read a picture by what it shows, follow a link and
+  say where the keyboard is, on Windows 11 and on Windows 10. Narrator was tried on Windows 11
+  only as far as its frame staying on the page, before the page gave its text.
+- **[The help without a browser](tried.md#the-help-without-a-browser).** Not tried: a touchpad,
+  a touch screen and a pen, and Windows
+  set to scroll a page with every notch of the wheel. A window that is moved between monitors
+  of two scales. A reader of Japanese, Chinese or Korean, on whose pages a block or two has
+  other lines than the browser gave it. A slow computer: the page is drawn in software,
+  a pane of 2200 by 1300 pixels in 9 to 10 ms on the computer that it was written on. Memory
+  was measured at 125% only: 21 MB with the help just opened, 67 MB after every topic was
+  opened in a window of 938 by 700 pixels, and 95 MB in a maximized one of 2578 by 1398.
+- **[The help on the desktop](tried.md#the-help-on-the-desktop).** Not tried: a screen reader,
+  as in the item above. A contrast theme, a change of the language while a topic is open, and
+  the scales of 100% and 200% were tried by the owner with the help that has no browser.
+- **[The pictures of the help as WebP files](tried.md#the-pictures-of-the-help-as-webp-files).** Not
+  tried: a person's look at the pictures of the site, which Zola packs once more.
+- **[The pictures of the help as PNG and JPEG XR files](tried.md#the-pictures-of-the-help-as-png-and-jpeg-xr-files).**
+  Not tried: the published site with the copies in `site/pictures/screenshots`: Zola built it
+  from them on a computer, and they are the files that it had.
+
+### Fonts and captions
+
+- **[The list of fonts with thousands of them](tried.md#the-list-of-fonts-with-thousands-of-them).**
+  Not tried: fonts of many makers, since the thousands were copies of one font, fonts installed for
+  one user alone, the list of a user at a desktop with that many fonts, since the sandbox ran the
+  measuring program as System, and how long the list takes on Windows 10, where nothing was
+  measured.
+- **[The open list of fonts](tried.md#the-open-list-of-fonts).** Not tried: a Windows whose fonts
+  have names in another script, which are written as before, other scales than 100%, 125% and 200%,
+  thousands of fonts, and the program itself with a clock on Windows 10 and on the desktop computer,
+  where the owner judged by eye.
+- **[The names of fonts in the field of the font list](tried.md#the-names-of-fonts-in-the-field-of-the-font-list).**
+  Not known to be tried: which other fonts and scales the owner chose on Windows 10 than Segoe Print
+  at 100%, and the window of the default style, which has the same field.
+- **[Captions laid out by DirectWrite, with emoji in their colors](tried.md#captions-laid-out-by-directwrite-with-emoji-in-their-colors).**
+  Not tried: how the photo and the sample in the window of the default style show emoji on the real
+  desktop after the change of 2026-12-08, and whether the owner still sees a difference to GDI+
+  there. A Windows in another language than English, other display scales, a color font other than
+  Segoe UI Emoji, and a font that is installed for one user only.
+- **[The letters of a caption where its font puts them](tried.md#the-letters-of-a-caption-where-its-font-puts-them).**
+  Not tried: a caption drawn by GDI+ because DirectWrite does not know its font, since no such font
+  was found: the test lays out its texts as that code does. Any scale but 125% and 200%, and letters
+  other than those of the test.
+
+### Languages
+
+- **[Room for the texts of other languages than English and Russian](tried.md#room-for-the-texts-of-other-languages-than-english-and-russian).**
+  The items below say what was not tried with the translations that came after this. Not tried: a
+  real translation into any of the languages that are planned, Japanese, Chinese or Korean texts in
+  any font, a Windows in one of those languages, the help window, the list of errors and the texts
+  that a window draws itself in a long language, any scale but 100% in the tests of 2026-12-06, and
+  a window that grows over the edge of the screen when the language changes.
+- **[The ten translations of the interface](tried.md#the-ten-translations-of-the-interface).** Not
+  tried: reading by anyone who speaks one of the ten languages. A Windows in any of them, where the
+  program has to find its language by what Windows says, where the menus are in the font of that
+  Windows, and where Setup offers its language. The keyboard letters of the menus on a keyboard.
+  Pictures of the message windows, the list of errors, the color chooser and the progress window in
+  these languages, and of the five photos of a new profile with their captions. Any scale but 125%,
+  and 200% for the nine pictures that the help shows, see the next item.
+- **[The help in the ten new languages](tried.md#the-help-in-the-ten-new-languages).** Not tried:
+  reading by anyone who speaks one of the ten languages. A Windows in Japanese, Chinese or Korean:
+  the pictures show the menus in the font that the language file names, which is what such a Windows
+  should show and nobody has seen. Not known to be tried: the search with a Korean text, and a text
+  typed into the search box through the input method of Japanese, Chinese or Korean.
+- **[Setup in the twelve languages](tried.md#setup-in-the-twelve-languages).** Not tried: reading by
+  anyone who speaks one of the ten languages. A Windows in any of them, where Setup offers its
+  language by itself and where the message boxes have their buttons in it. Setup on Windows 10, an
+  update in each language, and the dark theme at 100% or 125%.
+- **[Polish](tried.md#polish).** Not tried: reading by anyone who speaks Polish. A Windows in
+  Polish, where the program and Setup have to find the language by themselves. Setup in Polish at
+  125%, in the dark theme, and an update. Not known to be tried: the keyboard letters of the menus
+  on a keyboard, the search of the help with a Polish word, the message windows, the list of errors,
+  the color chooser and the progress window in Polish, and the captions of the five photos of a new
+  profile. Whether an open menu takes a letter that a Polish keyboard types with AltGr is not known
+  either, which is why no item has such a letter.
+- **[Czech](tried.md#czech).** Not tried: reading by anyone who speaks Czech. A Windows in Czech,
+  where the program and Setup have to find the language by themselves. Setup in Czech at 125%, in
+  the dark theme, and an update. Not known to be tried: the keyboard letters of the menus on a
+  keyboard, the search of the help with a Czech word, the message windows, the list of errors, the
+  color chooser and the progress window in Czech, and the captions of the five photos of a new
+  profile. Whether an open menu takes a letter with a mark, which a Czech keyboard has in its row of
+  digits, is not known either, which is why no item has such a letter.
+- **[A first start on a Windows that is not in English](tried.md#a-first-start-on-a-windows-that-is-not-in-english).**
+  Not tried: a Windows that shows its texts in Russian or in any other language than English, where
+  the built-in Russian has to be found by what Windows itself says, a Windows with several display
+  languages, and Windows 10.
+
+### Monitors and display scales
+
+- **[Several monitors with different display scales, and moving photos between them](tried.md#several-monitors-with-different-display-scales-and-moving-photos-between-them).**
+  Not tried: monitors above one another for the rest of what was tried, more than two monitors, and
+  a scale above 125% on one of them.
+- **[A Remote Desktop session that is closed and opened again](tried.md#a-remote-desktop-session-that-is-closed-and-opened-again).**
+  Not tried with `tools/tests_in_sandbox.ps1 -Disconnected`: a session with two monitors, and another
+  scale or size of the screen than 125% and 2560 x 1440. Not tried: which messages come while a
+  session with two monitors is disconnected; monitors that come back with each other's names; a
+  session at the computer itself that Remote Desktop takes over and gives back; another user who
+  signs in at the same screen; the lock screen alone; Windows 10.
+- **Other display scales.** The integration tests have passed on real screens at 125% and 200%, and
+  CI runs them on a small one at 100%. At 150%, 175% and 225% they have not been run.
+- **[The tray icon after a change of the display scale](tried.md#the-tray-icon-after-a-change-of-the-display-scale).**
+  Not tried: a remote session that comes back at another scale. Which of the messages that
+  `ProgramTrayIcon::Refresh` waits for came has not been seen.
+- **[The icons after a change of the display scale on Windows 10](tried.md#the-icons-after-a-change-of-the-display-scale-on-windows-10).**
+  Not tried: the taskbar of another monitor at a scale more than a third above that of the window,
+  such as 150% beside 100%, which would still stretch the big icon up to its button (reasoned from
+  the sizes).
+
+### Photos and the Photo Manager
+
+- **[The mark of the photo that leads a selection in the Photo Manager](tried.md#the-mark-of-the-photo-that-leads-a-selection-in-the-photo-manager).**
+  Not known to be tried: the ring in a contrast theme while another window has the focus. Not tried:
+  another accent color or display scale.
+- **[Disabled labels in smooth letters](tried.md#disabled-labels-in-smooth-letters).** Not tried:
+  Windows 10.
+- **[Randomize in the Photo Manager](tried.md#randomize-in-the-photo-manager).** Not read by
+  anyone who speaks the languages.
+- **[The size of a photo without its shadow, and upright photos on whole pixels](tried.md#the-size-of-a-photo-without-its-shadow-and-upright-photos-on-whole-pixels).**
+  Not known to be tried: the second monitor. Not tried: an older program that opens a profile that
+  this one has saved.
+- **[The first photos of a new profile](tried.md#the-first-photos-of-a-new-profile).** Not tried:
+  the taskbar at another edge, and a screen too low for the usual sizes.
+- **[The pointer while the photos come](tried.md#the-pointer-while-the-photos-come).** Not tried:
+  Windows 10.
+- **[The memory while the photos come](tried.md#the-memory-while-the-photos-come).** The owner
+  tried it on his desktop on 2026-12-20, also with Explorer started again and with the loader
+  only 16 photos ahead, and with the pictures that the photo windows ask for counted too. Not
+  noted: how long the wheel waited for a sharper picture then. Not tried: a profile with more
+  photos, other display scales and Windows 10. Why the start is much faster on his desktop and
+  not in Windows Sandbox.
+- **[The desk of the photos without Explorer](tried.md#the-desk-of-the-photos-without-explorer).**
+  With Explorer itself the owner tried the photos on 2026-12-14, see
+  [every record in the list of the photos](tried.md#every-record-in-the-list-of-the-photos). Not
+  tried: a display that really changes its resolution or its scale under the photos. The order
+  of the windows while it changes was looked at, not measured.
+  `PhotoDesk::OnPhotoGeometryChanged` for a dimmed photo that the wheel turns, and the two lines
+  of the log for a window that Windows does not make.
+- **[The shade after a click on the desktop](tried.md#the-shade-after-a-click-on-the-desktop).**
+  The owner tried it on his desktop on 2026-12-15: the shade went, and he found what the next
+  item is about. Not tried: another display scale than 100%, a second monitor, and a click on an
+  icon of the desktop while a window that works on photos is in the foreground. The question
+  before a photo is deleted and a color chooser with a real desktop: only the tests asked the
+  editors about them. Windows 10.
+- **[The order of the photos that Windows undoes, and a heap moved one window at a time](tried.md#the-order-of-the-photos-that-windows-undoes-and-a-heap-moved-one-window-at-a-time).**
+  Not tried: the desktop of the owner with this change, and so whether the flash that he saw
+  when a Crop Board or the question before a deletion opened is gone: it was not caught as such.
+  A screen without Remote Desktop, where the picture with two bright photos may or may not
+  show. How long the moves of the windows take. A window of another program that lies between
+  the photos on a real desktop. Another display scale than 100%, a second monitor, Windows 10.
+- **[All the photos of a large heap gone for a moment](tried.md#all-the-photos-of-a-large-heap-gone-for-a-moment).**
+  The owner tried it on his desktop on 2026-12-15, with 153 photos on build 26300: the flash
+  was gone. Not noted there: what Windows asks of the photos when Explorer leaves the desktop
+  that Win+D has raised, and whether the desktop goes down without them as it does in Windows
+  Sandbox. Not tried: a window of another program that cannot be minimized and lies behind the
+  raised desktop, which should come back over the photos within 150 ms after another window is
+  activated. Win+D pressed twice in a row. A second monitor, Windows 10.
+
+### Releases
+
+- **[The files of a release, which are not signed](tried.md#the-files-of-a-release-which-are-not-signed).**
+  Not tried: what Chrome, Windows 11 and Smart App Control say about them, what the steps of Edge
+  are after it holds the installer back, an update from an older version, and attested files.
+
+### The site
+
+- **[The site outside Edge](tried.md#the-site-outside-edge).** Safari, a screen
+  reader and the contrast themes of Windows were not tried, and of Firefox and a real phone only
+  the first screen. Nor was a browser that has no container query units, such as Chrome before 105
+  or Firefox before 110: what it does with the drawing of the three layers was only imitated.
+- **[The photos of the first screen that change places](tried.md#the-photos-of-the-first-screen-that-change-places).**
+  Safari was not tried, on a Mac or an iPhone, which has its own ways with `@property` and long
+  transitions: a photo that is pointed at or tapped should slide out from under its neighbor, come
+  out on top and stay there, and no corner should flicker.
+- **[The captions of the site as pictures](tried.md#the-captions-of-the-site-as-pictures).** Not
+  tried: a real phone or a Mac, where "Summer" and "October" should be in the two handwritings that
+  they have on Windows, and Firefox and Safari.
+- **[The site in the fonts of other systems](tried.md#the-site-in-the-fonts-of-other-systems).** The
+  fonts that Android, iOS and macOS really use were not tried, nor a Linux with other fonts.
+- **[The site with larger letters](tried.md#the-site-with-larger-letters).** Not tried: the same
+  setting of Firefox and Safari, and a phone that makes the letters larger in its own way, as
+  Android and iOS do. In a browser without container query units, the three photos of "Its own look"
+  are not kept to half of their stage: with larger letters they can lie over the captions of each
+  other in a window narrower than 480 px.
+- **[The site with smaller letters](tried.md#the-site-with-smaller-letters).** Not tried: the same
+  setting of Firefox and Safari, and a browser that is told to show no letters under a size of its
+  own.
+- **[Pictures and words of the site in each other's way](tried.md#pictures-and-words-of-the-site-in-each-others-way).**
+  Not tried: the other pages for a picture over a text, windows lower than 600 px, a real screen
+  wider than 1920 px, and other browsers than Edge.
+
+## Known limits
+
+- A picture is reduced before it is cropped, so the outermost pixels of a crop can be slightly mixed
+  with what was cut off.
+- While the other photos are dimmed, a photo without a frame has a thin dark line around it on a
+  light wallpaper.
+- Photos can be dropped on photos but not on the desktop itself, where drops belong to Explorer.
+- Most of the time to show a photo is spent in GDI+, which draws one photo at a time in a process.
+  More threads do not help. Drawing with Direct2D would be a large change.
+- While a slider in the properties of many photos moves, only the photos on top follow it, and
+  those below catch up when it stops: each step makes all of them wait to be drawn again, from the
+  top ([decision 0098](decisions/0098-the-properties-draw-their-photos-a-part-at-a-time-too.md)).
+  How long the last one takes has not been measured.
+- Menus, tooltips and title bars are in the font of Windows, whatever font a language names. On a
+  Windows in English that is Segoe UI, which has no Japanese, Chinese or Korean letters. Windows
+  takes them from the fonts that it lists for Segoe UI: Meiryo UI, then MS UI Gothic, the
+  Chinese fonts and Malgun Gothic. Without Meiryo UI, which the owner's Windows 11 does not
+  have, every letter of the Japanese menus and about three quarters of the characters of the
+  Chinese ones are from MS UI Gothic, and not smoothed at display scales from 100% to 175%. The
+  other Chinese characters are from another font, and smoothed. The Korean menus are smooth. The
+  owner saw this on 2026-12-06 and took it for a small thing. A Windows in Japanese or Chinese
+  should show its menus in a font of that language, which nobody has tried.
+- A text in another language than the interface is in the font of the interface. In a language
+  that names no font, such as English, German or Russian, that is the font of Windows, with the
+  same result: a Japanese caption in the list of the Photo Manager is not smoothed. With
+  Japanese, Chinese or Korean it is in the font that the language names, and smoothed. Such a
+  font has the letters of its own language first, though: of the 144 characters of the Chinese
+  menus, 34 are not smoothed in the Japanese font at 100% and 125%.
+- A caption is in the font of its photo, and that of the default style is Trebuchet MS in every
+  language. It has no Japanese, Chinese or Korean letters, so DirectWrite takes them from fonts
+  that it chooses by the locale of Windows, not by the language of the program
+  ([decision 0037](decisions/0037-captions-are-laid-out-by-directwrite.md)). On a Windows in
+  English, Chinese characters are then in the Japanese Yu Gothic UI, and one of the four of the
+  Chinese sample of the default style is from another font. Someone who writes captions in these
+  languages should choose a font for them.
+- An emoji in a caption has the flat colors of Segoe UI Emoji, not the gradients that Windows 11
+  shows in other places. Windows has no flags: a flag shows as its two letters. The field where
+  the caption is typed shows emoji in black and white.
+- The pictures of the help are made at 200%, and a screen at a lower scale shows them
+  reduced. A text in them is softer there than in the window itself, which Windows draws for
+  that size. It shows most where a letter has many strokes: on 2026-12-07 the owner saw some
+  letters of the Korean pictures run together a little at 100% and 125%, while a picture of
+  the Korean menu made at 100% is sharp. A second set of pictures made at 100% would add about
+  1.7 MB to the program. It should help at 100% only, as a browser takes the larger picture
+  for 125%, which was not tried. The owner decided on the same day to leave the pictures as
+  they are.
+- A Windows in Traditional Chinese gets English. A translation that is added as a file has the
+  help in English, unless its file names the page of another language.
+- A photo whose picture cannot be read keeps the number that it had in the order on the desktop,
+  while the photos with a window are counted anew, from the bottom up without gaps
+  ([decision 0063](decisions/0063-what-the-list-of-the-photos-has-besides-the-windows-is-in-core.md)).
+  Two photos can then have the same number in the list, and the order of its sections decides
+  between them. So when the picture can be read again, the photo may lie on a photo that it lay
+  under. A trial with the code of `core` on 2026-12-14 showed it for three photos that the Photo
+  Manager shows from the top one down: the middle one came back on top. Nobody has seen it in
+  the program.
+
+## Before the first public release
+
+- [x] Decide on which terms code and translations by others are accepted, and change
+      `CONTRIBUTING.md`. Since 2026-12-20 none are: only the owner changes Polar Pins, and others
+      help through issues
+      ([decision 0094](decisions/0094-only-the-owner-changes-polar-pins.md)).
+- [x] Decide whether the files will be signed. Since 2026-12-20 they are signed by SignPath
+      Foundation as soon as it accepts Polar Pins, and not before
+      ([decision 0093](decisions/0093-the-files-are-signed-by-signpath-foundation-once-it-accepts-polar-pins.md)).
+- [x] Decide whether the code should stop using the name of Polaroid, which is a trademark.
+      It has, since 2026-12-13
+      ([decision 0055](decisions/0055-nothing-of-the-program-is-named-after-polaroid.md)). No
+      text of the program, the help or the site has used it.
+- [x] Decide what becomes of the seven photos from Pexels in the history. Small copies of them were
+      in `site/pictures` until 2026-12
+      ([decision 0072](decisions/0072-the-photos-of-the-help-are-made-with-image-models.md)). They
+      stay in the history of the repository of today, which is not published: the public one
+      begins with one commit, since 2026-12-18
+      ([decision 0081](decisions/0081-the-public-repository-begins-with-one-commit.md)).
+- [ ] Just before, look through the files of `main` for secrets and personal data once more: those
+      that `git archive main` gives, in a folder of their own, with `gitleaks dir` and a search for
+      the e-mail and the IP address of the owner. These files are all that the public repository
+      gets: the history, the pull requests and the logs of the workflows stay in the archive.
+- [ ] Make the public repository, see
+      [decision 0081](decisions/0081-the-public-repository-begins-with-one-commit.md):
+      1. Merge or close every pull request, so that no session pushes to one, and remove the
+         worktrees of sessions that have ended. Rename `vshylov/polarpins` to
+         `vshylov/polarpins-archive` and archive it. It stays private.
+         Right away, point the clones of today at it, which their worktrees follow:
+         `git remote set-url origin https://github.com/vshylov/polarpins-archive.git`. Their
+         `origin` names `vshylov/polarpins`, which leads to the new repository once it is made,
+         and a push from an old clone would bring the whole history there, the photos from Pexels
+         with it.
+      2. Make a new private `vshylov/polarpins` with the description "Puts your favorite photos on
+         the Windows desktop", the address `https://polarpins.com`, issues but no wiki and no
+         projects, branches deleted after a merge, and pull requests that only collaborators can
+         open ([decision 0094](decisions/0094-only-the-owner-changes-polar-pins.md)).
+      3. Before anything is pushed to it, give it the labels of the archive
+         (`gh label clone vshylov/polarpins-archive --repo vshylov/polarpins`), the variables and
+         the secret of the site after the stack of the site has been deployed again with its
+         subject ([website.md](website.md#hosting)), and a new `SONAR_TOKEN`, as GitHub does not
+         show the old one. Let the GitHub apps that are given chosen repositories, such as that of
+         SonarQube Cloud, see it, and change the binding of the project `vshylov_polarpins` to it
+         in SonarQube Cloud ([ci.md](ci.md#sonarqube-cloud)). The first push starts CI and
+         publishes the site, which need all of these.
+      4. Push one commit to it from a new, empty folder, never from a clone of today: the files of
+         `main` that `git archive main` gives, after `git init`, committed by the owner under the
+         address that GitHub gives for commits. A folder without the history has none to push by
+         mistake. See that CI, the analysis and the site pass on `main`, that the issues that were
+         marked by hand in SonarQube Cloud kept their state, and that Dependabot can still open its
+         pull requests. The quality gate on `main` may fail until the version is next raised
+         ([decision 0081](decisions/0081-the-public-repository-begins-with-one-commit.md)). Take
+         the old token away in SonarQube Cloud.
+      5. Make it public. Then turn on the rulesets for `main` and the release tags, see
+         [ci.md](ci.md#protecting-main), turn on secret scanning with push protection, private
+         vulnerability reporting and the alerts of Dependabot, and check that the notes and links
+         work for someone who is not signed in.
+      6. Clone it anew, into the folder of the clone of today, after renaming that one: editors and
+         agents keep their settings and notes by the path of the folder. The folders that Git
+         ignores, such as `out` and `.idea`, can be moved over. The clones of today, and their
+         worktrees, belong to the archive.
+- [ ] Rehearse a release, see [releasing.md](releasing.md), and then make the first one. A
+      rehearsal in the private repository made the files on 2026-12-20, and they worked
+      ([tried.md](tried.md#the-files-of-a-release-which-are-not-signed)). Since then the download
+      page and the README say how to start them, as they are not signed
+      ([decision 0093](decisions/0093-the-files-are-signed-by-signpath-foundation-once-it-accepts-polar-pins.md)).
+      Rehearse once more in the public repository, which attests the files, keeps the ruleset of
+      the release tags, and is the only one whose files the site can link to.
+- [ ] Open the site, see [website.md](website.md).
+
+## Before the first copy is sold
+
+The owner moved this from before the opening on 2026-12-18. The owner is the licensor of what is
+published, so a fault in `NOTICE.txt` would stand in the way of those who share Polar Pins rather
+than of the owner. Selling copies, as in the Microsoft Store, raises questions of its own.
+
+- [x] Have a lawyer look at `NOTICE.txt`
+      ([decision 0009](decisions/0009-gpl-version-3-only.md)), at the terms of a contribution in
+      `CONTRIBUTING.md`
+      ([decision 0082](decisions/0082-contributions-come-under-version-3-and-later-and-are-signed-off.md)),
+      and at what a copy that is sold asks of these. The owner told on 2026-12-20 what the lawyer
+      said:
+      - The six photos that were made after photos from Pexels
+        ([decision 0072](decisions/0072-the-photos-of-the-help-are-made-with-image-models.md),
+        [decision 0089](decisions/0089-the-dog-and-the-houses-are-made-again-near-to-the-first-photos.md))
+        are no cause for worry. The terms of Pexels forbid selling its photos or making another
+        collection of them, and a few photos without people in a repository would give no ground
+        for a complaint, not even those of Pexels themselves with their authors named. The marks
+        that Google puts in what its models make (SynthID) make a complaint less likely still.
+      - Fugue Icons are fine. They have been changed, but that their author complains is very
+        unlikely.
+      - The owner has to keep the right to change the license, as the terms of the Microsoft
+        Store may stop going with the GPL. So only the owner changes Polar Pins
+        ([decision 0094](decisions/0094-only-the-owner-changes-polar-pins.md)).
+- [x] Have the lawyer read the consent of the form Translation. The lawyer did on 2026-12-20, and
+      since then the form dedicates a suggested wording to the public domain under CC0 1.0, in the
+      words that the lawyer gave
+      ([decision 0094](decisions/0094-only-the-owner-changes-polar-pins.md)).
+
+## Once people use Polar Pins
+
+SignPath Foundation signs a program only when it has "a certain verifiable reputation", which its
+terms do not measure
+([decision 0093](decisions/0093-the-files-are-signed-by-signpath-foundation-once-it-accepts-polar-pins.md)).
+
+- [ ] Apply to [SignPath Foundation](https://signpath.org/) for free signing. Before that:
+      1. Ask whether Fugue Icons, under Creative Commons Attribution 3.0, are in the way of its
+         terms, which ask for a license approved by the OSI for all components.
+      2. Put a code signing policy on the site and in the README, with the words "Free code signing
+         provided by SignPath.io, certificate by SignPath Foundation", who approves the signing,
+         and what the program changes in Windows and how it is uninstalled.
+      3. Turn on two-factor authentication for the owner on GitHub and on SignPath.
+- [ ] Once it has accepted, let `release.yml` send the program to SignPath before it goes into the
+      installer and the portable copy, and the installer after it is made. Then the download page
+      and the README stop saying that the files are not signed, and `docs/releasing.md` says how a
+      signing is approved.
+
+## Ideas
+
+- Someone who speaks each of the twelve languages that an AI model translated, the ten of
+  decision 0031, Polish and Czech, reads its file and its help page. Until then the README and
+  the site say that nobody has.
+- The installer could hand its language over to the first start with `--language=`. Today the
+  program asks Windows itself, so the two differ only for someone who chooses another language
+  in Setup than Setup offers. Passing it always would lose what the program does better: a
+  Windows in a language that neither has, which falls back to one that the program has, gets
+  English from Setup. Passing it only when the user has changed the choice needs the rule of
+  Setup again in its script. Not decided.
+- The Microsoft Store, for a small price beside the free copy, as Krita does. The terms of a
+  contribution allow it, under the GPL
+  ([decision 0082](decisions/0082-contributions-come-under-version-3-and-later-and-are-signed-off.md)).
+  A packaged program cannot write its startup entry into the registry, and its `%APPDATA%` is
+  redirected, so starting with Windows and the profile would need another way.

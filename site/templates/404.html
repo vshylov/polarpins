@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block title %}Page not found - {{ config.title }}{% endblock title %}
+{% block content %}
+<section class="pagehead lost">
+  <div class="wrap">
+    <p class="eyebrow">Page not found</p>
+    <h1>This page has come off the wall</h1>
+    <p class="lead">There is nothing at this address. <a href="{{ config.base_url | safe }}/">Go to the home page.</a></p>
+  </div>
+  {{ macros::pin(photo="sloth", class="fallen") }}
+</section>
+{% endblock content %}

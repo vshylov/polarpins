@@ -1,0 +1,237 @@
+// Copyright (C) 2026 Vladimir Shylov
+// SPDX-License-Identifier: GPL-3.0-only
+// NOTICE.txt has the additional permission and terms under section 7.
+
+#pragma once
+
+#include <windows.h>
+
+#include <d2d1.h>
+#include <dwrite_2.h>
+#include <wrl/client.h>
+
+#include <array>
+#include <functional>
+#include <map>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "core/geometry.hpp"
+#include "core/help_look.hpp"
+#include "core/help_page.hpp"
+#include "core/help_search.hpp"
+#include "core/help_text.hpp"
+#include "core/help_travel.hpp"
+#include "render/image_codec.hpp"
+
+namespace polarpins::render {
+
+// The files of the help by their names: a picture as its page names it, and the two drawings
+// below. Nothing for a name that has no file.
+using HelpFiles = std::function<std::string_view(std::wstring_view name)>;
+
+// The wallpaper that the page stands on, 16 by 10, and the logo beside the name of the program,
+// a square with clear pixels around its shape.
+inline constexpr wchar_t kHelpWallpaperFile[] = L"wallpaper.jxr";
+inline constexpr wchar_t kHelpLogoFile[] = L"logo.png";
+
+// A link of the page, and a part of a text that a search has found.
+using HelpLinkPlace = core::HelpLinkPlace;
+using HelpMark = core::HelpMark;
+
+// A page of the help, laid out for a pane and drawn into it: what a browser did for the help
+// before. DirectWrite lays the texts out and Direct2D draws, with the numbers of
+// core/help_look.hpp. Everything that is given and asked here is in logical pixels of the
+// page, from its top left corner, but for the bitmap of Paint.
+//
+// One thread makes and uses a view, after COM has been initialized there. Laying a page out
+// takes some milliseconds, and a picture is decoded when it is first drawn, so this is not for
+// the thread of the photo windows.
+class HelpPageView {
+public:
+    HelpPageView(core::HelpPage page, HelpFiles files);
+    ~HelpPageView();
+    HelpPageView(const HelpPageView&) = delete;
+    HelpPageView& operator=(const HelpPageView&) = delete;
+
+    // False if Windows gave no Direct2D or DirectWrite: nothing is laid out or drawn then.
+    bool ok() const { return target_ != nullptr; }
+    const core::HelpPage& page() const { return page_; }
+
+    // How many pixels of the screen a logical pixel is.
+    void SetScale(float scale);
+    // With a contrast theme the page has the colors of the theme, and no drawing behind a text.
+    // Call it again when the theme has changed.
+    void SetContrast(bool contrast);
+
+    // Lays the page out for a pane this wide, its scroll bar of the width `bar` counted in.
+    void Layout(float pane, float bar);
+    float height() const { return height_; }
+
+    // Where a pane has to begin for a topic to open: with the text of its heading 20 px below
+    // the top. Nothing for an anchor that the page does not have.
+    std::optional<float> TopOf(std::wstring_view anchor) const;
+    // The anchor of the topic that a pane beginning there shows: the last one that it has
+    // reached. The first of the page if it has reached none.
+    std::wstring_view TopicAt(float top) const;
+
+    // Draws the part of the page that begins `top` below its beginning into the bitmap of
+    // `dc`, which is `width` by `height` pixels of the screen.
+    void Paint(HDC dc, int width, int height, float top);
+
+    std::optional<HelpLinkPlace> LinkAt(float x, float y) const;
+    const core::HelpLink* Link(HelpLinkPlace place) const;
+    // The link under the pointer is drawn as one that can be clicked, and the one that the
+    // keyboard is on has a frame.
+    void SetPointedLink(std::optional<HelpLinkPlace> link);
+    void SetFocusedLink(std::optional<HelpLinkPlace> link);
+    // What a search has found, and which of it the search stands on.
+    void SetMarks(std::vector<HelpMark> marks, std::optional<size_t> current);
+
+    // Where a block lies, a picture in its block, and a part of a text: one box for every
+    // line that the part is on. Empty for what the page does not have.
+    core::RectF BoxOf(size_t block) const;
+    core::RectF PictureBoxOf(size_t block) const;
+    unsigned LinesOf(size_t block) const;
+    std::vector<core::RectF> BoxesOf(size_t block, core::HelpRange range) const;
+    // Where the lines of a block begin in its text, the first at 0, as it is laid out. Nothing
+    // for a block without text, such as a picture.
+    std::vector<size_t> LineStartsOf(size_t block) const;
+    // The place in the text of a block before the letter at a point of the page, or after it
+    // for its right half. Nothing for a point beside the lines of the block.
+    std::optional<size_t> PlaceAt(size_t block, float x, float y) const;
+    // How many decoded pictures the view holds: at most one for each picture of the page,
+    // however often the pane has changed its width.
+    size_t picturesHeld() const { return pictures_.size(); }
+
+private:
+    // What the letters of a font have above and below their baseline, as parts of their size.
+    struct Face {
+        float ascent = 0.8f;
+        float descent = 0.2f;
+    };
+
+    struct Words {
+        Microsoft::WRL::ComPtr<IDWriteTextLayout> layout;
+        core::HelpLayoutText shown;  // the text of the layout, and where the parts are in it
+        float line = 0;              // the height of a line
+        float baseline = 0;          // below the top of its line
+        float ascent = 0;            // of the letters, in whole pixels as the browser has them
+        float descent = 0;
+        float height = 0;
+        unsigned lines = 0;
+    };
+
+    struct Placed {
+        core::RectF box;
+        D2D1_POINT_2F text{};
+        Words words;
+        core::RectF picture;
+        float rule = 0;      // the line above a heading
+        float groupTop = 0;  // of the list of options that the block is in
+        float groupBottom = 0;
+    };
+
+    // A picture of the page as it was last drawn: decoded at that width, or not readable.
+    struct Picture {
+        int width = -1;
+        Microsoft::WRL::ComPtr<ID2D1Bitmap> bitmap;
+    };
+
+    struct Colors {
+        D2D1_COLOR_F ground{};  // behind the text
+        D2D1_COLOR_F text{};
+        D2D1_COLOR_F ink{};  // headings, bold words and keys
+        D2D1_COLOR_F link{};
+        D2D1_COLOR_F pointedLink{};
+        D2D1_COLOR_F line{};
+        D2D1_COLOR_F marker{};
+        D2D1_COLOR_F title{};
+        D2D1_COLOR_F eyebrow{};
+        D2D1_COLOR_F mark{};
+        D2D1_COLOR_F markText{};
+        D2D1_COLOR_F currentMark{};
+        D2D1_COLOR_F currentMarkText{};
+    };
+
+    std::wstring FirstFamily(std::initializer_list<const wchar_t*> names) const;
+    Face FaceOf(const std::wstring& family, DWRITE_FONT_WEIGHT weight);
+    Words MakeWords(const core::HelpBlock& block, float width);
+    void ColorWords(size_t index);
+    std::vector<DWRITE_HIT_TEST_METRICS> PiecesOf(const Words& words, core::HelpRange range) const;
+    void UseColors();
+
+    Microsoft::WRL::ComPtr<ID2D1Bitmap> BitmapOf(const core::PixelBuffer& pixels) const;
+    ID2D1Bitmap* WallpaperFor(float pixels);
+    ID2D1Bitmap* PictureOf(size_t block, int width, int height);
+
+    float Snap(float value) const;
+    D2D1_RECT_F Snapped(const core::RectF& box) const;
+    ID2D1SolidColorBrush* Brush(const D2D1_COLOR_F& color, float alpha = 1.0f);
+    void Wallpaper(const D2D1_RECT_F& area, const D2D1_RECT_F& view, bool cover, float atX,
+                   float atY);
+    void Rounded(const D2D1_RECT_F& box, float radius, const D2D1_COLOR_F& color);
+    void Outlined(const D2D1_RECT_F& box, float radius, const D2D1_COLOR_F& color);
+    void PushRounded(const D2D1_RECT_F& box, float radius);
+    void Pin(float x, float y, float size, bool shadow);
+    void Letter(const wchar_t* text, const std::wstring& family, float size, const D2D1_RECT_F& box,
+                const D2D1_COLOR_F& color);
+    void DrawCover();
+    void DrawSheet();
+    void DrawBlock(size_t index);
+    void DrawFigure(size_t index);
+    void DrawWords(size_t index);
+
+    core::HelpPage page_;
+    HelpFiles files_;
+    ImageCodec codec_;
+    std::wstring locale_;
+    float scale_ = 1;
+    bool contrast_ = false;
+    Colors colors_;
+
+    Microsoft::WRL::ComPtr<ID2D1Factory> direct2d_;
+    Microsoft::WRL::ComPtr<IDWriteFactory> directWrite_;
+    Microsoft::WRL::ComPtr<IDWriteFontCollection> fonts_;
+    Microsoft::WRL::ComPtr<IDWriteFontFallback> fallback_;
+    Microsoft::WRL::ComPtr<ID2D1DCRenderTarget> target_;
+    Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> pinStops_;
+    // The brushes that the layouts name for their parts: a layout keeps them, and a change of
+    // their color changes what it draws.
+    Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> paint_;  // for everything else, one after another
+    Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> text_;
+    Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> ink_;
+    Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> link_;
+    Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> pointedLink_;
+    Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> markText_;
+    Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> currentMarkText_;
+
+    std::array<std::wstring, 4> families_;  // by core::HelpFace
+    std::wstring serif_;                    // for the "i" of a note
+    std::map<std::wstring, Face, std::less<>> faces_;
+
+    std::vector<SIZE> sizes_;  // of the pictures in their own pixels, by block
+    std::map<int, Microsoft::WRL::ComPtr<ID2D1Bitmap>> wallpapers_;  // by their width
+    SIZE wallpaperSize_{};
+    std::map<size_t, Picture> pictures_;  // by block
+    Microsoft::WRL::ComPtr<ID2D1Bitmap> logo_;
+
+    core::HelpLook look_;
+    float content_ = 0;  // the width of the pane without its scroll bar
+    float viewHeight_ = 0;
+    float coverBottom_ = 0;
+    float height_ = 0;
+    D2D1_POINT_2F logoAt_{};
+    std::vector<Placed> placed_;  // one for each block of the page
+    std::map<std::wstring, float, std::less<>> tops_;
+    std::vector<std::pair<float, size_t>> topics_;  // where a topic opens, and its block
+
+    std::optional<HelpLinkPlace> pointed_;
+    std::optional<HelpLinkPlace> focused_;
+    std::vector<HelpMark> marks_;
+    std::optional<size_t> currentMark_;
+};
+
+}  // namespace polarpins::render

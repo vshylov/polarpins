@@ -1,0 +1,42 @@
+// Copyright (C) 2026 Vladimir Shylov
+// SPDX-License-Identifier: GPL-3.0-only
+// NOTICE.txt has the additional permission and terms under section 7.
+
+#include <verrsrc.h>
+
+#include "resource.hpp"
+#include "version.hpp"
+
+IDI_APP ICON "app.ico"
+IDI_TRAY_ON_DARK ICON "tray-on-dark.ico"
+IDI_TRAY_ON_LIGHT ICON "tray-on-light.ico"
+
+#include "content.rc"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION POLARPINS_VERSION_NUMBERS
+PRODUCTVERSION POLARPINS_VERSION_NUMBERS
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Polar Pins"
+            VALUE "FileVersion", POLARPINS_VERSION_TEXT
+            VALUE "InternalName", "PolarPins"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Vladimir Shylov. GNU GPL, version 3 only"
+            VALUE "OriginalFilename", "PolarPins.exe"
+            VALUE "ProductName", "Polar Pins"
+            VALUE "ProductVersion", POLARPINS_VERSION_TEXT
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

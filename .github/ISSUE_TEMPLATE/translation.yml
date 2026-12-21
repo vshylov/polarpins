@@ -1,0 +1,67 @@
+name: Translation
+description: A text in another language than English that reads wrong
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The built-in translations other than the Russian one were written by an AI model, and no
+        native speaker has read them yet. Thank you for pointing out what reads wrong. To try your
+        wording at once, see "Trying a translation" in CONTRIBUTING.md.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Chinese (Simplified)
+        - Czech
+        - French
+        - German
+        - Italian
+        - Japanese
+        - Korean
+        - Polish
+        - Portuguese (Brazil)
+        - Portuguese (Portugal)
+        - Russian
+        - Spanish
+        - Ukrainian
+        - Another, from a language file of my own
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: The text as the program shows it
+      description: Copy it, or write it down as it is, with its mistakes.
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: Where the program shows it
+      description: The window, menu or message, or the topic of the help.
+      placeholder: The menu of the icon in the notification area
+    validations:
+      required: true
+  - type: textarea
+    id: wanted
+    attributes:
+      label: What it should say
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why, if it is not obvious
+      description: For example, the word that Windows uses for the same thing in your language.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Terms
+      options:
+        - label: >-
+            I dedicate my text here to the public domain
+            ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)) so it can be used in
+            Polar Pins under any terms, without attribution.
+          required: true

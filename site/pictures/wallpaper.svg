@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+  <!-- The wallpaper of the desktop that the site shows: the polar night of the program's icon. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#060920"/>
+      <stop offset="0.4" stop-color="#0A1543"/>
+      <stop offset="0.72" stop-color="#103572"/>
+      <stop offset="0.9" stop-color="#17628A"/>
+      <stop offset="1" stop-color="#1C7C96"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#C4D9F1"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.36" stop-color="#FFFFFF" stop-opacity="0.62"/>
+      <stop offset="0.62" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="calmLeft" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2000" height="1400">
+      <rect x="-200" y="-200" width="2000" height="1400" fill="url(#fade)"/>
+    </mask>
+    <linearGradient id="fadeEdge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#FFFFFF" stop-opacity="0.1"/>
+      <stop offset="0.56" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="noEdgeLeft" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2000" height="1400">
+      <rect x="-200" y="-200" width="2000" height="1400" fill="url(#fadeEdge)"/>
+    </mask>
+    <filter id="soft" x="-20%" y="-80%" width="140%" height="260%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+    <filter id="softer" x="-20%" y="-80%" width="140%" height="260%">
+      <feGaussianBlur stdDeviation="46"/>
+    </filter>
+    <filter id="edge" x="-20%" y="-80%" width="140%" height="260%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <filter id="halo" x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <g fill="#FFFFFF">
+    <circle cx="518" cy="115" r="0.9" opacity="0.95"/><circle cx="344" cy="65" r="1.0" opacity="0.54"/>
+    <circle cx="679" cy="628" r="1.0" opacity="0.51"/><circle cx="933" cy="47" r="0.9" opacity="0.95"/>
+    <circle cx="75" cy="652" r="1.0" opacity="0.44"/><circle cx="913" cy="426" r="0.9" opacity="0.7"/>
+    <circle cx="1022" cy="283" r="0.9" opacity="0.8"/><circle cx="990" cy="377" r="1.1" opacity="0.67"/>
+    <circle cx="1478" cy="275" r="1.0" opacity="0.9"/><circle cx="391" cy="437" r="1.1" opacity="0.78"/>
+    <circle cx="461" cy="745" r="1.3" opacity="0.25"/><circle cx="1539" cy="59" r="1.1" opacity="0.74"/>
+    <circle cx="560" cy="377" r="0.9" opacity="0.91"/><circle cx="1511" cy="360" r="0.9" opacity="0.85"/>
+    <circle cx="495" cy="439" r="1.3" opacity="0.51"/><circle cx="617" cy="508" r="1.3" opacity="0.5"/>
+    <circle cx="977" cy="375" r="1.1" opacity="0.45"/><circle cx="396" cy="297" r="0.9" opacity="0.52"/>
+    <circle cx="643" cy="211" r="1.3" opacity="0.95"/><circle cx="445" cy="316" r="1.3" opacity="0.95"/>
+    <circle cx="241" cy="134" r="1.0" opacity="0.46"/><circle cx="1330" cy="139" r="1.0" opacity="0.78"/>
+    <circle cx="1105" cy="392" r="2.1" opacity="0.83"/><circle cx="1089" cy="425" r="1.3" opacity="0.41"/>
+    <circle cx="1015" cy="47" r="1.0" opacity="0.82"/><circle cx="176" cy="457" r="1.6" opacity="0.42"/>
+    <circle cx="162" cy="276" r="1.0" opacity="0.84"/><circle cx="238" cy="192" r="1.1" opacity="0.79"/>
+    <circle cx="769" cy="237" r="2.1" opacity="0.67"/><circle cx="424" cy="630" r="0.9" opacity="0.33"/>
+    <circle cx="1523" cy="275" r="0.9" opacity="0.95"/><circle cx="477" cy="489" r="1.1" opacity="0.6"/>
+    <circle cx="1453" cy="270" r="1.6" opacity="0.95"/><circle cx="527" cy="170" r="1.0" opacity="0.95"/>
+    <circle cx="1309" cy="562" r="1.6" opacity="0.52"/><circle cx="756" cy="147" r="1.1" opacity="0.8"/>
+    <circle cx="583" cy="168" r="1.0" opacity="0.7"/><circle cx="3" cy="691" r="2.1" opacity="0.25"/>
+    <circle cx="1200" cy="363" r="2.1" opacity="0.59"/><circle cx="272" cy="97" r="1.3" opacity="0.95"/>
+    <circle cx="1052" cy="266" r="1.0" opacity="0.43"/><circle cx="1279" cy="552" r="2.1" opacity="0.75"/>
+    <circle cx="338" cy="191" r="1.0" opacity="0.95"/><circle cx="1323" cy="667" r="1.0" opacity="0.42"/>
+    <circle cx="30" cy="334" r="0.9" opacity="0.91"/><circle cx="240" cy="108" r="0.9" opacity="0.9"/>
+    <circle cx="522" cy="394" r="0.9" opacity="0.92"/><circle cx="91" cy="145" r="0.9" opacity="0.84"/>
+    <circle cx="709" cy="466" r="1.6" opacity="0.44"/><circle cx="443" cy="386" r="1.6" opacity="0.95"/>
+    <circle cx="1344" cy="104" r="1.3" opacity="0.71"/><circle cx="1074" cy="326" r="1.1" opacity="0.92"/>
+    <circle cx="1435" cy="117" r="2.1" opacity="0.74"/><circle cx="405" cy="104" r="2.1" opacity="0.95"/>
+    <circle cx="1332" cy="123" r="1.6" opacity="0.77"/><circle cx="674" cy="271" r="1.1" opacity="0.43"/>
+    <circle cx="886" cy="335" r="1.1" opacity="0.73"/><circle cx="473" cy="730" r="1.0" opacity="0.48"/>
+    <circle cx="168" cy="202" r="1.0" opacity="0.64"/><circle cx="207" cy="321" r="1.1" opacity="0.67"/>
+    <circle cx="859" cy="391" r="1.1" opacity="0.42"/><circle cx="92" cy="523" r="0.9" opacity="0.44"/>
+    <circle cx="27" cy="67" r="1.6" opacity="0.95"/><circle cx="429" cy="98" r="1.0" opacity="0.95"/>
+    <circle cx="1551" cy="199" r="1.1" opacity="0.91"/><circle cx="850" cy="156" r="2.1" opacity="0.58"/>
+    <circle cx="555" cy="14" r="0.9" opacity="0.49"/><circle cx="393" cy="340" r="2.1" opacity="0.67"/>
+    <circle cx="792" cy="634" r="1.6" opacity="0.37"/><circle cx="344" cy="174" r="2.1" opacity="0.95"/>
+    <circle cx="1339" cy="11" r="1.1" opacity="0.82"/><circle cx="89" cy="506" r="1.6" opacity="0.67"/>
+    <circle cx="451" cy="184" r="1.3" opacity="0.58"/><circle cx="430" cy="3" r="1.1" opacity="0.95"/>
+    <circle cx="875" cy="186" r="1.1" opacity="0.6"/><circle cx="293" cy="255" r="1.1" opacity="0.78"/>
+    <circle cx="322" cy="384" r="1.1" opacity="0.89"/><circle cx="230" cy="446" r="1.1" opacity="0.52"/>
+    <circle cx="372" cy="445" r="1.0" opacity="0.73"/><circle cx="1146" cy="668" r="1.1" opacity="0.49"/>
+    <circle cx="791" cy="216" r="1.0" opacity="0.46"/><circle cx="1174" cy="617" r="1.6" opacity="0.57"/>
+    <circle cx="910" cy="618" r="2.1" opacity="0.5"/><circle cx="368" cy="24" r="1.1" opacity="0.95"/>
+    <circle cx="603" cy="343" r="0.9" opacity="0.8"/><circle cx="1089" cy="372" r="0.9" opacity="0.85"/>
+    <circle cx="805" cy="407" r="0.9" opacity="0.82"/><circle cx="376" cy="575" r="2.1" opacity="0.73"/>
+    <circle cx="790" cy="291" r="2.1" opacity="0.61"/><circle cx="75" cy="481" r="1.6" opacity="0.41"/>
+    <circle cx="406" cy="565" r="1.6" opacity="0.34"/><circle cx="159" cy="165" r="2.1" opacity="0.84"/>
+    <circle cx="743" cy="354" r="1.6" opacity="0.51"/><circle cx="1565" cy="712" r="1.3" opacity="0.25"/>
+    <circle cx="119" cy="69" r="1.1" opacity="0.95"/><circle cx="1419" cy="535" r="1.3" opacity="0.5"/>
+    <circle cx="649" cy="553" r="1.3" opacity="0.44"/><circle cx="1344" cy="1" r="1.3" opacity="0.57"/>
+    <circle cx="464" cy="283" r="1.6" opacity="0.46"/><circle cx="449" cy="39" r="2.1" opacity="0.95"/>
+    <circle cx="399" cy="202" r="1.0" opacity="0.95"/><circle cx="1256" cy="325" r="2.1" opacity="0.66"/>
+    <circle cx="1401" cy="421" r="0.9" opacity="0.38"/><circle cx="1172" cy="343" r="2.1" opacity="0.95"/>
+    <circle cx="273" cy="315" r="1.1" opacity="0.9"/><circle cx="1562" cy="198" r="1.1" opacity="0.8"/>
+    <circle cx="1070" cy="91" r="0.9" opacity="0.63"/><circle cx="1450" cy="378" r="1.1" opacity="0.95"/>
+    <circle cx="720" cy="106" r="0.9" opacity="0.6"/><circle cx="889" cy="243" r="1.6" opacity="0.57"/>
+    <circle cx="32" cy="662" r="2.1" opacity="0.43"/><circle cx="603" cy="257" r="1.1" opacity="0.83"/>
+    <circle cx="576" cy="522" r="1.0" opacity="0.35"/><circle cx="1435" cy="292" r="1.3" opacity="0.95"/>
+    <circle cx="1358" cy="663" r="0.9" opacity="0.39"/>
+  </g>
+  <!-- the aurora: a far ribbon, then the curtain that fades upwards from its bright lower edge -->
+  <g mask="url(#calmLeft)" fill="none" stroke-linecap="round">
+    <g filter="url(#softer)">
+      <path d="M-120,170 C220,90 480,300 800,190 S1240,70 1720,150" stroke="#8A6CF5" stroke-opacity="0.34" stroke-width="210"/>
+      <path d="M-120,290 C220,200 480,400 800,290 S1240,160 1720,240" stroke="#35C4F0" stroke-opacity="0.30" stroke-width="90"/>
+    </g>
+    <g filter="url(#soft)">
+      <path d="M-120,360 C180,190 430,470 720,330 S1200,110 1720,230" stroke="#7E6CF2" stroke-opacity="0.26" stroke-width="250"/>
+      <path d="M-120,470 C180,300 430,580 720,440 S1200,220 1720,340" stroke="#2FD3C4" stroke-opacity="0.40" stroke-width="190"/>
+      <path d="M-120,560 C180,390 430,670 720,530 S1200,310 1720,430" stroke="#45ECA9" stroke-opacity="0.62" stroke-width="110"/>
+    </g>
+  </g>
+  <g mask="url(#noEdgeLeft)" fill="none" stroke-linecap="round">
+    <path d="M-120,612 C180,442 430,722 720,582 S1200,362 1720,482" stroke="#C9FFE2" stroke-opacity="0.82" stroke-width="20" filter="url(#edge)"/>
+  </g>
+  <!-- the Pole Star -->
+  <circle cx="1196" cy="96" r="13" fill="#BFE6FF" opacity="0.5" filter="url(#halo)"/>
+  <circle cx="1196" cy="96" r="3.6" fill="#FFFFFF"/>
+  <g id="ground">
+    <!-- The ground: a far range, then the peaks. tools/site_assets.py makes sky.svg by leaving
+         this group out. -->
+    <path d="M0,872 L70,826 L140,858 L226,792 L310,850 L392,818 L470,866 L566,800 L650,852 L744,812 L836,862 L934,796 L1020,848 L1112,808 L1204,858 L1292,800 L1380,850 L1474,814 L1600,856 V1000 H0Z" fill="#1A4886"/>
+    <path d="M1420,724 L1196,1008 H1472 L1442,922 L1463,870 L1429,806Z" fill="#D8E8F9"/><path d="M1420,724 L1661,1008 H1472 L1442,922 L1463,870 L1429,806Z" fill="#84A9D8"/>
+    <path d="M1160,640 L874,1003 H1226 L1188,893 L1215,827 L1171,744Z" fill="#F4F9FF"/><path d="M1160,640 L1468,1003 H1226 L1188,893 L1215,827 L1171,744Z" fill="#9DBFE6"/>
+    <g id="foothills">
+      <!-- The two small peaks at the left. On the first screen of the site the words stand
+           there: tools/site_assets.py makes peaks.svg by leaving this group out. -->
+      <path d="M300,806 L144,1004 H336 L315,944 L330,908 L306,863Z" fill="#D8E8F9"/><path d="M300,806 L468,1004 H336 L315,944 L330,908 L306,863Z" fill="#84A9D8"/>
+      <path d="M540,860 L426,1005 H566 L551,961 L562,935 L544,902Z" fill="#D8E8F9"/><path d="M540,860 L663,1005 H566 L551,961 L562,935 L544,902Z" fill="#84A9D8"/>
+    </g>
+    <path d="M850,700 L611,1004 H905 L873,912 L896,856 L859,787Z" fill="#F4F9FF"/><path d="M850,700 L1108,1004 H905 L873,912 L896,856 L859,787Z" fill="#9DBFE6"/>
+    <path d="M0,952 C300,914 620,978 960,946 S1380,924 1600,942 V1000 H0Z" fill="url(#snow)"/>
+  </g>
+</svg>

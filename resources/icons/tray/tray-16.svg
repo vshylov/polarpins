@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Polar Pins notification area icon, the 16 px drawing: an outlined photo on a pin, one color.
+       The stroke is 1 px and lies on the pixel grid; a row of air is left above and below, as the system glyphs have.
+       tools/make_icon.ps1 builds resources/tray-on-dark.ico and tray-on-light.ico from these files. -->
+  <defs>
+    <!-- the card's edge stops short of the pin -->
+    <mask id="pinGap" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
+      <rect width="16" height="16" fill="#fff"/>
+      <circle cx="8" cy="3" r="3" fill="#000"/>
+    </mask>
+  </defs>
+  <g mask="url(#pinGap)">
+    <!-- the card -->
+    <rect x="2.5" y="2.5" width="11" height="12" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+    <!-- peaks: their foot is the lower edge of the picture, the paper below it stays empty -->
+    <path d="M3,12 L6.5,8.5 L10,12Z M8,12 L10.5,9.5 L13,12Z" fill="#FFFFFF"/>
+  </g>
+  <!-- pin -->
+  <circle cx="8" cy="3" r="2" fill="#FFFFFF"/>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- Polar Pins application icon, the 24 px drawing. One upright photo. Every edge lies on the pixel grid, so nothing blurs.
+     tools/make_icon.ps1 builds resources/app.ico from these files. -->
+  <defs>
+    <linearGradient id="peakLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.45" stop-color="#F2F8FF"/>
+      <stop offset="1" stop-color="#A9C7EA"/>
+    </linearGradient>
+    <linearGradient id="peakShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A9C6E8"/>
+      <stop offset="1" stop-color="#6C95CB"/>
+    </linearGradient>
+    <radialGradient id="pinHead" cx="0.36" cy="0.30" r="0.78">
+      <stop offset="0" stop-color="#FFA596"/>
+      <stop offset="0.38" stop-color="#F0463E"/>
+      <stop offset="1" stop-color="#9E1717"/>
+    </radialGradient>
+    <linearGradient id="skyT" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0D1650"/>
+      <stop offset="1" stop-color="#16508E"/>
+    </linearGradient>
+    <clipPath id="photoClip">
+      <rect width="12" height="12"/>
+    </clipPath>
+  </defs>
+  <g transform="translate(12 3.5)">
+    <!-- the card: its dark edge, the paper, the photo -->
+    <rect x="-8" y="-0.5" width="16" height="20" rx="2.1" fill="#101C36" fill-opacity="0.45"/>
+    <rect x="-7" y="0.5" width="14" height="18" rx="1.05" fill="#FFFFFF"/>
+    <g transform="translate(-6 1.5)" clip-path="url(#photoClip)">
+      <rect width="12" height="12" fill="url(#skyT)"/>
+      <!-- aurora -->
+      <path d="M-1.2,4.2 C2.4,1.68 5.4,5.76 8.4,3.6 S12,1.92 13.8,3.12" fill="none" stroke="#5BF3BC" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- peaks -->
+      <path d="M9.84,8.28 L6.96,12 H13.2Z" fill="#7CA3D4"/>
+      <path d="M5.28,6.24 L-0.48,12 H6.72Z" fill="url(#peakLight)"/>
+      <path d="M5.28,6.24 L11.52,12 H6.72Z" fill="url(#peakShade)"/>
+    </g>
+    <!-- pin -->
+    <circle r="3.4" fill="url(#pinHead)"/>
+    <circle cx="-1.088" cy="-1.224" r="1.02" fill="#FFFFFF" opacity="0.75"/>
+  </g>
+</svg>

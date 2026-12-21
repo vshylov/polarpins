@@ -1,0 +1,16 @@
+build/
+out/
+dist/
+.vs/
+.idea/
+.vscode/
+.cache/
+*.user
+*.log
+__pycache__/
+/notes.md
+/CMakeUserPresets.json
+/site/public/
+/site/screenshots/
+/site/static/images/
+/site/static/processed_images/

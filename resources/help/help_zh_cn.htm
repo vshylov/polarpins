@@ -1,0 +1,407 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hans">
+
+<!--
+%APPNAME%=home
+ 关于本程序=about
+  功能=features
+  系统要求=requirements
+  许可证=license
+  致谢=credits
+ 开始使用=begin
+ 通知区域图标=trayicon
+ 桌面上的照片=photos
+  添加=photos-adding
+  删除=photos-deleting
+  调整大小和旋转=photos-resizing
+  移动和锁定=photos-moving
+  调整叠放次序=photos-shuffling
+  更换图片和裁剪=photos-cropping
+ 照片属性窗口=propwnd
+ 默认样式=defaultstyle
+ 照片编辑器=cropboard
+  选择区域=cropboard-area
+  缩放=cropboard-zoom
+  旋转和翻转=cropboard-editing
+  更换图片=cropboard-changing
+  应用和放弃更改=cropboard-applying
+  选项=cropboard-options
+ 照片管理器=photomanager
+  同时处理多张照片=photomanager-multi
+  拖动缩略图=photomanager-dragndrop
+  变淡的缩略图=photomanager-blended
+  备份和还原配置文件=photomanager-backup
+  选项=photomanager-options
+ 程序选项窗口=optionwnd
+  “程序”部分=optionwnd-program
+  “照片”部分=optionwnd-photos
+  “照片管理器”部分=optionwnd-photomanager
+  “照片编辑器”部分=optionwnd-cropboard
+-->
+
+<head>
+<meta charset="utf-8" />
+<title>%APPNAME%</title>
+</head>
+
+<body>
+
+<header class="cover">
+<p class="eyebrow">帮助</p>
+<h1 id="home">%APPNAME%</h1>
+</header>
+
+<main class="sheet">
+
+<h2 id="about">关于本程序</h2>
+
+<p>%APPNAME% 把你喜爱的照片摆放在 Windows 桌面上，叠在壁纸上面。它们看起来就像即时成像照片：每张都有边框、阴影和说明文字。</p>
+
+<p>你可以像摆弄真实书桌上的纸质照片那样摆弄它们：用鼠标移动、旋转，让它们相互交叠，调整它们的叠放次序。照片位于各个程序窗口的下方；按 <kbd>Win+D</kbd> 最小化所有窗口时，它们仍留在原处。</p>
+
+<p>程序对电脑的要求不高（参见<a href="#requirements">系统要求</a>）：它不会加重处理器的负担，还会把暂时用不到的图片从内存中卸载。</p>
+
+<h3 id="features">功能</h3>
+
+<ul class="features">
+<li>支持 JPG、PNG、BMP、GIF 和 TIFF 图片；如果 Windows 装有相应的编解码器，还支持 WebP 和 HEIC</li>
+<li>从文件或剪贴板添加照片，也可以从文件资源管理器把照片拖进来</li>
+<li>自由地移动照片、调整大小、旋转和调整叠放次序</li>
+<li>每张照片都有自己的边框、阴影和说明文字</li>
+<li>在照片编辑器中裁剪、旋转和翻转图片</li>
+<li>锁定照片，防止意外更改</li>
+<li>支持多台显示器，并让照片的布局适应屏幕分辨率</li>
+<li>照片管理器：在一个窗口中显示所有照片，可同时对多张照片执行操作，还能把位于屏幕之外的照片移回来</li>
+<li>把所有照片和设置备份到 Zip 压缩文件，并可从中还原</li>
+<li>随 Windows 启动，包括一种“智能”的启动方式</li>
+<li>界面和帮助提供以下语言：波兰语、德语、俄语、法语、韩语、简体中文、捷克语、葡萄牙语（巴西和葡萄牙）、日语、乌克兰语、西班牙语、意大利语和英语</li>
+</ul>
+
+<h3 id="requirements">系统要求</h3>
+
+<ul>
+<li>64 位 Windows 10 版本 1703 或更高版本，或者 Windows 11</li>
+</ul>
+
+<h3 id="license">许可证</h3>
+
+<p>Copyright © 2026 Vladimir Shylov</p>
+
+<p>%APPNAME% 是自由软件。你可以依照 GNU 通用公共许可证（GNU General Public License）使用、修改和分享它，仅限该许可证的第 3 版（<a href="https://www.gnu.org/licenses/gpl-3.0.html">gnu.org/licenses/gpl-3.0.html</a>），并须遵守附加条款。在法律允许的范围内，本程序不提供任何担保。</p>
+
+<p>许可证在 LICENSE.txt 文件中，附加条款在 NOTICE.txt 中。这两个文件均为英文，随程序一同提供，也可以在程序的源代码中找到：<a href="https://github.com/vshylov/polarpins">github.com/vshylov/polarpins</a>。由他人创作的部分（例如工具栏上的图标）有各自的条款。</p>
+
+<h3 id="credits">致谢</h3>
+
+<p>工具栏和目录中的图标是 Yusuke Kamiyamane 的 Fugue Icons（<a href="https://p.yusukekamiyamane.com/">p.yusukekamiyamane.com</a>），依照 Creative Commons Attribution 3.0 许可协议授权（<a href="https://creativecommons.org/licenses/by/3.0/">creativecommons.org/licenses/by/3.0/</a>）。用于较大显示缩放比例的 32 像素版本由 Chris Billington 制作（<a href="https://github.com/chrisjbillington/fugue-2x-icons">github.com/chrisjbillington/fugue-2x-icons</a>）。</p>
+
+<h2 id="begin">开始使用</h2>
+
+<ol class="steps">
+<li>%APPNAME% 无需安装：运行 %APPNAME%.exe，它的图标就会出现在时钟旁边的通知区域中。如果看不到它，说明它在隐藏的图标当中：请单击通知区域边缘的箭头。</li>
+<li>首次启动时，主显示器中央会出现五张照片，照片下方是<a href="#photomanager">照片管理器</a>。这些照片是程序自己画的，好让你有东西可以试一试：拖动它们，旋转它们，改变它们的外观。它们和别的照片没有两样。不再需要时，把它们删除即可：它们不会再回来。</li>
+<li>要添加自己的照片，请右键单击图标，然后选择“添加照片...”。你选择的图片会出现在桌面上。用鼠标把它们拖到你想放的位置。其他所有操作都在右键单击<a href="#photos">照片</a>时打开的菜单中。</li>
+<li>要一次看到所有照片，请用鼠标左键单击图标，打开照片管理器。</li>
+</ol>
+
+<p>要打开本帮助，请在图标的菜单中选择“帮助...”，或者在照片管理器或照片编辑器中按 <kbd>F1</kbd>。要在帮助中查找某个词，请按 <kbd>Ctrl+F</kbd>。</p>
+
+<h2 id="trayicon">通知区域图标</h2>
+
+<figure class="taskbar"><img src="img/screenshots/tray_icon_menu_zh_cn.png" width="214" alt="通知区域图标的菜单" /></figure>
+
+<p>通知区域中的图标是操作本程序的主要入口。用鼠标左键单击它会打开<a href="#photomanager">照片管理器</a>，用右键单击则打开一个菜单：</p>
+
+<ul>
+<li>“照片管理器...”打开照片管理器，与左键单击的效果相同。</li>
+<li>“添加照片...”和“粘贴照片”用于向桌面<a href="#photos-adding">添加照片</a>。</li>
+<li>“调整大小和旋转”同时显示或隐藏所有照片上的<a href="#photos-resizing">控制柄</a>。</li>
+<li>“锁定照片”把所有照片<a href="#photos-moving">锁定</a>在原处。</li>
+<li>“默认样式...”设置<a href="#defaultstyle">新照片的外观</a>。</li>
+<li>“选项...”打开<a href="#optionwnd">程序选项窗口</a>，“帮助...”打开本帮助。</li>
+<li>“关闭”退出程序。照片会从桌面上消失，下次启动程序时再回来。</li>
+</ul>
+
+<h2 id="photos">桌面上的照片</h2>
+
+<figure class="photo"><img src="img/screenshots/photo_wnds.jxr" width="669" alt="桌面上相互交叠的四张照片" /></figure>
+
+<p>对一张照片能做的操作，几乎都在它的上下文菜单中；右键单击照片即可打开这个菜单。</p>
+
+<h3 id="photos-adding">添加</h3>
+
+<figure><img src="img/screenshots/addphotos_menu_zh_cn.png" width="190" alt="通知区域图标菜单中的“添加照片...”项" /></figure>
+
+<p>添加照片有几种方法：</p>
+
+<ul>
+<li>在<a href="#trayicon">通知区域图标</a>的菜单中选择“添加照片...”，或者在任意一张照片的上下文菜单中选择“添加新照片...”，然后选择一个或多个文件</li>
+<li>在<a href="#photomanager">照片管理器</a>中选择“照片 → 从文件打开...”</li>
+<li>把图片文件从文件资源管理器拖到桌面上已有的某张照片上，或者拖进照片管理器窗口</li>
+<li>把图片或图片文件复制到剪贴板，然后在图标或照片的菜单中选择“粘贴照片”，或者在照片管理器中选择“照片 → 从剪贴板粘贴”</li>
+</ul>
+
+<p class="note">请务必把文件放到某张照片上。如果把文件放到桌面的空白处，程序收不到它：Windows 会把它当作普通文件放在桌面上。</p>
+
+<p>照片的一边最多只能是另一边的四倍。更狭长的图片（例如长幅全景图或整个网页的截图）不会被添加：它在桌面上会变成一条细带，既难看清，也难用鼠标抓住。要显示这种图片的一部分，请在某张照片的<a href="#cropboard-changing">照片编辑器</a>中打开它，然后选择那一部分。</p>
+
+<p>从另一张照片的菜单添加的照片，或者拖放到另一张照片上的照片，会叠在那张照片上面，并沿用它的大小、边框、阴影和说明文字样式。把文件拖放到照片管理器中的某个缩略图上时也是如此；在你最后单击的缩略图仍处于选中状态时，从照片管理器的“照片”菜单添加照片，同样如此。以其他任何方式添加的照片采用<a href="#defaultstyle">默认样式</a>。</p>
+
+<p class="note">%APPNAME% 会为每张图片保存一份自己的副本。添加照片之后，你可以重命名、移动或删除原文件：桌面上的照片不受影响。</p>
+
+<h3 id="photos-deleting">删除</h3>
+
+<figure><img src="img/screenshots/delphotos_menu_zh_cn.png" width="199" alt="照片上下文菜单中的“删除”项" /></figure>
+
+<p>要从桌面上移除一张照片，请在它的上下文菜单中选择“删除”。要一次删除多张照片，在<a href="#photomanager-multi">照片管理器</a>中操作更方便。</p>
+
+<p>程序会请你确认删除。要关闭这一询问，请直接在确认窗口中勾选“不再询问”，或者关闭“<a href="#optionwnd-photos">删除前确认</a>”选项。</p>
+
+<p class="note warn">删除的只是 %APPNAME% 保存的图片副本：原文件仍在原处。删除操作无法撤消：只能重新添加照片。</p>
+
+<h3 id="photos-resizing">调整大小和旋转</h3>
+
+<figure class="photo"><img src="img/screenshots/photo_wnd_grip.jxr" width="235" alt="带有控制柄的照片" /></figure>
+
+<p>在照片的上下文菜单中选择“调整大小和旋转”，或者双击照片。照片上会出现控制柄：从照片中心引出一条线，线的末端是一个圆形手柄。拖动控制柄：它离中心越远，照片就越大；让它绕着中心移动，照片就会旋转。</p>
+
+<p>要隐藏控制柄，请再次选择同一菜单项，或者再次双击照片。</p>
+
+<p><a href="#trayicon">通知区域图标</a>菜单中的“调整大小和旋转”同时显示或隐藏所有照片上的控制柄，<a href="#photomanager-multi">照片管理器</a>中的同名菜单项则只作用于选中的照片。</p>
+
+<p>不用控制柄也可以。把鼠标指向照片，按住 <kbd>Ctrl</kbd> 并滚动鼠标滚轮：照片会旋转。按住 <kbd>Shift</kbd> 时，滚轮改变的是照片的大小。</p>
+
+<h3 id="photos-moving">移动和锁定</h3>
+
+<p>要移动照片，用鼠标拖动它即可。也可以把它拖到另一台显示器上。</p>
+
+<p>为防止照片被意外移动，可以把它们锁定：在任意一张照片或<a href="#trayicon">通知区域图标</a>的上下文菜单中选择“锁定照片”。所有照片会同时被锁定：无法移动、旋转或调整大小，控制柄也会消失。照片的菜单和其他所有操作仍然可用。</p>
+
+<p>要解除锁定，请再次选择同一菜单项。打开“调整大小和旋转”时，照片也会解除锁定。</p>
+
+<h3 id="photos-shuffling">调整叠放次序</h3>
+
+<p>照片可以像纸质照片那样相互交叠。照片上下文菜单中的“置于顶层”和“置于底层”会把它放到其他所有照片的上面或下面。</p>
+
+<p>“<a href="#optionwnd-photos">自然叠放</a>”选项默认是打开的。有了它，你还可以像摆弄纸质照片那样用鼠标改变叠放次序：把照片从压在它上面的那些照片底下抽出来，不要松开鼠标按钮，再把它放到那些照片上面。</p>
+
+<h3 id="photos-cropping">更换图片和裁剪</h3>
+
+<figure class="photo"><img src="img/screenshots/photo_crop_zh_cn.jxr" width="271" alt="照片上下文菜单中的“更换图片和裁剪...”项" /></figure>
+
+<p>照片上下文菜单中的“更换图片和裁剪...”会打开<a href="#cropboard">照片编辑器</a>。在那里可以选择图片的哪一部分显示在桌面上，旋转或翻转图片，或者把它换成另一张图片。照片的说明文字、边框以及它在桌面上的位置都保持不变。</p>
+
+<h2 id="propwnd">照片属性窗口</h2>
+
+<figure><img src="img/screenshots/properties_wnd_zh_cn.png" width="382" alt="照片属性窗口" /></figure>
+
+<p>属性窗口用于设置照片的外观。要打开它，请在照片的上下文菜单中选择“属性...”。</p>
+
+<ul class="optlist">
+<li><strong>说明文字</strong>：图片下方的文字，以及它的字体、对齐方式、字形（粗体、斜体、下划线）、大小和颜色。如果字体有多种粗细，粗体按钮上会带一个箭头，单击它可打开粗细列表。</li>
+<li><strong>边框</strong>：图片四周边框的宽度和颜色。</li>
+<li><strong>阴影</strong>：阴影的大小和颜色。</li>
+</ul>
+
+<p>所做的更改会立即显示在照片上。“确定”保留这些更改，“取消”让照片恢复原来的外观，“默认值”让照片采用<a href="#defaultstyle">默认样式</a>，但不改动说明文字的内容。</p>
+
+<p>要选择颜色，请单击滑块右侧的彩色方块。程序会记住你最近选过的颜色，并再次提供给你选择。</p>
+
+<p>要同时更改多张照片，请在<a href="#photomanager-multi">照片管理器</a>中选中它们，然后选择“照片 → 属性...”。这时无法更改说明文字的内容，因为每张照片都有自己的说明文字。</p>
+
+<h2 id="defaultstyle">默认样式</h2>
+
+<figure><img src="img/screenshots/defaultstyle_wnd_zh_cn.jxr" width="634" alt="照片默认样式窗口，其中有一张示例照片" /></figure>
+
+<p>默认样式是新照片获得的外观：它的边框、阴影，以及说明文字的字体、对齐方式、字形、大小和颜色。要更改默认样式，请在<a href="#trayicon">通知区域图标</a>的菜单中选择“默认样式...”，或者在<a href="#photomanager">照片管理器</a>中选择“选项 → 默认样式...”。</p>
+
+<p>这个窗口的用法与<a href="#propwnd">照片属性窗口</a>相同，窗口右侧的照片会随着你的更改显示样式的效果。这里没有输入说明文字的地方，因为每张照片都有自己的说明文字。“确定”保留样式，“取消”让样式保持原样，“默认值”恢复程序自带的外观。</p>
+
+<p>默认样式用于你今后添加的照片。已经在桌面上的照片保持原有的外观。要让其中一张采用默认样式，请在它的属性窗口中单击“默认值”。如果要处理多张照片，请先在照片管理器中选中它们。</p>
+
+<p class="note"><a href="#photos-adding">从另一张照片的菜单添加</a>的照片，或者拖放到另一张照片上的照片，会沿用那张照片的外观，而不是采用默认样式。</p>
+
+<h2 id="cropboard">照片编辑器</h2>
+
+<figure><img src="img/screenshots/cropboard_wnd_zh_cn.jxr" width="666" alt="照片编辑器窗口" /></figure>
+
+<p>照片编辑器显示照片的整张图片。在这里可以选择显示在桌面上的区域，旋转或翻转图片，以及把它换成另一张图片。要打开照片编辑器，请在照片的上下文菜单中，或者在<a href="#photomanager">照片管理器</a>的“照片”菜单中选择“更换图片和裁剪...”。</p>
+
+<h3 id="cropboard-area">选择区域</h3>
+
+<p>在所需区域的一个角上按下鼠标左键，拖到对角，然后松开按钮。留在选框之外的部分不会显示在桌面上。</p>
+
+<p>选区可以调整：拖动选区四角和四边上八个控点中的任意一个，或者从选区内部拖动选区本身来移动它。要重新开始，请在选区之外画一个新的选框，或者选择“编辑 → 取消选择”（<kbd>Ctrl+D</kbd>）：没有选区时，照片显示整张图片。</p>
+
+<p>状态栏显示所选区域的坐标（以图片的像素为单位）和当前的缩放比例。</p>
+
+<p>“编辑 → 复制所选区域”（<kbd>Ctrl+C</kbd>）把所选区域复制到剪贴板，“复制整张图片”（<kbd>Ctrl+Shift+C</kbd>）则复制整张图片。</p>
+
+<p><a href="#cropboard-options">网格</a>可以帮助你构图。</p>
+
+<h3 id="cropboard-zoom">缩放</h3>
+
+<p>一开始，整张图片恰好放进窗口，并随窗口一起改变大小：“缩放”菜单中的“自动适应窗口”处于勾选状态（<kbd>*</kbd> 键可打开或关闭它）。“放大”（<kbd>+</kbd> 键或<kbd>向上键</kbd>）和“缩小”（<kbd>−</kbd> 键或<kbd>向下键</kbd>）改变缩放比例，“重置缩放”（<kbd>/</kbd> 键）按 100% 显示图片。</p>
+
+<p>默认情况下，鼠标滚轮也会改变缩放比例。你可以在<a href="#cropboard-options">选项</a>中改为让它滚动图片。</p>
+
+<h3 id="cropboard-editing">旋转和翻转</h3>
+
+<p>“图片”菜单中的“向左旋转”（<kbd>Ctrl+向左键</kbd>）和“向右旋转”（<kbd>Ctrl+向右键</kbd>）把图片旋转 90°；工具栏上也有这两个按钮。“水平翻转”和“垂直翻转”把图片镜像翻转。所选区域会随图片一起旋转和翻转。</p>
+
+<h3 id="cropboard-changing">更换图片</h3>
+
+<p>可以给照片换一张图片。方法有三种：</p>
+
+<ul>
+<li>用“文件 → 打开图片...”（<kbd>Ctrl+O</kbd>）打开文件</li>
+<li>把图片文件从文件资源管理器拖进照片编辑器窗口</li>
+<li>用“编辑 → 粘贴”（<kbd>Ctrl+V</kbd>）从剪贴板粘贴图片</li>
+</ul>
+
+<p>只有在你应用更改之后，桌面上的照片才会换上新图片。</p>
+
+<h3 id="cropboard-applying">应用和放弃更改</h3>
+
+<p>在你应用更改之前，桌面上的照片保持原样。要应用更改，请选择“文件 → 应用更改”，单击工具栏上的“应用更改”，或者按 <kbd>Enter</kbd>。</p>
+
+<p>要放弃更改，请不应用更改就关闭照片编辑器，例如按 <kbd>Esc</kbd> 键。</p>
+
+<p>正在保存<a href="#photomanager-backup">配置文件的备份</a>时无法应用更改：程序会请你等到备份完成。</p>
+
+<p>如果照片会变得过于狭长，也无法应用更改：照片的一边最多只能是另一边的四倍。这一限制针对所选区域；没有选区时，针对整张图片。程序会提示这一点，照片编辑器保持打开，方便你更改选区。</p>
+
+<h3 id="cropboard-options">选项</h3>
+
+<p>照片编辑器的选项在它的“选项”菜单中：</p>
+
+<ul class="optlist">
+<li><strong>应用更改后关闭</strong>：更改一经应用，照片编辑器就自动关闭。如果想让窗口保持打开，请关闭此选项。</li>
+<li><strong>鼠标滚轮操作</strong>：在图片上滚动鼠标滚轮时的作用，可以是改变缩放比例，也可以是上下或左右滚动图片。</li>
+<li><strong>网格</strong>：显示在图片上的线条，像相机取景器里的那样帮助你为照片构图，可按三分法或黄金分割划分。线条划分的是所选区域；没有选区时，划分整张图片。网格默认关闭。</li>
+</ul>
+
+<p>程序选项窗口的“<a href="#optionwnd-cropboard">照片编辑器</a>”部分也有同样的选项。</p>
+
+<h2 id="photomanager">照片管理器</h2>
+
+<figure><img src="img/screenshots/photomanager_wnd_zh_cn.jxr" width="533" alt="照片管理器窗口" /></figure>
+
+<p>照片管理器显示桌面上所有照片的缩略图及其说明文字。在这里可以同时处理多张照片，也可以找到跑到屏幕之外的照片。要打开它，请用鼠标左键单击<a href="#trayicon">通知区域图标</a>，或者在图标的菜单中选择“照片管理器...”。</p>
+
+<p>“照片”菜单与桌面上照片的上下文菜单很相似，它作用于选中的缩略图。右键单击缩略图会打开同样的菜单，双击则打开<a href="#propwnd">属性窗口</a>。</p>
+
+<p>窗口右下角的滑块用于改变缩略图的大小。</p>
+
+<h3 id="photomanager-multi">同时处理多张照片</h3>
+
+<figure class="piece"><img src="img/screenshots/mass_operations.jxr" width="360" alt="用选框选中的三个缩略图" /></figure>
+
+<p>先选中多个缩略图：拖出一个选框把它们框住，按住 <kbd>Ctrl</kbd> 或 <kbd>Shift</kbd> 单击它们，或者按 <kbd>Ctrl+A</kbd> 全部选中。然后就可以通过“照片”菜单：</p>
+
+<ul>
+<li><a href="#photos-shuffling">把照片置于顶层或置于底层</a></li>
+<li>为它们打开或关闭<a href="#photos-resizing">调整大小和旋转</a></li>
+<li>把它们设为相同：“设为相同”子菜单中的各项让所有选中的照片采用基准照片的角度、宽度、高度或样式（边框、阴影和说明文字的外观）</li>
+<li>让它们稍显随意：“随机调整”子菜单中的各项随机地稍微改变每张选中照片的角度、大小或位置</li>
+<li>更改它们的<a href="#propwnd">属性</a></li>
+<li>删除它们</li>
+</ul>
+
+<p>选中的照片中有一张是其他照片的基准，它的缩略图标记得更醒目：背景更深，轮廓线更粗。使用对比度主题时，则改为在缩略图外围加一圈框线。通常，基准照片就是你最后单击的缩略图所对应的照片；如果你拖出了选框，则是选框中的第一张照片。要让另一张照片成为基准，请用鼠标右键单击它的缩略图：选中状态保持不变，并打开同样的“照片”菜单。<a href="#cropboard">照片编辑器</a>只为基准照片打开。</p>
+
+<p>“随机调整”的各项将照片旋转 2 到 6 度、放大或缩小 4% 到 10%，或者移动其大小的 4% 到 10%。改变多少、朝哪个方向，由每张照片各自随机决定，因此用“设为相同”变得一样的照片看起来就像随手摆放的。这也适用于单张照片，屏幕上的照片不会移出屏幕。</p>
+
+<h3 id="photomanager-dragndrop">拖动缩略图</h3>
+
+<p>可以用鼠标拖动缩略图，既可以只拖一个，也可以把所有选中的缩略图一起拖动：</p>
+
+<ul>
+<li>在照片管理器窗口内拖动，可以改变它们的顺序。一条线会标出它们将要放到的位置。为此必须打开“允许重新排列照片”选项。缩略图的顺序不影响照片在桌面上的位置。</li>
+<li>拖到桌面上，可以把照片移到你松开鼠标按钮的那一点：所有照片都会聚到这一点。每张照片以上边缘的中点挂在这一点上；靠近屏幕边缘时，照片只挪动刚好能完整显示的距离。用这种方法找回屏幕之外的照片很方便。为此需要打开“允许将照片拖放到桌面”选项。</li>
+</ul>
+
+<p>要取消已经开始的拖动，请按 <kbd>Esc</kbd> 或单击鼠标右键。</p>
+
+<h3 id="photomanager-blended">变淡的缩略图</h3>
+
+<figure class="piece"><img src="img/screenshots/blended_thumbs.jxr" width="480" alt="普通缩略图当中变淡的缩略图" /></figure>
+
+<p>缩略图变淡，表示照片在屏幕之外：你看不到它，也无法用鼠标够到它。要把它移回来，请选中这个缩略图，然后选择“照片 → 移回屏幕”：照片会移到照片管理器所在屏幕的中央。只有至少选中一个这样的缩略图时，菜单中才有这一项。</p>
+
+<h3 id="photomanager-backup">备份和还原配置文件</h3>
+
+<p>配置文件是 %APPNAME% 保存的全部内容：照片及其位置、说明文字和外观，程序选项和默认样式，以及你添加的程序翻译。它位于 %APPDATA%\PolarPins 文件夹中。</p>
+
+<p>便携版则把配置文件保存在程序旁边的“Data”文件夹中。%APPNAME% 的 Zip 压缩文件里带有这个文件夹，因此你可以把程序连同照片一起带走。其他情况下，只要在 PolarPins.exe 旁边新建一个名为“Data”的空文件夹，程序下次启动时就会成为便携版。已有的照片不会自动移过去：请先备份配置文件，再在便携版中还原。同一时间只能运行一个 %APPNAME%。</p>
+
+<p>你可以把配置文件保存为单个 Zip 压缩文件，例如用来把照片转移到另一台电脑上。为此，请选择“管理器 → 备份配置文件...”，然后选择压缩文件的保存位置。文件资源管理器可以打开这个压缩文件，图片在其中的“images”文件夹里。保存备份期间，你可以继续处理照片，但在<a href="#cropboard">照片编辑器</a>中所做的更改要等备份完成后才能应用。如果某张照片的图片无法读取，这张照片就不会包含在备份中，程序会把这一情况告诉你。</p>
+
+<p>要还原配置文件，请选择“管理器 → 还原配置文件...”，然后选择压缩文件。程序会先检查整个备份，然后询问是否替换配置文件。如果备份中只有部分图片损坏或缺失，程序会在你做决定之前告诉你有多少张照片无法还原。如果你拒绝，或者备份被发现已损坏，你的配置文件保持原样。</p>
+
+<p class="note warn">如果你同意，备份中的照片将取代你当前的<strong>所有</strong>照片，备份中的设置将取代当前的设置。当前的照片和设置会被删除，此操作无法撤消。如果以后可能还用得到它们，请先备份。</p>
+
+<h3 id="photomanager-options">选项</h3>
+
+<p>照片管理器的选项在它的“选项”菜单中：</p>
+
+<ul class="optlist">
+<li><strong>允许重新排列照片</strong>：可以拖动缩略图来改变它们的顺序。</li>
+<li><strong>允许将照片拖放到桌面</strong>：可以把缩略图拖到桌面上，照片会移到你松开鼠标按钮的那一点。</li>
+<li><strong>将选中的照片置于前面</strong>：当照片管理器是活动窗口时，在其中选中的照片位于桌面上其他照片的上面，其他照片则变暗。这样可以看出选中了哪些照片。</li>
+<li><strong>缩略图大小</strong>：缩略图的边长，以像素为单位，从 32 到 256。状态栏中的滑块作用相同。</li>
+</ul>
+
+<p>程序选项窗口的“<a href="#optionwnd-photomanager">照片管理器</a>”部分也有同样的选项。</p>
+
+<p>菜单的最后一项“默认样式...”不是照片管理器的选项：它设置<a href="#defaultstyle">新照片的外观</a>。</p>
+
+<h2 id="optionwnd">程序选项窗口</h2>
+
+<figure><img src="img/screenshots/options_wnd_zh_cn.png" width="350" alt="程序选项窗口" /></figure>
+
+<p>这个窗口包含程序的所有选项。要打开它，请在<a href="#trayicon">通知区域图标</a>的菜单中选择“选项...”。单击“确定”后，更改生效。各部分标题右侧的箭头用于折叠或展开该部分。</p>
+
+<h3 id="optionwnd-program">“程序”部分</h3>
+
+<ul class="optlist">
+<li><strong>随 Windows 启动</strong>：这个复选框有三种状态。勾选：每次登录 Windows 时，程序都会启动。复选标记的位置显示一条短横线时，启用“智能自启动”：只有在关闭 Windows 时程序正在运行，它才会随 Windows 启动；如果你自己关闭了程序，它就一直保持关闭。未勾选：程序不会自行启动。在把配置文件保存在程序旁边的<a href="#photomanager-backup">便携版</a>中，这个复选框不可用。</li>
+<li><strong>界面语言</strong>：程序和本帮助的语言。除了内置语言，列表中还会显示你以文件形式放进配置文件“languages”文件夹的翻译。使用这类翻译时，帮助以英语显示，除非翻译文件指定了另一种语言的帮助页面。首次启动时，%APPNAME% 会采用 Windows 的语言（如果程序有这种语言），否则采用英语。</li>
+<li><strong>使用 Windows 主题色</strong>：程序窗口中的按钮、复选框、滑块和选中项采用在 Windows 中选择的主题色（设置 &gt; 个性化 &gt; 颜色），而不是程序自己的蓝色。主题色更改后，程序会立即随之改变。使用对比度主题时，仍采用该主题的颜色。此选项默认关闭。</li>
+</ul>
+
+<h3 id="optionwnd-photos">“照片”部分</h3>
+
+<ul class="optlist">
+<li><strong>自然叠放</strong>：可以用鼠标把照片移到最上面：把它从压在它上面的那些照片底下抽出来，再放到那些照片上面。详见“<a href="#photos-shuffling">调整叠放次序</a>”。</li>
+<li><strong>适应屏幕分辨率</strong>：屏幕分辨率改变时，照片会随之移动并改变大小，使桌面看起来和原来一样。关闭此选项时，照片保持原有的大小以及与屏幕左上角的距离。</li>
+<li><strong>将正在编辑的照片置于前面</strong>：当属性窗口或照片编辑器是活动窗口时，你正在其中处理的照片位于其他照片的上面，其他照片则变暗。</li>
+<li><strong>删除前确认</strong>：删除照片之前，程序会请你确认。</li>
+</ul>
+
+<h3 id="optionwnd-photomanager">“照片管理器”部分</h3>
+
+<ul class="optlist">
+<li><strong>缩略图大小</strong>：缩略图的边长，以像素为单位，从 32 到 256。</li>
+<li><strong>允许重新排序</strong>：可以拖动缩略图来改变它们的顺序。</li>
+<li><strong>允许将照片拖放到桌面</strong>：可以把缩略图拖到桌面上，照片会移到你松开鼠标按钮的那一点。</li>
+<li><strong>将选中的照片置于前面</strong>：当照片管理器是活动窗口时，在其中选中的照片位于桌面上其他照片的上面，其他照片则变暗。</li>
+</ul>
+
+<p><a href="#photomanager-options">照片管理器</a>的“选项”菜单中也有同样的选项。</p>
+
+<h3 id="optionwnd-cropboard">“照片编辑器”部分</h3>
+
+<ul class="optlist">
+<li><strong>自动关闭</strong>：更改一经应用，照片编辑器就自动关闭。</li>
+<li><strong>鼠标滚轮操作</strong>：在图片上滚动鼠标滚轮时的作用，可以是改变缩放比例，也可以是上下或左右滚动图片。</li>
+<li><strong>网格</strong>：显示在图片上的线条，像相机取景器里的那样帮助你为照片构图，可按三分法或黄金分割划分。线条划分的是所选区域；没有选区时，划分整张图片。网格默认关闭。</li>
+</ul>
+
+<p><a href="#cropboard-options">照片编辑器</a>的“选项”菜单中也有同样的选项。</p>
+
+</main>
+
+</body>
+
+</html>

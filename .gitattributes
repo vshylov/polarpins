@@ -1,0 +1,7 @@
+# The same bytes in every checkout: the files under resources are built into the program.
+* text=auto eol=lf
+*.png binary
+*.jxr binary
+*.webp binary
+*.jpg binary
+*.ico binary

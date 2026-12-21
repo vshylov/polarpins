@@ -1,0 +1,2245 @@
+# What has been tried
+
+What has been tried, on what and how, and what was seen: by the tests, by a model that looked at
+pictures, and by the owner at a real desktop. It says nothing about any other Windows, screen or
+language. What nobody has tried is in the [roadmap](roadmap.md#not-tried-yet), under the same
+titles.
+
+Write a new trial down in its part, with its date, the Windows and the display scale, or give it
+a part of its own. If it settles something that the roadmap has as not tried, take that out
+there.
+
+## Windows
+
+### Windows 10 before version 22H2
+
+The installer and the README promise version 1703 and later, which is what the program asks of
+Windows ([decision 0038](decisions/0038-windows-10-from-version-1703.md)). On 2026-12-08 the owner
+tried the program on a Windows 10 Pro 22H2, build 19045.3803, in English, that had just been
+installed and had none of its updates. He built `main` at `ff45969` and started `PolarPins.exe`
+without Setup, at 100%. The first start showed its five photos with the Photo Manager below them.
+The Photo Manager, the Crop Board, the properties of a photo, the default style and the options
+worked in English and in Chinese (Simplified), and so did the help window in both. Emoji in captions
+came out in their colors, as Segoe UI Emoji of Windows 10 draws them. He found two faults: after the
+scale was changed to 125% and 200% while the program ran, and back to 100%, its icons in the
+notification area and on the taskbar were blurred; and in the field of the font list in the
+properties, the names of some fonts were cut at the bottom at every scale. The icons have been fixed
+since, see
+[the icons after a change of the display scale on Windows 10](#the-icons-after-a-change-of-the-display-scale-on-windows-10).
+
+### The protections of the program file
+
+[Decision 0040](decisions/0040-the-program-file-asks-windows-for-its-protections.md). On 2026-12-08
+the tests passed with them on Windows 11 build 26300 with an Intel Core i7-1360P at 125%, where
+Windows turned on both Control Flow Guard and shadow stacks, and the real help window showed its
+page on a hidden desktop. The same day the owner tried the build of the branch and its Setup, as he
+had been asked to (photos on the real desktop, adding photos from files, the help, the Crop Board),
+and said that everything worked, on Windows 10 too.
+
+### The frame of a window in the corner of the screen
+
+[Decision 0077](decisions/0077-a-window-has-no-frame-while-it-is-shown.md). On 2026-12-17 the owner,
+on Windows 11 build 26300, saw the frame of a window flash in another place now and then before the
+window showed, most of all with the Crop Board opened from the Photo Manager.
+
+**Recorded** on the same day in Windows Sandbox, build 26100, 1920 x 1080 at 125%, through Remote
+Desktop: every picture of the screen while windows opened. A flash is a picture with the bare border
+and the shadow of the window at the top left corner of the screen.
+
+In the first recordings the windows had no shadows, because the session had them turned off, and only
+the border was seen. A window that was placed and shown by one call flashed in 6 of 160 openings
+there, and one that was made at its place in 4 of 160. Without its border for 70 ms
+(`DWMWA_BORDER_COLOR`) none of 160 did, nor did the Crop Board and the properties of a photo, in 160
+openings. **The owner** tried that on his desktop: it flashed much less often, and what flashed was
+the shadow.
+
+With shadows, a test program showed windows of its own, with the animations of Windows on and off, in
+part at 60 pictures a second:
+
+| How the window was shown | Flashes | The blue frame, or the movement |
+| --- | --- | --- |
+| Placed while it was hidden, then shown, as the program did it | 28 of 1061 | |
+| Without its border for 70 ms | 12 of 339 | |
+| Transparent for 40 ms | 19 of 339 | |
+| Shown without becoming the active window | 20 of 297 | |
+| Hidden from the desktop (`DWMWA_CLOAK`) for 40 ms | 0 of 339 | It does not move as it opens |
+| Shown hidden in that way, taken away, then shown | 0 of 764 | It does not move as it opens |
+| No frame for 40 ms | 0 of 871 | The blue frame is seen if the animations are off |
+| No frame until it is shown | 0 of 297 | |
+
+Then Polar Pins itself, with the commands of the Photo Manager, with and without animations:
+
+| | Before | Since |
+| --- | --- | --- |
+| Crop Board | 10 of 120 | 0 of 130 |
+| Properties of a photo | 5 of 120 | 0 of 130 |
+
+None of the pictures since has the blue frame. Twelve windows that had opened were compared pixel by
+pixel, before and since, and eight more with a contrast theme: they are the same, but for the
+blinking cursor in the caption of the properties. In one opening of 180 without animations, the
+title bar was white for one picture before it had its text.
+
+**The owner** tried the program with the last change on his desktop on the same day, on build 26300.
+He was asked to open and close the Crop Board and the properties of a photo some thirty times from
+the Photo Manager, and to watch the top left corner of the screen. He found that all is well now.
+
+## The profile, and files from elsewhere
+
+### Backups, profiles and language files that nobody thought of
+
+[Decision 0041](decisions/0041-the-readers-of-files-from-elsewhere-are-fuzzed.md). On 2026-12-08
+`tools/fuzz.ps1` ran each of its five targets for five minutes, twice, and `profile` once more after
+the second round. The three faults that they found are fixed (see the decision). The fuzz targets
+reach only `core` and the decoding of text, not the windows, so on 2026-12-11 the program itself was
+given numbers that are read but that no photo has. On a hidden desktop it started with a profile of
+twelve photos that had their thumbnails, and whose list had by hand sides of -500, -1,000,000,000, 0
+and 1,000,000,000, monitors with a scale of 1,000,000,000, of 1e-40 and of -2 or with 1,000,000,000
+pixels each way, places a billion pixels away, and several of these at once.
+
+- Before the change of that day, the four photos with a side below zero were not loaded: the
+  Photo Manager did not list them, the log said that a picture could not be loaded, and the
+  list that the program saved still had their sides. The decoder had refused a side below
+  zero. The program did not end, and the other eight were loaded. With a side of
+  1,000,000,000 and no monitor in the list, eight pictures of 24 megapixels were decoded
+  whole: the program took 741 megabytes, and 14 with the same pictures and the usual sides.
+- Since then all twelve are loaded, and the list that the program saves has sides from 72
+  logical pixels to the largest that the monitor allows, on a monitor that there is. The eight
+  large pictures take 12 to 13 megabytes. Both are tests now
+  (`ProgramLoadsPhotosWhoseNumbersNoScreenHas`,
+  `ProgramDecodesPicturesForTheScreenWhateverSideTheListGives`), and the fuzz target `profile`
+  has the rule that a picture is decoded for a side that a screen can show.
+- A photo that keeps a monitor which no screen is, as every photo keeps its monitor while
+  nobody is connected to the session, was tried with a window of the test on a hidden desktop
+  and six such monitors (`PhotoOnAMonitorThatIsNoneTakesARealOneWhenThereIsOne`). Nothing
+  failed. With a scale of 1,000,000,000 the layout of the photo had -2,147,483,648 pixels
+  each way, which is what the processor makes of a number too large; with a scale of 500 it
+  had 61,928 by 59,026 pixels, and the photo asked for a picture of 27,576. Whether Windows
+  made such windows was not looked at. With a real monitor each photo had a size for it again
+  and was shown.
+- Known: a photo whose place is far from every screen stays there. "Return to screen" in the
+  Photo Manager is for such photos, and was not tried with these. Until 2026-12-13, with
+  "adapt to resolution", a monitor of one pixel in the list moved the place of a photo to
+  -2,560,000,000,000, and the program saved that. A number above 1,000,000,000 counts as
+  missing when it is read, so at the next start such a photo should lie at the corner of the
+  main display, which nobody has looked at.
+- On 2026-12-11 the owner started a Release build of the change on the real desktop, with
+  `--profile` and the folder of his own profile, whose list is as the program has saved it. He
+  had been asked to see that the photos lie where they lay, at the size that they had, and
+  said that all was well. Which photos he looked at is not written down.
+- Since 2026-12-13 a monitor of the list that no screen could be counts as none when the
+  list is read, and the photo takes the monitor that it lies on
+  ([decision 0054](decisions/0054-a-monitor-of-the-list-that-no-screen-could-be-counts-as-none.md)).
+  On that day the program was started on a hidden desktop of a Remote Desktop session with
+  two monitors, on Windows 11 build 26300: one of 2560 x 1440 at 125% and, on its left, one
+  of 1920 x 1080 at 100%. Its list had six photos near the middle of each monitor, each with
+  that monitor but for one kind of numbers: a scale of 1,000,000,000, of 1e-40 or of 500, a
+  size of 1 by 1 or of 1,000,000,000 each way, or an origin a billion pixels away. The list
+  that the program saved had every photo at its place and its size, with the monitor that
+  it lay on. With the rule switched off, all twelve had another size or another place: a
+  scale that no screen has gave them the largest or the smallest size that there is, and
+  such a size or origin of the monitor another place.
+  `ProgramLeavesAPhotoAsItIsWhenItsMonitorCouldBeNoScreen` does that with the monitors that
+  the session has. The same day `tools/tests_in_sandbox.ps1 -Disconnected` ran the three
+  test programs in Windows Sandbox, in a session with one monitor of 2560 x 1440 at 125%:
+  432, 492 and 54 tests passed while it was connected, and again while nobody was. There the
+  one monitor was `WinDisc`, and the program, started with such a list, gave each photo
+  that stand-in and left it at its place and its size. The fuzz target `profile` ran for 60
+  and for 30 seconds with its new rule, and stopped on it when the rule of the program was
+  switched off.
+
+- On 2026-12-13 the owner also closed the connection of his session with those two monitors,
+  which then had one `WinDisc` of 4480 x 1440 at 125%. The program was started there on a
+  hidden desktop with a list of five photos: three at places of the primary monitor and two
+  at places of the one on its left, as far as 960 pixels left of the stand-in, each with a
+  monitor that no screen could be. The list that it saved had every photo at its place and
+  its size, with the stand-in for its monitor. On a hidden desktop a photo has no window,
+  so no window was seen there. When he had opened the connection again, the monitors were
+  `\\.\DISPLAY49` and `\\.\DISPLAY50`, and the program was started with that list once
+  more, with "adapt to resolution" on, as a new profile has it. Every photo took the
+  primary monitor, whose origin the stand-in has, and its place was reckoned from the 4480
+  pixels of the stand-in to the 2560 of that monitor: 640 became 366, 2000 became 1143 and
+  -960 became -549. Heights and sizes stayed. The two photos at places of the left monitor
+  still lay on it, with the primary one for their monitor in the list.
+- Known: that is what
+  [decision 0030](decisions/0030-photos-keep-their-monitors-while-nobody-is-connected.md)
+  has for every photo that has no monitor while nobody is connected, as a photo of a list
+  without monitors or one made meanwhile. With one monitor the stand-in is like the monitor,
+  and nothing moves. With two it is as wide as both, so such a photo is moved sideways when
+  they come back. The five of that day stayed on the screen. A photo that has a monitor
+  keeps it and is not moved.
+
+### A portable copy
+
+Since 2026-12-16 a folder `Data` beside the program is its profile
+([decision 0071](decisions/0071-a-folder-data-beside-the-program-is-its-profile.md)). Tried on that
+day, on Windows 11 build 26300 at 125%, on hidden desktops:
+
+- The archive of `tools/make_portable_copy.ps1`, unpacked by `Expand-Archive`, by `tar`, by 7-Zip
+  and by Explorer through its scripting interface, has the empty folder each time. Unpacked by each
+  of them over a copy that has photos, it leaves the list and the pictures as they were.
+- The program from that archive, in a folder with a space in its name and with another `%APPDATA%`:
+  the first start put its five photos, the settings and 9.6 MB of data of the help browser into
+  `Data`, and nothing anywhere else but the log beside the program. The help opened. The check box
+  "Start with Windows" was gray in a picture of the Settings window, and the startup entry stayed as
+  it was. With the whole folder moved to another place, the program found its five photos, and the
+  help opened again.
+- A folder `Data` with the files of something else, among them `options.ini` and a folder `restore`:
+  the program left them alone and used `%APPDATA%\PolarPins`
+  (`CopyBesideAFolderOfSomethingElseHasTheProfileOfTheAccount`).
+- Before the change, all the tests for it failed but those that ask for what was so already.
+
+- The owner tried the archive from a USB stick on that day. Another computer showed the same photos.
+  The stick was pulled out while the program ran from it, and a photo was changed then. The program
+  ran on and said that it could not save the list of photos or the settings, because it could not
+  write to the disk. With the stick back in, the message closed by itself, as it does once
+  everything is saved. Which Windows the other computer has, the file system of the stick, and
+  whether the help was opened there are not written down.
+
+### Pictures too large for the memory of the computer, and exceptions that nobody has thought of
+
+[Decision 0049](decisions/0049-an-exception-that-cannot-go-on-ends-the-program-with-a-line-in-the-log.md).
+No computer was short of memory for this: on 2026-12-11 memory was refused on purpose, on Windows 11
+build 26300.
+
+- In the tests, each larger piece of memory that the code asks for was refused in turn, by an
+  `operator new` of the test program: while a picture is decoded whole, turned by what the
+  camera wrote and cut; while a JPEG and a PNG are saved; while a picture is turned by the
+  loader; while the pixels of a bitmap are read as for a paste; and while a backup is written
+  and read. Before the change, only the first refusal while decoding was an error. The others
+  were thrown out of the code: to the test where the test had called it, and on a thread of
+  the loader, as with a background task whose work threw, they ended the program of the tests
+  with 0xC0000409. Now each gives the error of its action, the old file stays, and the loader
+  does its next task.
+- A PNG of 32768 by 32768 pixels, read whole, is refused without any memory being asked for.
+  Before, 4 GB were asked for first. At the size of a photo it was not read: that takes WIC
+  through a billion pixels.
+- The program itself was started on a hidden desktop, in a job of Windows that gave it 480
+  megabytes, with one photo of 8000 by 8000 pixels, which takes 244 megabytes each time its
+  pixels are held. The picture was turned on the Crop Board and applied. The program said
+  "Sorry, cannot change the picture. The file is unreadable.", its log had what was thrown,
+  the picture and the list were as before, and it then opened the Photo Manager and closed
+  when it was told to (`ProgramGoesOnAfterAPictureWasTooLargeForItsMemoryToTurn`). With the
+  change taken out of the loader for a moment, the same start ended with
+  `Exception, the program ends: bad allocation (class std::bad_alloc)` in the log.
+- On 2026-12-12 a picture that is refused memory got an error of its own
+  (`ImageError::TooLarge`) and words of its own, since its file is in order. The same start
+  in the job of 480 megabytes now says "Sorry, cannot change the picture. There is not enough
+  memory for a picture this large." In the tests, each piece of memory refused in turn gives
+  that error: while a picture is decoded, while the loader turns it, while a JPEG and a PNG
+  are saved, while a pasted picture is stored as a new photo, and while one takes the place
+  of the picture that a photo has. A picture whose pixels take more bytes than WIC counts
+  has the same error. Each place was broken on purpose once, and a test failed each time. The
+  words in the thirteen languages are those of an AI model, as all the translations are.
+- On the same day a small program outside the repository measured what WIC itself asks for,
+  on Windows 11 build 26300. It stood in for the functions through which `windowscodecs.dll`
+  asks for memory and read pictures of 6000 by 4000 pixels as `ImageCodec::Decode` does, at
+  the size of a photo and whole. For a JPEG, a PNG, a TIFF and a BMP, no piece was larger than
+  288 000 bytes: WIC reads them some rows at a time. An interlaced PNG it held whole, in one
+  piece of 36 megabytes, and one of 1200 by 800 pixels in a single color, a file of 6
+  kilobytes, in one of 1.4 megabytes. Refused that piece, `CopyPixels` gave `E_OUTOFMEMORY`,
+  which the program took for a picture of an unsupported format. Now that is a picture too
+  large as well (`DecodeSaysWhenWicWasRefusedItsMemory`, which refuses WIC its memory in the
+  same way). Refused a piece of 120 kilobytes, the JPEG decoder gave
+  `WINCODEC_ERR_BADIMAGE` and wrote "Insufficient memory (case 4)" to the standard error
+  output, which stays an unsupported format.
+- A window of the test that throws in its procedure: a copy of the test program ended with the
+  exit code 70 and that line in its log. Without the change it ended with 0xC0000409 and no
+  line. A thread started as the program starts its threads, whose work throws, came to the
+  same handler.
+- The same 40 pictures of 12 megapixels took the loader of `main` 600, 610 and 618 ms and the
+  loader of the change 607, 613 and 613 ms, as photos of a profile, each number the median of
+  eight rounds.
+- No test touched the clipboard then, which belongs to the person at the computer, and the code
+  that pastes and copies was changed. So on the same day the owner started a Release build of
+  the change on the real desktop with his own profile. He had been asked to see that the
+  photos lie where they lay, to paste a picture of the screen as a photo, to paste a picture
+  into the Crop Board, copy from it, turn a picture there and apply it, to open the help and
+  to save a backup, and said that all was well. Which of these he did is not written down.
+- On 2026-12-15 the start in the job of 480 megabytes was measured again, on Windows 11 build
+  26300, because its test failed now and then: in 3 of 100 starts that another session counted,
+  the most memory that the program had was 253 megabytes and not 287, and the test asked for
+  256. That number was wrong. The megabytes of the limit and of the most memory are of 1024
+  times 1024 bytes, and the pixels of the picture take 256 million bytes, which are 244 of
+  them: the item above said 256 megabytes until that day. The rest is the program itself, 8
+  megabytes, and the picture of the Crop Board, 3000 by 3000 pixels and 34 megabytes, if the
+  board still has it when the loader asks for the whole picture. The board closes with Apply
+  and is removed by a message to the main window, on the thread of the windows, while a thread
+  of the loader opens the file. A copy of the program that noted the moments, not in the
+  repository, was started 800 times. The loader asked about 0.3 ms after Apply. The removal of
+  the board began at about that moment, in four of ten starts before the loader asked, and the
+  board gave its picture back only when its window had been destroyed, about 2 ms after Apply.
+  So the loader was first each time: by 1.2 to 5.7 ms, and by 3.4 to 17 ms with every
+  processor busy, and the most memory was 284 to 287 megabytes. With the removal put off by
+  100 ms, 20 of 20 starts had 286 or 287 megabytes. With the change of the picture put off by
+  100 ms, 20 of 20 had 252, and the test failed each time. What made the loader that late in
+  the three starts was not found: a busy processor, a busy disk and a build beside the test
+  did not, and with 40 starts of the program as it is, none of 840 starts in that session had
+  the lower number by itself. The test now asks what its comment says, that the pixels were
+  held once and not twice: at least 244 megabytes and less than 488. It passed in both orders,
+  20 times each, and 250 times in a row with the program as it is. With the whole picture
+  refused at once, in the copy, the most memory was 75 megabytes and that check failed, 5
+  times of 5.
+
+Known: turning, copying or applying a picture that was pasted into the Crop Board asks for the
+memory of the whole picture on the thread of the windows, where being refused ends the program with
+the line in the log. A bitmap of the clipboard that is refused its memory is one that cannot be
+pasted, without a word of memory, and on the Crop Board nothing happens then. A pasted picture that
+is refused memory while it is stored is named by the file that it would have had in the profile,
+such as `00012.png`. The Crop Board says the same of every picture that it cannot show, whatever the
+reason. When WIC is refused one of its small pieces, for some rows, the picture is still said to
+have an unsupported format. A computer that short of memory refuses the program its small pieces
+too, which ends it by decision 0049.
+
+### Lists and language files with far more lines than the program writes
+
+[Decision 0002](decisions/0002-nothing-slow-on-the-ui-thread.md). They are read on the thread that
+the desktop waits for, and anyone can make one. Each key was looked for among all the others of its
+section, and since 2026-12-11 a section with more than 32 keys has an index of them. Tried on that
+day, on Windows 11 build 26300, in Release:
+
+- A bench read the same texts with the `IniDocument` of `main` and with that of the change.
+  One section with keys of one length: 1000 keys took 35 ms and 0.55 ms, 16 000 keys 5.0 s
+  and 9 ms, and 64 000 keys, a text of 1.8 million characters, 127 s and 45 ms.
+- The 13 language files of the program, each read and asked for its name, as the options do
+  for their list, took 0.97 ms before and 1.75 ms with the change, in three runs of each. One
+  file read and asked for every text of the program, as a change of the language does, took
+  0.22 ms and 0.27 ms. For 209 keys of many lengths the index costs more than it saves, see
+  "Time a search with real names" in [lessons.md](lessons.md#other-techniques).
+- A list of 1000 photos was saved in 7.9 ms and 7.6 ms, read as a text in 5.5 ms and 4.7 ms,
+  and its photos were read from that in 8.8 ms and 9.1 ms. The settings were saved in 12 us by
+  both, and read in 23 us and 20 us.
+- The program itself was started on a hidden desktop with a new profile, `--language=long`
+  and a language file of 50 000 texts that the program does not have, and its options were
+  opened, which read that file once more (`ProgramStartsInALanguageWithFarMoreTextsThanItHas`).
+  That takes half a second. The program built from `main` had not read its profile after 20
+  seconds, showed no options, and did not close when it was told to.
+- Each key that a file lists is found with its own value: the fuzz targets `language` and
+  `profile` have that rule, and ran for 30 seconds each.
+- Since 2026-12-12 two names are compared without `towlower`, which changed only the letters
+  A to Z and took nearly half of the time. The same bench, with the `IniDocument` before and
+  after, each kept on a fast core of an i7-1360P, three rounds in turns, the middle one of
+  each: a list of 1000 photos was saved in 8.0 ms and 6.1 ms, read as a text in 4.8 ms and
+  3.2 ms, and its photos were read from that in 9.6 ms and 3.7 ms, 22.5 ms and 12.9 ms in all.
+  On a slow core that was 35.8 ms and 20.0 ms. The 13 language files took 1.84 ms and 1.11 ms,
+  a change of the language 0.27 ms and 0.18 ms. The settings were saved in 13 us and 9 us, and
+  read in 21 us and 11 us. Two tests try every character that a name can have, in a section
+  that is searched and in one with an index, and passed before the change as well.
+
+Known: a language file is still read quicker without the index: with a section searched up to 256
+keys, the 13 files took 0.61 ms in the bench. The index stays for a file that someone else has made.
+The largest text file that the program reads has 64 MB. With 8.5 million keys in it, as many as fit,
+the change read it in 4.9 s as one section and in 6.2 s as sections of 32 keys, in the bench. The
+program was not started with such a file, and would stand still for that long each time it reads it.
+
+### Names of devices in a list of photos, in the settings and in a backup
+
+Windows keeps names such as `NUL`, `CON`, `COM1` and `LPT1` for devices, and since 2026-12-11 a
+picture or a language with such a name is none (`core::IsPlainFileName`). Tried on that day, on
+Windows 11 build 26300:
+
+- Windows was asked for the full path of 33 names in a folder (`GetFullPathNameW`). `NUL`,
+  `nul`, `NUL.` and `NUL:` were the device, `\\.\NUL`. `NUL.jpg`, `NUL .jpg`, `COM1`,
+  `com1.jpg`, `CON`, `con.ini`, `PRN.ini`, `AUX.ini`, `LPT1.ini`, `CONIN$` and the ports with a
+  digit written above the line were files of the folder. Points and spaces at the end of a
+  name were dropped: `a.jpg.` and `a.jpg. .` were `a.jpg`.
+- A program built before the change was started on a hidden desktop with a list of two
+  photos, one of them with `Picture=NUL`, and with `--backup`. Its log said that the picture
+  of that photo could not be loaded, and that the backup had 2 photos and 0 left out: the
+  device had been read as a picture of no bytes. With the change the backup has 1 photo and 1
+  left out, and the list still has both photos (`ProgramTakesNoDeviceForThePictureOfAPhoto`).
+- An archive with `languages/NUL.ini` and `languages/nul .INI`, and with a photo whose picture
+  is `NUL`: before the change, that photo was not counted as lost, and more languages were
+  unpacked than the one other that the archive has. Now only that language and the other
+  photo are unpacked (`BackupCannotNameDevices`). A language file `nul.ini` in the folder was
+  listed and could be chosen, and now it is no language (`LanguageNamedAfterADeviceIsNone`).
+- The names that the program makes from the name of a picture, for a restored photo and for a
+  changed picture, are names of files again. The fuzz target `profile` has that rule beside
+  the one for the names that are read, and it and `zip` ran for 30 seconds each. Each of the
+  three rules was seen to stop the target, with the code broken for it and a list written for
+  it.
+- A list of 1000 photos was read in 8.5 to 8.9 ms before the change and in 8.8 to 9.3 ms with
+  it, in six runs of each in the bench. The text of the list, which the change does not
+  touch, was read in 4.2 to 4.4 ms and in 4.3 to 4.5 ms in the same runs.
+
+Known: a name that ends in a point or a space is still the name of a file to the program, while
+Windows drops them, so `Picture=00002.jpg.` is the picture `00002.jpg`. No harm of that is known: a
+list can name the picture of another photo outright as well.
+
+### The extension of a restored picture
+
+[Decision 0050](decisions/0050-a-restored-picture-keeps-only-the-extension-of-a-picture.md). Since
+2026-12-11 it is kept only if it is one of a picture format that the program knows, and the photo is
+restored either way. Tried on that day, on Windows 11 build 26300:
+
+- The decoder was given a PNG and a JPEG, each under a name without an extension, under the
+  extension of the other format, and under `.picture` and `.txt`. It read all of them
+  (`DecodeGoesByTheBytesOfAFileAndNotByItsName`).
+- A profile of two photos, a JPEG and a PNG, whose pictures were renamed to `00001.exe` and
+  `00002.JXL`, was saved with `--backup` and restored into a new profile with `--restore`, on
+  a hidden desktop. The program as it was before the change failed the test at the names of
+  the restored pictures, after it had made the thumbnails of both: it had read them under those
+  extensions. With the change the pictures are `00001` and `00002`, their thumbnails have the
+  sizes of the two pictures, and the log names no picture that cannot be loaded
+  (`ProgramRestoresNoPictureUnderAnExtensionThatIsNotOfAPicture`).
+- An archive with `images/00001.exe`, `images/00002.JXL` and `images/00003.PNG` was unpacked,
+  planned and put in place beside the three pictures of a profile. Before the change the
+  first two were not there as `00010` and `00011`. Now they are, with the bytes of the
+  archive, and the third is `00012.png`
+  (`RestoredPictureIsPutInPlaceWithoutAnExtensionThatIsNotOfAPicture`).
+- The fuzz target `profile` has the rule that a restored picture gets the extension of a
+  picture, or none. With the code as it was before, two lists written for it stopped the
+  target at that rule. The target then ran for 60 seconds with the change.
+- Planning the restore of 1000 photos took 0.32 to 0.37 ms before the change and 0.35 to
+  0.57 ms with it, and of 10,000 photos 2.1 to 4.0 ms and 3.9 to 6.1 ms, in three runs of
+  each in a bench. Unpacking their pictures takes far longer.
+
+### A new picture is on disk before it gets its name
+
+Since 2026-12-12 a picture that the program writes, or copies in place of another, is flushed before
+the move that gives it its name, and that move is written through, as the lists of the profile
+always were. Tried on that day, on Windows 11 build 26300, on an SSD with NTFS:
+
+- No test can cut the power, and nothing tells from outside how much of a file Windows has
+  written down. So the tests note what the code asks of Windows (`test::DiskCalls`). For a
+  JPEG and a PNG that the codec saves, new and in place of one; for a picture that is turned
+  or flipped under its name, turned under another name, replaced by a pasted picture, and
+  replaced by another file under another name and under that of the old one; and for a new
+  photo from pasted pixels and from a drawing: each file was flushed before the move that
+  named it, and the move was asked to be written through
+  (`SavedPictureIsOnDiskBeforeItGetsItsName`, `ChangedPictureIsOnDiskBeforeItGetsItsName`,
+  `PastedPhotoIsOnDiskBeforeItGetsItsName`). The program as it was before the change failed
+  the three tests at every one of these pictures. No thumbnail was flushed, then or now.
+- With the flush left out, with the move not written through, with the copied picture moved
+  as before, and with the thumbnails waited for as well, each on purpose, the tests failed.
+- The time, as medians of nine runs, in two rounds of the program before the change and with
+  it in turns: saving a JPEG of 6000 by 4000 pixels (11.5 MB) took 126 to 127 ms before and
+  130 to 133 ms with it, and a PNG of 3840 by 2160 pixels (0.5 MB) 84 to 85 and 87 to 89 ms.
+  Through the loader, turning that JPEG took 584 and 597 ms, replacing a picture by that
+  file 310 and 319 to 321 ms, and a new photo from pasted pixels of 3840 by 2160 117 to 118
+  and 120 ms. A new photo from a file, which is not waited for, took 115 and 117 ms.
+- The step alone, for a file written through the cache and then moved, 25 times each way in
+  turns: 0.5 ms for the move as it was and 2.9 ms with the wait for a file of 64 KB, 0.6 and
+  3.5 ms for 0.5 MB, 1.4 and 11.8 ms for 11.5 MB, 3.5 and 24.4 ms for 40 MB. A thumbnail is
+  such a file of 64 KB, which is why it is not waited for: a restore makes one for every
+  photo.
+
+Known: a file that is being added is copied without waiting, since whoever added it still has it.
+After a power failure within seconds of that, the photo can be in the list with a picture that
+cannot be read. A thumbnail that such a failure leaves broken is not made again: the Photo Manager
+reads the picture in its place each time.
+
+A `.tmp` file that a failure leaves in `images` stays there, and on 2026-12-12 the owner chose
+to leave it so. The code removes such a file when writing or moving it fails, so one is left
+mostly by a program that is ended between the write and the move. The next write of the same
+picture takes its place: in a small program on that day, both the stream of WIC and
+`CopyFileW` wrote over a file that was left behind. One whose picture is never written again
+stays for good and takes its room on the disk. A backup does not have it. Looking for such
+files at the start and removing them was not done, for three reasons. Files are removed only
+by an explicit list of records ([decision 0004](decisions/0004-ini-profile-and-zip-backups.md)
+and [0010](decisions/0010-a-profile-that-cannot-be-read-or-saved.md)). The name does not tell
+them from pictures: a file `x.tmp` that is added becomes the picture `00012.tmp`, which is
+also the name of the temporary file of a picture `00012` without an extension. And what is
+left of a pasted picture can be its only copy. Known: a file left behind with the read-only
+flag would be in the way, since the stream and `CopyFileW` both fail on it with error 5, and
+`CopyFileW` on a hidden one too. The program gives no file that flag. A copy of a read-only
+file has it for the moment before the program takes it away
+(`SetFileAttributesW` in `photo_loader.cpp`).
+
+### The list of the photos put together in core
+
+Since 2026-12-14 `core::PhotoList` has the order of the Photo Manager and the photos without a
+window, which `PhotoDesk` and `PhotoIntake` had before
+([decision 0063](decisions/0063-what-the-list-of-the-photos-has-besides-the-windows-is-in-core.md)).
+The program is to do what it did. Tried on that day, on Windows 11 build 26300 at 125%, in a
+session with somebody connected through Remote Desktop:
+
+- A program outside the repository has the lines of `PhotoDesk`, `PhotoIntake` and `Application`
+  from before the change and calls them beside the class, as `Application` calls it now: a
+  profile is read, pictures are read, photos are deleted, moved in the list and kept while the
+  program closes, and a backup replaces them all. After every step it compares the order, the
+  count and the list that would be saved. In 50,000 random runs with 1,026,196 steps and
+  9,846,651 records, nothing differed. With the class broken on purpose in three ways, it found
+  differences in tens of thousands of steps each time. It makes only what the program can do: no
+  photo both has a window and waits for one. For such a photo `Remove` would differ, which now
+  takes the photo out of the waiting ones too.
+- The class broken on purpose in 14 places, one at a time: the unit tests failed for all.
+- The calls of the class in `Application` broken in 12 places. The smoke tests noticed 6. Three
+  new ones (`ProgramKeepsTheOrderOfThePhotoManagerBesideThatOfTheDesktop`,
+  `PhotoManagerShowsThePhotosInTheOrderOfTheList`, `RestoredPhotosKeepTheOrderOfThePhotoManager`)
+  notice three more: until then no test would have seen the order of the Photo Manager lost at a
+  start or at a restore, or shown the other way round. Three are still not noticed. A deleted
+  photo that stays in the order changes nothing that is saved or shown. No test moves photos in
+  the Photo Manager, so none sees that a move is saved. And none reads the number of photos in
+  the question before a restore.
+- `DeletedPhotoLeavesTheListAndItsFilesLeaveTheFolder` deletes a photo, which no test had done.
+  With the save of the list, the removal of the files or the news for the Photo Manager taken
+  out of `RemovePhotos`, one at a time, it failed.
+- On the same day the owner tried the build of the branch on a real desktop, as he had been
+  asked to, each time with a start of the program after it: the photos in the Photo Manager in
+  their order, a photo dragged to another place in the Photo Manager, a photo deleted, and a
+  backup restored. He found all of it working. On which Windows and at which display scale was
+  not said.
+
+### Every record in the list of the photos
+
+Since 2026-12-14 `core::PhotoList` has the record of every photo and the order on the desktop,
+and a photo window writes to the record of the list
+([decision 0064](decisions/0064-every-photo-has-its-record-in-the-list-and-its-window-writes-to-it.md)).
+The program is to do what it did. Tried on that day, on Windows 11 build 26300 at 125%, in a
+session with somebody connected through Remote Desktop:
+
+- A program outside the repository has the class from before the change, with the records in
+  the windows and the stack in the desk as `PhotoDesk` had them, and calls it beside the new
+  class: a profile is read, pictures are read, photos are deleted, moved in the list, brought to
+  the front and sent to the back, dragged and shuffled, written to as a window writes, kept while
+  the program closes, and replaced by a backup. After every step it compares the list that would
+  be saved, the records of the photos with a window, the record and the look of one photo, both
+  orders, the count and what a deleted photo gives back. In 50,000 random runs with 1,516,131
+  steps and 14,695,184 records, nothing differed. With the class broken on purpose in three
+  ways, it found differences in tens of thousands of steps each time.
+- Putting the list of 1000 photos with a window together took 520 microseconds before and 516
+  after, and 2.7 ms for 3000 both times, in the same program.
+- The class broken on purpose in 23 places, one at a time: the unit tests failed for 21, and
+  for all once `ListOfARestoredProfileForgetsThePhotosOfBefore` reset a list that has photos
+  with a window.
+- The changed parts of `PhotoDesk` broken in 7 places: the tests of the desk failed for 5, and
+  for 6 with a new check that the desk does not take away a photo that has no window. The one
+  left tells the list the outline of a photo again after its pixels have come, which changes
+  nothing: the outline does not depend on the pixels.
+- The calls of the list in `Application` broken in 8 places: the smoke tests failed for 6. Not
+  noticed: the places of the other photos that are given for the place of a new one, and the
+  number of photos in the question before a restore, as before.
+- The 18 tests of the desk thirty times in a row: none failed. In Windows Sandbox at 125% on
+  2560 x 1440 all the tests passed, both while the session was connected and after its
+  connection was closed (`tools/tests_in_sandbox.ps1 -Disconnected`).
+- On the same day the owner tried the build of the branch on a real desktop, as he had been
+  asked to: a photo dragged, and turned and resized with the wheel and with the grip; a photo
+  pulled out from under another and pushed back, which then lay on it; to the front and to the
+  back; locked photos; the others dimmed while the properties of a photo were open; the commands
+  of the Photo Manager for the same angle, size and look; a photo added, cropped and deleted;
+  Win+D; Explorer started again; a photo dragged to another monitor; the program closed and
+  started again, with everything where it was; and the photos of a profile coming at a start
+  without lying in a wrong order on the way. He found all of it well. On which Windows and at
+  which display scale was not said.
+
+## Closing, saving and the log
+
+### Closing while photos are being added
+
+[Decision 0051](decisions/0051-photos-that-are-being-added-when-the-program-closes-are-kept.md).
+Since 2026-12-12 a new photo that the loader has finished when the program closes is put into the
+list. Tried on that day, on Windows 11 build 26300, on hidden desktops:
+
+- The program as it was: six pictures of 2400 by 1600 pixels were dropped on the Photo Manager
+  of a profile with one photo, and `WM_CLOSE` was posted right after them. In three runs the
+  list had that one photo, and the folders had the pictures and thumbnails of two to four
+  more.
+- With the change, eight pictures of 4000 by 3000 pixels are dropped, and `WM_CLOSE` is posted
+  as soon as the first of them is in `images`. The list and the folder then say the same, the
+  new photos lie on top of the old one with the default style and a place on a monitor, and
+  the next start reads their pictures: with the thumbnails removed, it makes them again
+  (`PhotosAddedWhileTheProgramClosesAreKept`). With the new handling switched off, the list
+  had only the old photo, and four pictures and thumbnails lay in the folders without one.
+- A new profile is closed as soon as the first picture of its five photos is being written.
+  The photos that are in the list then have their pictures, no picture is without a photo,
+  and the next start shows them and adds none
+  (`FirstPhotosThatAreMadeWhenTheProgramClosesAreKept`). With the new handling switched off,
+  the list was empty and the pictures lay in the folder.
+- A profile of six photos with pictures of 4000 by 3000 pixels is closed as soon as its list
+  has been read, while the loader is at work on them. The list has them as before, in their
+  order, and none counts as added (`PhotosThatAreLoadingWhenTheProgramClosesStayAsTheyWere`).
+  With the photos of the profile taken for new ones on purpose, the test failed.
+- Twelve photos are given to the loader, which is stopped at once: there is a result for
+  every picture and thumbnail that it has stored, in the order of the photos, and nothing of
+  the others (`StopLeavesAResultForEveryPhotoThatItHasStored`). This was so before the change.
+- Closing costs nothing more unless there is such a photo. Then it looks through the records
+  once, to find the order on top of them: 0.015 ms for 45 photos, 0.6 ms for 1000 and 8.4 ms
+  for 10,000 in a bench, three runs of each, where the text of the list that closing saves
+  anyway took 0.39, 8.7 and 96 ms.
+
+- The owner tried the build of the branch on that day: a picture pasted from the clipboard,
+  which no test may touch, and closing the program while large photos were being added. He
+  found all well. How many photos there were, and on which monitors, is not written down.
+
+Known: a batch that is cut off is added in part, and no message says which files are missing. A
+program that is ended, not closed, still leaves pictures without photos.
+
+### Closing inside a menu, and saving after closing
+
+Since 2026-12-12 the menu of a photo is shown from the main window, not from the message handler of
+the photo's window, which closing destroys, and nothing is saved once closing has saved for the last
+time. Tried on that day, on Windows 11 build 26300, on hidden desktops:
+
+- The program as it was: with the Options window open, the main window was sent
+  `WM_ENDSESSION`, as Windows does when it shuts down. The program saved the two photos of
+  the profile and ran on. OK in the Options window then wrote a list with no photo in it.
+  With the change the list stays as closing saved it
+  (`NothingIsSavedOnceClosingHasSavedTheProfile`).
+- With the menu of a photo or that of the icon open, and a list that cannot be replaced, the
+  program is told to close. It asks whether to try again, the menu is gone by then, and after
+  "Try again" it has saved both photos and ended (`ProgramClosesWhileOneOfItsMenusIsOpen`).
+  With the menu of the icon this went well before the change, too. The menu of a photo could
+  not be opened on a hidden desktop before: no photo has a window there. Now the test posts
+  the request that the window of a photo posts.
+- With either menu open, the main window is sent `WM_ENDSESSION`. The program saves both
+  photos, closes the menu and runs on
+  (`ProgramSavesWhileOneOfItsMenusIsOpenWhenWindowsShutsDown`). Before the change the menu
+  of the icon stayed open.
+- A request for the menu of a photo that is not there, as one that was deleted before the
+  request had its turn, opens no menu (`PhotoThatIsNotThereGetsNoMenu`).
+- With saving allowed again after the last save, with the menu left open, and with a menu
+  for a photo that is not there, each on purpose, the tests failed.
+
+- The owner tried the build of the branch on that day, on his desktop, where a photo has a
+  window. A right click on a photo opened the menu at the pointer, its commands did what
+  they say, and a click beside it closed it. With the menu of a photo open,
+  `PolarPins.exe --quit`, started five seconds before from a terminal, closed the program,
+  and the photos were there at the next start. With two icons of the desktop selected, their
+  selection was not shown while the menu of a photo was open, and was back once the menu had
+  closed, with a command or without one: the menu takes the foreground while it is open and
+  gives it back (`ui::ShowPhotoMenu`, which the change did not touch). He found all as it
+  should be. On which monitors and at which scale is not written down.
+
+Known: when Windows shuts down, what is chosen in the Settings window after the program has saved
+is not saved. The time that the request for a menu waits in the queue was not measured: it is one
+message more.
+
+### The log off the thread of the photo windows
+
+Since 2026-12-12 the log writes its file on a thread of its own
+([decision 0052](decisions/0052-the-log-is-written-on-a-thread-of-its-own.md)). Tried on that day,
+on Windows 11 build 26300:
+
+- How long a line keeps the thread that asks for it, measured by a small program with the
+  old and the new log in turns, 200 lines 5 ms apart. On an SSD: 18 to 43 microseconds
+  before (the medians of ten runs; the slowest line of a run 0.1 to 1.8 ms), 15 to 50 after
+  (seven runs; 0.07 to 0.4 ms). The runs of one program differed more than the two programs
+  did. Through a network share of the same computer: 61 to 66 before, 71 to 73 after, in
+  two runs each. 2000 lines without a pause: 2.2 microseconds each before, 0.4 after.
+  Making the log: 230 to 490 microseconds before, and once 4.5 ms, 30 after. So nothing is
+  quicker on a disk that answers.
+- With what is written to the file of the log held, as by a disk that does not answer
+  (`test::HeldWrites`): the old log wrote on the thread that asked for the line, and
+  `LineOfTheLogDoesNotWaitForTheDisk` failed. With the new one, three lines are asked for
+  while nothing reaches the file, and all three are there, in their order, once the disk
+  lets go. `Flush` gives up after the time that it is given, and says so
+  (`LogIsWaitedForUntilItsLinesAreInTheFileButNoLongerThanAsked`). A line that waited
+  150 ms for the disk has the time when it was asked for
+  (`LineOfTheLogHasTheTimeItWasAskedFor`). A log that ends writes what is left
+  (`LogWritesWhatIsLeftWhenItEnds`), 1000 lines of four threads are all there, each
+  thread's in its order, and a log whose folder is missing takes its lines and makes no
+  file.
+- The program that an exception ends, with a disk that takes 200 ms each time: its log has
+  both of its lines. With a disk that never answers it ends after two seconds, with the same
+  exit code and an empty log (`ExceptionEndsTheProgramThoughTheDiskOfItsLogNeverAnswers`).
+- With the log ending without writing what is left, a line given its time when it is
+  written, a wait that does not count the line being written, a wait without an end, and
+  no wait before the program ends, each on purpose, the tests failed.
+- The smoke tests, which wait for lines in the log of the real program and ask that its
+  last line is "Exit" once it has ended, pass as before.
+
+- The owner started the build of the branch on that day, on his desktop, added 72 photos to
+  the 73 of the profile and closed the program. The log had four lines, in their order and
+  each with its time: the icon for the taskbar, `Profile has 73 photo(s)`,
+  `Batch finished: 0 of 72 failed` and `Exit`. That is every line that such a run writes.
+  A photo is attached to the desktop when its window is made, without a line:
+  `Attached N photo(s)` comes only when photos are attached again, as after Explorer has
+  started anew.
+
+Known: a line asked for a moment before the program is ended from outside, or by a fault that is no
+C++ exception, may be missing from the file.
+
+## The help
+
+### The help asked for again while it opens
+
+Since 2026-12-12 a window of the help that is opening takes what was asked for meanwhile as soon as
+it is open. Tried on that day, on Windows 11 build 26300, on hidden desktops:
+
+- The program as it was, with a profile of its own and the real browser: the help was asked
+  for as its menus ask, and again when the frame of its window was there, 0 to 1900 ms
+  later. Closed, the help came back in 16 of 17 tries, and stayed closed when it was closed
+  again. The one time it did not was the first window of its program, asked again after
+  1.5 s. Asked again 2.2 s and later, in 3 tries, it came once: the window was open by then.
+  With the change it came once in all 12 tries, 0 to 1900 ms. That test is not kept: a
+  program that `tools/coverage.ps1` has instrumented cannot start the browser.
+- `HelpHost` without the browser, in the program of the tests started again on a hidden
+  desktop, with the thread of the help held where it has made its window
+  (`HelpAskedForAgainWhileItOpensComesOnceWithTheLatestTopic`): the window goes to the topic
+  that was asked for last, and after it is closed no other opens. Before the change the
+  window kept the first topic and a second one was made. An open window goes to a topic, the
+  help opens again after it has closed, the program gets the size of the closed window once,
+  and a window that is opening when the program closes is closed
+  (`OpenHelpGoesToTheTopicAskedForAndOpensAgainOnceItHasClosed`,
+  `HelpThatIsOpeningWhenTheProgramClosesIsClosed`). Until then no test had run `HelpHost`.
+- With the topic shown but left to open the help again, with a window that opens while the
+  program closes left open, and with the browser started without a folder for its data,
+  each on purpose, the tests failed.
+
+- The owner tried the build of the branch on that day, on his desktop, with the real browser.
+  He was asked for two things: F1 pressed twice as quickly as he could in the Photo Manager
+  or on the Crop Board, after which the help must open once and stay closed when it is
+  closed, and F1 on the Crop Board while the help is open, which must bring the same window
+  to the topic of the Crop Board. He found that all works as it should. Which of the two he
+  did is not written down.
+
+### A browser of the help that does not take a handler
+
+Since 2026-12-13 the help closes a browser that refuses the filter or one of the seven handlers that
+it gets when it is ready, and shows the text that it has for a missing browser
+([decision 0057](decisions/0057-a-help-browser-that-does-not-take-a-handler-is-closed.md)). Nobody
+has seen a browser refuse one, so the refusal was made up. Tried on that day, on Windows 11 build
+26300 at 125%, on hidden desktops, with the program itself, a profile of its own and the real
+browser:
+
+- The program as it was, built without the filter and the handler that give the browser its
+  page: the help window showed the page of the browser about `polarpins-help.example`, a site
+  whose address could not be found.
+- With the change, and `E_FAIL` in the place of the same two calls: the help window had no
+  window of the browser any more, and showed the text. "Home" was gray. The program ran on and
+  closed as usual.
+- With the change and nothing made up: the page was there, as before.
+
+That test is not kept, for the reason in [the part above](#the-help-asked-for-again-while-it-opens):
+the tests had the help without its browser. Since 2026-12-19 the help has no browser, and none
+of this code: see [the help without a browser](#the-help-without-a-browser).
+
+### The help without a browser
+
+Since 2026-12-19 the program reads, lays out and draws the page of its help itself, and has no
+browser ([decision 0083](decisions/0083-the-program-reads-the-pages-of-its-help-itself.md),
+[decision 0084](decisions/0084-direct2d-and-directwrite-draw-the-page-of-the-help.md),
+[decision 0085](decisions/0085-the-help-shows-its-page-without-a-browser.md)). Tried on that
+day, on Windows 11 build 26300 at 125% unless something else is said:
+
+- A prototype outside the repository, with the reader, the layout and the drawing that the
+  program now has, was compared with headless Edge at panes of 1000, 700 and 440 px: decision
+  0084 has the numbers. The owner tried its window at 125% and at 100% over Remote Desktop, and on
+  a computer with a display of 360 Hz, and found that it scrolls more smoothly than the help in
+  WebView2. He also opened it beside the real help on a Windows 10 with its updates that had
+  just been installed, in VMware, and found the same page. In his picture of the two windows the
+  sheets were equally wide, and the title and the four lines that were measured equally long.
+  Two lines broke at another word, because the two panes were not equally wide.
+- All the tests ran in Windows Sandbox, a Windows 11 build 26100 without the programs of the
+  Store: 496 unit tests, 637 integration tests and 75 smoke tests, none failed and none skipped.
+  They read, lay out and draw every page of every language, and decode every picture of the
+  program (`WindowsReadsEveryPictureOfTheHelp`). They have the pane with the real page in a
+  window on a hidden desktop: it is scrolled with keys, wheel and bar, its links are followed
+  with the mouse and the keyboard, words are found in English and in Russian, and it stays at
+  its place in a narrower pane and in the German page (`test_help_pane.cpp`). They open the
+  help window, follow a link, search from its box and change its language
+  (`test_help_window.cpp`), and start the program, which opens its help and removes the data
+  that a browser left (`tests/smoke/test_help.cpp`).
+- With the code broken on purpose in 22 places, first in 19 at once and then in three more, 6
+  unit tests, 21 integration tests and 3 smoke tests failed: at least one for every break.
+- The program was started on a hidden desktop with a profile of its own, four times. The help
+  window was shown with its page laid out 63 ms after it was asked for, each time, and the
+  program then had 21 to 22 MB of its own, in one process. Pictures of the window were looked
+  at: the first topic under the name of the program, a menu on its wallpaper, the frame around
+  the link that the keyboard is on, and the marks of a search with the one that it stands on in
+  the middle of the pane.
+- A profile in which the real WebView2 had left 10.7 MB in 179 files was given to the program:
+  the folder was gone after the start, the log said so, and the photos and the settings were
+  as before. The owner had that code taken out again on the same day, with its tests, because no
+  version with WebView2 was ever released
+  ([decision 0090](decisions/0090-nothing-removes-what-webview2-left.md)).
+- The owner tried the help in the program itself on the same day, built from the branch: on
+  Windows 11, in a Remote Desktop session of a Windows 11, and on a Windows 10 in a virtual
+  machine. He scrolled with the wheel, the bar and the keys, followed links with the mouse and
+  with Tab and Enter, went back and forward, searched, changed the language with the help
+  open, looked at the pictures with photos at 100% and at 200%, tried a contrast theme, and
+  stretched the window over two monitors. He found it very good, and three things. Which of
+  them he saw on which of the three is not written down.
+  - **The pane was empty while Windows let the window appear,** and the page came after that.
+    Measured in the tests' window on a hidden desktop at 125%: the window was shown 31 to 57 ms
+    after it was asked for, and its page was painted 118 to 138 ms later, 100 ms of that for
+    the wallpaper. The page is drawn before the window is shown now: the window was shown after
+    146 to 184 ms, and painted again in 9 to 26 ms, also when it opens maximized. In both ways
+    one opening in four took 0.4 to 1 s longer before the window was shown, for a reason that
+    was not looked for. The program itself, started five times on a hidden desktop, showed its
+    help window 156 to 172 ms after it was asked for.
+  - **The contents had large indents after the scale went from 200% to 100%.** The test cannot
+    change the scale: it leaves the tree twice its indent, tells the window of a new scale,
+    and finds the indent that the window began with, 23 px at 125%
+    (`HelpContentsHaveTheIndentOfTheirScaleAfterALargerOne`). The window has had its contents
+    since the first help, so this was there with the browser as well.
+  - **The letters had steps along their edges at 200%, and looked unusual at 125%.** In a
+    paragraph of three lines, drawn by the view, the letters had 17 shades at 100% and at
+    125% and 5 at 200%. They have 110, 117 and 127 now, still gray, and as much ink as the same
+    lines in headless Edge within half a percent, where they had 2 to 6 percent more. Pictures
+    of the lines before, now and in Edge were looked at, enlarged four times.
+  After the three changes all the tests ran in Windows Sandbox again: 496 unit tests, 641
+  integration tests and 75 smoke tests, none failed and none skipped. Each of the four new
+  tests failed without its change. The owner then tried the program again, on Windows 11 and
+  on Windows 10, at 100%, 125% and 200%, and found all three gone. He sent a picture of the
+  maximized window on Windows 10.
+- CI, which runs the tests at 100%, found that every pane of the tests opened 10 px below the
+  top of its page there: see [the lessons](lessons.md#the-help-and-its-pages). After the fix
+  all the tests ran in Windows Sandbox at 100% and at 125%, with 497 unit tests, 641
+  integration tests and 75 smoke tests each time, none failed and none skipped.
+
+### The help for screen readers
+
+Since 2026-12-19 screen readers get the page of the help as a tree of UI Automation
+([decision 0087](decisions/0087-screen-readers-get-the-help-page-as-a-tree-of-ui-automation.md)).
+Tried on that day, on Windows 11 build 26300 and in Windows Sandbox, build 26100:
+
+- Unit tests of the tree (`tests/unit/test_help_access.cpp`), and integration tests that ask the
+  pane with the real English and German pages on a hidden desktop
+  (`tests/integration/test_help_pane_access.cpp`): every part in the order of the page with its
+  kind, name, level and place in its list, where each is on the screen and whether it is in the
+  pane, the last heading brought into the pane, a link clicked and given the keyboard, Tab
+  moving it on, the part under a point of the screen, the page of another language, and a pane
+  that is gone. One test reads the page with a client of UI Automation, on another thread,
+  through the window of the pane: the document, its name, all its links and a heading by its id.
+  All the tests ran in Windows Sandbox at 125% and at 100%: 503 unit tests, 648 integration
+  tests and 75 smoke tests each time, none failed and none skipped.
+- With the code broken on purpose in 16 places, in three runs, 3 unit tests and all 7 new
+  integration tests failed, at least one for every break.
+
+- The owner tried it with Narrator on Windows 11 that day, while the page still called itself a
+  document. Narrator went to the windows under the maximized help: it framed an item of a menu,
+  and then a thumbnail of the Photo Manager, through the help window. He found it too erratic to
+  try more, and sent pictures of both frames.
+- A smoke test then started the program on a hidden desktop in Windows Sandbox and read its help
+  through UI Automation from the process of the test, as a screen reader does from its own: the
+  page had all its 252 parts, each in its place. A document has to give its text, which the
+  page did not yet: since then the page is a pane that takes the keyboard
+  (`ProgramGivesThePageOfItsHelpToScreenReaders`). That test and the test of the parts failed
+  with the document of before. After the change all the tests ran in Windows Sandbox again,
+  at 125% and at 100%: 503 unit tests, 648 integration tests and 76 smoke tests each time, none
+  failed and none skipped.
+
+- The owner tried Narrator again on Windows 11 with the page as a pane: the frame of Narrator
+  stayed on the parts of the page, and he sent a picture of it around the page itself.
+
+Since the same day screen readers read the page as text as well, and the page is a document
+again ([decision 0088](decisions/0088-screen-readers-read-the-help-page-as-text.md)). Tried on
+that day, on Windows 11 build 26300 and in Windows Sandbox, build 26100:
+
+- Unit tests of the text (`tests/unit/test_help_reading.cpp`): the text, where every unit
+  begins, moving as far as the text goes, the lines of a layout, the look of a letter, a letter
+  that UTF-16 writes in two, and an empty page. Integration tests of where the lines of a block
+  begin and of the letter under a point (`tests/integration/test_help_page_view.cpp`), and of
+  the text as a screen reader asks for it (`tests/integration/test_help_pane_access.cpp`): the
+  whole text and its look, paragraphs, words and lines as the pane shows them and again in a
+  narrower pane, the ends of the text, the visible text, the letter under a point, a link and
+  the text around it, the innermost part that holds the text of every part, a search for words
+  and for a look, and a page that is gone. The client of UI Automation in the tests, and the
+  smoke test from another process, read the text of the page.
+- With the code broken on purpose in 17 places, 4 unit tests, 2 tests of the layout, the 5 new
+  tests of the pane, the test with the client of UI Automation and the smoke test failed, at
+  least one for every break. One break was not caught at first: of a list of one item, whose
+  text is that of its item, the list was said to hold the text of the item. The code was
+  wrong there, and a test finds it now.
+- A layout of the English page took 7.5 to 8.2 ms without a screen reader, the median of 5
+  rounds of 20, three times. With the lines of the text read at every layout it took 14.6 to
+  16.9 ms. Since they are read when a screen reader asks for the text, it takes 7.2 to 7.5 ms,
+  and the first text read after a layout about 6 ms.
+- All the tests ran in Windows Sandbox at 125% and at 100%: 510 unit tests, 654 integration
+  tests and 76 smoke tests each time, none failed and none skipped.
+- The owner tried the reading of Narrator that day: it read the page. When he stopped it with
+  Alt and then scrolled the help, the frame of Narrator stayed where it was on the screen, and
+  he sent a picture of it.
+- A probe in Windows Sandbox did the same, with Narrator in the help and in Microsoft Edge with
+  the English page as a web page. In both the frame stayed where it was when the page scrolled,
+  and where the page had been before its window was maximized. It stayed also when the help
+  raised, after a scroll, three of the events that Narrator listens for on the page (layout
+  invalidated, text changed, active text position changed), alone or with the property of the
+  bounding rectangle of every part, the scroll position, and the WinEvents of a scroll and of a
+  moved place. It is Narrator, and the help leaves it so. Not tried: the event of a moved
+  selection, which would move where Narrator reads.
+
+Not tried: what Narrator reads part by part and of the text, by lines, words and letters and in
+its scan mode, its keys for headings and links, a picture read by what it shows, and NVDA, on
+Windows 11 and on Windows 10. That screen readers are told when Tab takes the keyboard to
+another link, when the page changes its language and when its text changes: no test listens for
+these events.
+
+### The pictures of the help as PNG and JPEG XR files
+
+[Decision 0086](decisions/0086-the-pictures-of-the-help-are-png-and-jpeg-xr-files.md). On
+2026-12-19 the 130 pictures were packed again from the PNG files of 2026-12-17, made at 200%:
+60 became JPEG XR files and 70 stayed PNG files, the same that WebP had packed with losses and
+without. The six WebP copies for the site and the README were the files that the help had
+before, byte for byte. In Windows Sandbox the tests decoded every one of the 130, and the
+wallpaper and the logo. In pictures of the help window at 125%, a menu, which is a PNG file, and
+the photos on the desktop, a JPEG XR file, looked as before.
+On the same day `tools/make_screenshots.ps1 -Scale 200` made all the pictures again in Windows
+Sandbox and packed them: the same 60 and 70, 7198 KB as before, no page changed, and the six
+copies for the site were again the files that the help had. Zola 0.22.1 built the site from
+them, after `tools/site_assets.py`.
+The owner looked at the pictures with photos at 100% and at 200% that day, when he tried
+[the help without a browser](#the-help-without-a-browser), and had nothing to say against
+them.
+
+### The help on the desktop
+
+[Decision 0018](decisions/0018-the-help-stands-on-the-desktop.md), and
+[decision 0025](decisions/0025-the-text-of-the-help-stays-in-the-middle.md) for a wide pane. On
+2026-12-04, with the pictures beside the text of a wide pane, its pages were looked at in headless
+Edge and in the real help window on a hidden desktop at 125%, and the owner tried the help on the
+real desktop, also in a maximized window with a light and a dark contrast theme of Windows. On
+2026-12-05 the text moved to the middle of a wide pane. Since then:
+
+- Both pages were measured in headless Edge, the English one in panes of 16 widths from 200 to
+  2545 px: no page is wider than its pane, every picture is loaded, the sheet has the same
+  room at both sides, and from 863 px the pictures are as large as they were made. Every topic
+  opens with the text of its heading 22 to 24 px below the top, which is where `main` opened
+  it at 447, 759, 900 and 1759 px. At 447 and 759 px every number is that of `main`.
+- The program was started on a hidden desktop at 125%, and pictures of its real help window
+  were taken: maximized, with a pane of 1759 px, in Russian, at the start and at five topics,
+  and as it opens, with a pane of about 447 px, in English.
+- In Edge with `--force-high-contrast` a wide pane shows the text in the middle of a plain
+  page. Without it, the search marks a key in the sheet and brings it into view.
+- The owner tried the help in the program on the real desktop and found it good.
+
+### The pictures of the help as WebP files
+
+[Decision 0020](decisions/0020-the-pictures-of-the-help-are-webp-files.md). On 2026-12-04 the real
+help window on a hidden desktop at 200% loaded all 20 of them, on both pages, at their full sizes.
+Pieces of the Crop Board and the Photo Manager with text were compared with the PNG files at one
+pixel to one, and Zola built the site from the WebP files. On the same day the owner looked at the
+pictures in the help window on a real screen, at 100% and at 200%, in a wide and in a narrow pane,
+and found them good. The published site was the same as a build of `main`, file by file. Since
+2026-12-19 the help has other files: see
+[the pictures of the help as PNG and JPEG XR files](#the-pictures-of-the-help-as-png-and-jpeg-xr-files).
+
+## Fonts and captions
+
+### The list of fonts with thousands of them
+
+The properties of a photo list the fonts whenever they open, on the thread of the windows. Since
+2026-12-12 `win::ListFontFaces` takes what DirectWrite keeps about all fonts
+(`IDWriteFactory3::GetSystemFontSet`) and no longer asks for each font by itself, for which
+DirectWrite opened its file. Tried on that day:
+
+- On the computer, Windows 11 build 26300, with the fonts of Windows and those of Windows
+  Terminal: 132 names for GDI, 260 faces, 79 lines in the list. The old and the new list in turns, five
+  processes of each: 7 to 9 ms for the first list of a process and 0.9 ms for a later one
+  before, 2 to 5.5 ms and 1.6 ms now. The properties, on a hidden desktop: 13.5 to 14.6 ms
+  before and 13.2 to 15 ms now, and the first time in a process 19 to 27 ms before and 22 to
+  32 ms now. So a computer like this one gains nothing. A later list takes 0.7 ms more, for
+  asking GDI about the faces of every name. Once in 15 processes the first opening took
+  540 ms with the new list. Why is not known, and it did not come again.
+- With 5000 font files added for the measuring program alone (`AddFontResourceExW` with
+  `FR_PRIVATE`; 1250 families of four faces, copies of JetBrains Mono under other names):
+  GDI lists them in 6 to 9 ms, 1382 names in all, the families are made in 2 ms and the
+  list is filled in 9 ms. The properties opened in 35 ms. DirectWrite does not see such
+  fonts, so that says nothing about its part.
+- In Windows Sandbox, Windows 11 build 26100, without a window and as System, with the same
+  fonts installed there. The first list of a process and a later one, in milliseconds:
+
+  | Fonts installed besides those of Windows | Before | Now |
+  | --- | --- | --- |
+  | None | 5 and 1.1 to 1.3 | 2.9 to 3.6 and 1.6 |
+  | 1000 | 252 to 265 and 3.5 to 3.7 | 20 to 21 and 5.7 to 5.9 |
+  | 2500 | 476 to 538 and 361 to 435 | 51 to 55 and 14 to 21 |
+  | 5000 | 834 to 906 and 699 to 753 | 98 to 109 and 25 to 59 |
+
+  Three processes of the new list and two of the old one at each step, and the later
+  list is the median of a process. For the old list of a process DirectWrite opened 1062
+  font files with 1000 fonts, 2558 with 2500 and 5057 with 5000, and for the new one none.
+  Two first lists are left out of the table. Without more fonts, the first process of
+  all that asked for the old list took 176 ms. And at the last step, the first process
+  after the fonts were installed took 0.8 and 0.9 s with the new list, in two runs of the
+  sandbox, and 2.1 s with the old one.
+- The tests of the list ran in that sandbox at every step, and passed:
+  `FontFacesAreWhatEveryFontSaysOfItself`, which compares the list with what every font
+  says when DirectWrite is asked for it by itself, 5236 faces at the last step,
+  `ListingTheFontsOpensNoneOfTheirFiles` and `FontWeightsAreFacesThatTheSystemHas`.
+- With the old list put back, `ListingTheFontsOpensNoneOfTheirFiles` failed on the
+  computer: the four files of Cascadia Code and Cascadia Mono, which Windows Terminal
+  brings, were opened 24 times. With every face asking for its own weight, with the names
+  not cut as GDI cuts them, and with the faces that the set has twice left in, each on
+  purpose, the tests failed.
+- The owner tried the build of the branch on that day, on Windows 11 at 125% and on a
+  Windows 10 in VMware at 100%. He opened the properties of a photo, the list of fonts and
+  the weights of Candara, and found the fonts shown well. His pictures show Light, Regular
+  and Bold for Candara on both, a caption in Candara Light, and no line of its own for a
+  weight in the list, so the set of fonts answers on that Windows 10 as well. On Windows 11
+  he noticed no delay. On the Windows 10 the list of fonts opened after a small delay, and
+  when he scrolled it for the first time its lines did not come at once.
+
+### The open list of fonts
+
+It shows each name in its own font, thirty lines at a time, and `DrawTextW` took milliseconds for
+every font that the program had not written in before. Since 2026-12-13 a name is written letter
+after letter as its font has them, without kerning and ligatures, unless it needs more than that
+([decision 0053](decisions/0053-the-names-in-the-lists-of-fonts-are-written-letter-after-letter.md)).
+Tried:
+
+- On 2026-12-12 a measuring program, which is not in the repository, wrote the names of the
+  installed fonts into a list like that of the program in five ways, each in five processes
+  of its own, on a hidden desktop and on the screen, which gave the same numbers. The owner
+  ran it on a laptop with Windows 11 build 26300 through Remote Desktop at 125%, with 79
+  fonts and the effects of Windows off, on a desktop computer with the same Windows at 125%,
+  203 fonts and the effects on, and in a Windows 10 22H2 in VMware on that computer at 100%,
+  with 71 fonts and the effects on. No process of the 150 lost its list. In milliseconds, on
+  the screen, for the three computers in that order:
+
+  | | As it was | As it is, with a flag that the program does not use | All lines in one font |
+  | --- | --- | --- | --- |
+  | The list opens for the first time | 95, 267, 631 | 21, 209, 309 | 13, 203, 226 |
+  | The first page down | 75, 387, 701 | 33, 340, 467 | 10, 325, 389 |
+  | A page of fonts shown before | 28, 37, 109 | 10, 39, 62 | 10, 17, 51 |
+
+  The last column is what Windows itself takes. Where its effects are on, it slides a list
+  open in 0.2 s and scrolls the first page for 0.33 to 0.39 s. That is half of the delay
+  that the owner had seen on that Windows 10, where the list opened late and its lines came
+  late at the first scrolling. The flag is `ETO_IGNORELANGUAGE`, which saved 0.2 ms for a
+  font new to the process on the laptop and 0.7 ms on that Windows 10.
+- The names looked different from before for 14, 17 and 8 fonts on the three computers:
+  wider by a pixel or two between some letters, and Segoe Script less joined. The pictures
+  of all other names were the same to the pixel. That was with the flag. Without it, as the
+  program writes, the laptop gave the same 14 names, and the other two were not asked.
+- On 2026-12-13 the program itself, on the laptop, on a hidden desktop, the old and the new
+  one in turns and six processes of each: the list of the properties opened for the first
+  time in 18 to 25 ms in place of 92 to 115, its next page came in 33 to 38 ms, and once
+  54, in place of 70 to 78, and the last page in 22 to 31 ms, and once 43, in place of 74
+  to 82. Opened again, it took 13 to 17 ms either way.
+- On 2026-12-13 the owner opened and scrolled the list of the program itself on the real
+  desktops of the three computers. On both with Windows 11 it opened and scrolled at once.
+  On that Windows 10 there was still a small delay before the list slid open, and at the
+  first scrolling its lines did not come at once. By the numbers above, most of what is
+  left there is Windows itself and the measuring of the letters, and he found it not worth
+  more work, the more so in a virtual machine. At 200% on Windows 11 the names stood well,
+  and the list came through a change of the scale.
+
+Known: the letters of every line are measured so that none is cut, with `GetGlyphOutlineW` for each
+letter. That took 25 ms for the whole list on the laptop, about 100 ms on the desktop computer and
+117 ms on that Windows 10, in every way that was measured, and on that Windows 10 it is most of what
+a page of fonts shown before takes. On the desktop computer, with its 203 fonts, choosing a font and
+asking for its measures took 0.25 ms every time, against 0.01 ms on the other two, and why is not
+known. The names of fonts that lack letters of them, two or three fonts of icons on each computer,
+are written by `DrawTextW` as before. With copies of JetBrains Mono under 1250 names the old list
+took 350 ms to open and 370 to 590 ms a page; the new one was not measured with them.
+
+### The names of fonts in the field of the font list
+
+On 2026-12-08 the owner saw on Windows 10 22H2 that the field in the properties of a photo cut the
+names of some fonts at the bottom, at every scale. Each name is in its own font, and the field put
+the cell of that font in its middle, which in fonts such as Segoe Print is higher than the field.
+Since then a name stands where it stood unless its letters would be cut, and then moves only as far
+as they need. The tests compare, for every installed font, the rows of ink of its name in the field
+with those of the same name drawn where nothing cuts it: at 125% on Windows 11 build 26300, and in
+Windows Sandbox (Windows 11 build 26100) at 100% and 200%, with the session connected and
+disconnected. Of twelve fonts pictured at 125% before and after the change, Segoe Print and Sans
+Serif Collection were whole after it, Cascadia Code stood one row higher, and nine did not move by a
+pixel. On the same day the owner chose fonts in that field on the same Windows 10 and found every
+name whole; his picture shows Segoe Print at 100%.
+
+### Captions laid out by DirectWrite, with emoji in their colors
+
+[Decision 0037](decisions/0037-captions-are-laid-out-by-directwrite.md). On 2026-12-07, on a Windows
+11 in English (`en-US`):
+
+- The integration tests drew captions on a hidden desktop at 125%. A red heart with the sign
+  that asks for its color came out red, without a box, and a smiling face beyond the first
+  65,536 code points came out yellow: both tests failed with the code before. A letter with a
+  separate accent came out as the composed letter, pixel for pixel, which failed before the
+  text was composed. A caption that ends in half of a pair of code units was drawn. A light
+  face made bold was thicker than the light face and much thinner than the real bold one, and
+  underlining and striking out crossed the whole caption: these failed when the code was
+  broken on purpose. The tests of the core cut long captions between whole emoji, flags and
+  letters with their marks.
+- On the same day the owner tried a build of the first version on the real desktop: a heart,
+  a check mark and a fire came out in their colors. He compared a caption with the one that
+  GDI+ drew and found GDI+ a little blacker. A bench showed that the letters were the same,
+  pixel for pixel, in three fonts, and that GDI+ set them 3% further apart. On 2026-12-08 the
+  captions got the places of GDI+, see the decision. A test now compares the outlines with
+  those of GDI+: Latin letters in Trebuchet MS and Arial, a mark, Arabic and Hebrew with their
+  vowel marks, an underline and a line through. All but the mark were seen to fail before the
+  change that they test, and the places of Thai and Devanagari matched on a bench.
+- A bench drew 15 captions under a photo of 267 logical pixels at 125%, with the code before
+  and after, and the model looked at them side by side: Latin, Cyrillic, Japanese, Chinese,
+  Korean, Arabic, Hebrew and Thai letters, five fonts with bold, italic and underlining, and
+  emoji. What changed is under the consequences of the decision. Another bench showed a family,
+  skin tones and a flag, and the time to draw a photo at 125% and 200%.
+- The pictures of the help were made again in Windows Sandbox at 200%, see the decision: two
+  of them changed.
+
+On 2026-12-08 the owner saw a heart, a check mark, a fire, eyes, a framed picture and a tree in
+captions on Windows 10 22H2 at 100%, in their colors, see
+[Windows 10 before version 22H2](#windows-10-before-version-22h2).
+
+### The letters of a caption where its font puts them
+
+[Decision 0039](decisions/0039-the-letters-of-a-caption-stand-where-its-font-puts-them.md). On
+2026-12-08, on a Windows 11 in English (`en-US`) at 125%:
+
+- The owner showed three photos on the real desktop, with captions in Ink Free and Segoe UI,
+  whose letters seemed to stand a little unnaturally. A bench drew the same captions with the
+  renderer of the program, and the widths of their letters and the gaps between them were
+  those of his screenshot. It laid out five texts in ten fonts with DirectWrite: in every one
+  the program had put the letters where the font does, times 1.03, with the kerning of the
+  font. Microsoft Edge gave the 128 letters of four texts in four fonts the widths of the
+  font, to a thousandth of the font size.
+- A test compares the outlines of a caption with those that GDI+ lays out in its typographic
+  format: Latin and Cyrillic letters in Trebuchet MS and Arial, a mark, Arabic and Hebrew with
+  their vowel marks, an underline and a line through. Every one of its thirteen captions
+  failed with the code before.
+- The model looked at five captions drawn both ways, three times enlarged and in their real
+  size, at 125%: in Ink Free, Segoe UI and Trebuchet MS, one with three emoji. The owner chose
+  the places of the font from that sheet.
+- The pictures of the help were made again in Windows Sandbox at 200%. The 16 that show a
+  caption changed, and the model looked at two of them, one with a caption in Russian. The
+  other 114 came out as they were.
+
+- On the same day the owner tried a build with the change on the real desktop and found that
+  the text of the captions looks fine. Which captions he looked at is not written down.
+
+## Languages
+
+### Room for the texts of other languages than English and Russian
+
+[Decision 0028](decisions/0028-windows-take-their-widths-from-their-texts.md).
+[The ten translations of the interface](#the-ten-translations-of-the-interface) says what was tried
+with the translations that came after it. On 2026-12-06 the tests opened the message windows, the
+question before deleting, the properties of a photo and of the default style, the color chooser, the
+options and the progress window on a hidden desktop at 100%, in a made-up language with every text
+made longer and in Russian, and changed the language while they were open. No label, push button or
+check box was cut, covered or outside its window. With `Font=Courier New` in the language, a message
+window, the Photo Manager with its toolbar and its list, and the progress window had that font, and
+the font of Windows again after the language was changed back. Pictures of the windows and menus in
+the made-up language were looked at, also with `Font=Yu Gothic UI`: the properties, the default
+style, the options, the Crop Board and the Photo Manager with its status bar. The 22 pictures of the
+help's tool in English and in Russian are the same pixel for pixel as from the code before. On the
+same day the owner looked at the windows and the dialogs of the program on the real desktop, in
+English and in Russian, and found them good. On 2026-12-07 the lists of the language, the mouse
+wheel and the grid in the options were made as wide as each other. At 125% the tests opened the
+options in the made-up language and in every built-in one: the three lists begin at one line, and
+each has room for every line of its own. The 14 pictures of the options for the help were made again
+at 200%, and the model looked at five of them. The owner opened the options of a build of that
+change on the real desktop and found them good.
+
+### The ten translations of the interface
+
+[Decision 0031](decisions/0031-ten-more-languages-of-the-interface.md): Chinese (Simplified),
+French, German, Italian, Japanese, Korean, Portuguese as in Brazil and as in Portugal, Spanish and
+Ukrainian. **An AI model wrote them, and no native speaker has read any of them.** A word may be
+wrong, unusual or too formal, and nobody here would see it. On 2026-12-06, on a Windows 11 in
+English (`en-US`) at 125%:
+
+- The tests compared every text of each file with `strings.inc`: none is missing or unknown,
+  and each has the placeholders and the number of keyboard letters of the English one. A
+  script that is not in the repository found no letter twice in one menu. On 2026-12-07 the
+  tests began to walk the real menu bars of the three windows in every language: none of the
+  ten has a letter twice in one level of a menu. Russian had two such pairs in the "Photo"
+  menu of the Photo Manager, and English one, with the item that returns a lost photo to the
+  screen; they were given other letters. The owner then pressed the new letters on a keyboard
+  in a build of that change, in Russian and in English, with a lost photo selected so that
+  "Return to screen" was there: each chose its item.
+- The tests opened the message windows, the question before deleting, the properties of a
+  photo and of the default style, the color chooser, the options and the progress window in
+  each language. No label, push button or check box was cut, covered or outside its window.
+- The catalog was asked for 33 names that Windows has for languages, such as `de-AT`,
+  `pt-AO`, `zh-Hans-CN` and `zh-TW`. Each got its file, and Traditional Chinese got English.
+- The model looked at pictures of nine windows and menus in each language, made on a hidden
+  desktop: the menu of the icon, the menu of a photo, the properties, the default style, the
+  options, the Crop Board and the Photo Manager. Nothing was cut in a toolbar, a status bar or
+  a menu, and the Crop Board was wider where its toolbar is longer, as in Spanish.
+- Japanese, Chinese and Korean were pictured with and without a font of their own, which is
+  how the fonts of decision 0031 were chosen.
+- The installer was compiled with its twelve languages. Its pages were looked at on 2026-12-07, see
+  [Setup in the twelve languages](#setup-in-the-twelve-languages).
+- The owner started the program on the real desktop and looked at it, in Japanese, Chinese and
+  Korean at least, and changed the language while it ran. He found the windows right, and two things
+  about the fonts of the menus and of the list of the Photo Manager, which are under
+  [Known limits](roadmap.md#known-limits). A script then drew every letter of the menus as Windows
+  draws a menu, at the sizes of five display scales, and counted its colors: two mean a letter that
+  is not smoothed. After that Korean got its font, for the Japanese captions in its list. The same
+  count found them smoothed in that font, and the nine pictures of the Korean windows were made
+  again. The owner then looked at the real list again and found the captions better: in his two
+  screenshots they have 2 colors before and 50 after.
+
+### The help in the ten new languages
+
+[Decision 0032](decisions/0032-the-help-in-every-language-of-the-interface.md). **An AI model wrote
+the pages, and no native speaker has read any of them.** On 2026-12-07, on a Windows 11 in English
+(`en-US`):
+
+- The tests compared each page with the English one: the same topics, anchors, links and
+  pictures, each picture in the language of its page and built into the program. They found
+  on every page the names of more than sixty menus, buttons and options that the English page
+  quotes, as the language file of the page has them, and the `lang` of every page among the
+  names that its language file gives for Windows. Each of the three new tests was seen to
+  fail once: with a page without its signature, with a wrong `lang`, and with one name that
+  the language file does not have.
+- The 112 pictures were made in Windows Sandbox at 200%, and the model looked at each of
+  the nine windows and menus in the twelve languages side by side. No text was cut or
+  covered. The first run had rows of empty boxes for the Japanese and Chinese menus, and
+  the Japanese caption of the sample in the default style window was tiny: the sandbox
+  lacks two lists of fonts, see [lessons.md](lessons.md#windows-sandbox-and-remote-desktop).
+  Three later runs gave the same files, but for that sample in Japanese, Chinese and Korean,
+  which changed with each list that the sandbox got. With both, the three captions are the
+  same as in pictures made on the computer at 100%.
+- The headings of the Japanese, Chinese and Korean pages were looked at in headless Edge,
+  before and after they got the font of the text.
+- The program was started on a hidden desktop at 100%, with a profile of its own, in
+  Japanese, Chinese, German and Korean, and pictures of its real help window were taken: the
+  cover and a few topics of each. The list of topics, the text and the pictures were those of
+  the language. Two small things were seen. In German, the longest title in the list of
+  topics, the one about applying and discarding changes, is cut at the width of the list, as
+  any title that long would be. On the Chinese page the quotation marks around a name are
+  narrow, from a Latin font.
+- On the same day the owner opened the help of a build of this change on the real desktop. The
+  search found a Japanese word, also inside a longer one, and a Chinese phrase, and marked them on
+  the page. In a light and in a dark contrast theme the Chinese page and its marked text looked
+  right to him. So did the help at another display scale: his screenshot of it shows the German
+  page. He then went through the pages of the other languages, most of which he does not read, and
+  named two things. In the Korean pictures some letters run together a little at 100% and 125%: see
+  [Known limits](roadmap.md#known-limits). The French page has a space after an opening quotation
+  mark and before a closing one. That is how French is written, and how the French language file has
+  its messages.
+
+### Setup in the twelve languages
+
+[Decision 0031](decisions/0031-ten-more-languages-of-the-interface.md). **An AI model wrote the four
+texts of Polar Pins in `polarpins.iss`, and no native speaker has read them;** the other texts are
+those of Inno Setup 7.1.0. On 2026-12-07 a script that is not in the repository went through Setup
+and the uninstaller in each language, with `/LANG=`, in Windows Sandbox (Windows 11 build 26100 in
+English, `en-US`, with the lists of fonts of the computer), at 100% and at 125% in the light theme
+and at 200% in the dark one. It took a picture of every page and message: the language dialog with
+its list, the license with `NOTICE.txt`, the question before leaving, the folder, Ready to Install,
+Preparing to Install with the text about the running program (another process held the mutex of the
+program), the last page, and in the uninstaller the same text, the question, the progress window and
+the last message. In each language Setup installed the program, started it from the last page, and
+the uninstaller removed the folder. The model looked at every picture:
+
+- The four texts are in their places in every language, and no text is cut, covered or made
+  of empty boxes. No English text is among the translated ones, but for one thing: in the
+  light theme the message boxes are those of Windows, and their buttons, such as Yes and No,
+  were in English in every language. In the dark theme Inno Setup draws them itself, in the
+  language of Setup.
+- On this Windows, which has no Meiryo UI, the Japanese text and most Chinese characters came
+  from MS UI Gothic, which is not smoothed at 100%. At 125% some Japanese words had gaps where
+  their letters came from two fonts, and in Chinese the characters of one word came from two
+  fonts at every scale, with a gap in a heading. So `[LangOptions]` now names Yu Gothic UI for
+  Japanese and Microsoft YaHei UI for Chinese, as the language files of the program do
+  ([decision 0034](decisions/0034-setup-names-fonts-and-a-dark-picture.md)). Pictured again
+  on the same day, at 100% and 125% and at 200% in the dark theme, every Japanese and Chinese
+  letter is in that font and smoothed. The Chinese window is larger at 100%, 678 by 522 pixels
+  instead of 598 by 464, as large at 125%, and a little smaller at 200%. In Japanese the
+  backslashes of a path are yen signs, as Japanese fonts draw them. The message boxes of the
+  light theme are drawn by Windows and keep its font. Korean looked right without a font.
+- At 100% the texts of two buttons of Inno Setup touch their edges: Install in Japanese, also
+  in Yu Gothic UI, and Browse in Korean. At 125% they have room.
+- At 125% the Japanese text of the license page breaks its line before the long vowel mark at
+  the end of the word for folder, which Japanese does not do, also in Yu Gothic UI. At 100% the
+  line breaks elsewhere.
+- At 100% the Russian heading of the last page breaks the name between Polar and Pins.
+- In Korean the message boxes break lines inside words, in the texts of Inno Setup and in that
+  of Polar Pins about the running program. Whether a Korean reader minds is not known.
+- In the dark theme the small picture at the top right of the pages was that of Inno Setup, a
+  box with a disc, and not that of Polar Pins, because `polarpins.iss` named no
+  `WizardSmallImageFileDynamicDark`. Now it names `wizard.png`, and the pictures of the dark
+  theme in English, Japanese, Korean and Chinese, made again, show it in Setup and in the
+  uninstaller. The large picture of the last page is that of Inno Setup in both themes.
+
+### Polish
+
+[Decision 0035](decisions/0035-polish-is-built-in.md). Polish came after the languages of the parts
+above. **An AI model wrote the language file, the help page and the four texts in Setup, and no
+native speaker has read them.** On 2026-12-07, on a Windows 11 in English (`en-US`) at 125%:
+
+- The tests took the file and the page as they take the others: every text with its
+  placeholders and its number of keyboard letters, the windows and dialogs in the language,
+  the letters of the real menu bars, the page against the English one and against the
+  language file, and `pl-PL` in the catalog. They were seen to fail once: with a file that
+  named Czech for Windows, with two items of the "Photo" menu of the Photo Manager that had
+  one letter, and with a name on the page that the language file does not have.
+- The nine pictures were made in Windows Sandbox at 200%, with the 112 others, which came
+  out as they were. The model looked at each of the nine: no text is cut or covered, and
+  every Polish letter is there, in the font of Windows.
+- The program was started on a hidden desktop, with a profile of its own, in Polish, and
+  pictures of its real help window were taken: the cover and five topics. The list of
+  topics, the text and the pictures were Polish, and no title in the list of topics is cut.
+- The installer was compiled with its thirteen languages. The script of
+  [Setup in the twelve languages](#setup-in-the-twelve-languages) went through Setup and the
+  uninstaller in Polish, in Windows Sandbox at 100% in the light theme, and the model looked at
+  every picture. The list of the language dialog has "Polski". The four texts are in their places,
+  and no text is cut or covered. Setup installed the program and started it from the last page, and
+  the uninstaller removed the folder. As in the other languages, the Yes and No of the message boxes
+  were in English.
+- On the same day the owner started a build of this change on the real desktop, with
+  `--language=polish` and a profile of its own, and found everything good. He did not say
+  which windows he opened or which keys he pressed.
+
+### Czech
+
+[Decision 0036](decisions/0036-czech-is-built-in.md). Czech came after Polish. **An AI model wrote
+the language file, the help page and the four texts in Setup, and no native speaker has read them.**
+On 2026-12-07, on a Windows 11 in English (`en-US`) at 125%:
+
+- The tests took the file and the page as they take the others: every text with its
+  placeholders and its number of keyboard letters, the windows and dialogs in the language,
+  the letters of the real menu bars, the page against the English one and against the
+  language file, and `cs-CZ` in the catalog. They were seen to fail once: with a file that
+  named Slovak for Windows, with two items of the "Photo" menu of the Photo Manager that had
+  one letter, with a name on the page that the language file does not have, and with the
+  file left out of the list of the built-in languages.
+- The nine pictures were made in Windows Sandbox at 200%, with the 121 others, which came
+  out as they were. The model looked at each of the nine: no text is cut or covered, and
+  every Czech letter is there, in the font of Windows.
+- The program was started on a hidden desktop, with a profile of its own, in Czech, and
+  pictures of its real help window were taken: the cover and five topics. The model looked
+  at the cover and at three of the topics: the list of topics, the text and the pictures
+  were Czech, and no title in the list of topics is cut.
+- The installer was compiled with its fourteen languages. The script of
+  [Setup in the twelve languages](#setup-in-the-twelve-languages) went through Setup and the
+  uninstaller in Czech, in Windows Sandbox at 100% in the light theme, and the model looked at every
+  picture. The list of the language dialog has "Čeština", as its first name. The four texts are in
+  their places, and no text is cut or covered. Setup installed the program and started it from the
+  last page, and the uninstaller removed the folder. As in the other languages, the Yes and No of
+  the message boxes were in English.
+- On the same day the owner started a build of this change on the real desktop, with
+  `--language=czech` and a profile of its own, and found everything good. He did not say
+  which windows he opened or which keys he pressed.
+
+### A first start on a Windows that is not in English
+
+[Decision 0029](decisions/0029-a-new-profile-starts-in-the-language-of-windows.md). On 2026-12-06,
+on a Windows 11 in English (`en-US`), the tests started the program with new profiles on hidden
+desktops. With a language file in the profile that names the language of that Windows, the program
+took it without being told and kept it. With `--language=RUSSIAN` the Photo Manager had its Russian
+title, the two captions of the first photos were Russian, and the profile kept Russian at a later
+start with `--language=english`. Which language belongs to which names of Windows was tried with
+made-up lists: countries, scripts, the order of the user, and English among them. On the same day
+the owner started the program on the real desktop with a new profile in a temporary folder and
+`--language=russian`: it opened in Russian.
+
+## Monitors and display scales
+
+### Several monitors with different display scales, and moving photos between them
+
+On 2026-12-05 they were tried with a primary monitor of 2560 x 1440 at 125% and one of 1920 x 1080
+on its left, first at 125% and then at 100%. All the tests passed with both. Temporary tests on a
+hidden desktop, not committed, put photo windows on each monitor and moved them across the edge a
+pixel at a time and back, as a drag moves them and as a drop from the Photo Manager does. A dragged
+photo takes the other monitor exactly when its center crosses the edge, its window then has the
+scale of that monitor, and no `WM_DPICHANGED` reached the desk. A turned photo dropped near the
+edge, within some 20 px for one of 300 turned by 30 degrees, stood on one monitor with the size and
+the scale of the other, and kept that monitor in the profile. Since then it stays on the monitor
+that it has the size for, a few pixels aside if need be. The program loaded a profile with photos on
+both monitors and on one that is not there, and saved them where they were, the last on the primary
+monitor. On the same day, at 125% and 100%, the owner dragged photos across the edge: they change
+their size without jumping or flickering, and one on both monitors is seen whole. They stay in place
+after a restart and with Win+D, a photo dragged from the Photo Manager to the other monitor appears
+there, and when a monitor is unplugged its photos come to the primary one and stay there when it is
+plugged in again. When the owner made the other monitor the primary one, the photos of the old
+primary monitor moved to the new one, which then lay at (0, 0), where the old one had. Since then a
+photo knows its monitor by its name
+([decision 0022](decisions/0022-a-photo-knows-its-monitor-by-its-name.md)). A temporary test on a
+hidden desktop wrote a profile as if the monitor on the left had been the primary one: the program
+put the photos of both monitors back on them, at the same places and sizes, with "adapt to
+resolution" on and off. Without the names, the photo of the left monitor came to the primary one.
+Then the owner made the other monitor the primary one and back while the program ran, and again
+while it was closed, and put the monitor on the left to the right of the primary one in the display
+settings and back. Each time the photos stayed on their monitors, at their places. A photo that lay
+across the edge between the monitors kept its place on its own monitor, and the part that had shown
+on the other one then lay beyond the outer edge of the screen. The owner also saw a turned photo,
+dropped from the Photo Manager near the top left corner of a monitor, lie almost wholly beyond the
+screen. Since then it moves onto the screen
+([decision 0023](decisions/0023-a-dropped-photo-moves-onto-the-screen.md)). A temporary test on a
+hidden desktop dropped photos, turned seven ways, at the corners and the outer edges of both
+monitors: each one lay inside the work area of its monitor, at the size and the scale of it. Dropped
+at the top of the edge between the monitors, a photo stayed on both, and dropped lower there, where
+the monitor on the left ends, it moved wholly onto the primary one. The owner then tried it by hand:
+a photo turned by about 160 degrees, dropped near the top left corner of each monitor, near the
+bottom, at the top of the edge between them, low at that edge and in the middle, lay as the test had
+shown. So it did with the taskbar on the left and at the top. With a taskbar that hides itself, the
+photo can lie where the taskbar shows, and with the monitors above one another, the taskbar of the
+upper one keeps a dropped photo off the edge between them; the owner found both right.
+
+### A Remote Desktop session that is closed and opened again
+
+[Decision 0030](decisions/0030-photos-keep-their-monitors-while-nobody-is-connected.md). On
+2026-12-06 it was tried in Windows Sandbox, on Windows 11 build 26100, in a Remote Desktop session
+with one monitor of 2560 x 1440 at 125%. A copy of `tools/sandbox_session`, changed for that day and
+not committed, closed the connection and opened it again, while a small program in the session wrote
+down the monitors, the state of the session and the messages that came. The monitor became
+`WinDisc`, with the same place, size and scale, and no `WM_DISPLAYCHANGE` came. It came back as
+`\\.\DISPLAY17`, having been `\\.\DISPLAY1`. The program as it was before ran through this with
+nothing to see, and only the name of the monitor was new in its list of photos. Started and closed
+while nobody was connected, with a list that had two photos on a monitor on the left, it wrote
+`WinDisc` as the monitor of every photo, and moved those two to the one monitor, at another size.
+The program as it is now left the same list as it was, byte for byte, and its photo windows where
+they were. When the connection was there again, without a monitor on the left, those two photos came
+to the one that there was, as when a monitor is unplugged. A session that came back at 1280 x 720
+and 100% gave the photos the places and the sizes for that screen. Windows itself then moved a
+window with a title bar and left a window like that of a photo alone. The three test programs ran in
+that session while it was connected and again while it was not: 395, 381 and 36 tests passed both
+times, and `EveryMonitorHasItsOwnName` printed that it met `WinDisc`. Since then
+`tools/tests_in_sandbox.ps1 -Disconnected` makes that run whenever it is wanted. On the same day, on
+the same build 26100 with the same screen, it passed with the same three numbers in both states, in
+three and a half minutes. By `WTSQuerySessionInformationW` the session was active before and after
+each program of the first run, and disconnected before and after each one of the second; it counted
+as disconnected less than a second after the file that asked for it was written. On the same day the
+owner tried it in his own Remote Desktop session, on Windows 11 build 26300 with a monitor of 2560 x
+1440 at 125% and one of 1920 x 1080 at 100% on its left. He started the program with a new profile
+in a temporary folder and moved two of its five photos to the monitor on the left. He closed the
+connection and opened it again while the program ran, and then had the program start while the
+connection was closed. Both times the photos were on their monitors, at their places and sizes, and
+the lists that the program saved name no `WinDisc`. Both monitors had new names after a connection,
+`\\.\DISPLAY65` and `\\.\DISPLAY66` and then `\\.\DISPLAY81` and `\\.\DISPLAY82`, and the photos
+found theirs by its origin. After a connection with one monitor, of 2560 x 1440 at 125%, the two
+photos of the monitor on the left were on that one, at the place and the size for it, as when a
+monitor is unplugged. On 2026-12-13 the owner closed the connection of that session again, with the
+same two monitors, and what Windows lists then was looked at: one monitor, `WinDisc`, at (0, 0), of
+4480 x 1440 at 125% and with a work area of 4480 x 1380. That is as wide as both monitors side by
+side and as high as the taller one, with the scale of the primary one, and it begins at 0 where the
+monitor on the left had begun at -1920. The three test programs passed there, with 432, 492 and 54
+tests, and the session counted as disconnected before and after. On 2026-12-17
+`tools/tests_in_sandbox.ps1 -Disconnected` ran again with one monitor of 2560 x 1440 at 125%: 464,
+595 and 71 tests passed in both states, once the test of a heap named the monitor as the program
+finds it ([lessons](lessons.md#other-techniques)). That test passed in both states at 200% as well.
+
+### The tray icon after a change of the display scale
+
+On 2026-12-04 the tests loaded its glyph for scales from 100% to 300%, and again after changes from
+125% to 150% and to 100%, with the sizes of a small icon at those scales. On the same day the owner
+changed the scale of the screen while the program ran, from 125% to 100%, 150%, 200% and back to
+125%: the icon was sharp each time, and the log showed a new picture at 96, 144, 192 and 120 DPI. On
+2026-12-05 the owner tried it with two monitors at 125% and 100%, also after making the one at 100%
+the primary one, which takes the notification area there: the icon was always sharp.
+
+### The icons after a change of the display scale on Windows 10
+
+On 2026-12-08 the owner started the program at 100% on Windows 10 22H2 (build 19045.3803) and
+changed the scale to 125% and 200%: the icon in the notification area and the one of the Photo
+Manager on the taskbar were blurry, and more so back at 100%. Explorer of Windows 10 sends
+`TaskbarCreated` also after a change of the scale, with the icon still there. Adding it again
+failed, the program took the icon for gone and gave it no more pictures, and the taskbar stretched
+what it had. The windows had the icons for the scale at which the program started. Since then the
+tray gets the picture again on `TaskbarCreated`, and every window gets new icons for its scale on
+`WM_DPICHANGED` and on `TaskbarCreated`. On the same day the owner tried that on the same Windows
+10, from 100% to 125%, 200% and 100%, and on Windows 11 build 26300, from 125% to 100%, 150%, 200%
+and 125%, also with the Photo Manager on his second monitor at 100%: the icon beside the clock and
+the icons of the Photo Manager, on its title bar and on the taskbar, were sharp every time. The log
+of Windows 10 showed `TaskbarCreated` about 1.2 seconds after each new picture of the tray, with the
+icon still there; that of Windows 11 showed none. The tests check this with a notification area of
+their own, and with a shell of their own on a hidden desktop, which showed on Windows 11 that a
+window that gets the picture it has tells the taskbar nothing.
+
+### The dot of a slider's thumb at every display scale
+
+On 2026-12-15 the owner saw at 125% that the dot of a thumb lay half a pixel aside: in the
+properties of a photo while a slider was pressed, and in the status bar of the Photo Manager at
+rest. Since then the dot is placed in the middle of its disc in fractions of a pixel. The tests
+draw the thumb of a dialog and that of the status bar at every scale from 96 to 480 DPI in steps
+of 4, with each of the three dots, and compare the middle of the dot with that of the disc: with
+the old code they were half a pixel apart in 296 of 582 cases, with the new one 0.03 pixels at
+most. On the same day `tools\make_screenshots.ps1 -Scale 125 -Preview` made the properties and the
+Photo Manager in Windows Sandbox at 125%, and the dot of the status bar had a ring of the same
+width on every side. A pressed slider on a real screen, and the other scales on a real screen,
+were not looked at.
+
+## Photos and the Photo Manager
+
+### The mark of the photo that leads a selection in the Photo Manager
+
+[Decision 0019](decisions/0019-the-lead-of-a-selection-has-a-denser-tile.md). On 2026-12-04 the
+tests looked at the tiles of a real list on a hidden desktop at 125%, with the blue accent: with and
+without the focus, under the pointer, at four sizes of the thumbnails, and after clicks, clicks with
+Ctrl or Shift, right clicks and frames that were sent to the list as messages. On the same day the
+owner tried it with a mouse on the real desktop and found it well, except in the contrast themes
+"Desert" and "Night sky" of Windows 11: there the ring of the lead ran across the caption. The ring
+now goes around the cell of the thumbnail, and its thick line has another color. The owner tried
+that ring in both themes, with the Photo Manager as the window in use, and found it good. The
+picture of the help was made with a scale of 200% that was pretended on a screen at 125%.
+
+### The buttons of the Photo Manager for the selected photos
+
+On 2026-12-16 the toolbar got the buttons "Properties" and "Change picture and crop". The tests
+clicked them on a hidden desktop, on Windows 11 build 26300 at 125%, by messages to the toolbar.
+Pictures of the window were looked at in all 14 languages at 125%, and in English, German, Russian
+and Japanese at 200%, as Windows Sandbox made them for the help. They are 520 logical pixels wide,
+and there the buttons need two rows in German, Russian and Ukrainian. At the first size of the
+window, 620, one row has room for them in every language: a test says so at the scale that it runs
+at, and the widths of the texts, measured at six scales from 100% to 225%, were the largest at
+125%. Known: in a contrast theme only the shapes of the two icons were looked at, drawn by a script
+on black.
+
+**The owner** was asked on the same day to select one photo and then several on the real desktop, to
+click both buttons, and to see the windows open over the Photo Manager. The answer was that
+everything is excellent. Nobody has tried it on Windows 10.
+
+On 2026-12-17, as the owner asked, "Change picture and crop" came before "Properties", in the order
+that the menus of the Photo Manager and of a photo have. A test compares the buttons with the menu
+bar of the window, and failed with the order before. The pictures of the Photo Manager in the help
+were made again at 200% in Windows Sandbox. The owner tried the new order on Windows 11 on the same
+day and found it good.
+
+### Randomize in the Photo Manager
+
+[Decision 0095](decisions/0095-randomize-changes-each-photo-visibly-and-a-little.md). On 2026-12-21
+the unit tests drew thousands of changes from fixed seeds: every turn, resize and shift lay within
+its range, both ways came about as often, and a photo at an edge of the work area, or beyond it,
+came no further out. On a hidden desktop the desk turned, resized and moved photos with their
+windows, and a photo at the edge of the work area stayed on it through 30 moves. A smoke test chose
+the three items for two photos in the Photo Manager of the program and found the changes in the
+list that it saved. A photo that only moved, or that "Make same" found alike, asked for no picture,
+so it was not drawn again. With the change taken back in nine ways, one at a time, a test failed
+each time. All the tests passed in Windows Sandbox at 125% on 2560 x 1440, both while the session
+was connected and after its connection was closed (`tools/tests_in_sandbox.ps1 -Disconnected`).
+
+**The owner** tried it on his desktop on the same day, at 100%, 125%, 150% and 200%, and on
+Windows 10, and found all of it well. He tried photos at the edge between two monitors with
+different scales and tried to make one move over to the other monitor: each stayed on its own. He
+noticed that the Photo Manager hangs for a moment while many photos change, as with "Make same",
+where it is less noticeable.
+
+**Measured** on the same day in Windows Sandbox at 125% on 2560 x 1440: 150 photos of 250 logical
+pixels on a hidden desktop with a stand-in for Explorer, all selected in the Photo Manager, which
+was sent each command. How long the thread of the windows took for it, before and since a photo
+that only moves, or keeps its angle and size, is no longer drawn again:
+
+| | After 11 s without drawing, before | since | At once again, before | since |
+| --- | --- | --- | --- | --- |
+| Make same, Angle | 29 ms | 19 ms | 1441 to 1453 ms | 1 to 2 ms |
+| Randomize, Angle | 31 ms | 35 ms | 1526 to 1569 ms | 1530 to 1644 ms |
+| Randomize, Size | 37 ms | 36 ms | 1507 to 1516 ms | 1562 to 1570 ms |
+| Randomize, Position | 20 ms | 38 ms | 1442 to 1452 ms | 36 to 38 ms |
+
+After 10 seconds without drawing the photos have no pixels: the command only moves their windows,
+and they are drawn as the loader brings their pictures, 30 ms at a time. Within those 10 seconds
+every photo that the command changed was drawn at once, about 10 ms each, and the desktop waited
+for all of them. Afterwards the thread never kept a message waiting for longer than 42 ms. Since
+then the photos that change together are drawn a part at a time, see the next section.
+
+Nobody who speaks the languages has read the new texts of the menus and the help.
+
+### Photos that change together, drawn a part at a time
+
+[Decision 0096](decisions/0096-photos-that-change-together-are-drawn-a-part-at-a-time.md).
+**Measured** on 2026-12-21 in the same way as in the section before, with the same 150 photos:
+
+| | After 11 s without drawing | At once again |
+| --- | --- | --- |
+| Make same, Angle | 1 ms | 1 ms |
+| Randomize, Angle | 1 ms | 4 ms |
+| Randomize, Size | 1 ms | 1 to 8 ms |
+| Randomize, Position | 34 ms | 38 to 41 ms |
+
+After each command the thread never kept a message waiting for longer than 41 ms, where it had
+taken 1.4 to 1.6 seconds before. Not measured: how long it takes until the last photo is drawn.
+
+**Tested:** on a hidden desktop, photos that change together are not drawn by the command, the
+one on top is drawn first, at least one at a time, a photo drawn for its pixels needs no more,
+and a photo that has gone is left out. A smoke test saw the windows of the program take their new
+sizes after "Randomize", "Size". With the change taken back in five ways, one at a time, a test
+failed each time. Not tested: that the program waits for the input between two parts, which only
+a test of the timer could show. All the tests passed in Windows Sandbox at 125% on 2560 x 1440,
+both while the session was connected and after its connection was closed.
+
+**The owner** tried the build of this change on his desktop on the same day, with many photos, and
+found that the Photo Manager no longer hangs.
+
+### The properties of many photos, drawn a part at a time
+
+[Decision 0098](decisions/0098-the-properties-draw-their-photos-a-part-at-a-time-too.md).
+**Measured** on 2026-12-21 in the same way, with the same 150 photos, all of them in one window of
+the properties, whose frame slider was set as a drag sets it. How long the thread of the windows
+took for it, twice in each case but Cancel:
+
+| | Before | Since |
+| --- | --- | --- |
+| A step, after 11 s without drawing | 10 to 11 ms | 2 ms |
+| A step, at once again | 1465 to 1525 ms | 2 to 8 ms |
+| 20 steps, one every 16 ms | 30.0 to 30.3 s, a step up to 1603 ms | 0.8 to 0.9 s, a step up to 67 ms |
+| Cancel | 1514 ms | 11 ms |
+
+Since, nothing waited longer than 43 ms after a step or Cancel. Not measured: how long it takes until
+the last photo is drawn, also after a drag.
+
+**Tested:** on a hidden desktop, a new look is not drawn by the change but later, two looks before
+the drawing are drawn as the last one, and the look that a photo has, from the properties or from
+"Make same", is neither drawn nor saved. A smoke test moved the shadow slider of the properties of
+three photos in the program and saw their windows take their new sizes, and the new width in the
+list that it saved. With the change taken back in four ways, one at a time, a test failed each
+time. All the tests passed in Windows Sandbox at 125% on 2560 x 1440, both while the session was
+connected and after its connection was closed.
+
+**The owner** tried the build of this change on his desktop on the same day, with many photos, and
+found that it works perfectly. Before, the slider of the properties of many photos often stuck as
+if the pointer were still over it or the button still down. He tried for a long time to make it
+stick again, and could not.
+
+### Submenus with nothing to choose
+
+On 2026-12-21 a test on a hidden desktop told the Photo Manager that its "Photo" menu opens, as
+Windows tells it, with no photo selected, then one, then two, then none again: "Make same" and
+"Randomize" were gray exactly while nothing in them could be chosen, and the sizes of the
+thumbnails in the "Options" menu never were. Without the change the test failed. No test opens a
+real menu. All the tests passed in Windows Sandbox at 125% while the session was connected.
+
+**The owner** tried the build of this change on the same day, also with contrast themes, and found
+all of it well.
+
+### The Photo Manager with many photos, while it opens
+
+[Decision 0068](decisions/0068-the-photo-manager-is-filled-before-it-shows.md). On 2026-12-15 the
+owner recorded the window with his profile of 153 photos, on Windows 11 build 26300 at 125%. What
+the recording shows is in the decision.
+
+**Measured** on the same day and the same computer, with a copy of that profile: the Release
+program on a hidden desktop with a stand-in for Explorer, so that the photos had their windows.
+Another program asked Windows all the time what the window still had to paint. From the command to
+open the Photo Manager, six times each:
+
+| | Before | Since |
+| --- | --- | --- |
+| The whole window painted for the first time | 204 to 322 ms | 19 to 89 ms |
+| The last thumbnail in view painted | at the same time | 52 to 124 ms |
+
+The time of the processor was the same, about 0.4 s in four threads. In the slowest round of each,
+Windows took 70 and 110 ms longer than usual to activate the window.
+
+**Looked at:** pictures of the window with some of its thumbnails missing, printed by the window
+itself, at 125% with thumbnails of 32, 64, 96 and 256 pixels. The sign is sharp and in the middle
+of each.
+
+With the change taken back in ten ways, one at a time, at least one test failed each time.
+
+**The owner** tried it on his desktop on the same day, in a build that also had the change for
+photos that are still loading. He was asked to open the window, to look for an empty frame and for
+captions over each other, and to change the size of the thumbnails. He found that all of it works
+very well.
+
+### The Photo Manager while a backup is restored
+
+[Decision 0069](decisions/0069-photos-have-their-tiles-while-they-are-loading.md). On 2026-12-15 a
+backup of the same 153 photos, 360 MB, was restored into an empty profile with the Photo Manager
+open, on the same computer and in the same way. The program wrote a line into its log for each
+photo that came onto the desk and for each thumbnail, in builds made for that alone. From the
+moment that the restored profile took over, two rounds each:
+
+| | With the tiles alone | And with the results 30 ms at a time |
+| --- | --- | --- |
+| The last photo | 3.72 s | 3.88 and 4.02 s |
+| The last thumbnail | 3.83 and 3.85 s | 3.92 and 4.06 s |
+| The longest time without a new thumbnail | 1.9 and 2.0 s | 0.16 and 0.22 s |
+| A thumbnail after its photo, mostly | 0.7 and 1.0 s | 0.11 and 0.12 s |
+| A thumbnail after its photo, at most | 2.4 and 2.6 s | 0.20 and 0.27 s |
+
+Before, the list had no tile at first and got its last one 3.2 to 3.3 s after the first. Without
+windows for the photos, on a hidden desktop that has no stand-in for Explorer, its length changed
+47 times. An ordinary start with these photos took as long as before: the last photo came after
+3.37 to 3.47 s, and after 3.41 to 3.51 s without the slices, three rounds each.
+
+With the change taken back in fourteen ways, one at a time, at least one test failed each time.
+Four of them were noticed only after the smoke tests had been made stricter.
+
+**The owner** was asked on the same day to restore a backup on his desktop with the Photo Manager
+open, and to see whether the tiles stay in their places and fill steadily. He found that all of it
+works very well.
+
+### The default style and its window
+
+[Decision 0021](decisions/0021-new-photos-take-a-default-style.md). On 2026-12-05 the tests opened
+the window on a hidden desktop at 125%, looked at its sample on the screen after changes of the
+style and of the picture, and ran the program there: a photo dropped into the Photo Manager took the
+style of the profile, one dropped on a thumbnail took the look of that photo, and the buttons of
+both windows did what the help says. A picture of the window was looked at in English and in
+Russian. The tests passed at 125% and at 200%. On the same day the owner tried it on the real
+desktop and found it good: the window, opened from both menus, the display scale, and the help. Then
+he tried the contrast themes of Windows as well, and the pictures that he sent show the window as it
+should be in a light and in a dark one, with a photo of his in the sample. The pictures of the help
+were made that day on a screen at a real 200%, after signing in at that scale: the window, and the
+two menus of the tray icon with their new item. The pictures of all the other windows came out as
+they are in the help, but for four of the Photo Manager that were left as they were, see
+[the lessons](lessons.md#dwm-themes-and-contrast). The download page of the site shows the menu with
+its new item, and was looked at in windows of 1024 and 375 px.
+
+### Disabled labels in smooth letters
+
+On 2026-12-20 the label Text in the properties of several photos was written in smooth gray
+letters, as the text of a disabled toolbar button is; before, Windows embossed it. The tests print
+a disabled label of the toolkit and that of the properties window, and failed without the change.
+The pictures of the window of the default style were made again in Windows Sandbox at 200%, in
+every language; the label there was looked at in English. On the same day the owner opened the
+properties of several photos on Windows 11, at the scale of his screen, with the usual colors and
+with two contrast themes, a light and a dark one, and found them all good. Windows 10 was not
+tried.
+
+### A photo added on top of another one
+
+Until 2026-12-15 only the second and the later ones of several photos that were added together were
+turned from the photo below. One that was dropped or pasted alone covered that photo exactly. Copies
+of the program on a hidden desktop, on Windows 11 build 26300, with a clipboard of their own, showed
+it: over a photo turned by 10 degrees, a pasted bitmap and a pasted file lay at 10 degrees, and three
+files at 10, 7 and 4. Since the change the first one is turned by 3 degrees too. The tests paste a
+bitmap and two files over a photo, and drop one file on its tile.
+
+**The owner** was asked on the same day to drop one file from Explorer on a photo on the real desktop,
+and to paste a picture through the menu of a photo, and to see the edges of the photo below both
+times. The answer was that everything works as it should. Nobody has tried it on Windows 10.
+
+### Many photos added on top of another one
+
+[Decision 0070](decisions/0070-many-photos-added-on-another-one-are-a-heap.md). On 2026-12-15 the
+owner dropped very many photos at once on the real desktop and found the last ones upside down. On
+the same day a copy of the program with the heap was given real photos on a hidden desktop, on
+Windows 11 build 26300 with a screen of 2560 x 1440 at 125%. They were pasted over a photo in the
+middle of the screen, 5, 20, 70 and 200 of them, and 70 over a photo in the bottom right corner and
+over one that was turned by 60 degrees. The places and the angles that the program saved were drawn
+by a script and looked at. No photo was further from upright than 12 degrees, or than the one that
+lay at 60. The heap in the corner grew to the left and up. Known: the script drew the photos, not the
+program.
+
+**The owner** was asked on the same day to drop many files on a photo in the middle of the real
+desktop and then on one near its edge, and to see that none lies on its side and that the heap does
+not go beyond the edge. The answer was that everything is excellent. Nobody has tried it on Windows
+10.
+
+**While nobody is connected to the session**
+([decision 0080](decisions/0080-a-photo-added-while-nobody-is-connected-takes-the-monitor-of-the-others.md)).
+On 2026-12-18 the program was started in Windows Sandbox, build 26100, with one monitor of 2560 x
+1440 at 125% that had become `WinDisc`, and with a photo of a monitor on the left that was not
+there. Six files were dropped on that photo in the Photo Manager and one on no photo. Before, all
+seven had `WinDisc` for their monitor and lay beside it. Now they have the monitor of the photo and
+lie on it. With that all the tests passed there, while the session was connected and while nobody
+was: 467, 595 and 72.
+
+**The owner** was asked on the same day to try the build of the branch in his Remote Desktop session
+with two monitors: to drop several hundred pictures on a photo of the monitor on the left, to close
+the connection while they were being added, and to open it again. The heap should lie around that
+photo, with photos of its size. The answer, with a picture of the heap, was that it worked fine.
+
+### The size of a photo without its shadow, and upright photos on whole pixels
+
+[Decision 0026](decisions/0026-the-side-of-a-photo-does-not-count-its-shadow.md). On 2026-12-05 a
+bench that was not committed drew the sample of the default style at 100%, 125%, 150% and 200% with
+every width of the shadow, with the code before and after, and the pictures and the levels of the
+pixels across each edge were looked at. Before, the photo went from 207 to 198 pixels at 100%, and
+its light line was on two sides, on four or on none. After, the photo kept its place and its size,
+and every side had the dark and the light line. A photo turned by 12 degrees looked the same before
+and after, photos turned by 90, 180 and 270 degrees had the edge of an upright one at 100%, and a
+photo without a frame had sharp edges where they were mixed with the background before. The tests
+passed at 125%, on a hidden desktop: among them the window of the default style, whose sample keeps
+the pixels of its frame while the slider of the shadow goes from one end to the other. On the same
+day the owner tried it on the real desktop at 100%, 125% and 200% and found all well. He was asked
+to look at the photos of his profile, which had to be as large as they were, at the slider of the
+shadow in the properties and in the window of the default style, and at the edges of photos at 0 and
+at 90 degrees on the wallpaper.
+
+### The first photos of a new profile
+
+[Decision 0027](decisions/0027-the-first-photos-are-drawn-by-the-program.md). On 2026-12-05 the
+smoke tests started the program with an empty profile folder on a hidden desktop at 125%: it kept
+five photos at the places and in the order of the layout, with pictures that were, pixel for pixel,
+the ones that the code draws, and the Photo Manager opened below them with five thumbnails. A second
+start added nothing, and neither did a start with an empty list and no pictures, as deleting all the
+photos leaves a profile. The layout was counted for screens from 800 x 300 to 7680 x 4320 and scales
+from 100% to 300%, and the pictures were looked at in sheets that a bench made, with the frames of
+the program and its Photo Manager, for desktops of 1536 x 864, 1366 x 768 and 1024 x 600 logical
+pixels. On the same day the owner tried a first start on the real desktop and found all well. The
+owner was asked to look at the place of the photos and of the window on the main monitor, also with
+a second monitor and at 100%, at the pictures in their frames and in the Photo Manager, at moving,
+changing and deleting the photos, and at a second start. Not known to be tried: which of these, and
+at which display scales. On 2026-12-08 the owner saw a first start on Windows 10 22H2 as well, see
+[Windows 10 before version 22H2](#windows-10-before-version-22h2).
+
+### The pointer while the photos come
+
+On 2026-12-16 the owner saw the pointer flicker between the arrow and the arrow with a ring while
+the photos of his profile came, over the windows of all programs, on Windows 11 build 26300.
+
+**Measured** on the same day in Windows Sandbox, build 26100 at 125%, with a copy of that profile
+of 153 photos. A script had Explorer open a shortcut to the program, the pointer was moved all the
+time over a window of Explorer, and another program asked for its shape every millisecond or two.
+Two rounds each:
+
+| | Before | Since |
+| --- | --- | --- |
+| Changes of the shape that were seen | 162 and 194 | 2 and 4 |
+| The pointer had the ring | 1.3 and 1.4 s | 0.05 and 0.07 s |
+
+What is left is the ring of the start itself, which goes before the first photo is there. On build
+26300 thirty transparent windows, shown by a small program that was started with the same feedback,
+changed the shape 61 times, and once with the empty window made before them.
+
+The empty window makes the start 8 ms longer: from the first call to the first window like that of
+a photo, a small program took 5.6 to 9.0 ms without it and 13.5 to 15.0 ms with it on the real
+desktop. One round in eight without it and two with it took about half a second, waiting for the
+window of the photo, and are not counted. In the Sandbox the first photo was there 0.3 to 0.4 s
+after the start, before and since.
+
+With the call of `win::EndStartFeedback` taken out, `PointerDoesNotFlickerWhileThePhotosCome`
+failed: it counted 15 and 17 changes for 30 photos.
+
+**The owner** tried it on his desktop on the same day. He was asked to start the program from
+Explorer, and to look whether the ring comes once at the start and not again. The pointer does not
+flicker any more.
+
+### The memory while the photos come
+
+On 2026-12-19 the owner saw Task Manager show Polar Pins with 224.5 MB right after the start with
+his profile of 153 photos, and with 5.4 MB a little later, on Windows 11 build 26300.
+
+**Measured** on the same day in Windows Sandbox, build 26100, at 2560 by 1440 and 125%, with a
+copy of that profile. A small program started Polar Pins before and since
+[decision 0091](decisions/0091-the-photos-of-an-opened-profile-keep-no-pixels-once-drawn.md) in
+turns, three times each, and noted every 50 ms its memory, its processor time and how many photos
+it showed. Private working set is the memory that Task Manager shows:
+
+| | Before | Since |
+| --- | --- | --- |
+| Most private working set | 224 to 227 MB | 68 to 69 MB |
+| Private working set 5 seconds after the last photo has come | 224 to 227 MB | 5 MB |
+| All 153 photos shown after | 4.4 to 5.5 s | 4.4 to 4.6 s |
+| Processor time of the start | 9.8 to 11.9 s | 9.8 to 10.4 s |
+
+The decision has the other numbers. The two tests of the change were written first, and failed
+without it: `DeskKeepsNoPixelsOfThePhotosOfAProfileOnceTheyHaveBeenDrawn` and
+`PhotoKeepsNoPixelsOnceDrawnAsSharpAsItNeeds`.
+
+**The owner** tried it on his desktop on 2026-12-20, with the same profile. He was asked to look at
+Task Manager while the photos came, to turn on the grips of all photos right after the start, to
+restore a backup, and to try a start at logon. The program took about 35 MB while the photos came,
+and about 85 MB while a backup was restored. The grips come after a wait that he found acceptable.
+
+**When Explorer starts again,** every photo is drawn again, and since 2026-12-20 none of them keeps
+its pixels after that either. Measured on that day in the same way, with Explorer ended 12 seconds
+after the start and started again 3 seconds later, three times each: the program took 205 to 206
+MB until 10 to 13 seconds after the last photo had come back, and takes 59 to 60 MB at most now,
+and 6 MB as soon as the last photo is back. All the photos were back after 6.2 to 7.0 seconds
+before, and after 6.1 to 6.2 seconds since. The test of the change,
+`DeskKeepsNoPixelsOfThePhotosThatItDrawsAgainForANewExplorer`, was written first, and failed
+without it. The owner restarted Explorer on his desktop on the same day, with his profile: the
+program took about 55 MB while the photos came back.
+
+**What was left while the photos come** was looked into on 2026-12-20 with a build that noted every
+25 ms where the pixels were, three starts in Windows Sandbox: 54 to 62 of the 69 to 78 MB were
+pictures that the loader had decoded and that waited to be drawn.
+[Decision 0092](decisions/0092-the-loader-works-only-a-little-ahead-of-the-photos.md) has the
+numbers. Since the loader works only 16 photos ahead of those that have been handled, three starts
+of each program in turns gave:
+
+| | Before | Since |
+| --- | --- | --- |
+| Most private working set | 67 to 76 MB | 20 MB |
+| All 153 photos shown after | 4.4 to 4.9 s | 4.4 to 4.7 s |
+| Processor time of the start | 10.0 to 10.4 s | 8.5 to 9.2 s |
+
+`LoaderWorksOnlyALittleAheadOfThePhotosThatHaveBeenHandled` was written first, and failed without
+the change. The owner tried it on his desktop on the same day, with his profile: under 20 MB at
+the start and about 30 MB while a backup was restored, instead of about 35 and 85 MB, and the
+program starts much faster than before. Why it is faster there and not in Windows Sandbox was not
+looked into.
+
+**Since the pictures that the photo windows ask for count as well,** measured on the same day with
+Explorer ended 12 seconds after the start and started again 3 seconds later, three times each: 59 to
+61 MB at most before, 19 to 20 MB since, and all the photos back after 6.1 to 6.3 seconds as
+before. `PicturesThatPhotoWindowsAskForCountWithThePhotos` was written first, and failed without
+the change. Turning on the grips of all photos after a while was not measured: their windows ask
+for their pictures in the same way. The owner tried it on his desktop on the same day, with his
+profile. He was asked to restart Explorer, to turn on the grips of all photos after a while and
+to turn a photo with the wheel right after: the most memory that he saw was 8.5 MB.
+
+### The desk of the photos without Explorer
+
+Since 2026-12-14 the integration tests have a desk with the windows of its photos
+(`test_photo_desk.cpp`). Until then no test had made one: a hidden desktop has no Explorer, so the
+program finds no window there to own the photos, and the smoke tests run it without a single
+photo window. These tests give their hidden desktop the two windows by which the program knows
+Explorer (`StandInDesktop`), name the place of the pointer themselves (`PointerPlace`) and list
+displays of their own (`StandInDisplays`). Tried on that day, on Windows 11 build 26300 at 125%,
+in a session with somebody connected through Remote Desktop:
+
+- Each new photo lies on top, in the order of the windows as Windows lists them and in the order
+  that is saved. A photo that is brought to the front or sent to the back, and one that is taken
+  away, leave the others in theirs.
+- The dimming layer lies under the photos that are worked on and over the others. It follows a
+  dimmed photo that a command moves, and it goes when all or none are worked on. A dimmed photo
+  under the left button is bright until the button is released.
+- Without the windows of Explorer the photos are kept as they would be saved, and the log says so
+  once each time. When those windows come, the photos get theirs, in their order. When they go and
+  others come, as after Explorer has started again, the photo windows, which were left without an
+  owner, are made again under the new one, and the layer with them.
+- A photo that is dragged out from under another and pushed back lies on it, and stays under it
+  with natural shuffling turned off. The same after a command has put one photo over the other.
+  The wheel turns a photo after a drag without changing the order.
+- Locked photos are neither dragged nor turned, also one that comes while they are locked.
+  Turning and resizing unlocks them. A double click shows and hides the grip of its photo.
+- The chosen photos get the angle, the width, the height or the look of the lead one, each the
+  part of the answer of `core` that is its own, also where a photo cannot be as large as the lead
+  one.
+- A photo that no screen shows counts as lost and is brought back. A photo that is dropped at a
+  point hangs from it.
+- A photo asks once for the pixels that it needs, and again after they could not be read. One
+  without pixels is not shown before it has some.
+- A photo whose list names another display takes the one that is there. When the display gets
+  half the resolution, or twice the scale, the photos follow, and that is saved once. With the
+  option turned off they keep their size, both a photo that was there when it was turned off and
+  one that came later.
+- With the desk broken on purpose in 63 places, one at a time, the tests failed for 59, and for
+  one they never ended, where the desk went on taking the same photo away. Three were not
+  noticed. Without the limit of the size that `ApplySameSize` takes from the display, nothing
+  changed: a photo on the desk has that limit in its placement already. `ApplyOrder` that hangs
+  windows one under another only from the third on, and `ApplyOrder` without the swap of the
+  first window with the highest, gave the same order in the end. What the swap is for is the
+  order on the way, which these tests do not see: [lessons](lessons.md#measuring-the-z-order)
+  say how to measure it.
+- The 18 tests thirty times in a row: none failed. In Windows Sandbox at 125% on 2560 x 1440 they
+  passed with all the other tests, both while the session was connected and after its connection
+  was closed (`tools/tests_in_sandbox.ps1 -Disconnected`).
+
+### The shade after a click on the desktop
+
+[Decision 0066](decisions/0066-a-window-told-that-it-is-not-active-is-not-the-foreground-window.md).
+On 2026-12-15 the owner saw the other photos stay dimmed after the properties of a photo had lost
+the foreground, on Windows 11 build 26300, also with the window of another program in front of
+them. Tried on that day:
+
+- **A model on a hidden desktop,** on build 26300: two threads of one program, one with a window
+  that owns a window of the other, as the desktop of Explorer owns the photos. A message that the
+  second thread posted to itself from `WM_ACTIVATE` still saw its own window as the active one
+  of the queue in 88 and in 96 of 200 rounds, after the first thread had made its window the
+  active one.
+- **The program with Explorer, in Windows Sandbox:** build 26100 at 100% on 1920 x 1080, in a
+  Remote Desktop session that `polarpins_sandbox_session` held, with a new profile and its five
+  photos. A script clicked with the mouse on the title of a window that works on photos and then
+  somewhere else, and looked each time for the window in the foreground and for the dimming
+  layer ([lessons](lessons.md#windows-sandbox-and-remote-desktop) say how). It ran with the
+  program as it is now, and with the program built so that every window counts as active, which
+  is what it did before:
+
+  | After | Before the change | Now |
+  | --- | --- | --- |
+  | the properties of a photo, a click on the desktop | the shade stayed 35 times of 40 | 0 of 40 |
+  | the properties, a click on the window of another program | 0 of 20 | 0 of 20 |
+  | the properties, the menu of a photo opened with the right button and closed with Esc | the properties had the foreground and the shade again, 6 of 6 | the same, 6 of 6 |
+  | the same menu, closed by a click on the desktop | the desktop had the foreground and the shade stayed, 10 of 10 | the desktop had it and the shade went, 10 of 10 |
+  | a Crop Board, a click on the desktop | 18 of 20 | 0 of 20 |
+  | the Photo Manager, set to bring forward and with one photo selected, a click on the desktop | 18 of 20 | 0 of 20 |
+
+  Before each click away the window had the foreground and the others were dimmed, in every
+  round of every row. A first run of the properties alone, with the program of the day before,
+  had 33 of 40 and 19 of 20 after a click on the desktop and 0 of 40 after one on the other
+  program. Three seconds later the shade was still there. Once it had stayed, a click on the
+  other program left it, as the owner had seen, and a click on the properties and then on the
+  other program took it away.
+- In both runs before the change, one of the first 40 clicks on the desktop left the properties
+  in the foreground. Why is not known. With the change none of the 40 did, which is too few to
+  say that it is gone.
+- **The tests:** `test_photo_editors.cpp` asks the editors about the properties, a color chooser,
+  the question before a deletion and a Crop Board while another window of the thread is the
+  active one. Its three tests failed before the change, and they and
+  `ManagerKnowsWhenAnotherWindowHasBecomeTheActiveOne` failed with `TopLevelWindow::active`
+  answering yes to everything. The three test programs passed on build 26300 at 100%, in a
+  session with somebody connected through Remote Desktop, and none was skipped.
+
+### The order of the photos that Windows undoes, and a heap moved one window at a time
+
+On 2026-12-15 the owner tried the change above on his desktop, Windows 11 build 26300 through
+Remote Desktop, with some thirty photos that lie on one another, and found:
+
+1. With the properties of a photo open, after Win+D and a click on the button of the program
+   on the taskbar, the other photos were not dimmed again.
+2. With the properties of a photo that lies under others, a click on the desktop took the shade
+   away, but the photo stayed on top: for a moment it went back under the others, then it was
+   on top again.
+3. Opening a Crop Board or the question before a deletion now and then made all the photos
+   flash once, as if their order was built anew, once also when a Crop Board closed. Never with
+   the properties, which he opened most often.
+4. The same three with a selection in the Photo Manager: the first not every time, the third
+   more often than with the other windows.
+
+Tried on that day in Windows Sandbox, build 26100 at 100% on 2560 x 1440, in a Remote Desktop
+session that `polarpins_sandbox_session` held: a profile with thirty photos of 300 pixels in a
+heap, six by five, and a script that did the same with the mouse and the keyboard, while it
+wrote down the order of the windows of the program about every millisecond and what the screen
+showed of each photo about 30 times a second ([lessons](lessons.md#windows-sandbox-and-remote-desktop)
+say how). With the program of that morning, and with it as it is now:
+
+| What | Before | Now |
+| --- | --- | --- |
+| The properties of the bottom photo, a click on the desktop: the photo was left on top of the heap | 9 times of 9 | 0 of 8 |
+| The Photo Manager, set to bring forward, with one photo selected, a click on the desktop: the same | 8 of 8 | 0 of 8 |
+| The properties, Win+D, the button on the taskbar: the others were not dimmed again | 9 of 9 | 0 of 8 |
+| The same with the Photo Manager | 8 of 9 | 0 of 8 |
+
+- **What Windows did** showed in the notes each time. After Win+D and the button, the photo was
+  on top with the layer under it, and 1 to 3 ms later every photo was back where it had been,
+  with the layer shown under all of them. After a click on the desktop the notes had the last of
+  it: the photo on top without the layer. With five photos instead of thirty, a first run had
+  the photo left on top after 5 of 6 clicks, and with the Photo Manager after 3 of 4.
+- **The flash of the third finding was not seen as such,** neither in the orders nor on the
+  screen, while the windows were in their order before. What the notes showed after the order
+  had been left wrong, and the old code of the desk says the same without it: to let one photo
+  sink to its place, it moved every photo over that place, one after another, about thirty
+  moves for a photo from the top of thirty. Orders on the way were noted, such as a photo
+  thirteen and then twenty places down on its way from the top to the twenty-fifth place, within
+  some 20 ms, and the screen showed a photo over its neighbors meanwhile. Now it is one move.
+  `DeskMovesOnlyTheWindowsThatAreOutOfPlace` counts them with eight photos: at most three for
+  a photo that comes forward and one for a photo that goes back, where the old way failed four
+  of its checks. How long the moves take was not measured: the times in the notes differ by
+  more from run to run than between the old way and the new one.
+- **The properties were as likely to show it as the other windows** in these runs. Why the owner
+  never saw it with them is not known.
+- **One picture of the screen with two bright photos** is left. When the bright photo changes
+  while the layer is shown, as when a Crop Board closes and the properties of another photo have
+  the foreground again, the screen had the new photo bright where it lay, still under the
+  others, and the old one bright on top: in 4 of 6 times before, in 6 of 6 once only the
+  windows out of place were moved, and in 2 of 6 since the photos are moved before the layer is
+  drawn anew. In the run between, the windows had been in their new order for 21 ms when the
+  screen showed such a picture: in that session a new drawing of the layer was on the screen
+  sooner than a new order of the windows. Whether a screen without Remote Desktop does the same
+  is not known.
+- **The tests:** `DeskPutsItsWindowsBackWhenWindowsHasMovedThem`,
+  `DeskMovesOnlyTheWindowsThatAreOutOfPlace`, `DeskShowsTheLayerOnlyUnderThePhotoThatStaysBright`,
+  `PhotoSaysWhenItHasAnotherPlaceInTheOrder` and `ManagerSaysWhenItIsBackFromBeingMinimized`
+  each failed with its part of the change taken out, and `test_window_order.cpp` tries every
+  order of up to seven windows. The three test programs passed on build 26300 at 100%, in a
+  session with somebody connected through Remote Desktop, and none was skipped.
+
+### All the photos of a large heap gone for a moment
+
+Later on 2026-12-15 the owner tried the change above on his desktop, Windows 11 build 26300
+through Remote Desktop, 2560 x 1440 at 125%, with a profile of 153 photos that lie in a heap.
+The first two findings were gone. The third was not, and he had found two ways to it:
+
+1. Another program maximized over the photos, Win+D, Delete in the menu of a photo that lies
+   under others, and No in the question: the photos flashed when he answered, every time, and
+   now and then when the question opened. While the Snipping Tool recorded the screen it was the
+   other way round.
+2. The properties of a photo, the Photo Manager with three photos selected, the properties in
+   front and the Photo Manager again, the properties closed, and the Photo Manager closed: the
+   photos flashed then.
+
+**His recording** of the first way, 30 pictures a second, was read picture by picture
+([lessons](lessons.md#windows-sandbox-and-remote-desktop) say how). The question fades in over
+all the photos. Then two pictures, 67 ms, show 27 photos and the icons of the desktop where the
+others were. By their places in `photos.ini` and the thumbnails of the profile, the ones left are
+the 27 lowest of the heap, all bright, the photo of the question still under its neighbors.
+Then, for some 80 ms, all the photos are there with the layer over every one of them, also over
+the photo of the question. Then the picture is right.
+
+**In Windows Sandbox,** which says that it is build 26100, at 125% on 2560 x 1440 in a session
+that `polarpins_sandbox_session` held, a script did both ways with the mouse and the keyboard on
+a copy of that profile, with a window of Explorer for the other program, three or four rounds of
+the first way and two or three of the second in a run. It noted the order of the windows, now
+with the desktop and the windows of other programs among them, and looked at the screen 16 to 32
+times a second. Four runs with the program of that morning: one as it was, two with a build that
+noted every question and news of Windows about the place of a window
+([lessons](lessons.md#windows-sandbox-and-remote-desktop)), and one in which that build made
+every such news take half a millisecond longer:
+
+- **No photo was gone** in any of them. What the owner saw did not show there.
+- **Windows moved all the windows that the desktop owns, some 20 times in a run of five
+  rounds.** When the menu of the photo closed, it asked the layer and the 153 photos in under a
+  millisecond, took 3 to 8 ms to move them and 8 ms to tell them, and nothing was to change. When the
+  question had opened, Explorer left the desktop that Win+D had raised: its questions took 19
+  to 62 ms, the longer while the program painted the layer, which took 40 ms. The photo of the
+  question had come forward meanwhile, and Windows put the layer and 142 photos over it. In 12
+  of 13 rounds the notes of the order had that photo back under the others with the layer shown
+  over it, for 1 to 3 ms, until the desk had put it forward again. That is the last of the
+  owner's pictures but one. When the question was answered, the photos were asked in 4 ms and
+  told in 10 to 11 ms.
+- **The desktop went down alone** when Explorer left it: the photos stayed over the minimized
+  window of Explorer until the desktop was the active window again.
+
+**With the change** ([decision 0067](decisions/0067-photos-stay-where-they-are-when-windows-moves-them-without-lifting-them.md)),
+four runs of the same steps as it grew, the last one with the program as it is now:
+
+| What | Before | Now |
+| --- | --- | --- |
+| The photo of the question was put back under the others while the question opened | in 12 of 13 rounds | in 0 of 12 |
+| Windows that heard from Windows of another place, in a run of five rounds | 1,685 to 1,979 | 463 to 618 |
+| Lines that the build noted in such a run | 11,561 to 12,697 | 6,103 to 7,606 |
+
+- **Of 17 moves by Windows in the last run, 10 were refused.** Four of the others moved 153 or
+  154 windows each: the three by Win+D, which lifts the photos over the other program, and one
+  when the question was answered, after which the photos lay where they had lain. Three named
+  a window over the others and moved nothing. After Win+D the photos lay over the raised
+  desktop as before.
+- **The desk went down by itself** each time that the question had opened after Win+D, 93 to
+  223 ms after the last move by Windows had begun: 154 windows in 3.2 to 16.8 ms with one
+  request, nine times, and in 50 to 65 ms one window after another in the first of the four
+  runs. In the
+  notes of the order, no photo lay over one that it belongs under at any moment of the first
+  way.
+- **The order was applied 11 times in the last run,** by a timer that every news starts again.
+  With a message that the program posted to itself, in the run before, it was 469 times: once
+  for nearly every window that Windows told.
+- **The tests:** `DeskKeepsItsWindowsInPlaceWhenWindowsMovesThemWithoutLiftingThem`,
+  `DeskLetsWindowsLiftItsWindowsOverThoseOfOtherPrograms`,
+  `DeskGoesDownToTheDesktopFromItsLowestWindowUp`,
+  `DeskPutsItsWindowsBackInOrderOnceWindowsHasMovedThem`, which takes the place of
+  `DeskPutsItsWindowsBackWhenWindowsHasMovedThem`, and
+  `PhotoAsksBeforeSomebodyElseGivesItAnotherPlaceInTheOrder`. The code was broken in nine
+  places, one at a time, and each was noticed by at least one of them. The three test programs
+  passed on build 26300, in a session with somebody connected through Remote Desktop, and none
+  was skipped.
+- **The owner's desktop.** The flash never showed in the Sandbox, so its absence there said
+  nothing. On the same day the owner tried the program as it is now on his desktop, with the
+  same 153 photos, in both of his ways: the flash was gone.
+- **Not noted:** what Windows 26300 asks of the photos when Explorer leaves the raised desktop.
+  The two pictures of the recording say that it takes them down before the desktop, and that
+  is all that is known of it. The owner tried the program without the notes, so nothing was
+  written down there: neither the questions of Windows nor where the desktop lay afterwards.
+  The build that notes them, and a script that notes the order of the windows without touching
+  anything, are what that would need.
+
+## Releases
+
+### The files of a release, which are not signed
+
+On 2026-12-20 the owner rehearsed a release in the private repository, as
+[releasing.md](releasing.md#making-a-release) says: the tag `v0.6.0-rc1` on `main` at `29c7ffc`.
+`release.yml` checked the tag, built and tested the program in 10 minutes, and made a draft that was
+marked as a pre-release, with the installer, the portable copy, `sha256sums.txt`, and the notes of
+`[Unreleased]` under a line that called it a rehearsal. It did not attest the files, as a private
+repository cannot.
+
+- `tools/release_in_sandbox.ps1`, then not yet in the repository, downloaded the files of the draft
+  with `gh`, checked them against `sha256sums.txt`, and tried them in Windows Sandbox, on Windows 11
+  build 26100 at 125%, in a session that it signed in to through Remote Desktop, as
+  `tools/tests_in_sandbox.ps1` does. All its 35 checks passed:
+  - The archive had the program of version 0.6.0, the changelog, `LICENSE.txt`, `NOTICE.txt` and
+    the empty folder `Data`. The first start put five photos into `Data`, and nothing into
+    `%APPDATA%` or `%LOCALAPPDATA%`. With the folder moved, the same photos came back. While this copy
+    ran and nothing was installed, Setup refused, with the exit code 7, and installed nothing.
+  - Setup, silent and for the current user, installed the files, the same program as in the
+    archive, the shortcut in the Start menu, and the entry among the installed apps with the version
+    `0.6.0-rc1` and the publisher. It did not start the program. The program made its five photos in
+    `%APPDATA%\PolarPins`, quit, came back with the same ones, and made its startup entry once
+    `AutoStart=1` was in `options.ini`.
+  - Setup again, while the program ran: it closed the program and started it again, as another
+    process, and the photos and the startup entry stayed.
+  - The uninstaller, while the program ran: it closed the program, and removed its folder with the
+    log, the shortcut, the entry among the installed apps and the startup entry. The profile with its
+    five photos stayed.
+- The owner downloaded the files from the draft on a Windows 10 22H2 in a virtual machine, in
+  Firefox and in Microsoft Edge:
+  - Firefox downloaded both without a word. Edge downloaded the archive without one, but held the
+    installer back: "polarpins-0.6.0-rc1-x64-setup (1).exe isn't commonly downloaded. Make sure you
+    trust polarpins-0.6.0-rc1-x64-setup (1).exe before you open it." The owner kept it. Explorer
+    unpacked the archive without a word.
+  - The first start of the installer, and of `PolarPins.exe` from the archive, brought "Windows
+    protected your PC" of Microsoft Defender SmartScreen, from either browser: "Microsoft Defender
+    SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at
+    risk." It had only "Don't run" until "More info" showed the name of the file, "Unknown publisher"
+    and "Run anyway".
+  - After "Run anyway", Setup installed the program, and the program showed its five photos with
+    the Photo Manager below them and ran as it should. Setup started again from the same file, and
+    installed over the program, without a word of SmartScreen, and the program ran as before.
+  - Not written down: how the portable copy ran after "Run anyway", whether a photo was added and
+    the help opened, and the steps of Edge after it held the installer back.
+- Files that `gh` downloads have no mark of the internet, so SmartScreen said nothing in the
+  sandbox. What it says is seen only with files from a browser.
+- The same day, once in the repository, `tools/release_in_sandbox.ps1` passed its 35 checks on files
+  made from `main` at `f4020c7` by `tools/make_installer.ps1` and `tools/make_portable_copy.ps1`,
+  both as 0.6.0 and as 0.6.0-rc1, on Windows build 26100.10251 at 125%, in about 75 seconds a run.
+  It failed, as it should, on the files of 0.6.0 renamed as those of 0.6.0-rc1, whose entry among
+  the installed apps had the version 0.6.0, and on a `sha256sums.txt` with a wrong hash. With no
+  draft to download, a function in the place of `gh` copied the files of 0.6.0-rc1 from `dist` for
+  `-Tag`: the real download was not tried again.
+
+## The site
+
+### The site outside Edge
+
+Its pages were looked at in Edge on Windows, at several widths, in both themes and with the policy
+of the real site. `tools/site_widths.py` measures them in Edge and Chrome on Windows, and for a pull
+request in Chrome on the Linux of a GitHub runner, at 27 widths from 320 to 1920 px, in windows 800
+px high.
+
+### The photos of the first screen that change places
+
+On 2026-12-16, in Edge and in Chrome on Windows, without a window, with the policy of the real site.
+The pointer went between the Mona Lisa and the dog every 60 to 700 ms, and over all the photos at
+random for most of a minute, with 60 frames a second. In every frame the corners of the photos and
+their order were read from the page. In each browser two photos changed their order more than 900
+times, and never while they touched. In a copy in which the order changes too early, the same check
+found such changes. The dog was looked at in eight moments of its way from under the Mona Lisa, and
+from under the Mona Lisa and the houses at once. The dog and the Mona Lisa were also looked at half
+way in windows 390, 820, 993, 1000, 1094 and 1920 px wide: they do not reach the words beside them.
+With less motion the order changes at once and stays. At rest, the first screen looks as before, at
+100% and 125%.
+
+On the same day the owner tried it on the published site, in Firefox and with a finger in the
+browser of a Galaxy S26 Ultra, and found the motion right in both.
+
+### The captions of the site as pictures
+
+On 2026-12-16, in Edge on Windows, without a window and with the policy of the real site. All seven
+captions of the home page and the page for downloading were put beside those of the old pages, at
+100%, 125% and 200%, and three parts of the home page in a window 412 px wide. The letters have the
+same shapes and stand within 0.6 px of where they were. Those on the dark frame are a little
+thinner. In Chrome, with the pictures held back, the `alt` texts stood in their places. While the
+Mona Lisa and the dog change places, a frame takes as long as before: in Edge with graphics in
+software, five times each, 7.3 ms in the middle run and 7.8 ms with the old pages.
+
+### The site in the fonts of other systems
+
+The pages ask for Segoe UI and Sitka, which only Windows has. With Arial, Tahoma, Verdana, Georgia,
+Courier New, Lucida Sans Unicode and Comic Sans MS in place of Segoe UI, on Windows, no text leaves
+its window or lies over another at 27 widths from 320 to 1920 px, and no page is wider than its
+window. The same holds on the runner of GitHub, where Chrome on Linux sets the pages in DejaVu Sans.
+
+### The site with larger letters
+
+A reader can set the size of the letters in the browser: 16 px as it comes, up to 24 px in the
+settings of Chrome and Edge. With 18, 20, 24 and 32 px, in Edge on Windows, no text leaves its
+window or lies over another at 27 widths from 320 px on, no page is wider than its window, and no
+column beside a picture is too narrow for its sentences. With 24 px the same holds with the seven
+fonts of [the part above](#the-site-in-the-fonts-of-other-systems), Arial Black and Palatino
+Linotype in place of Segoe UI. The pages were also looked at with 24 px, the home page at seven
+widths. With the usual 16 px they are as before: of 133 pictures at 19 widths, 122 are the same
+pixel for pixel, and the others differ in a photo as two pictures of one page do. For a pull request
+the check measures 16 and 24 px on the runner of GitHub, too. Known: with 24 px or more in a window
+of 320 px, a sentence can have a word or two in a line, because such a window has room for about
+twenty letters. With 20 px and Courier New for all texts, the home page is 1 px wider than a window
+of 414 px.
+
+### The site with smaller letters
+
+The same settings go down to 12 px, "Small", and 9 px, "Very small". With every size from 6 to 15
+px, in Edge on Windows, the check finds nothing at its 27 widths, and with 9 and 12 px the same
+holds with Arial, Tahoma, Verdana, Georgia, Courier New and Comic Sans MS in place of Segoe UI. With
+9 px the home page, the page for downloading and the page that is not there were looked at, at 18
+widths from 320 to 1920 px, among them both sides of 324 and 558 px, where the pages change with
+such letters, and the two pages of text at five widths. With 12 px the first three were looked at,
+at 12 widths. With 9 px these three were also put beside those of a window sixteen ninths as large
+with the usual letters, made smaller, at six widths from 324 to 1440 px: they show the same, but for
+the lines of 1 px, which stay as thin as they are. With the usual 16 px and with 24 px the pages are
+as before: of 266 pictures at 19 widths, 233 were the same pixel for pixel at once. The others
+differed in a photo or in the drawing of the layers, as two pictures of one page do, and each was
+the same when both were taken again. The check for a pull request does not measure smaller letters:
+`python tools/site_widths.py --letters 9` does.
+
+### Pictures and words of the site in each other's way
+
+The check compares texts with texts, and a picture that has to be seen whole with the boxes around
+it. It does not see a photo over a text, or a text over a bright part of the wallpaper. For those
+the home page was looked at on 2026-12-04, in Edge on Windows. The Photo Manager: 13 widths from 390
+to 640 px with the usual letters, and 13 more with letters of 9, 12, 18 and 20 px, where its tile is
+under the others. The words of the first screen beside its first photo: 15 widths from 992 to 1100
+px, in windows 800 and 1100 px high, and where the two columns begin with letters of 9, 12, 17, 18,
+20 and 24 px. Where these two fixes change nothing, the pages are as before. The boxes of all
+elements and the lines of all texts were compared between the old pages and the new ones: the home
+page at every width from 320 to 1200 px and at every tenth up to 2600 px, the other pages at 106
+widths each, and the home page with letters of 9, 12, 17, 18, 20 and 24 px, 4,514 widths in all.
+With the usual letters they differ from 482 to 576 px and from 993 to 1094 px, on the home page
+only, and with letters of 24 px nowhere. Of 136 pairs of pictures, 22 are at widths that the fixes
+change, and the other 114 are the same pixel for pixel: 68 at once, the rest when both were taken
+again. Five long pages with letters of 24 px had a screenful that was not drawn, and were taken
+again in parts. The words of the first screen over the wallpaper: since that day the first screen
+shows it without its two small peaks where the words stand beside the photos, and lets it sink in
+very wide windows, see
+[decision 0016](decisions/0016-no-small-peaks-behind-the-words-of-the-first-screen.md). What is
+behind the letters was counted in 239 windows. With the usual letters: 16 widths from 993 to 5120 px
+in windows 600 to 1440 px high, 18 windows after a release, and 8 where the photos are under the
+words. With letters of 9, 12, 20 and 24 px: 69 windows. Before, 104 of the 239 had a very light part
+of the wallpaper behind more than 20 pixels of the letters, and now none has. The first screen was
+looked at before and after in 22 windows up to 5120 x 1300 px, 9 of them with letters of 9, 20 and
+24 px and 4 after a release. The change moves no box at the same 4,514 widths. To see that it paints
+nothing else anew, the home page was taken from its top to its end, in parts of four screenfuls, at
+11 widths where the photos are under the words and at 14 where they are beside them, there with the
+first screen shown without its wallpaper. All 61 pairs are the same pixel for pixel, 46 at once and
+the rest when both were taken again. Known: in windows about 175rem wide and from 54rem high, 2880 x
+864 px with the usual letters, a soft ribbon of the northern lights is behind the comma that ends
+the first line of the title. It is light, not white, and the title can be read.

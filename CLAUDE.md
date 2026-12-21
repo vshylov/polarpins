@@ -1,0 +1,24 @@
+# Polar Pins
+
+The rules for every agent, with the map of the documents and the commands, are imported here. Keep
+them in that file, and only what is about Claude Code in this one.
+
+@AGENTS.md
+
+## Only for Claude Code
+
+- **Files with backslashes** are written with Write and Edit, not with a Bash heredoc. There, `\n`
+  and `\x` in C++ or Python code can turn into other characters without a warning. Unicode escapes
+  can turn into the letters themselves, also in Write. Search changed sources for
+  unexpected characters.
+- **Run CMake from PowerShell.** Git Bash turns `/m` into a path, the build fails, and the tests
+  then run the old program.
+- **`%APPDATA%` may not be the real one.** In the Claude desktop app, the programs that tools start
+  can get a private copy of it. Use `--profile=` with a folder of your own, as always. If the owner
+  wants to try the program, let them start it themselves.
+- **Screenshots** of the real desktop leave out the photo windows. Take pictures of windows on a
+  hidden desktop instead, as `tools/help_shots` does.
+- **The site** can be previewed with the `site` configuration of `.claude/launch.json`, after
+  `python tools/site_assets.py`.
+- **SonarQube Cloud**: the project key is `vshylov_polarpins`. Do not change the status of an issue
+  unless the owner asks for it, and check an issue against the code before you change the code.

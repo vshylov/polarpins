@@ -1,0 +1,407 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
+<!--
+%APPNAME%=home
+ Sobre o programa=about
+  Recursos=features
+  Requisitos do sistema=requirements
+  Licença=license
+  Créditos=credits
+ Primeiros passos=begin
+ Ícone da área de notificação=trayicon
+ Fotos na área de trabalho=photos
+  Adicionar=photos-adding
+  Excluir=photos-deleting
+  Redimensionar e girar=photos-resizing
+  Mover e bloquear=photos-moving
+  Embaralhar as fotos=photos-shuffling
+  Alterar a imagem e cortar=photos-cropping
+ Janela de propriedades da foto=propwnd
+ Estilo padrão=defaultstyle
+ Editor de Fotos=cropboard
+  Selecionar a área=cropboard-area
+  Zoom=cropboard-zoom
+  Girar e inverter=cropboard-editing
+  Substituir a imagem=cropboard-changing
+  Aplicar e cancelar alterações=cropboard-applying
+  Opções=cropboard-options
+ Gerenciador de Fotos=photomanager
+  Trabalhar com várias fotos=photomanager-multi
+  Arrastar miniaturas=photomanager-dragndrop
+  Miniaturas esmaecidas=photomanager-blended
+  Backup e restauração do perfil=photomanager-backup
+  Opções=photomanager-options
+ Janela de opções do programa=optionwnd
+  Seção “Programa”=optionwnd-program
+  Seção “Fotos”=optionwnd-photos
+  Seção “Gerenciador de Fotos”=optionwnd-photomanager
+  Seção “Editor de Fotos”=optionwnd-cropboard
+-->
+
+<head>
+<meta charset="utf-8" />
+<title>%APPNAME%</title>
+</head>
+
+<body>
+
+<header class="cover">
+<p class="eyebrow">Ajuda</p>
+<h1 id="home">%APPNAME%</h1>
+</header>
+
+<main class="sheet">
+
+<h2 id="about">Sobre o programa</h2>
+
+<p>O %APPNAME% coloca suas fotos favoritas na área de trabalho do Windows, sobre o papel de parede. Elas parecem fotos instantâneas: cada uma tem moldura, sombra e legenda.</p>
+
+<p>Você pode lidar com elas como faria com fotos de papel em uma mesa de verdade: movê-las com o mouse, girá-las, sobrepô-las e embaralhá-las. As fotos ficam por baixo das janelas dos seus programas e permanecem no lugar quando você minimiza todas as janelas com <kbd>Win+D</kbd>.</p>
+
+<p>O programa exige pouco do computador (consulte <a href="#requirements">Requisitos do sistema</a>): não sobrecarrega o processador e retira da memória as imagens de que não precisa no momento.</p>
+
+<h3 id="features">Recursos</h3>
+
+<ul class="features">
+<li>Imagens JPG, PNG, BMP, GIF e TIFF, além de WebP e HEIC, se o Windows tiver os codecs desses formatos</li>
+<li>Adição de fotos a partir de arquivos, da área de transferência e arrastando-as do Explorador de Arquivos</li>
+<li>Liberdade para mover, redimensionar, girar e embaralhar as fotos</li>
+<li>Moldura, sombra e legenda próprias para cada foto</li>
+<li>Corte, rotação e inversão das imagens no Editor de Fotos</li>
+<li>Bloqueio das fotos contra alterações acidentais</li>
+<li>Suporte a vários monitores e adaptação da disposição das fotos à resolução da tela</li>
+<li>Gerenciador de Fotos: todas as fotos em uma só janela, ações em várias fotos de uma vez e retorno das fotos que estão fora da tela</li>
+<li>Backup de todas as fotos e configurações em um arquivo Zip e restauração a partir dele</li>
+<li>Inicialização com o Windows, inclusive de um modo “inteligente”</li>
+<li>Interface e ajuda em alemão, chinês (simplificado), coreano, espanhol, francês, inglês, italiano, japonês, polonês, português (do Brasil e de Portugal), russo, tcheco e ucraniano</li>
+</ul>
+
+<h3 id="requirements">Requisitos do sistema</h3>
+
+<ul>
+<li>Windows 10 de 64 bits, versão 1703 ou posterior, ou Windows 11</li>
+</ul>
+
+<h3 id="license">Licença</h3>
+
+<p>Copyright © 2026 Vladimir Shylov</p>
+
+<p>O %APPNAME% é um software livre. Você pode usá-lo, modificá-lo e compartilhá-lo nos termos da Licença Pública Geral GNU (GNU General Public License), somente na versão 3 (<a href="https://www.gnu.org/licenses/gpl-3.0.html">gnu.org/licenses/gpl-3.0.html</a>), com termos adicionais. NÃO HÁ NENHUMA GARANTIA, na medida permitida pela lei.</p>
+
+<p>A licença está no arquivo LICENSE.txt, e os termos adicionais, no NOTICE.txt. Os dois arquivos estão em inglês e acompanham o programa; eles também estão junto com o código-fonte, em <a href="https://github.com/vshylov/polarpins">github.com/vshylov/polarpins</a>. As partes criadas por terceiros, como os ícones das barras de ferramentas, têm seus próprios termos.</p>
+
+<h3 id="credits">Créditos</h3>
+
+<p>Os ícones das barras de ferramentas e do sumário são os Fugue Icons, de Yusuke Kamiyamane (<a href="https://p.yusukekamiyamane.com/">p.yusukekamiyamane.com</a>), licenciados sob a licença Creative Commons Attribution 3.0 (<a href="https://creativecommons.org/licenses/by/3.0/">creativecommons.org/licenses/by/3.0/</a>). As versões de 32 pixels, para escalas de tela maiores, foram feitas por Chris Billington (<a href="https://github.com/chrisjbillington/fugue-2x-icons">github.com/chrisjbillington/fugue-2x-icons</a>).</p>
+
+<h2 id="begin">Primeiros passos</h2>
+
+<ol class="steps">
+<li>O %APPNAME% não precisa ser instalado: execute %APPNAME%.exe, e o ícone dele aparece na área de notificação, ao lado do relógio. Se você não conseguir vê-lo, é porque ele está entre os ícones ocultos: clique na seta na borda da área de notificação.</li>
+<li>Na primeira vez, cinco fotos aparecem no meio do monitor principal, com o <a href="#photomanager">Gerenciador de Fotos</a> abaixo delas. Foi o próprio programa que as desenhou, para que você tenha com o que experimentar: arraste-as, gire-as, mude a aparência delas. São fotos como quaisquer outras. Exclua-as quando não precisar mais delas: elas não voltam.</li>
+<li>Para adicionar suas próprias fotos, clique com o botão direito do mouse no ícone e selecione “Adicionar fotos...”. As imagens que você escolher aparecem na área de trabalho. Arraste-as com o mouse para onde quiser. Todas as outras ações estão no menu que se abre quando você clica com o botão direito do mouse em uma <a href="#photos">foto</a>.</li>
+<li>Para ver todas as suas fotos de uma vez, abra o Gerenciador de Fotos clicando no ícone com o botão esquerdo do mouse.</li>
+</ol>
+
+<p>Para abrir esta ajuda, selecione “Ajuda...” no menu do ícone, ou pressione <kbd>F1</kbd> no Gerenciador de Fotos ou no Editor de Fotos. Para localizar uma palavra na ajuda, pressione <kbd>Ctrl+F</kbd>.</p>
+
+<h2 id="trayicon">Ícone da área de notificação</h2>
+
+<figure class="taskbar"><img src="img/screenshots/tray_icon_menu_pt_br.png" width="261" alt="O menu do ícone da área de notificação" /></figure>
+
+<p>O ícone na área de notificação é o controle principal do programa. Um clique com o botão esquerdo do mouse abre o <a href="#photomanager">Gerenciador de Fotos</a>, e um clique com o botão direito abre um menu:</p>
+
+<ul>
+<li>“Gerenciador de Fotos...” abre o Gerenciador de Fotos, assim como o clique com o botão esquerdo.</li>
+<li>“Adicionar fotos...” e “Colar fotos” <a href="#photos-adding">adicionam fotos</a> à área de trabalho.</li>
+<li>“Redimensionar e girar” mostra ou oculta as <a href="#photos-resizing">alças</a> de todas as fotos de uma vez.</li>
+<li>“Bloquear fotos” <a href="#photos-moving">bloqueia</a> todas as fotos no lugar em que estão.</li>
+<li>“Estilo padrão...” define a <a href="#defaultstyle">aparência das novas fotos</a>.</li>
+<li>“Opções...” abre a <a href="#optionwnd">janela de opções do programa</a>, e “Ajuda...” abre esta ajuda.</li>
+<li>“Fechar” encerra o programa. As fotos saem da área de trabalho e voltam na próxima vez que você o iniciar.</li>
+</ul>
+
+<h2 id="photos">Fotos na área de trabalho</h2>
+
+<figure class="photo"><img src="img/screenshots/photo_wnds.jxr" width="669" alt="Quatro fotos na área de trabalho, sobrepostas umas às outras" /></figure>
+
+<p>Quase tudo o que você pode fazer com uma foto está no menu de contexto dela, que se abre quando você clica na foto com o botão direito do mouse.</p>
+
+<h3 id="photos-adding">Adicionar</h3>
+
+<figure><img src="img/screenshots/addphotos_menu_pt_br.png" width="237" alt="O item “Adicionar fotos...” no menu do ícone da área de notificação" /></figure>
+
+<p>Há várias maneiras de adicionar fotos:</p>
+
+<ul>
+<li>Selecione “Adicionar fotos...” no menu do <a href="#trayicon">ícone da área de notificação</a>, ou “Adicionar novas fotos...” no menu de contexto de qualquer foto, e escolha um ou mais arquivos</li>
+<li>No <a href="#photomanager">Gerenciador de Fotos</a>, selecione “Foto → Abrir de arquivos...”</li>
+<li>Arraste arquivos de imagem do Explorador de Arquivos para uma foto que já esteja na área de trabalho ou para a janela do Gerenciador de Fotos</li>
+<li>Copie uma imagem ou arquivos de imagem para a área de transferência e selecione “Colar fotos” no menu do ícone ou de uma foto, ou “Foto → Colar da área de transferência” no Gerenciador de Fotos</li>
+</ul>
+
+<p class="note">Tome o cuidado de soltar os arquivos sobre uma foto. Um arquivo solto em uma parte vazia da área de trabalho não chega ao programa: o Windows o coloca na área de trabalho como um arquivo comum.</p>
+
+<p>Um lado de uma foto pode ser no máximo quatro vezes mais longo que o outro. Uma imagem mais comprida e mais estreita do que isso, como uma panorâmica longa ou a imagem de uma página da Web inteira, não é adicionada: na área de trabalho, ela seria uma tira fina, difícil de ver e de pegar. Para mostrar uma parte dela, abra a imagem no <a href="#cropboard-changing">Editor de Fotos</a> de uma foto e selecione essa parte.</p>
+
+<p>Uma foto adicionada pelo menu de outra foto, ou solta sobre ela, fica por cima dessa foto e assume o tamanho, a moldura, a sombra e o estilo de legenda dela. O mesmo acontece quando você solta um arquivo sobre uma miniatura no Gerenciador de Fotos e quando adiciona fotos pelo menu “Foto” dele enquanto a miniatura em que você clicou por último está selecionada. Uma foto adicionada de qualquer outra maneira recebe o <a href="#defaultstyle">estilo padrão</a>.</p>
+
+<p class="note">O %APPNAME% guarda sua própria cópia de cada imagem. Depois de adicionar uma foto, você pode renomear, mover ou excluir o arquivo original: a foto na área de trabalho continua como está.</p>
+
+<h3 id="photos-deleting">Excluir</h3>
+
+<figure><img src="img/screenshots/delphotos_menu_pt_br.png" width="238" alt="O item “Excluir” no menu de contexto de uma foto" /></figure>
+
+<p>Para remover uma foto da área de trabalho, selecione “Excluir” no menu de contexto dela. Para excluir várias fotos de uma vez, é mais fácil usar o <a href="#photomanager-multi">Gerenciador de Fotos</a>.</p>
+
+<p>O programa pede que você confirme a exclusão. Para desativar essa pergunta, marque “Não perguntar novamente” na própria janela de confirmação ou desative a opção “<a href="#optionwnd-photos">Confirmar exclusão</a>”.</p>
+
+<p class="note warn">Somente a cópia da imagem guardada pelo %APPNAME% é excluída: o arquivo original continua onde está. Uma exclusão não pode ser desfeita: só é possível adicionar a foto novamente.</p>
+
+<h3 id="photos-resizing">Redimensionar e girar</h3>
+
+<figure class="photo"><img src="img/screenshots/photo_wnd_grip.jxr" width="235" alt="Uma foto com a alça" /></figure>
+
+<p>Selecione “Redimensionar e girar” no menu de contexto de uma foto ou clique duas vezes na foto. Uma alça aparece sobre ela: um círculo na ponta de uma linha que parte do centro da foto. Arraste a alça: quanto mais longe do centro ela estiver, maior fica a foto, e movê-la em volta do centro gira a foto.</p>
+
+<p>Para ocultar a alça, selecione o mesmo item novamente ou clique duas vezes na foto mais uma vez.</p>
+
+<p>“Redimensionar e girar” no menu do <a href="#trayicon">ícone da área de notificação</a> mostra e oculta as alças de todas as fotos de uma vez, e o mesmo item no <a href="#photomanager-multi">Gerenciador de Fotos</a> faz isso com as fotos selecionadas.</p>
+
+<p>Você também pode dispensar a alça. Aponte para uma foto e, mantendo a tecla <kbd>Ctrl</kbd> pressionada, gire a roda do mouse: a foto gira. Com a tecla <kbd>Shift</kbd> pressionada, a roda altera o tamanho da foto.</p>
+
+<h3 id="photos-moving">Mover e bloquear</h3>
+
+<p>Para mover uma foto, arraste-a com o mouse. Você também pode arrastá-la para outro monitor.</p>
+
+<p>Para evitar que as fotos sejam movidas sem querer, você pode bloqueá-las: selecione “Bloquear fotos” no menu de contexto de qualquer foto ou no menu do <a href="#trayicon">ícone da área de notificação</a>. Todas as fotos são bloqueadas de uma vez: não podem ser movidas, giradas nem redimensionadas, e as alças delas desaparecem. Os menus das fotos e todas as outras ações continuam funcionando.</p>
+
+<p>Para desbloquear as fotos, selecione o mesmo item novamente. Elas também são desbloqueadas quando você ativa “Redimensionar e girar”.</p>
+
+<h3 id="photos-shuffling">Embaralhar as fotos</h3>
+
+<p>As fotos podem se sobrepor, como as fotos de papel. “Trazer para a frente” e “Enviar para trás”, no menu de contexto de uma foto, colocam a foto por cima de todas as outras ou por baixo delas.</p>
+
+<p>Com a opção “<a href="#optionwnd-photos">Embaralhamento natural</a>”, ativada por padrão, você também pode mudar a ordem com o mouse, como faria com fotos de papel: puxe a foto de baixo das que estão sobre ela e, sem soltar o botão do mouse, coloque-a por cima delas.</p>
+
+<h3 id="photos-cropping">Alterar a imagem e cortar</h3>
+
+<figure class="photo"><img src="img/screenshots/photo_crop_pt_br.jxr" width="311" alt="O item “Alterar imagem e cortar...” no menu de contexto de uma foto" /></figure>
+
+<p>“Alterar imagem e cortar...”, no menu de contexto de uma foto, abre o <a href="#cropboard">Editor de Fotos</a>. Nele você pode escolher qual parte da imagem aparece na área de trabalho, girar ou inverter a imagem, ou substituí-la por outra. A legenda, a moldura e a posição da foto na área de trabalho continuam como estão.</p>
+
+<h2 id="propwnd">Janela de propriedades da foto</h2>
+
+<figure><img src="img/screenshots/properties_wnd_pt_br.png" width="382" alt="A janela de propriedades da foto" /></figure>
+
+<p>A janela de propriedades define a aparência de uma foto. Para abri-la, selecione “Propriedades...” no menu de contexto da foto.</p>
+
+<ul class="optlist">
+<li><strong>Legenda</strong> — o texto sob a imagem, com sua fonte, alinhamento, estilo (negrito, itálico, sublinhado), tamanho e cor. Para uma fonte disponível em várias espessuras, o botão de negrito tem uma seta e abre a lista delas.</li>
+<li><strong>Moldura</strong> — a largura e a cor da moldura ao redor da imagem.</li>
+<li><strong>Sombra</strong> — o tamanho e a cor da sombra.</li>
+</ul>
+
+<p>As alterações aparecem na foto imediatamente. “OK” as mantém, “Cancelar” devolve à foto a aparência que ela tinha, e “Padrões” aplica à foto o <a href="#defaultstyle">estilo padrão</a>, sem mexer no texto da legenda.</p>
+
+<p>Para escolher uma cor, clique na caixa colorida à direita de um controle deslizante. O programa se lembra das cores que você escolheu recentemente e as oferece de novo.</p>
+
+<p>Para alterar várias fotos de uma vez, selecione-as no <a href="#photomanager-multi">Gerenciador de Fotos</a> e depois selecione “Foto → Propriedades...”. Nesse caso, o texto da legenda não pode ser alterado, porque cada foto tem o seu.</p>
+
+<h2 id="defaultstyle">Estilo padrão</h2>
+
+<figure><img src="img/screenshots/defaultstyle_wnd_pt_br.jxr" width="634" alt="A janela do estilo padrão das fotos, com uma foto de exemplo" /></figure>
+
+<p>O estilo padrão é a aparência que uma nova foto recebe: a moldura, a sombra e a fonte, o alinhamento, o estilo, o tamanho e a cor da legenda. Para alterá-lo, selecione “Estilo padrão...” no menu do <a href="#trayicon">ícone da área de notificação</a> ou “Opções → Estilo padrão...” no <a href="#photomanager">Gerenciador de Fotos</a>.</p>
+
+<p>A janela funciona como a <a href="#propwnd">janela de propriedades da foto</a>, e a foto no lado direito dela mostra o estilo à medida que você o altera. Não há legenda para digitar, porque cada foto tem a sua. “OK” mantém o estilo, “Cancelar” o deixa como estava, e “Padrões” traz de volta a aparência que vem com o programa.</p>
+
+<p>O estilo vale para as fotos que você adicionar daqui em diante. As que já estão na área de trabalho mantêm a aparência. Para aplicar o estilo padrão a uma delas, clique em “Padrões” na janela de propriedades dela. Para várias fotos, selecione-as antes no Gerenciador de Fotos.</p>
+
+<p class="note">Uma foto <a href="#photos-adding">adicionada pelo menu de outra foto</a>, ou solta sobre ela, assume a aparência dessa foto, e não o estilo padrão.</p>
+
+<h2 id="cropboard">Editor de Fotos</h2>
+
+<figure><img src="img/screenshots/cropboard_wnd_pt_br.jxr" width="685" alt="A janela do Editor de Fotos" /></figure>
+
+<p>O Editor de Fotos mostra a imagem inteira de uma foto. Aqui você pode escolher a área que aparece na área de trabalho, girar ou inverter a imagem e substituí-la por outra. Para abrir o Editor de Fotos, selecione “Alterar imagem e cortar...” no menu de contexto de uma foto ou no menu “Foto” do <a href="#photomanager">Gerenciador de Fotos</a>.</p>
+
+<h3 id="cropboard-area">Selecionar a área</h3>
+
+<p>Pressione o botão esquerdo do mouse em um canto da área desejada, arraste até o canto oposto e solte o botão. O que ficar fora do retângulo não aparecerá na área de trabalho.</p>
+
+<p>Você pode ajustar a seleção: arraste qualquer uma das oito alças de dimensionamento, nos cantos e nos lados dela, ou arraste a própria seleção por dentro para movê-la. Para recomeçar, desenhe um novo retângulo fora da seleção ou selecione “Editar → Remover seleção” (<kbd>Ctrl+D</kbd>): sem seleção, a foto mostra a imagem inteira.</p>
+
+<p>A barra de status mostra as coordenadas da área selecionada, em pixels da imagem, e o zoom atual.</p>
+
+<p>“Editar → Copiar seleção” (<kbd>Ctrl+C</kbd>) copia a área selecionada para a área de transferência, e “Copiar a imagem inteira” (<kbd>Ctrl+Shift+C</kbd>) copia a imagem toda.</p>
+
+<p>Uma <a href="#cropboard-options">grade</a> ajuda você a compor a imagem.</p>
+
+<h3 id="cropboard-zoom">Zoom</h3>
+
+<p>De início, a imagem inteira cabe na janela e muda de tamanho junto com ela: “Ajustar automaticamente à janela” está marcado no menu “Zoom” (a tecla <kbd>*</kbd> ativa e desativa esse item). “Ampliar” (a tecla <kbd>+</kbd> ou a <kbd>Seta para cima</kbd>) e “Reduzir” (a tecla <kbd>−</kbd> ou a <kbd>Seta para baixo</kbd>) alteram o zoom, e “Redefinir zoom” (a tecla <kbd>/</kbd>) mostra a imagem em 100%.</p>
+
+<p>Por padrão, a roda do mouse também altera o zoom. Nas <a href="#cropboard-options">opções</a>, você pode fazer com que, em vez disso, ela role a imagem.</p>
+
+<h3 id="cropboard-editing">Girar e inverter</h3>
+
+<p>“Girar para a esquerda” (<kbd>Ctrl+Seta para a esquerda</kbd>) e “Girar para a direita” (<kbd>Ctrl+Seta para a direita</kbd>), no menu “Imagem”, giram a imagem em 90°; a barra de ferramentas tem botões para as duas ações. “Inverter horizontalmente” e “Inverter verticalmente” espelham a imagem. A área selecionada gira e é invertida junto com a imagem.</p>
+
+<h3 id="cropboard-changing">Substituir a imagem</h3>
+
+<p>Uma foto pode receber outra imagem. Há três maneiras de fazer isso:</p>
+
+<ul>
+<li>Abra um arquivo com “Arquivo → Abrir imagem...” (<kbd>Ctrl+O</kbd>)</li>
+<li>Arraste um arquivo de imagem do Explorador de Arquivos para a janela do Editor de Fotos</li>
+<li>Cole uma imagem da área de transferência com “Editar → Colar” (<kbd>Ctrl+V</kbd>)</li>
+</ul>
+
+<p>A foto na área de trabalho só recebe a nova imagem quando você aplica as alterações.</p>
+
+<h3 id="cropboard-applying">Aplicar e cancelar alterações</h3>
+
+<p>Até que você aplique as alterações, a foto na área de trabalho continua como estava. Para aplicá-las, selecione “Arquivo → Aplicar alterações”, clique em “Aplicar alterações” na barra de ferramentas ou pressione <kbd>Enter</kbd>.</p>
+
+<p>Para descartar as alterações, feche o Editor de Fotos sem aplicá-las, por exemplo com a tecla <kbd>Esc</kbd>.</p>
+
+<p>As alterações não podem ser aplicadas enquanto um <a href="#photomanager-backup">backup do perfil</a> está sendo salvo: o programa pede que você espere até o backup ficar pronto.</p>
+
+<p>Elas também não podem ser aplicadas se deixarem a foto comprida e estreita demais: um lado de uma foto pode ser no máximo quatro vezes mais longo que o outro. Isso vale para a área selecionada ou, quando nada está selecionado, para a imagem inteira. O programa avisa, e o Editor de Fotos continua aberto, para que você possa alterar a seleção.</p>
+
+<h3 id="cropboard-options">Opções</h3>
+
+<p>As opções do Editor de Fotos estão no menu “Opções” dele:</p>
+
+<ul class="optlist">
+<li><strong>Fechar após aplicar as alterações</strong> — o Editor de Fotos se fecha sozinho assim que as alterações são aplicadas. Desative esta opção para manter a janela aberta.</li>
+<li><strong>Ação da roda do mouse</strong> — o que a roda do mouse faz sobre a imagem: altera o zoom, ou rola a imagem para cima e para baixo ou para a esquerda e para a direita.</li>
+<li><strong>Grade</strong> — linhas sobre a imagem que ajudam a compor a foto, como no visor de uma câmera: pela regra dos terços ou pela proporção áurea. Elas dividem a área selecionada ou, quando nada está selecionado, a imagem inteira. Por padrão, a grade fica desativada.</li>
+</ul>
+
+<p>As mesmas opções estão na seção “<a href="#optionwnd-cropboard">Editor de Fotos</a>” da janela de opções do programa.</p>
+
+<h2 id="photomanager">Gerenciador de Fotos</h2>
+
+<figure><img src="img/screenshots/photomanager_wnd_pt_br.jxr" width="533" alt="A janela do Gerenciador de Fotos" /></figure>
+
+<p>O Gerenciador de Fotos mostra miniaturas de todas as fotos da área de trabalho, com as respectivas legendas. É o lugar para trabalhar com várias fotos de uma vez e para encontrar as que foram parar fora da tela. Para abri-lo, clique no <a href="#trayicon">ícone da área de notificação</a> com o botão esquerdo do mouse ou selecione “Gerenciador de Fotos...” no menu dele.</p>
+
+<p>O menu “Foto” é muito parecido com o menu de contexto de uma foto na área de trabalho e atua sobre as miniaturas selecionadas. Um clique com o botão direito do mouse em uma miniatura abre o mesmo menu, e um clique duplo abre a <a href="#propwnd">janela de propriedades</a>.</p>
+
+<p>O controle deslizante no canto inferior direito da janela altera o tamanho das miniaturas.</p>
+
+<h3 id="photomanager-multi">Trabalhar com várias fotos</h3>
+
+<figure class="piece"><img src="img/screenshots/mass_operations.jxr" width="360" alt="Três miniaturas selecionadas com um retângulo de seleção" /></figure>
+
+<p>Selecione várias miniaturas: arraste um retângulo de seleção em volta delas, clique nelas mantendo pressionada a tecla <kbd>Ctrl</kbd> ou <kbd>Shift</kbd>, ou pressione <kbd>Ctrl+A</kbd> para selecionar todas. Depois, o menu “Foto” permite:</p>
+
+<ul>
+<li><a href="#photos-shuffling">Trazer as fotos para a frente ou enviá-las para trás</a></li>
+<li>Ativar ou desativar o <a href="#photos-resizing">redimensionamento e a rotação</a> dessas fotos</li>
+<li>Igualá-las: os itens do submenu “Igualar” dão a todas as fotos selecionadas o ângulo, a largura, a altura ou o estilo (a moldura, a sombra e a aparência da legenda) da foto de referência</li>
+<li>Desarrumá-las um pouco: os itens do submenu “Variar aleatoriamente” mudam um pouco, ao acaso, o ângulo, o tamanho ou a posição de cada foto selecionada</li>
+<li>Alterar as <a href="#propwnd">propriedades</a> delas</li>
+<li>Excluí-las</li>
+</ul>
+
+<p>Uma das fotos selecionadas serve de referência para as outras, e a miniatura dela tem um destaque mais forte: o fundo é mais escuro, e o contorno, mais grosso. Com um tema de contraste, em vez disso a miniatura tem um anel em volta. Em geral, é a foto em cuja miniatura você clicou por último e, depois de arrastar um retângulo de seleção, a primeira das fotos dentro dele. Para que outra foto sirva de referência, clique na miniatura dela com o botão direito do mouse: a seleção continua como está, e o mesmo menu “Foto” se abre. O <a href="#cropboard">Editor de Fotos</a> se abre somente para a foto de referência.</p>
+
+<p>Os itens de “Variar aleatoriamente” giram uma foto de 2 a 6 graus, aumentam ou diminuem a foto de 4 a 10 por cento, ou a deslocam de 4 a 10 por cento do seu tamanho. O acaso decide quanto e em que direção, para cada foto separadamente, de modo que fotos que “Igualar” deixou iguais parecem colocadas à mão. Funciona também com uma única foto, e uma foto que está na tela permanece nela.</p>
+
+<h3 id="photomanager-dragndrop">Arrastar miniaturas</h3>
+
+<p>Você pode arrastar miniaturas com o mouse, uma só ou todas as selecionadas juntas:</p>
+
+<ul>
+<li>Dentro da janela do Gerenciador de Fotos, para mudar a ordem delas. Uma linha mostra onde elas vão ficar. Para isso, a opção “Permitir reordenar as fotos” precisa estar ativada. A ordem das miniaturas não afeta a posição das fotos na área de trabalho.</li>
+<li>Até a área de trabalho, para mover as fotos para o ponto em que você soltar o botão do mouse: todas elas se reúnem nesse ponto. Cada foto fica pendurada nele pelo meio da borda superior e, perto da borda da tela, se desloca apenas o suficiente para aparecer inteira. É um jeito prático de trazer de volta as fotos que estão fora da tela. Para isso, você precisa ativar a opção “Permitir soltar fotos na área de trabalho”.</li>
+</ul>
+
+<p>Para cancelar um arrasto já iniciado, pressione <kbd>Esc</kbd> ou clique com o botão direito do mouse.</p>
+
+<h3 id="photomanager-blended">Miniaturas esmaecidas</h3>
+
+<figure class="piece"><img src="img/screenshots/blended_thumbs.jxr" width="480" alt="Miniaturas esmaecidas entre miniaturas comuns" /></figure>
+
+<p>Uma miniatura esmaecida indica que a foto está fora da tela: você não consegue vê-la nem alcançá-la com o mouse. Para trazê-la de volta, selecione a miniatura e depois selecione “Foto → Devolver à tela”: a foto vai para o meio da tela em que o Gerenciador de Fotos está. Esse item só aparece no menu enquanto pelo menos uma miniatura assim está selecionada.</p>
+
+<h3 id="photomanager-backup">Backup e restauração do perfil</h3>
+
+<p>O perfil é tudo o que o %APPNAME% guarda: as fotos com suas posições, legendas e aparências, as opções do programa com o estilo padrão e as traduções do programa que você adicionou. Ele fica na pasta %APPDATA%\PolarPins.</p>
+
+<p>Já uma cópia portátil guarda o perfil ao lado do programa, na pasta “Data”. O arquivo Zip do %APPNAME% traz essa pasta, de modo que você pode levar o programa junto com as fotos. Qualquer outra cópia se torna portátil na próxima vez que for iniciada se você criar uma pasta vazia chamada “Data” ao lado do PolarPins.exe. As fotos que você já tem não vão para lá sozinhas: primeiro faça backup do perfil e depois restaure-o na cópia portátil. Só uma cópia do %APPNAME% pode ser executada por vez.</p>
+
+<p>Você pode salvar o perfil em um único arquivo Zip, por exemplo para levar suas fotos para outro computador. Para isso, selecione “Gerenciador → Fazer backup do perfil...” e escolha onde salvar o arquivo. O Explorador de Arquivos consegue abri-lo, e as imagens ficam na pasta “images” dele. Enquanto o backup está sendo salvo, você pode continuar trabalhando com suas fotos, mas as alterações feitas no <a href="#cropboard">Editor de Fotos</a> só podem ser aplicadas quando o backup estiver pronto. Se a imagem de uma foto não puder ser lida, a foto fica de fora, e o programa avisa você.</p>
+
+<p>Para restaurar o perfil, selecione “Gerenciador → Restaurar perfil...” e escolha o arquivo. Primeiro o programa verifica o backup inteiro e depois pergunta se deve substituir o perfil. Se apenas algumas das imagens do backup estiverem danificadas ou ausentes, o programa informa, antes de você decidir, quantas fotos não podem ser restauradas. Se você recusar, ou se o backup se mostrar danificado, seu perfil continua como estava.</p>
+
+<p class="note warn">Se você concordar, as fotos do backup tomam o lugar de <strong>todas</strong> as suas fotos atuais, e as configurações dele, o lugar das atuais. As fotos e as configurações atuais são excluídas, e isso não pode ser desfeito. Se ainda puder precisar delas, faça um backup antes.</p>
+
+<h3 id="photomanager-options">Opções</h3>
+
+<p>As opções do Gerenciador de Fotos estão no menu “Opções” dele:</p>
+
+<ul class="optlist">
+<li><strong>Permitir reordenar as fotos</strong> — as miniaturas podem ser arrastadas para mudar de ordem.</li>
+<li><strong>Permitir soltar fotos na área de trabalho</strong> — as miniaturas podem ser arrastadas para a área de trabalho, e as fotos vão para o ponto em que você soltar o botão do mouse.</li>
+<li><strong>Trazer para a frente as fotos selecionadas</strong> — enquanto o Gerenciador de Fotos é a janela ativa, as fotos selecionadas nele ficam por cima das outras na área de trabalho, e as outras ficam escurecidas. Assim dá para ver quais fotos estão selecionadas.</li>
+<li><strong>Tamanho das miniaturas</strong> — o lado de uma miniatura em pixels, de 32 a 256. O controle deslizante na barra de status faz o mesmo.</li>
+</ul>
+
+<p>As mesmas opções estão na seção “<a href="#optionwnd-photomanager">Gerenciador de Fotos</a>” da janela de opções do programa.</p>
+
+<p>O último item do menu, “Estilo padrão...”, não é uma opção do Gerenciador de Fotos: ele define a <a href="#defaultstyle">aparência das novas fotos</a>.</p>
+
+<h2 id="optionwnd">Janela de opções do programa</h2>
+
+<figure><img src="img/screenshots/options_wnd_pt_br.png" width="373" alt="A janela de opções do programa" /></figure>
+
+<p>Esta janela reúne todas as opções do programa. Para abri-la, selecione “Opções...” no menu do <a href="#trayicon">ícone da área de notificação</a>. As alterações entram em vigor quando você clica em “OK”. A seta à direita do título de uma seção recolhe e expande a seção.</p>
+
+<h3 id="optionwnd-program">Seção “Programa”</h3>
+
+<ul class="optlist">
+<li><strong>Iniciar com o Windows</strong> — esta caixa de seleção tem três estados. Marcada: o programa é iniciado sempre que você entra no Windows. Um traço no lugar da marca de seleção ativa a “inicialização inteligente”: o programa é iniciado com o Windows somente se estava em execução quando você desligou o Windows e, depois que você mesmo o fecha, ele continua fechado. Desmarcada: o programa não é iniciado sozinho. Em uma <a href="#photomanager-backup">cópia portátil</a>, que guarda o perfil ao lado do programa, esta caixa não está disponível.</li>
+<li><strong>Idioma da interface</strong> — o idioma do programa e desta ajuda. Além dos idiomas integrados, a lista mostra as traduções que você colocou, como arquivos, na pasta “languages” do perfil. Com uma delas, a ajuda fica em inglês, a menos que o arquivo dela indique a página de ajuda de outro idioma. Na primeira inicialização, o %APPNAME% adota o idioma do Windows, se tiver esse idioma, e o inglês, caso contrário.</li>
+<li><strong>Usar a cor de destaque do Windows</strong> — os botões, as caixas de seleção, os controles deslizantes e os itens selecionados nas janelas do programa adotam a cor de destaque escolhida no Windows (Configurações &gt; Personalização &gt; Cores), no lugar do azul próprio do programa. Quando essa cor é alterada, o programa acompanha a mudança na mesma hora. Com um tema de contraste, as cores do tema são mantidas. Por padrão, esta opção fica desativada.</li>
+</ul>
+
+<h3 id="optionwnd-photos">Seção “Fotos”</h3>
+
+<ul class="optlist">
+<li><strong>Embaralhamento natural</strong> — uma foto pode ser trazida para a frente com o mouse: puxe-a de baixo das que estão sobre ela e coloque-a por cima delas. Consulte “<a href="#photos-shuffling">Embaralhar as fotos</a>” para obter detalhes.</li>
+<li><strong>Adaptar à resolução da tela</strong> — quando a resolução da tela muda, as fotos mudam de lugar e de tamanho junto com ela, de modo que a área de trabalho fica com a mesma aparência de antes. Com esta opção desativada, as fotos mantêm o tamanho e a distância em relação ao canto superior esquerdo da tela.</li>
+<li><strong>Trazer para a frente as fotos em edição</strong> — enquanto a janela de propriedades ou o Editor de Fotos é a janela ativa, a foto em que você está trabalhando nessa janela fica por cima das outras, e as outras ficam escurecidas.</li>
+<li><strong>Confirmar exclusão</strong> — o programa pede confirmação antes de excluir fotos.</li>
+</ul>
+
+<h3 id="optionwnd-photomanager">Seção “Gerenciador de Fotos”</h3>
+
+<ul class="optlist">
+<li><strong>Tamanho das miniaturas</strong> — o lado de uma miniatura em pixels, de 32 a 256.</li>
+<li><strong>Permitir reordenação</strong> — as miniaturas podem ser arrastadas para mudar de ordem.</li>
+<li><strong>Permitir soltar fotos na área de trabalho</strong> — as miniaturas podem ser arrastadas para a área de trabalho, e as fotos vão para o ponto em que você soltar o botão do mouse.</li>
+<li><strong>Trazer para a frente as fotos selecionadas</strong> — enquanto o Gerenciador de Fotos é a janela ativa, as fotos selecionadas nele ficam por cima das outras na área de trabalho, e as outras ficam escurecidas.</li>
+</ul>
+
+<p>As mesmas opções estão no menu “Opções” do <a href="#photomanager-options">Gerenciador de Fotos</a>.</p>
+
+<h3 id="optionwnd-cropboard">Seção “Editor de Fotos”</h3>
+
+<ul class="optlist">
+<li><strong>Fechar automaticamente</strong> — o Editor de Fotos se fecha sozinho assim que as alterações são aplicadas.</li>
+<li><strong>Ação da roda do mouse</strong> — o que a roda do mouse faz sobre a imagem: altera o zoom, ou rola a imagem para cima e para baixo ou para a esquerda e para a direita.</li>
+<li><strong>Grade</strong> — linhas sobre a imagem que ajudam a compor a foto, como no visor de uma câmera: pela regra dos terços ou pela proporção áurea. Elas dividem a área selecionada ou, quando nada está selecionado, a imagem inteira. Por padrão, a grade fica desativada.</li>
+</ul>
+
+<p>As mesmas opções estão no menu “Opções” do <a href="#cropboard-options">Editor de Fotos</a>.</p>
+
+</main>
+
+</body>
+
+</html>

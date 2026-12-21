@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block title %}Polar Pins: your photos, pinned to your desktop{% endblock title %}
+{% block canonical %}<link rel="canonical" href="{{ config.base_url | safe }}/">{% endblock canonical %}
+{% block content %}
+{# The first screen is a desktop: the wallpaper, the photos on it and the taskbar. Where a photo
+   lies and how it is turned is in the style sheet, under the name of its class. Each photo is in a
+   box that stays in its place and takes the pointer while the photo in it moves. #}
+<section class="hero">
+  <div class="wrap">
+    <div class="words">
+      <p class="eyebrow">Free software for Windows</p>
+      <h1>Your photos, pinned to your desktop</h1>
+      <p class="lead">Polar Pins puts your favorite photos on the Windows desktop, in white frames and with
+        captions. Move them, turn them and let them overlap, as you would on a wall.</p>
+      {{ macros::download() }}
+    </div>
+  </div>
+  <div class="desk" role="img"
+    aria-label="A desktop with seven photos in white frames that lie on the wallpaper and overlap: the Mona Lisa, a dog on a beach, houses by a canal, a sloth, a road, gourds and a staircase">
+    <div class="spot p-houses">{{ macros::pin(photo="houses", eager=true) }}</div>
+    <div class="spot p-dog">{{ macros::pin(photo="dog", caption="Summer", font="hand", eager=true) }}</div>
+    <div class="spot p-mona">{{ macros::pin(photo="mona", caption="Mona Lisa", eager=true) }}</div>
+    <div class="spot p-sloth">{{ macros::pin(photo="sloth", eager=true) }}</div>
+    <div class="spot p-gourds">{{ macros::pin(photo="gourds", caption="October", font="script", eager=true) }}</div>
+    <div class="spot p-road">{{ macros::pin(photo="road", eager=true) }}</div>
+    <div class="spot p-stairs">{{ macros::pin(photo="stairs", eager=true) }}</div>
+  </div>
+  {# The icons of the taskbar are plain shapes, not those of Windows. #}
+  <div class="taskbar" aria-hidden="true">
+    <div class="apps"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i><i class="a5"></i><i class="a6"></i></div>
+    {{ macros::tray(tip=true) }}
+  </div>
+</section>
+
+{# What is special: the photos are a layer of the desktop. #}
+<section class="wrap split">
+  <div class="words">
+    <p class="eyebrow">On the desktop</p>
+    <h2>They stay where you put them</h2>
+    <p>The photos lie over the wallpaper and under your windows, and they stay there when you show
+      the desktop with <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span></p>
+  </div>
+  <div class="scene3d" role="img"
+    aria-label="Three layers one above another: the wallpaper at the bottom, the photos in the middle, a window at the top">
+    <div class="iso">
+      <div class="layer wall"><span class="tag">The wallpaper</span></div>
+      <div class="layer pics">
+        {{ macros::pin(photo="dog", class="l-dog") }}
+        {{ macros::pin(photo="houses", class="l-houses") }}
+        {{ macros::pin(photo="road", class="l-road") }}
+        <span class="tag on">Your photos</span>
+      </div>
+      <div class="layer wins">
+        {{ macros::shot(name="photomanager_wnd", alt="") }}
+        <span class="tag">Your windows</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# Two tiles: arranging the photos, and how each one looks. #}
+<section class="wrap bento" aria-label="What you can do with a photo">
+  <article class="tile arrange">
+    <div class="words">
+      <p class="eyebrow">By hand</p>
+      <h2>You arrange them by hand</h2>
+      <p>Drag a photo to move it, and drag its grip to turn and resize it. Or hold Ctrl or Shift and
+        turn the mouse wheel. Lock the photos when everything is in its place.</p>
+      <ul class="keys">
+        <li><span class="combo"><kbd>Ctrl</kbd> + wheel</span> <span class="does">turns</span></li>
+        <li><span class="combo"><kbd>Shift</kbd> + wheel</span> <span class="does">resizes</span></li>
+      </ul>
+    </div>
+    <div class="stage">
+      {{ macros::shot(name="photo_wnd_grip", class="grip", alt="A photo of the Mona Lisa that is being turned by its grip") }}
+    </div>
+  </article>
+
+  <article class="tile look">
+    <div class="words">
+      <p class="eyebrow">Its own look</p>
+      <h2>Each one can look its own way</h2>
+      <p>Change the frame, the shadow and the caption with its font and color, for one photo or for
+        several at once.</p>
+    </div>
+    <div class="stage" role="img"
+      aria-label="The same photo three times: with a light frame and a caption, with a dark frame, and without a frame">
+      {{ macros::pin(photo="sloth", class="v-light", caption="Slow Sunday") }}
+      {{ macros::pin(photo="sloth", class="v-dark", caption="Slow Sunday", font="hand") }}
+      {{ macros::pin(photo="sloth", class="v-bare") }}
+    </div>
+  </article>
+</section>
+
+{# The windows of the program, each on a piece of the desktop. #}
+<section class="wrap bento" aria-label="The windows of Polar Pins">
+  <article class="tile manager">
+    <div class="words">
+      <p class="eyebrow">Photo Manager</p>
+      <h2>All your photos in one window</h2>
+      <p>The Photo Manager shows every photo on the desktop. Put them in your own order, change several
+        at once, and bring back those that have ended up off the screen.</p>
+    </div>
+    <div class="stage">
+      {{ macros::pin(photo="antelope", class="s-antelope") }}
+      {{ macros::pin(photo="gourds", class="s-gourds") }}
+      {{ macros::shot(name="photomanager_wnd", alt="The Photo Manager window with eight thumbnails") }}
+    </div>
+  </article>
+
+  <article class="tile crop">
+    <div class="words">
+      <p class="eyebrow">Crop Board</p>
+      <h2>Choose the part that matters</h2>
+      <p>Select what a photo shows in the Crop Board. A grid by the rule of thirds or the golden ratio
+        helps you to compose it. You can also turn the picture, flip it, or replace it with another
+        one.</p>
+    </div>
+    <div class="stage">
+      {{ macros::pin(photo="stairs", class="s-stairs") }}
+      {{ macros::shot(name="cropboard_wnd", alt="The Crop Board with a part of the Mona Lisa selected") }}
+    </div>
+  </article>
+
+  <article class="tile props">
+    <div class="words">
+      <p class="eyebrow">Properties</p>
+      <h2>Add a few words</h2>
+      <p>Write a caption in any font that Windows has, and choose how wide the frame and the shadow
+        are. The photos on the desktop show the result at once.</p>
+    </div>
+    <div class="stage">
+      {{ macros::pin(photo="mona", class="s-mona", caption="Mona Lisa") }}
+      {{ macros::shot(name="properties_wnd", alt="The properties of a photo: its caption, frame and shadow") }}
+    </div>
+  </article>
+</section>
+
+{# What stays yours, on the night sky again. The drawings are a part of the page: the site may
+   load pictures only from itself, and these are too small to be worth a file each. #}
+<section class="yours">
+  <div class="wrap">
+    <p class="eyebrow">Yours stays yours</p>
+    <h2>Nothing is sent anywhere</h2>
+    <p class="lead">No account, no ads, no telemetry. <a href="{{ get_url(path='@/privacy.md') | safe }}">What
+      Polar Pins stores</a> stays on your computer.</p>
+    <div class="trio">
+      <div>
+        <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h11l6 6v18H8z"/><path d="M19 4v6h6"/><path d="M12.5 19.5l3 3 5-6"/></svg>
+        <h3>Your files stay as they are</h3>
+        <p>Polar Pins keeps its own copy of every picture. Crop it, turn it or flip it: the original
+          never changes, and you can rename, move or delete it.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l11-6 11 6v11l-11 6-11-6z"/><path d="M5 11l11 6 11-6"/><path d="M16 17v11"/></svg>
+        <h3>Everything is in one backup</h3>
+        <p>Save all the photos and settings to one Zip archive, and restore them on the same computer or
+          on another one.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9l-7 7 7 7"/><path d="M20 9l7 7-7 7"/><path d="M17.5 6l-3 20"/></svg>
+        <h3>It is free software</h3>
+        <p>Its <a href="{{ config.extra.repository | safe }}">source code</a> is under the
+          <a href="{{ get_url(path='@/download.md') | safe }}#license">GPL, version&nbsp;3</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap facts" aria-labelledby="facts">
+  <h2 id="facts">Good to know</h2>
+  <dl>
+    <div><dt>Pictures</dt><dd>JPG, PNG, BMP, GIF and TIFF, and WebP and HEIC if Windows has their codecs.</dd></div>
+    <div><dt>Languages</dt><dd>English, Chinese (Simplified), Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese as in Brazil and as in Portugal, Russian, Spanish and Ukrainian. The help is in the same languages. It starts in the language of Windows if it has it. The translations other than the Russian one have not been read by native speakers yet. More translations can be added as files.</dd></div>
+    <div><dt>Size</dt><dd>A single file of about 8 MB that works with or without installing it.</dd></div>
+    <div><dt>Windows</dt><dd>64-bit Windows 11 and Windows 10 version 1703 or later. So far it has been tried
+      on Windows 11, with one monitor and with two at display scales of 125% and 100%, and on Windows 10
+      version 22H2.</dd></div>
+  </dl>
+</section>
+
+<section class="wrap">
+  <div class="final">
+    <img class="big" src="{{ get_url(path='images/icon.svg') | safe }}" width="168" height="168" loading="lazy" alt="">
+    <div class="words">
+      <h2>Put your first photo on the desktop</h2>
+      {{ macros::download() }}
+    </div>
+  </div>
+</section>
+{% endblock content %}

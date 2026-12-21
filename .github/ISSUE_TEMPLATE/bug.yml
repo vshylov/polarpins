@@ -1,0 +1,45 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what should happen instead
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Polar Pins
+      description: In the properties of PolarPins.exe, on the Details tab.
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Version of Windows
+      description: Press Win+R and run winver. The build number matters.
+      placeholder: Windows 11, build 26300
+    validations:
+      required: true
+  - type: input
+    id: screens
+    attributes:
+      label: Monitors and their display scales
+      placeholder: One at 125%
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: PolarPins.log is beside PolarPins.exe. It has no pictures, captions or names of files.
+      render: text

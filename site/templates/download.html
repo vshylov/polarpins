@@ -1,0 +1,71 @@
+{% extends "page.html" %}
+{% import "macros.html" as macros %}
+{# The two cards lie over the lower edge of the head, which is deeper for them. #}
+{% block headclass %} deep{% endblock headclass %}
+{% block eyebrow %}
+<p class="eyebrow">{% if config.extra.release %}Version {{ config.extra.release }}{% else %}Coming soon{% endif %}</p>
+{% endblock eyebrow %}
+{% block body %}
+<section class="wrap choose" aria-label="Installer or portable copy">
+  <article class="choice">
+    <h2>Installer</h2>
+    <p>The installer installs Polar Pins for your account only, so it does not ask for administrator
+      rights. It updates an older version in place, and Polar Pins can be removed in the settings of
+      Windows like any other program.</p>
+    {% if config.extra.release %}
+    <a class="button" href="{{ macros::release_file(ending='-setup.exe') }}">Download the installer</a>
+    <p class="file">polarpins-{{ config.extra.release }}-x64-setup.exe</p>
+    {% endif %}
+  </article>
+  <article class="choice">
+    <h2>Portable copy</h2>
+    <p>The portable copy is a Zip archive. Unpack all of it into any folder you can write to, and
+      start <code>PolarPins.exe</code>. Your photos and settings stay beside it, in the folder
+      <code>Data</code>, so you can take them along with the program.</p>
+    {% if config.extra.release %}
+    <a class="button plain" href="{{ macros::release_file(ending='.zip') }}">Download the Zip archive</a>
+    <p class="file">polarpins-{{ config.extra.release }}-x64.zip</p>
+    {% endif %}
+  </article>
+  <p class="both">The installed program keeps your photos and settings in
+    <code>%APPDATA%\PolarPins</code>, and removing it does not delete them. To switch from one to
+    the other, back up the profile in the Photo Manager and restore it there. To update the portable
+    copy, close it and unpack the new archive over it.</p>
+  <p class="both">The files are not signed yet, so Windows warns about them. When you first start
+    the installer or <code>PolarPins.exe</code>, it says “Windows protected your PC”: click “More
+    info”, and then “Run anyway”. Microsoft Edge may also hold the installer back after downloading
+    it, as a file that “isn’t commonly downloaded”: keep it in the list of downloads.</p>
+</section>
+
+{# The first minute with the program. The menu is the upper part of a picture of the help: its
+   lower 48 pixels are a taskbar of another color than the one that the page draws. #}
+<section class="wrap start">
+  <div class="words">
+    <p class="eyebrow">After it starts</p>
+    <h2>Look near the clock</h2>
+    <ol class="steps">
+      <li>Polar Pins has no main window. Its icon appears in the notification area near the clock.</li>
+      <li>The first time, five photos that the program has drawn lie in the middle of the main
+        monitor, with the Photo Manager below them. Try everything on them.</li>
+      <li>Click the icon with the right mouse button and choose “Add photos...” to put your own
+        photos on the desktop.</li>
+      <li>“Help...” in the same menu explains everything else.</li>
+    </ol>
+  </div>
+  <div class="stage corner">
+    {{ macros::pin(photo="dog", class="c-dog", caption="Summer", font="hand") }}
+    {{ macros::shot(name="tray_icon_menu", class="shot cut", cut=48,
+       alt="The menu of the Polar Pins icon: Photo Manager, Add photos, Paste photos, Resize and rotate, Lock photos, Default style, Settings, Help and Close") }}
+    <div class="taskbar" aria-hidden="true">
+      {{ macros::tray() }}
+    </div>
+  </div>
+</section>
+
+{# The text of the page: each part that begins with a heading is a column. #}
+<section class="wrap more">
+  {% for part in page.content | split(pat="<h2") %}{% if part | trim %}
+  <div><h2{{ part | safe }}</div>
+  {% endif %}{% endfor %}
+</section>
+{% endblock body %}

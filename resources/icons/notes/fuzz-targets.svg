@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="128" viewBox="0 0 104 32">
+  <!-- Fuzz targets: a die, because their inputs are made by chance.
+     Four drawings side by side, for the same views as those of the paper under them. See README.txt. -->
+  <view id="for-16" viewBox="0 0 16 16"/>
+  <view id="for-20" viewBox="20 0 20 20"/>
+  <view id="for-24" viewBox="44 0 24 24"/>
+  <view id="for-32" viewBox="72 0 32 32"/>
+  <g fill="#0F4A2C" fill-rule="evenodd">
+    <!-- 16 px: four pips, five would run into each other -->
+    <path d="M5,6 H11 A1,1 0 0 1 12,7 V13 A1,1 0 0 1 11,14 H5 A1,1 0 0 1 4,13 V7 A1,1 0 0 1 5,6Z M5,7 V9 H7 V7Z M9,7 V9 H11 V7Z M5,11 V13 H7 V11Z M9,11 V13 H11 V11Z"/>
+    <!-- 20 px -->
+    <path transform="translate(20 0)" d="M6.5,7 H13.5 A1.5,1.5 0 0 1 15,8.5 V15.5 A1.5,1.5 0 0 1 13.5,17 H6.5 A1.5,1.5 0 0 1 5,15.5 V8.5 A1.5,1.5 0 0 1 6.5,7Z M6,8 V10 H8 V8Z M12,8 V10 H14 V8Z M9,11 V13 H11 V11Z M6,14 V16 H8 V14Z M12,14 V16 H14 V14Z"/>
+    <!-- 24 px -->
+    <path transform="translate(44 0)" d="M8,8 H16 A2,2 0 0 1 18,10 V18 A2,2 0 0 1 16,20 H8 A2,2 0 0 1 6,18 V10 A2,2 0 0 1 8,8Z M8,10 V12 H10 V10Z M14,10 V12 H16 V10Z M11,13 V15 H13 V13Z M8,16 V18 H10 V16Z M14,16 V18 H16 V16Z"/>
+    <!-- 32 px and more -->
+    <g transform="translate(88 5.2) rotate(-5) translate(-8 4)">
+      <path d="M4.2,1.8 H11.8 A2.4,2.4 0 0 1 14.2,4.2 V11.8 A2.4,2.4 0 0 1 11.8,14.2 H4.2 A2.4,2.4 0 0 1 1.8,11.8 V4.2 A2.4,2.4 0 0 1 4.2,1.8Z M3.75,5 a1.25,1.25 0 1 0 2.5,0 a1.25,1.25 0 1 0 -2.5,0Z M9.75,5 a1.25,1.25 0 1 0 2.5,0 a1.25,1.25 0 1 0 -2.5,0Z M6.75,8 a1.25,1.25 0 1 0 2.5,0 a1.25,1.25 0 1 0 -2.5,0Z M3.75,11 a1.25,1.25 0 1 0 2.5,0 a1.25,1.25 0 1 0 -2.5,0Z M9.75,11 a1.25,1.25 0 1 0 2.5,0 a1.25,1.25 0 1 0 -2.5,0Z"/>
+    </g>
+  </g>
+</svg>

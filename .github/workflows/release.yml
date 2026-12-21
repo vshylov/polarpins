@@ -1,0 +1,95 @@
+# Makes a release from a tag: vX.Y.Z, or vX.Y.Z-suffix for a rehearsal. It stays a
+# draft until someone has tried its files and published it. See docs/releasing.md.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Check the tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      rehearsal: ${{ steps.guard.outputs.rehearsal }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check the tag, the version and the changelog
+        id: guard
+        run: python3 tools/release_guard.py --tag "$GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: notes
+          path: notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    name: Build
+    needs: guard
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      # The presets of CMakePresets.json: the same build as that of CI.
+      - name: Build
+        run: |
+          cmake --preset default
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build --preset release -- /v:m
+      - name: Test
+        run: ctest --preset release
+      - name: Install Inno Setup
+        run: .\tools\install_inno.ps1
+      - name: Make the files of the release
+        run: |
+          $version = $env:GITHUB_REF_NAME -replace '^v'
+          .\tools\make_installer.ps1 -Version $version
+          .\tools\make_portable_copy.ps1 -Version $version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: files
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    name: Draft the release
+    needs: [guard, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write      # to create the release
+      id-token: write      # to sign where the files come from
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: files
+          path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: notes
+      - name: Write the checksums
+        working-directory: dist
+        run: sha256sum -- * | tee /tmp/sha256sums.txt && mv /tmp/sha256sums.txt .
+      # Lets anyone check with "gh attestation verify" that a file was built here.
+      # A private repository of a personal account cannot do this.
+      - name: Attest the files
+        if: github.event.repository.visibility == 'public'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: dist/*
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REHEARSAL: ${{ needs.guard.outputs.rehearsal }}
+        run: |
+          options=(--draft --verify-tag --title "Polar Pins ${GITHUB_REF_NAME#v}" --notes-file notes.md)
+          if [ "$REHEARSAL" = true ]; then options+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" dist/* "${options[@]}"

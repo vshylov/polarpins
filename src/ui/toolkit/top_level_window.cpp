@@ -1,0 +1,120 @@
+// Copyright (C) 2026 Vladimir Shylov
+// SPDX-License-Identifier: GPL-3.0-only
+// NOTICE.txt has the additional permission and terms under section 7.
+
+#include "ui/toolkit/top_level_window.hpp"
+
+#include <utility>
+
+#include "ui/strings.hpp"
+#include "win/taskbar_theme.hpp"
+
+namespace polarpins::ui {
+
+void TopLevelWindow::BringToForeground() {
+    if (!hwnd()) {
+        return;
+    }
+    if (IsIconic(hwnd())) {
+        ShowWindow(hwnd(), SW_RESTORE);
+    }
+    SetForegroundWindow(hwnd());
+}
+
+void TopLevelWindow::SetActivationHandler(std::function<void()> handler) {
+    onActivation_ = std::move(handler);
+}
+
+void TopLevelWindow::SetClosedHandler(std::function<void()> handler) {
+    onClosed_ = std::move(handler);
+}
+
+void TopLevelWindow::InitTopLevel(POINT anchor) {
+    // The window takes the DPI of the monitor it is on, so it goes there first.
+    SetWindowPos(hwnd(), nullptr, anchor.x, anchor.y, 0, 0,
+                 SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+    dpi_ = GetDpiForWindow(hwnd());
+    icons_.Give(hwnd(), dpi_);
+}
+
+void TopLevelWindow::UpdateDpi() {
+    dpi_ = GetDpiForWindow(hwnd());
+}
+
+void TopLevelWindow::GiveIcons() {
+    icons_.Give(hwnd(), dpi_);
+}
+
+void TopLevelWindow::RefreshPalette() {
+    palette_ = chrome::CurrentPalette();
+}
+
+void TopLevelWindow::Close() {
+    if (closed_) {
+        return;
+    }
+    closed_ = true;
+    if (hwnd()) {
+        ShowWindow(hwnd(), SW_HIDE);
+    }
+    if (onClosed_) {
+        onClosed_();
+    }
+}
+
+void TopLevelWindow::OnActivated(bool) {}
+
+void TopLevelWindow::OnCloseRequested() {
+    Close();
+}
+
+void TopLevelWindow::ApplyLanguage() {}
+
+LRESULT TopLevelWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
+    if (message == strings::LanguageChangedMessage()) {
+        ApplyLanguage();
+        return 0;
+    }
+    if (message == win::TaskbarCreatedMessage() && message != 0) {
+        // The taskbar may have another scale now, and only stretch the picture of the button.
+        icons_.Give(hwnd(), dpi_);
+        return 0;
+    }
+    switch (message) {
+        case WM_ACTIVATE: {
+            const bool active = LOWORD(wParam) != WA_INACTIVE;
+            active_ = active;
+            if (!active) {
+                if (const HWND focus = GetFocus(); focus && IsChild(hwnd(), focus)) {
+                    lastFocus_ = focus;
+                }
+            } else if (!HIWORD(wParam) && lastFocus_ && IsWindow(lastFocus_)) {
+                SetFocus(lastFocus_);
+            }
+            OnActivated(active);
+            if (onActivation_) {
+                onActivation_();
+            }
+            return 0;
+        }
+        case WM_WINDOWPOSCHANGED:
+            // The taskbar activates a minimized window first and restores it then, and
+            // nothing says WM_ACTIVATE after that. Whoever goes by the activation would
+            // still take the window for a minimized one.
+            if (const bool minimized = IsIconic(hwnd()) != FALSE; minimized != minimized_) {
+                minimized_ = minimized;
+                if (onActivation_) {
+                    onActivation_();
+                }
+            }
+            break;  // Windows goes on from here, to WM_SIZE and WM_MOVE
+        case WM_CLOSE:
+            OnCloseRequested();
+            return 0;
+        default:
+            break;
+    }
+    return Window::OnMessage(message, wParam, lParam);
+}
+
+}  // namespace polarpins::ui

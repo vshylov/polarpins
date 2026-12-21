@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Polar Pins application icon, the 32 px drawing. One tilted photo.
+     tools/make_icon.ps1 builds resources/app.ico from these files. -->
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E9EDF3"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B1140"/>
+      <stop offset="0.6" stop-color="#11347A"/>
+      <stop offset="1" stop-color="#1C7C96"/>
+    </linearGradient>
+    <linearGradient id="peakLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.45" stop-color="#F2F8FF"/>
+      <stop offset="1" stop-color="#A9C7EA"/>
+    </linearGradient>
+    <linearGradient id="peakShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A9C6E8"/>
+      <stop offset="1" stop-color="#6C95CB"/>
+    </linearGradient>
+    <radialGradient id="pinHead" cx="0.36" cy="0.30" r="0.78">
+      <stop offset="0" stop-color="#FFA596"/>
+      <stop offset="0.38" stop-color="#F0463E"/>
+      <stop offset="1" stop-color="#9E1717"/>
+    </radialGradient>
+    <clipPath id="photoClip">
+      <rect width="17" height="17" rx="0.4"/>
+    </clipPath>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0.8" stdDeviation="0.8" flood-color="#000818" flood-opacity="0.40"/>
+    </filter>
+    <filter id="blurA" x="-30%" y="-80%" width="160%" height="260%">
+      <feGaussianBlur stdDeviation="0.5"/>
+    </filter>
+  </defs>
+  <g transform="translate(14.9 5.6)">
+    <g filter="url(#shadow)">
+      <g transform="rotate(-6)">
+        <!-- the card: its dark edge, the paper, the photo -->
+        <rect x="-10.5" y="-2.5" width="21" height="26" rx="1.5" fill="#101C36" fill-opacity="0.42"/>
+        <rect x="-9.9" y="-1.9" width="19.8" height="24.8" rx="1" fill="url(#paper)"/>
+        <g transform="translate(-8.5 -0.5)" clip-path="url(#photoClip)">
+          <rect width="17" height="17" fill="url(#sky)"/>
+          <!-- aurora -->
+          <path d="M-2,5.2 C2,2.2 6,7.4 10,4.8 S15,1.8 19,3.8" fill="none" stroke="#35C9DC" stroke-opacity="0.6" stroke-width="3.2" stroke-linecap="round" filter="url(#blurA)"/>
+          <path d="M-2,6.8 C2,3.8 6,9 10,6.4 S15,3.4 19,5.4" fill="none" stroke="#7DF7C4" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- peaks -->
+          <path d="M13.2,10.6 L8.8,17 H14.4Z" fill="#C9DDF4"/>
+          <path d="M13.2,10.6 L18.6,16.4 V17 H14.4Z" fill="#7CA3D4"/>
+          <path d="M6.8,8 L-0.6,17 H8.4Z" fill="url(#peakLight)"/>
+          <path d="M6.8,8 L14.6,17 H8.4Z" fill="url(#peakShade)"/>
+        </g>
+      </g>
+    </g>
+    <!-- pin -->
+    <circle cx="0" cy="-1.6" r="3.7" fill="url(#pinHead)"/>
+    <circle cx="0" cy="-1.6" r="3.5" fill="none" stroke="#6E0F0F" stroke-opacity="0.5" stroke-width="0.4"/>
+    <ellipse cx="-1.25" cy="-3.1" rx="1.2" ry="0.8" transform="rotate(-32 -1.25 -3.1)" fill="#FFFFFF" opacity="0.8"/>
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+# Style of the C++ sources (see AGENTS.md): four spaces, lines up to 100 characters, left-aligned
+# pointers and references. `python tools/format.py` formats the sources with it, and CI checks that
+# they are formatted (docs/decisions/0059).
+BasedOnStyle: Google
+Language: Cpp
+Standard: c++20
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 100
+AccessModifierOffset: -4
+IndentCaseLabels: true
+NamespaceIndentation: None
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Empty
+PointerAlignment: Left
+ReferenceAlignment: Left
+DerivePointerAlignment: false
+BreakConstructorInitializers: BeforeColon
+ConstructorInitializerIndentWidth: 4
+ContinuationIndentWidth: 4
+SortIncludes: CaseSensitive
+IncludeBlocks: Preserve
+# In a block of includes, <windows.h> stays before the headers of Windows that need it, such as
+# <commctrl.h> and <shellapi.h>. The rest is in the order of the Google style.
+IncludeCategories:
+  - Regex: '^<windows\.h>$'
+    Priority: 1
+  - Regex: '^<.*\.h>$'
+    Priority: 2
+  - Regex: '^<.*'
+    Priority: 3
+  - Regex: '.*'
+    Priority: 4
+SpaceBeforeRangeBasedForLoopColon: true
+SpacesBeforeTrailingComments: 2
+FixNamespaceComments: true

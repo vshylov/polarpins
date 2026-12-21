@@ -1,0 +1,52 @@
+{% import "macros.html" as macros %}
+{%- set here = current_path | default(value="") -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ config.title }}{% endblock title %}</title>
+  {% block description %}
+  <meta name="description" content="{{ config.description }}">
+  <meta property="og:description" content="{{ config.description }}">
+  {% endblock description %}
+  <meta property="og:site_name" content="{{ config.title }}">
+  <meta property="og:title" content="{% if page %}{{ page.title }} - {% endif %}{{ config.title }}">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{{ get_url(path='images/icon.png') | safe }}">
+  <meta name="twitter:card" content="summary">
+  {% block canonical %}{% endblock canonical %}
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#090d30">
+  <link rel="icon" href="{{ get_url(path='images/favicon.ico') | safe }}" sizes="any">
+  <link rel="icon" href="{{ get_url(path='images/icon.svg') | safe }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ get_url(path='style.css', cachebust=true) | safe }}">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the content</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="{{ config.base_url | safe }}/">
+        <img src="{{ get_url(path='images/icon.svg') | safe }}" width="34" height="34" alt="">Polar Pins
+      </a>
+      <nav aria-label="Main">
+        <a href="{{ get_url(path='@/privacy.md') | safe }}"{% if here == "/privacy/" %} aria-current="page"{% endif %}>Privacy</a>
+        <a class="get" href="{{ get_url(path='@/download.md') | safe }}"{% if here == "/download/" %} aria-current="page"{% endif %}>Download</a>
+      </nav>
+    </div>
+  </header>
+  <main id="content">
+{% block content %}{% endblock content %}
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>© 2026 {{ config.extra.author }}</span>
+      <nav aria-label="More">
+        <a href="{{ get_url(path='@/privacy.md') | safe }}">Privacy</a>
+        <a href="{{ get_url(path='@/credits.md') | safe }}">Credits</a>
+        <a href="{{ config.extra.repository | safe }}">Source code</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

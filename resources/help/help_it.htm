@@ -1,0 +1,407 @@
+﻿<!DOCTYPE html>
+<html lang="it">
+
+<!--
+%APPNAME%=home
+ Informazioni sul programma=about
+  Funzionalità=features
+  Requisiti di sistema=requirements
+  Licenza=license
+  Riconoscimenti=credits
+ Per iniziare=begin
+ Icona dell’area di notifica=trayicon
+ Foto sul desktop=photos
+  Aggiunta=photos-adding
+  Eliminazione=photos-deleting
+  Ridimensionamento e rotazione=photos-resizing
+  Spostamento e blocco=photos-moving
+  Mescolamento delle foto=photos-shuffling
+  Cambio dell’immagine e ritaglio=photos-cropping
+ Finestra delle proprietà della foto=propwnd
+ Stile predefinito=defaultstyle
+ Editor di foto=cropboard
+  Selezione dell’area=cropboard-area
+  Zoom=cropboard-zoom
+  Rotazione e capovolgimento=cropboard-editing
+  Sostituzione dell’immagine=cropboard-changing
+  Applicazione e annullamento delle modifiche=cropboard-applying
+  Opzioni=cropboard-options
+ Gestione foto=photomanager
+  Operazioni su più foto=photomanager-multi
+  Trascinamento delle miniature=photomanager-dragndrop
+  Miniature sbiadite=photomanager-blended
+  Backup e ripristino del profilo=photomanager-backup
+  Opzioni=photomanager-options
+ Finestra delle opzioni del programma=optionwnd
+  Sezione “Programma”=optionwnd-program
+  Sezione “Foto”=optionwnd-photos
+  Sezione “Gestione foto”=optionwnd-photomanager
+  Sezione “Editor di foto”=optionwnd-cropboard
+-->
+
+<head>
+<meta charset="utf-8" />
+<title>%APPNAME%</title>
+</head>
+
+<body>
+
+<header class="cover">
+<p class="eyebrow">Guida</p>
+<h1 id="home">%APPNAME%</h1>
+</header>
+
+<main class="sheet">
+
+<h2 id="about">Informazioni sul programma</h2>
+
+<p>%APPNAME% dispone le foto preferite sul desktop di Windows, sopra lo sfondo. Hanno l’aspetto di foto istantanee: ognuna ha una cornice, un’ombra e una didascalia.</p>
+
+<p>È possibile trattarle come si farebbe con foto di carta su una vera scrivania: spostarle con il mouse, ruotarle, sovrapporle e mescolarle. Le foto stanno sotto le finestre dei programmi e restano al loro posto quando si riducono a icona tutte le finestre con <kbd>Win+D</kbd>.</p>
+
+<p>Il programma richiede poche risorse al computer (vedere i <a href="#requirements">requisiti di sistema</a>): non tiene occupato il processore e rimuove dalla memoria le immagini che al momento non servono.</p>
+
+<h3 id="features">Funzionalità</h3>
+
+<ul class="features">
+<li>Immagini JPG, PNG, BMP, GIF e TIFF, oltre a WebP e HEIC se Windows dispone dei relativi codec</li>
+<li>Aggiunta di foto da file, dagli Appunti e tramite trascinamento da Esplora file</li>
+<li>Foto da spostare, ridimensionare, ruotare e mescolare liberamente</li>
+<li>Cornice, ombra e didascalia proprie per ogni foto</li>
+<li>Ritaglio, rotazione e capovolgimento delle immagini nell’Editor di foto</li>
+<li>Blocco delle foto contro le modifiche accidentali</li>
+<li>Supporto di più monitor e adattamento della disposizione delle foto alla risoluzione dello schermo</li>
+<li>Gestione foto: tutte le foto in un’unica finestra, operazioni su più foto contemporaneamente e recupero delle foto finite fuori dallo schermo</li>
+<li>Backup di tutte le foto e le impostazioni in un archivio Zip e relativo ripristino</li>
+<li>Avvio con Windows, anche in modalità “intelligente”</li>
+<li>Interfaccia e Guida in ceco, cinese (semplificato), coreano, francese, giapponese, inglese, italiano, polacco, portoghese (del Brasile e del Portogallo), russo, spagnolo, tedesco e ucraino</li>
+</ul>
+
+<h3 id="requirements">Requisiti di sistema</h3>
+
+<ul>
+<li>Windows 10 a 64 bit, versione 1703 o successiva, oppure Windows 11</li>
+</ul>
+
+<h3 id="license">Licenza</h3>
+
+<p>Copyright © 2026 Vladimir Shylov</p>
+
+<p>%APPNAME% è software libero. È possibile usarlo, modificarlo e condividerlo secondo i termini della GNU General Public License, esclusivamente nella versione 3 (<a href="https://www.gnu.org/licenses/gpl-3.0.html">gnu.org/licenses/gpl-3.0.html</a>), con termini aggiuntivi. Il programma è fornito SENZA ALCUNA GARANZIA, nei limiti consentiti dalla legge.</p>
+
+<p>La licenza si trova nel file LICENSE.txt e i termini aggiuntivi in NOTICE.txt. Entrambi i file sono in inglese e vengono forniti con il programma; si trovano anche insieme al codice sorgente all’indirizzo <a href="https://github.com/vshylov/polarpins">github.com/vshylov/polarpins</a>. Le parti realizzate da altri autori, come le icone delle barre degli strumenti, hanno termini propri.</p>
+
+<h3 id="credits">Riconoscimenti</h3>
+
+<p>Le icone delle barre degli strumenti e del sommario sono le Fugue Icons di Yusuke Kamiyamane (<a href="https://p.yusukekamiyamane.com/">p.yusukekamiyamane.com</a>), distribuite con licenza Creative Commons Attribution 3.0 (<a href="https://creativecommons.org/licenses/by/3.0/">creativecommons.org/licenses/by/3.0/</a>). Le versioni a 32 pixel per i valori di scala dello schermo più elevati sono state realizzate da Chris Billington (<a href="https://github.com/chrisjbillington/fugue-2x-icons">github.com/chrisjbillington/fugue-2x-icons</a>).</p>
+
+<h2 id="begin">Per iniziare</h2>
+
+<ol class="steps">
+<li>%APPNAME% non richiede installazione: basta eseguire %APPNAME%.exe e la sua icona compare nell’area di notifica, accanto all’orologio. Se non è visibile, si trova tra le icone nascoste: fare clic sulla freccia al margine dell’area di notifica.</li>
+<li>Al primo avvio, al centro del monitor principale compaiono cinque foto e, sotto di esse, <a href="#photomanager">Gestione foto</a>. Le ha disegnate il programma stesso, perché ci sia qualcosa su cui fare pratica: trascinarle, ruotarle, cambiarne l’aspetto. Sono foto come tutte le altre. Eliminarle quando non servono più: non ricompariranno.</li>
+<li>Per aggiungere le proprie foto, fare clic con il pulsante destro del mouse sull’icona e scegliere “Aggiungi foto...”. Le immagini selezionate compaiono sul desktop. Trascinarle con il mouse nella posizione desiderata. Tutte le altre azioni si trovano nel menu che si apre facendo clic con il pulsante destro del mouse su una <a href="#photos">foto</a>.</li>
+<li>Per vedere tutte le foto insieme, aprire Gestione foto facendo clic sull’icona con il pulsante sinistro del mouse.</li>
+</ol>
+
+<p>Per aprire questa Guida, scegliere “Guida...” nel menu dell’icona oppure premere <kbd>F1</kbd> in Gestione foto o nell’Editor di foto. Per cercare una parola nella Guida, premere <kbd>Ctrl+F</kbd>.</p>
+
+<h2 id="trayicon">Icona dell’area di notifica</h2>
+
+<figure class="taskbar"><img src="img/screenshots/tray_icon_menu_it.png" width="242" alt="Il menu dell’icona dell’area di notifica" /></figure>
+
+<p>L’icona nell’area di notifica è il principale strumento di controllo del programma. Un clic con il pulsante sinistro del mouse apre <a href="#photomanager">Gestione foto</a>, un clic con il pulsante destro apre un menu:</p>
+
+<ul>
+<li>“Gestione foto...” apre Gestione foto, proprio come il clic con il pulsante sinistro.</li>
+<li>“Aggiungi foto...” e “Incolla foto” <a href="#photos-adding">aggiungono foto</a> al desktop.</li>
+<li>“Ridimensiona e ruota” mostra o nasconde le <a href="#photos-resizing">maniglie</a> su tutte le foto contemporaneamente.</li>
+<li>“Blocca foto” <a href="#photos-moving">blocca</a> tutte le foto nella loro posizione.</li>
+<li>“Stile predefinito...” imposta l’<a href="#defaultstyle">aspetto delle nuove foto</a>.</li>
+<li>“Opzioni...” apre la <a href="#optionwnd">finestra delle opzioni del programma</a> e “Guida...” apre questa Guida.</li>
+<li>“Chiudi” termina il programma. Le foto scompaiono dal desktop e ricompaiono all’avvio successivo.</li>
+</ul>
+
+<h2 id="photos">Foto sul desktop</h2>
+
+<figure class="photo"><img src="img/screenshots/photo_wnds.jxr" width="669" alt="Quattro foto sul desktop che si sovrappongono" /></figure>
+
+<p>Quasi tutto ciò che è possibile fare con una foto si trova nel suo menu di scelta rapida, che si apre facendo clic sulla foto con il pulsante destro del mouse.</p>
+
+<h3 id="photos-adding">Aggiunta</h3>
+
+<figure><img src="img/screenshots/addphotos_menu_it.png" width="218" alt="La voce “Aggiungi foto...” nel menu dell’icona dell’area di notifica" /></figure>
+
+<p>È possibile aggiungere foto in diversi modi:</p>
+
+<ul>
+<li>Scegliere “Aggiungi foto...” nel menu dell’<a href="#trayicon">icona dell’area di notifica</a> oppure “Aggiungi nuove foto...” nel menu di scelta rapida di una foto qualsiasi, quindi selezionare uno o più file</li>
+<li>In <a href="#photomanager">Gestione foto</a> scegliere “Foto → Apri da file...”</li>
+<li>Trascinare i file di immagine da Esplora file su una foto già presente sul desktop oppure nella finestra di Gestione foto</li>
+<li>Copiare un’immagine o dei file di immagine negli Appunti e scegliere “Incolla foto” nel menu dell’icona o di una foto, oppure “Foto → Incolla dagli Appunti” in Gestione foto</li>
+</ul>
+
+<p class="note">Assicurarsi di rilasciare i file proprio su una foto. Un file rilasciato su una zona vuota del desktop non arriva al programma: Windows lo colloca sul desktop come un normale file.</p>
+
+<p>Un lato di una foto può essere al massimo quattro volte più lungo dell’altro. Un’immagine più lunga e stretta, come una lunga panoramica o l’immagine di un’intera pagina Web, non viene aggiunta: sul desktop sarebbe una striscia sottile, difficile da vedere e da afferrare. Per mostrarne una parte, aprire l’<a href="#cropboard-changing">Editor di foto</a> di una foto, aprirvi l’immagine e selezionare quella parte.</p>
+
+<p>Una foto aggiunta dal menu di un’altra foto, o rilasciata su di essa, si posiziona sopra quella foto e ne riprende le dimensioni, la cornice, l’ombra e lo stile della didascalia. Lo stesso avviene quando si rilascia un file su una miniatura in Gestione foto e quando si aggiungono foto dal suo menu “Foto” mentre è selezionata la miniatura su cui si è fatto clic per ultima. Una foto aggiunta in qualsiasi altro modo riceve lo <a href="#defaultstyle">stile predefinito</a>.</p>
+
+<p class="note">%APPNAME% conserva una propria copia di ogni immagine. Dopo aver aggiunto una foto è possibile rinominare, spostare o eliminare il file originale: la foto sul desktop resta com’è.</p>
+
+<h3 id="photos-deleting">Eliminazione</h3>
+
+<figure><img src="img/screenshots/delphotos_menu_it.png" width="259" alt="La voce “Elimina” nel menu di scelta rapida di una foto" /></figure>
+
+<p>Per rimuovere una foto dal desktop, scegliere “Elimina” nel suo menu di scelta rapida. Per eliminare più foto contemporaneamente è più comodo usare <a href="#photomanager-multi">Gestione foto</a>.</p>
+
+<p>Il programma chiede di confermare l’eliminazione. Per non ricevere più questa richiesta, selezionare “Non chiedere più” nella finestra di conferma stessa oppure disattivare l’opzione “<a href="#optionwnd-photos">Conferma eliminazione</a>”.</p>
+
+<p class="note warn">Viene eliminata solo la copia dell’immagine conservata da %APPNAME%: il file originale resta dov’è. L’eliminazione non può essere annullata: è possibile soltanto aggiungere di nuovo la foto.</p>
+
+<h3 id="photos-resizing">Ridimensionamento e rotazione</h3>
+
+<figure class="photo"><img src="img/screenshots/photo_wnd_grip.jxr" width="235" alt="Una foto con la maniglia" /></figure>
+
+<p>Scegliere “Ridimensiona e ruota” nel menu di scelta rapida di una foto oppure fare doppio clic sulla foto. Sulla foto compare una maniglia: un cerchietto all’estremità di una linea che parte dal centro della foto. Trascinare la maniglia: più è lontana dal centro, più grande è la foto, mentre spostandola intorno al centro la foto ruota.</p>
+
+<p>Per nascondere la maniglia, scegliere di nuovo la stessa voce oppure fare ancora doppio clic sulla foto.</p>
+
+<p>“Ridimensiona e ruota” nel menu dell’<a href="#trayicon">icona dell’area di notifica</a> mostra e nasconde le maniglie su tutte le foto contemporaneamente, mentre la stessa voce in <a href="#photomanager-multi">Gestione foto</a> lo fa sulle foto selezionate.</p>
+
+<p>È anche possibile fare a meno della maniglia. Posizionare il puntatore su una foto e, tenendo premuto <kbd>Ctrl</kbd>, ruotare la rotellina del mouse: la foto ruota. Tenendo premuto <kbd>Shift</kbd>, la rotellina cambia le dimensioni della foto.</p>
+
+<h3 id="photos-moving">Spostamento e blocco</h3>
+
+<p>Per spostare una foto, trascinarla con il mouse. È possibile trascinarla anche su un altro monitor.</p>
+
+<p>Per evitare di spostare le foto per errore, è possibile bloccarle: scegliere “Blocca foto” nel menu di scelta rapida di una foto qualsiasi o dell’<a href="#trayicon">icona dell’area di notifica</a>. Vengono bloccate tutte le foto contemporaneamente: non possono essere spostate, ruotate né ridimensionate e le loro maniglie scompaiono. I loro menu e tutte le altre azioni continuano a funzionare.</p>
+
+<p>Per sbloccare le foto, scegliere di nuovo la stessa voce. Le foto vengono sbloccate anche quando si attiva “Ridimensiona e ruota”.</p>
+
+<h3 id="photos-shuffling">Mescolamento delle foto</h3>
+
+<p>Le foto possono sovrapporsi, come le foto di carta. “Porta in primo piano” e “Porta in secondo piano” nel menu di scelta rapida di una foto la collocano sopra tutte le altre oppure sotto di esse.</p>
+
+<p>Con l’opzione “<a href="#optionwnd-photos">Mescolamento naturale</a>”, attiva per impostazione predefinita, è possibile cambiare l’ordine anche con il mouse, come si farebbe con le foto di carta: sfilare la foto da sotto quelle che la coprono e, senza rilasciare il pulsante del mouse, posarla sopra di esse.</p>
+
+<h3 id="photos-cropping">Cambio dell’immagine e ritaglio</h3>
+
+<figure class="photo"><img src="img/screenshots/photo_crop_it.jxr" width="331" alt="La voce “Cambia immagine e ritaglia...” nel menu di scelta rapida di una foto" /></figure>
+
+<p>“Cambia immagine e ritaglia...” nel menu di scelta rapida di una foto apre l’<a href="#cropboard">Editor di foto</a>. Qui è possibile scegliere quale parte dell’immagine mostrare sul desktop, ruotare o capovolgere l’immagine oppure sostituirla con un’altra. La didascalia, la cornice e la posizione della foto sul desktop restano invariate.</p>
+
+<h2 id="propwnd">Finestra delle proprietà della foto</h2>
+
+<figure><img src="img/screenshots/properties_wnd_it.png" width="394" alt="La finestra delle proprietà della foto" /></figure>
+
+<p>La finestra delle proprietà consente di impostare l’aspetto di una foto. Per aprirla, scegliere “Proprietà...” nel menu di scelta rapida della foto.</p>
+
+<ul class="optlist">
+<li><strong>Didascalia</strong> – il testo sotto l’immagine, con il relativo carattere, allineamento, stile (grassetto, corsivo, sottolineato), dimensione e colore. Se un carattere è disponibile in più spessori, il pulsante del grassetto ha una freccia e ne apre l’elenco.</li>
+<li><strong>Cornice</strong> – la larghezza e il colore della cornice intorno all’immagine.</li>
+<li><strong>Ombra</strong> – la dimensione e il colore dell’ombra.</li>
+</ul>
+
+<p>Le modifiche sono subito visibili sulla foto. “OK” le mantiene, “Annulla” restituisce alla foto l’aspetto precedente e “Predefiniti” applica alla foto lo <a href="#defaultstyle">stile predefinito</a> senza toccare il testo della didascalia.</p>
+
+<p>Per scegliere un colore, fare clic sulla casella colorata a destra di un dispositivo di scorrimento. Il programma ricorda i colori scelti di recente e li propone di nuovo.</p>
+
+<p>Per modificare più foto contemporaneamente, selezionarle in <a href="#photomanager-multi">Gestione foto</a> e scegliere “Foto → Proprietà...”. In questo caso il testo della didascalia non può essere modificato, perché ogni foto ha il proprio.</p>
+
+<h2 id="defaultstyle">Stile predefinito</h2>
+
+<figure><img src="img/screenshots/defaultstyle_wnd_it.jxr" width="646" alt="La finestra dello stile predefinito delle foto, con una foto di esempio" /></figure>
+
+<p>Lo stile predefinito è l’aspetto che riceve una nuova foto: la cornice, l’ombra, nonché il carattere, l’allineamento, lo stile, la dimensione e il colore della didascalia. Per modificarlo, scegliere “Stile predefinito...” nel menu dell’<a href="#trayicon">icona dell’area di notifica</a> oppure “Opzioni → Stile predefinito...” in <a href="#photomanager">Gestione foto</a>.</p>
+
+<p>La finestra funziona come la <a href="#propwnd">finestra delle proprietà della foto</a> e la foto sul suo lato destro mostra lo stile man mano che lo si modifica. Non c’è alcuna didascalia da digitare, perché ogni foto ha la propria. “OK” mantiene lo stile, “Annulla” lo lascia com’era e “Predefiniti” ripristina l’aspetto con cui il programma viene fornito.</p>
+
+<p>Lo stile vale per le foto aggiunte da quel momento in poi. Quelle già presenti sul desktop mantengono il proprio aspetto. Per applicare lo stile predefinito a una di esse, fare clic su “Predefiniti” nella sua finestra delle proprietà. Per applicarlo a più foto, selezionarle prima in Gestione foto.</p>
+
+<p class="note">Una foto <a href="#photos-adding">aggiunta dal menu di un’altra foto</a>, o rilasciata su di essa, riprende l’aspetto di quella foto e non lo stile predefinito.</p>
+
+<h2 id="cropboard">Editor di foto</h2>
+
+<figure><img src="img/screenshots/cropboard_wnd_it.jxr" width="666" alt="La finestra dell’Editor di foto" /></figure>
+
+<p>L’Editor di foto mostra l’intera immagine di una foto. Qui è possibile scegliere l’area da mostrare sul desktop, ruotare o capovolgere l’immagine e sostituirla con un’altra. Per aprire l’Editor di foto, scegliere “Cambia immagine e ritaglia...” nel menu di scelta rapida di una foto oppure nel menu “Foto” di <a href="#photomanager">Gestione foto</a>.</p>
+
+<h3 id="cropboard-area">Selezione dell’area</h3>
+
+<p>Premere il pulsante sinistro del mouse in un angolo dell’area desiderata, trascinare fino all’angolo opposto e rilasciare il pulsante. Tutto ciò che resta fuori dal riquadro non verrà mostrato sul desktop.</p>
+
+<p>È possibile correggere la selezione: trascinare una delle otto maniglie sugli angoli e sui lati, oppure trascinare la selezione stessa dall’interno per spostarla. Per ricominciare, tracciare un nuovo riquadro all’esterno della selezione oppure scegliere “Modifica → Rimuovi selezione” (<kbd>Ctrl+D</kbd>): senza una selezione la foto mostra l’intera immagine.</p>
+
+<p>La barra di stato mostra le coordinate dell’area selezionata, in pixel dell’immagine, e lo zoom corrente.</p>
+
+<p>“Modifica → Copia selezione” (<kbd>Ctrl+C</kbd>) copia l’area selezionata negli Appunti, mentre “Copia intera immagine” (<kbd>Ctrl+Shift+C</kbd>) copia l’intera immagine.</p>
+
+<p>Una <a href="#cropboard-options">griglia</a> aiuta a comporre l’immagine.</p>
+
+<h3 id="cropboard-zoom">Zoom</h3>
+
+<p>All’inizio l’intera immagine è adattata alla finestra e cambia dimensioni insieme ad essa: nel menu “Zoom” è selezionata la voce “Adatta automaticamente alla finestra” (il tasto <kbd>*</kbd> la attiva e la disattiva). “Zoom avanti” (tasto <kbd>+</kbd> o <kbd>Freccia su</kbd>) e “Zoom indietro” (tasto <kbd>−</kbd> o <kbd>Freccia giù</kbd>) cambiano lo zoom, mentre “Reimposta zoom” (tasto <kbd>/</kbd>) mostra l’immagine al 100%.</p>
+
+<p>Per impostazione predefinita anche la rotellina del mouse cambia lo zoom. Nelle <a href="#cropboard-options">opzioni</a> è possibile impostarla in modo che scorra invece l’immagine.</p>
+
+<h3 id="cropboard-editing">Rotazione e capovolgimento</h3>
+
+<p>“Ruota a sinistra” (<kbd>Ctrl+Freccia sinistra</kbd>) e “Ruota a destra” (<kbd>Ctrl+Freccia destra</kbd>) nel menu “Immagine” ruotano l’immagine di 90°; sulla barra degli strumenti ci sono pulsanti per entrambe le azioni. “Capovolgi orizzontalmente” e “Capovolgi verticalmente” la riflettono specularmente. L’area selezionata ruota e si capovolge insieme all’immagine.</p>
+
+<h3 id="cropboard-changing">Sostituzione dell’immagine</h3>
+
+<p>A una foto è possibile assegnare un’altra immagine. Ci sono tre modi per farlo:</p>
+
+<ul>
+<li>Aprire un file con “File → Apri immagine...” (<kbd>Ctrl+O</kbd>)</li>
+<li>Trascinare un file di immagine da Esplora file nella finestra dell’Editor di foto</li>
+<li>Incollare un’immagine dagli Appunti con “Modifica → Incolla” (<kbd>Ctrl+V</kbd>)</li>
+</ul>
+
+<p>La foto sul desktop riceve la nuova immagine solo quando si applicano le modifiche.</p>
+
+<h3 id="cropboard-applying">Applicazione e annullamento delle modifiche</h3>
+
+<p>Finché le modifiche non vengono applicate, la foto sul desktop resta com’era. Per applicarle, scegliere “File → Applica modifiche”, fare clic su “Applica modifiche” nella barra degli strumenti oppure premere <kbd>Enter</kbd>.</p>
+
+<p>Per annullare le modifiche, chiudere l’Editor di foto senza applicarle, ad esempio con il tasto <kbd>Esc</kbd>.</p>
+
+<p>Le modifiche non possono essere applicate durante il salvataggio di un <a href="#photomanager-backup">backup del profilo</a>: il programma chiede di attendere che il backup sia pronto.</p>
+
+<p>Non possono essere applicate neppure quando la foto risulterebbe troppo lunga e stretta: un lato di una foto può essere al massimo quattro volte più lungo dell’altro. Questo vale per l’area selezionata oppure, se non è selezionato nulla, per l’intera immagine. Il programma lo segnala e l’Editor di foto resta aperto, in modo che sia possibile modificare la selezione.</p>
+
+<h3 id="cropboard-options">Opzioni</h3>
+
+<p>Le opzioni dell’Editor di foto si trovano nel suo menu “Opzioni”:</p>
+
+<ul class="optlist">
+<li><strong>Chiudi dopo l’applicazione delle modifiche</strong> – l’Editor di foto si chiude da solo non appena le modifiche sono state applicate. Disattivare questa opzione per mantenere aperta la finestra.</li>
+<li><strong>Azione della rotellina del mouse</strong> – ciò che fa la rotellina del mouse sopra l’immagine: cambia lo zoom oppure scorre l’immagine in verticale o in orizzontale.</li>
+<li><strong>Griglia</strong> – linee sopra l’immagine che aiutano a comporre la foto, come nel mirino di una fotocamera: secondo la regola dei terzi o la sezione aurea. Dividono l’area selezionata oppure, se non è selezionato nulla, l’intera immagine. Per impostazione predefinita la griglia è disattivata.</li>
+</ul>
+
+<p>Le stesse opzioni si trovano nella sezione “<a href="#optionwnd-cropboard">Editor di foto</a>” della finestra delle opzioni del programma.</p>
+
+<h2 id="photomanager">Gestione foto</h2>
+
+<figure><img src="img/screenshots/photomanager_wnd_it.jxr" width="533" alt="La finestra di Gestione foto" /></figure>
+
+<p>Gestione foto mostra le miniature di tutte le foto presenti sul desktop, insieme alle loro didascalie. È il posto adatto per lavorare su più foto contemporaneamente e per ritrovare quelle finite fuori dallo schermo. Per aprire Gestione foto, fare clic con il pulsante sinistro del mouse sull’<a href="#trayicon">icona dell’area di notifica</a> oppure scegliere “Gestione foto...” nel menu dell’icona.</p>
+
+<p>Il menu “Foto” è molto simile al menu di scelta rapida di una foto sul desktop e agisce sulle miniature selezionate. Un clic con il pulsante destro del mouse su una miniatura apre lo stesso menu, mentre un doppio clic apre la <a href="#propwnd">finestra delle proprietà</a>.</p>
+
+<p>Il dispositivo di scorrimento nell’angolo inferiore destro della finestra cambia la dimensione delle miniature.</p>
+
+<h3 id="photomanager-multi">Operazioni su più foto</h3>
+
+<figure class="piece"><img src="img/screenshots/mass_operations.jxr" width="360" alt="Tre miniature selezionate con un riquadro" /></figure>
+
+<p>Selezionare più miniature: tracciare un riquadro intorno ad esse, fare clic su di esse tenendo premuto <kbd>Ctrl</kbd> o <kbd>Shift</kbd>, oppure premere <kbd>Ctrl+A</kbd> per selezionarle tutte. A questo punto il menu “Foto” consente di:</p>
+
+<ul>
+<li><a href="#photos-shuffling">Portare le foto in primo piano o in secondo piano</a></li>
+<li>Attivare o disattivare <a href="#photos-resizing">ridimensionamento e rotazione</a> per queste foto</li>
+<li>Uniformarle: le voci del sottomenu “Uniforma” assegnano a tutte le foto selezionate l’angolo, la larghezza, l’altezza o lo stile (la cornice, l’ombra e l’aspetto della didascalia) della foto di riferimento</li>
+<li>Metterle un po’ in disordine: le voci del sottomenu “Varia a caso” cambiano di poco, a caso, l’angolo, le dimensioni o la posizione di ogni foto selezionata</li>
+<li>Modificarne le <a href="#propwnd">proprietà</a></li>
+<li>Eliminarle</li>
+</ul>
+
+<p>Una delle foto selezionate fa da riferimento per le altre e la sua miniatura è evidenziata in modo più marcato: lo sfondo è più scuro e il contorno più spesso. Con un tema a contrasto, la miniatura è invece circondata da un anello. Di norma è la foto sulla cui miniatura si è fatto clic per ultima e, dopo aver tracciato un riquadro, la prima delle foto al suo interno. Per usare un’altra foto come riferimento, fare clic sulla sua miniatura con il pulsante destro del mouse: la selezione resta invariata e si apre lo stesso menu “Foto”. L’<a href="#cropboard">Editor di foto</a> si apre solo per la foto di riferimento.</p>
+
+<p>Le voci di “Varia a caso” ruotano una foto da 2 a 6 gradi, la ingrandiscono o la rimpiccioliscono dal 4 al 10 per cento, oppure la spostano dal 4 al 10 per cento delle sue dimensioni. Quanto e in quale direzione lo decide il caso, per ogni foto separatamente, così le foto rese uguali da “Uniforma” sembrano posate a mano. Funziona anche con una sola foto, e una foto sullo schermo vi rimane.</p>
+
+<h3 id="photomanager-dragndrop">Trascinamento delle miniature</h3>
+
+<p>È possibile trascinare le miniature con il mouse, una sola o tutte quelle selezionate insieme:</p>
+
+<ul>
+<li>All’interno della finestra di Gestione foto, per cambiare l’ordine delle miniature. Una linea indica dove verranno inserite. A questo scopo deve essere attiva l’opzione “Consenti riordinamento delle foto”. L’ordine delle miniature non influisce sulla posizione delle foto sul desktop.</li>
+<li>Sul desktop, per spostare le foto nel punto in cui si rilascia il pulsante del mouse: tutte si raccolgono in quel punto. Ogni foto vi resta appesa per il centro del bordo superiore e, vicino al bordo dello schermo, si sposta solo quanto basta per essere visibile per intero. È un modo comodo per recuperare le foto finite fuori dallo schermo. A questo scopo occorre attivare l’opzione “Consenti di rilasciare le foto sul desktop”.</li>
+</ul>
+
+<p>Per annullare un trascinamento già iniziato, premere <kbd>Esc</kbd> oppure fare clic con il pulsante destro del mouse.</p>
+
+<h3 id="photomanager-blended">Miniature sbiadite</h3>
+
+<figure class="piece"><img src="img/screenshots/blended_thumbs.jxr" width="480" alt="Miniature sbiadite tra miniature normali" /></figure>
+
+<p>Una miniatura sbiadita indica che la foto si trova fuori dallo schermo: non è possibile vederla né raggiungerla con il mouse. Per recuperarla, selezionare la miniatura e scegliere “Foto → Riporta sullo schermo”: la foto si sposta al centro dello schermo su cui si trova Gestione foto. Questa voce è presente nel menu solo finché è selezionata almeno una miniatura di questo tipo.</p>
+
+<h3 id="photomanager-backup">Backup e ripristino del profilo</h3>
+
+<p>Il profilo è tutto ciò che %APPNAME% conserva: le foto con le relative posizioni, didascalie e aspetto, le opzioni del programma con lo stile predefinito e le traduzioni del programma aggiunte dall’utente. Si trova nella cartella %APPDATA%\PolarPins.</p>
+
+<p>Una copia portatile conserva invece il profilo accanto al programma, nella cartella “Data”. L’archivio Zip di %APPNAME% contiene questa cartella, quindi è possibile portare con sé il programma insieme alle foto. Qualsiasi altra copia diventa portatile all’avvio successivo se si crea una cartella vuota di nome “Data” accanto a PolarPins.exe. Le foto già presenti non vi si spostano da sole: eseguire prima il backup del profilo e poi ripristinarlo nella copia portatile. È possibile eseguire una sola copia di %APPNAME% alla volta.</p>
+
+<p>È possibile salvare il profilo in un unico archivio Zip, ad esempio per trasferire le foto su un altro computer. A questo scopo, scegliere “Gestione → Backup del profilo...” e indicare dove salvare l’archivio. L’archivio può essere aperto con Esplora file e le immagini si trovano nella sua cartella “images”. Durante il salvataggio del backup è possibile continuare a lavorare con le foto, ma le modifiche apportate nell’<a href="#cropboard">Editor di foto</a> possono essere applicate solo quando il backup è pronto. Se l’immagine di una foto non può essere letta, la foto viene esclusa e il programma lo segnala.</p>
+
+<p>Per ripristinare il profilo, scegliere “Gestione → Ripristina profilo...” e selezionare l’archivio. Il programma verifica prima l’intero backup e poi chiede se sostituire il profilo. Se solo alcune immagini del backup sono danneggiate o mancanti, prima della decisione il programma indica quante foto non possono essere ripristinate. Se si rifiuta, o se il backup risulta danneggiato, il profilo resta com’era.</p>
+
+<p class="note warn">Se si accetta, le foto del backup prendono il posto di <strong>tutte</strong> le foto attuali e le impostazioni del backup quello delle impostazioni attuali. Le foto e le impostazioni attuali vengono eliminate e l’operazione non può essere annullata. Se potrebbero servire ancora, eseguirne prima un backup.</p>
+
+<h3 id="photomanager-options">Opzioni</h3>
+
+<p>Le opzioni di Gestione foto si trovano nel suo menu “Opzioni”:</p>
+
+<ul class="optlist">
+<li><strong>Consenti riordinamento delle foto</strong> – le miniature possono essere trascinate per cambiarne l’ordine.</li>
+<li><strong>Consenti di rilasciare le foto sul desktop</strong> – le miniature possono essere trascinate sul desktop e le foto si spostano nel punto in cui si rilascia il pulsante del mouse.</li>
+<li><strong>Porta in primo piano le foto selezionate</strong> – finché Gestione foto è la finestra attiva, le foto selezionate al suo interno stanno sopra le altre sul desktop e le altre vengono attenuate. In questo modo si vede quali foto sono selezionate.</li>
+<li><strong>Dimensione delle miniature</strong> – il lato di una miniatura in pixel, da 32 a 256. Il dispositivo di scorrimento sulla barra di stato fa la stessa cosa.</li>
+</ul>
+
+<p>Le stesse opzioni si trovano nella sezione “<a href="#optionwnd-photomanager">Gestione foto</a>” della finestra delle opzioni del programma.</p>
+
+<p>L’ultima voce del menu, “Stile predefinito...”, non è un’opzione di Gestione foto: imposta l’<a href="#defaultstyle">aspetto delle nuove foto</a>.</p>
+
+<h2 id="optionwnd">Finestra delle opzioni del programma</h2>
+
+<figure><img src="img/screenshots/options_wnd_it.png" width="437" alt="La finestra delle opzioni del programma" /></figure>
+
+<p>Questa finestra raccoglie tutte le opzioni del programma. Per aprirla, scegliere “Opzioni...” nel menu dell’<a href="#trayicon">icona dell’area di notifica</a>. Le modifiche diventano effettive quando si fa clic su “OK”. La freccia a destra del titolo di una sezione la comprime e la espande.</p>
+
+<h3 id="optionwnd-program">Sezione “Programma”</h3>
+
+<ul class="optlist">
+<li><strong>Avvia con Windows</strong> – questa casella di controllo ha tre stati. Selezionata: il programma si avvia a ogni accesso a Windows. Un trattino al posto del segno di spunta attiva l’“avvio automatico intelligente”: il programma si avvia con Windows solo se era in esecuzione al momento dell’arresto di Windows, mentre dopo essere stato chiuso dall’utente resta chiuso. Deselezionata: il programma non si avvia da solo. In una <a href="#photomanager-backup">copia portatile</a>, che conserva il profilo accanto al programma, questa casella non è disponibile.</li>
+<li><strong>Lingua dell’interfaccia</strong> – la lingua del programma e di questa Guida. Oltre alle lingue integrate, l’elenco mostra le traduzioni inserite come file nella cartella “languages” del profilo. Con una di queste traduzioni la Guida è in inglese, a meno che il relativo file non indichi la pagina della Guida di un’altra lingua. Al primo avvio %APPNAME% adotta la lingua di Windows, se ne dispone, altrimenti l’inglese.</li>
+<li><strong>Usa il colore principale di Windows</strong> – i pulsanti, le caselle di controllo, i dispositivi di scorrimento e gli elementi selezionati nelle finestre del programma assumono il colore principale scelto in Windows (Impostazioni &gt; Personalizzazione &gt; Colori) anziché il proprio blu. Quando quel colore viene cambiato, il programma si adegua subito. Con un tema a contrasto restano i colori del tema. Per impostazione predefinita questa opzione è disattivata.</li>
+</ul>
+
+<h3 id="optionwnd-photos">Sezione “Foto”</h3>
+
+<ul class="optlist">
+<li><strong>Mescolamento naturale</strong> – una foto può essere portata in primo piano con il mouse: basta sfilarla da sotto quelle che la coprono e posarla sopra di esse. Per i dettagli, vedere “<a href="#photos-shuffling">Mescolamento delle foto</a>”.</li>
+<li><strong>Adatta alla risoluzione dello schermo</strong> – quando la risoluzione dello schermo cambia, le foto si spostano e cambiano dimensioni di conseguenza, così il desktop mantiene l’aspetto di prima. Con questa opzione disattivata, le foto mantengono le proprie dimensioni e la distanza dall’angolo superiore sinistro dello schermo.</li>
+<li><strong>Porta in primo piano le foto in modifica</strong> – finché la finestra delle proprietà o l’Editor di foto è la finestra attiva, la foto su cui si sta lavorando sta sopra le altre e le altre vengono attenuate.</li>
+<li><strong>Conferma eliminazione</strong> – il programma chiede conferma prima di eliminare le foto.</li>
+</ul>
+
+<h3 id="optionwnd-photomanager">Sezione “Gestione foto”</h3>
+
+<ul class="optlist">
+<li><strong>Dimensione delle miniature</strong> – il lato di una miniatura in pixel, da 32 a 256.</li>
+<li><strong>Consenti riordinamento</strong> – le miniature possono essere trascinate per cambiarne l’ordine.</li>
+<li><strong>Consenti di rilasciare le foto sul desktop</strong> – le miniature possono essere trascinate sul desktop e le foto si spostano nel punto in cui si rilascia il pulsante del mouse.</li>
+<li><strong>Porta in primo piano le foto selezionate</strong> – finché Gestione foto è la finestra attiva, le foto selezionate al suo interno stanno sopra le altre sul desktop e le altre vengono attenuate.</li>
+</ul>
+
+<p>Le stesse opzioni si trovano nel menu “Opzioni” di <a href="#photomanager-options">Gestione foto</a>.</p>
+
+<h3 id="optionwnd-cropboard">Sezione “Editor di foto”</h3>
+
+<ul class="optlist">
+<li><strong>Chiusura automatica</strong> – l’Editor di foto si chiude da solo non appena le modifiche sono state applicate.</li>
+<li><strong>Azione della rotellina del mouse</strong> – ciò che fa la rotellina del mouse sopra l’immagine: cambia lo zoom oppure scorre l’immagine in verticale o in orizzontale.</li>
+<li><strong>Griglia</strong> – linee sopra l’immagine che aiutano a comporre la foto, come nel mirino di una fotocamera: secondo la regola dei terzi o la sezione aurea. Dividono l’area selezionata oppure, se non è selezionato nulla, l’intera immagine. Per impostazione predefinita la griglia è disattivata.</li>
+</ul>
+
+<p>Le stesse opzioni si trovano nel menu “Opzioni” dell’<a href="#cropboard-options">Editor di foto</a>.</p>
+
+</main>
+
+</body>
+
+</html>

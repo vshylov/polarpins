@@ -1,0 +1,17 @@
+// Copyright (C) 2026 Vladimir Shylov
+// SPDX-License-Identifier: GPL-3.0-only
+// NOTICE.txt has the additional permission and terms under section 7.
+
+// The icon that Explorer shows for the program of the tests.
+#include "note.rc"
+
+// The files built into the program, so that the tests find them by name too.
+
+#include "content.rc"
+
+// The icons of the windows and the glyphs of the notification area, with the numbers that the
+// program gives them.
+#include "app/resource.hpp"
+IDI_APP ICON "app.ico"
+IDI_TRAY_ON_DARK ICON "tray-on-dark.ico"
+IDI_TRAY_ON_LIGHT ICON "tray-on-light.ico"

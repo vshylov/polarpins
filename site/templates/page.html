@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block title %}{{ page.title }} - {{ config.title }}{% endblock title %}
+{% block description %}
+<meta name="description" content="{{ page.description }}">
+<meta property="og:description" content="{{ page.description }}">
+{% endblock description %}
+{% block canonical %}<link rel="canonical" href="{{ page.permalink | safe }}">{% endblock canonical %}
+{% block content %}
+<section class="pagehead{% block headclass %}{% endblock headclass %}">
+  <div class="wrap">
+    {% block eyebrow %}{% endblock eyebrow %}
+    <h1>{{ page.title }}</h1>
+    <p class="lead">{{ page.description }}</p>
+  </div>
+</section>
+{# The text begins where the title does, and its lines are not longer than is good to read. #}
+{% block body %}
+<div class="wrap">
+  <article class="text">
+    {{ page.content | safe }}
+  </article>
+</div>
+{% endblock body %}
+{% endblock content %}

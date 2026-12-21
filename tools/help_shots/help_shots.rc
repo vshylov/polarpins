@@ -1,0 +1,8 @@
+// Copyright (C) 2026 Vladimir Shylov
+// SPDX-License-Identifier: GPL-3.0-only
+// NOTICE.txt has the additional permission and terms under section 7.
+
+// A note for the file of this tool, and all that Polar Pins has built in, for its windows.
+#include "note.rc"
+
+#include "app/app.rc"
