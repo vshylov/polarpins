@@ -46,6 +46,7 @@ TEST(PortableCopyHasItsProfileBesideIt) {
     MakeProfile(profile, 2);
     const ProgramCopy program(folder, desktop, home);
     CHECK(program.copied());
+    program.HasProfileIn(profile);
     const std::wstring startup = StartupEntry();
 
     const Process running = program.Start(kArguments);
@@ -56,6 +57,8 @@ TEST(PortableCopyHasItsProfileBesideIt) {
     Quit(program, running);
 
     CHECK(PhotosOf(profile).size() == 2);
+    // A stick may be read-only beside the profile: nothing is written there.
+    CHECK((FilesIn(home) == std::vector<std::wstring>{L"Data", L"PolarPins.exe"}));
     CHECK(std::filesystem::exists(profile / L"photos.ini.bak"));
     CHECK(!std::filesystem::exists(account.Profile()));
     CHECK(StartupEntry() == startup);
@@ -72,6 +75,7 @@ TEST(PortableCopyStartsWithAnEmptyFolder) {
     const std::filesystem::path home = folder / L"stick";
     std::filesystem::create_directories(home / L"Data");
     const ProgramCopy program(folder, desktop, home);
+    program.HasProfileIn(home / L"Data");
 
     const Process running = program.Start(kArguments);
     CHECK(program.WaitForLog(L"Profile has 0 photo(s)", running, kStartMs));
@@ -98,6 +102,7 @@ TEST(CopyBesideAFolderOfSomethingElseHasTheProfileOfTheAccount) {
     test::WriteBytes(data / L"options.ini", "theirs");
     test::WriteBytes(data / L"database.bin", "theirs");
     const ProgramCopy program(folder, desktop, home);
+    program.HasProfileIn(account.Profile());
     const std::wstring startup = StartupEntry();
 
     const Process running = program.Start(kArguments);

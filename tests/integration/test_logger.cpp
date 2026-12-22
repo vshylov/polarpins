@@ -238,11 +238,22 @@ TEST(LinesOfSeveralThreadsAllReachTheLogInTheOrderOfTheirThread) {
     CHECK_EQ(outOfOrder, 0);
 }
 
-// The folder of the program may not be writable. Then there is no log, and everything else
-// works: see decision 0008.
+// A new profile has no folder yet when the program writes its first line.
+TEST(LogMakesTheFolderThatItIsIn) {
+    const test::ScratchFolder folder;
+    const std::filesystem::path file = folder / L"new" / L"profile" / L"first.log";
+    win::Logger log(file);
+    log.Write("first");
+    CHECK(log.Flush(kWait));
+    CHECK(test::ReadBytes(file).ends_with(" first\r\n"));
+}
+
+// The folder of the profile may not be writable. Then there is no log, and everything else
+// works.
 TEST(LogThatCannotBeOpenedTakesItsLinesNowhere) {
     const test::ScratchFolder folder;
-    const std::filesystem::path file = folder / L"missing" / L"none.log";
+    test::WriteBytes(folder / L"taken", "a file, not a folder");
+    const std::filesystem::path file = folder / L"taken" / L"none.log";
     {
         win::Logger log(file);
         log.Write("lost");

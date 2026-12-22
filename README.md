@@ -62,10 +62,10 @@ keep it in the list of downloads.
 | What | Where |
 | --- | --- |
 | Profile: photos, options and added translations | `%APPDATA%\PolarPins` |
-| Log | `PolarPins.log` beside the program |
+| Log | `PolarPins.log` in the folder of the profile, up to version 0.6.0 beside the program |
 | Starting with Windows, if turned on | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` |
 
-Uninstalling Polar Pins removes all of this except the profile, which has your photos.
+Uninstalling Polar Pins removes all of this except the profile, which has your photos and the log.
 
 **A portable copy** keeps the profile in the folder `Data` beside
 `PolarPins.exe`, and does not start with Windows. The folder makes it one: the archive has it, and
@@ -73,6 +73,11 @@ any other copy becomes a portable one if you make an empty `Data` beside it. A f
 the files of something else in it is left alone, and the program then uses `%APPDATA%\PolarPins`,
 as the log says. To update a portable copy, close it and unpack the new archive over it. It
 has been tried on a USB stick, on two computers.
+
+**A package for the Microsoft Store** can be made with `tools/make_package.ps1`. It is not in the
+Store yet. It keeps its profile in a folder that Windows deletes with it, and starts
+with Windows through a startup task
+([decision 0099](docs/decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)).
 
 To add a translation or replace a built-in one, put a language file into the `languages` folder of
 the profile. The files in `resources/languages` are examples. The windows are as wide as the texts

@@ -155,8 +155,12 @@ add_library(polarpins_win STATIC
     src/win/layer_bitmap.hpp
     src/win/logger.cpp
     src/win/logger.hpp
+    src/win/package.cpp
+    src/win/package.hpp
     src/win/random_access_file.cpp
     src/win/random_access_file.hpp
+    src/win/startup_task.cpp
+    src/win/startup_task.hpp
     src/win/taskbar_theme.cpp
     src/win/taskbar_theme.hpp
     src/win/tray_icon.cpp
@@ -306,6 +310,8 @@ add_library(polarpins_app STATIC
     src/app/profile_place.hpp
     src/app/program_tray_icon.cpp
     src/app/program_tray_icon.hpp
+    src/app/startup.cpp
+    src/app/startup.hpp
 )
 target_link_libraries(polarpins_app PUBLIC polarpins_ui)
 
@@ -457,6 +463,7 @@ add_executable(polarpins_integration_tests
     tests/integration/screen_checks.hpp
     tests/integration/stand_in_desktop.hpp
     tests/integration/stand_in_displays.hpp
+    tests/integration/stand_in_startup_task.hpp
     tests/integration/test_accent.cpp
     tests/integration/test_alerts.cpp
     tests/integration/test_async_file_writer.cpp
@@ -511,6 +518,7 @@ add_executable(polarpins_integration_tests
     tests/integration/test_screen_checks.cpp
     tests/integration/test_shade_wall.cpp
     tests/integration/test_sounds.cpp
+    tests/integration/test_startup.cpp
     tests/integration/test_status_strip.cpp
     tests/integration/test_taskbar_theme.cpp
     tests/integration/test_resources.rc

@@ -129,3 +129,18 @@ TEST(ProfileNamedWithoutItsDriveStaysWhereItWasAtTheStart) {
     CHECK(place.folder.is_absolute());
     CHECK(place.folder == std::filesystem::current_path() / L"mine");
 }
+
+TEST(PackageHasItsProfileInTheFolderForItsData) {
+    const ScratchFolder folder;
+    // Not even a folder beside the program counts: nobody can write there.
+    std::filesystem::create_directory(folder / L"Data");
+    const ProfilePlace place = FindProfile(L"", ProgramIn(folder), folder / L"LocalState");
+    CHECK(place.kind == ProfileKind::Package);
+    CHECK(place.folder == folder / L"LocalState" / L"PolarPins");
+    CHECK(place.ManagesAutoStart());
+
+    const ProfilePlace named =
+        FindProfile(folder / L"named", ProgramIn(folder), folder / L"LocalState");
+    CHECK(named.kind == ProfileKind::Named);
+    CHECK(named.folder == folder / L"named");
+}

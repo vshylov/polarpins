@@ -2178,6 +2178,50 @@ On 2026-12-22 the owner released 0.6.0: the tag `v0.6.0` on `main` at `d158c03`.
   with the same SHA-256.
 - Not tried: Smart App Control, and an update from an older version, as there is none yet.
 
+### A package for the Microsoft Store
+
+On 2026-12-22 the program of 0.6.0, unchanged, was packed as an MSIX package with `makeappx`, signed
+in Windows Sandbox with a certificate made there, and installed there for a user who is no
+administrator, on Windows build 26100.10251 at 125%. The scripts were not kept in the repository.
+
+- **The desktop.** The five first photos were visible, with `Progman` as their owner, and a picture
+  of the screen showed them on the wallpaper. With the package running, the usual program ended at
+  once, as a second copy does.
+- **The profile of a new user** was in the private folder of the package, `LocalCache\Roaming`, and
+  nothing in `%APPDATA%`. Removing the package deleted it, with the photos.
+- **With a profile of the usual program in `%APPDATA%`,** the package used that one, wrote new files
+  into it, too, and left it there when it was removed.
+- **With a profile in both places,** made by the package first and the usual program after it, the
+  package saw a mixture: of two files with one name its own, and those that only `%APPDATA%` had as
+  well. New files went into the private folder.
+- **"Start with Windows"** did nothing. The program wrote its entry into a registry that only the
+  package sees, and did not run 72 seconds after the next sign-in. With a `StartupTask` in the
+  manifest, enabled through its API by a script in the package, it ran after the sign-in.
+- **An update while the program ran** was refused (`0x80073D02`). With `-ForceApplicationShutdown`
+  it took 34 seconds, the profile stayed, and the program was not started again. Removing the
+  package while the program ran took as long. Why was not looked into.
+- **With `desktop6:FileSystemWriteVirtualization` and `desktop6:RegistryWriteVirtualization`
+  disabled,** which need the restricted capability `unvirtualizedResources` and Windows 10 version
+  2004, the profile was in `%APPDATA%` and stayed when the package was removed. So did the startup
+  entry, which then named a file that was gone.
+
+The same day the program got what a package needs
+([decision 0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)), and the
+package of `tools/make_package.ps1` was tried in the same way:
+
+- Its profile was in `LocalState\PolarPins`. A profile of four photos in
+  `%APPDATA%` stayed as it was, and the package did not see it.
+- The package saved a backup through the dialog of Windows, and restored one of the usual program:
+  four photos, their pictures and an added language file, also after a new start. The usual program
+  restored the backup of the package, with its five photos.
+- With "smart autorun" the startup task was on while the program ran and off after it had been
+  closed. With the program running at the sign-out, Windows started it at the next sign-in. With the
+  state of the task set in the registry as when the user turns it off in Windows, the settings
+  of the program showed "Start with Windows" as off.
+- An update while the program ran took less than a second, and Windows started the program again.
+  Removing the package while it ran took about a second, and deleted its profile. The one in
+  `%APPDATA%` stayed.
+
 ## The site
 
 ### The site open to everyone

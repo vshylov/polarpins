@@ -31,6 +31,8 @@
 #include "ui/toolkit/chrome.hpp"
 #include "win/desktop.hpp"
 #include "win/file_io.hpp"
+#include "win/package.hpp"
+#include "win/startup_task.hpp"
 #include "win/taskbar_theme.hpp"
 #include "win/ui_languages.hpp"
 #include "win/window_icons.hpp"
@@ -75,6 +77,9 @@ constexpr ULONGLONG kOpenProfileQuietMs = 10000;
 // file of the profile that keeps failing gets then.
 constexpr std::chrono::milliseconds kLogPatienceAtShutdown{2000};
 
+// As packaging/windows/AppxManifest.xml has it.
+constexpr wchar_t kStartupTaskId[] = L"PolarPinsStartup";
+
 constexpr size_t kMaxErrorsShown = 5;
 constexpr int kConfirmThumbnailSide = 128;
 
@@ -88,14 +93,26 @@ std::string PlainLetters(std::wstring_view text) {
     return plain;
 }
 
+std::unique_ptr<win::StartupEntry> StartupEntryFor(const ProfilePlace& place, win::Logger& log) {
+    if (!place.ManagesAutoStart()) {
+        return nullptr;
+    }
+    if (place.kind == ProfileKind::Package) {
+        return std::make_unique<win::StartupTask>(
+            kStartupTaskId, [&log](const std::string& line) { log.Write(line); });
+    }
+    return std::make_unique<win::AutoStart>(ui::strings::kAppName, win::ExecutablePath());
+}
+
 }  // namespace
 
 Application::Application(CommandLine commandLine, ProfilePlace place)
     : commandLine_(std::move(commandLine)),
       place_(std::move(place)),
+      log_(place_.folder / core::kLogFile),
       profile_(place_.folder),
       languages_(profile_.LanguagesFolder()),
-      autoStart_(ui::strings::kAppName, win::ExecutablePath()),
+      startup_(StartupEntryFor(place_, log_)),
       desk_(log_, static_cast<ui::PhotoDeskListener&>(*this), photos_),
       editors_(photos_, desk_, static_cast<ui::PhotoEditorsListener&>(*this)),
       backups_(profile_, log_, kBackupMessage, static_cast<BackupCoordinatorHost&>(*this)) {}
@@ -111,6 +128,12 @@ int Application::Run() noexcept try {
         log_.Write("Portable copy: the profile is in the folder Data beside the program");
     } else if (place_.passedOverData) {
         log_.Write("The folder Data beside the program has other files in it and is left alone");
+    }
+    if (place_.kind == ProfileKind::Package) {
+        log_.Write("The profile is in the folder of the package");
+        if (!win::RestartAfterUpdates()) {
+            log_.Write("Windows will not start the program again after an update");
+        }
     }
     openingSince_ = GetTickCount64();
     OpenProfile();
@@ -260,7 +283,9 @@ std::wstring Application::FirstLanguage() {
 void Application::ApplyOptions() {
     languages_.Activate(options_.settings.language);
     ui::chrome::UseSystemAccent(options_.settings.systemAccentColor);
-    SyncAutoStart();
+    if (!startup_.OnProfileOpened(options_.settings.autoStart)) {
+        log_.Write("Cannot update the startup entry");
+    }
     ApplyOptionsToDesk();
 }
 
@@ -318,18 +343,6 @@ void Application::ApplyOptionsToDesk() {
     desk_.SetSettings({options_.settings.naturalShuffling, options_.settings.adaptToResolution,
                        options_.texturedBackground});
     desk_.SetLocked(options_.photosLocked);
-}
-
-void Application::SyncAutoStart() {
-    if (!place_.ManagesAutoStart()) {
-        return;
-    }
-    const bool done = options_.settings.autoStart == core::AutoStartMode::Off
-                          ? autoStart_.Unregister()
-                          : autoStart_.Register();
-    if (!done) {
-        log_.Write("Cannot update the startup entry");
-    }
 }
 
 void Application::ShowHelp(const wchar_t* topic) {
@@ -587,6 +600,11 @@ LRESULT Application::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
                 // wait for the thread of the log. The photos are gone, so the desktop does not
                 // wait for this.
                 log_.Flush(kLogPatienceAtShutdown);
+                if (lParam & ENDSESSION_CLOSEAPP) {
+                    // Windows goes on and only wants the files of the program, as to update
+                    // its package. It waits half a minute for the program to end by itself.
+                    DestroyWindow(hwnd());
+                }
             }
             return 0;
         case WM_CLOSE:
@@ -595,8 +613,7 @@ LRESULT Application::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             }
             // Smart autorun: a program the user has closed does not come back at the next
             // logon. When Windows shuts down, this message does not arrive.
-            if (started_ && options_.settings.autoStart == core::AutoStartMode::Smart &&
-                place_.ManagesAutoStart() && !autoStart_.Unregister()) {
+            if (started_ && !startup_.OnClosedByUser(options_.settings.autoStart)) {
                 log_.Write("Cannot remove the startup entry");
             }
             Shutdown(true);
@@ -769,12 +786,9 @@ void Application::ShowOptions() {
         return;
     }
     core::Settings shown = options_.settings;
-    if (place_.ManagesAutoStart() && shown.autoStart != core::AutoStartMode::Off &&
-        !autoStart_.IsRegistered()) {
-        shown.autoStart = core::AutoStartMode::Off;  // the entry was removed outside the program
-    }
+    shown.autoStart = startup_.Shown(shown.autoStart);
     optionsWindow_ = std::make_unique<ui::OptionsWindow>(
-        shown, options_.optionsCollapsed, languages_.List(), place_.ManagesAutoStart(),
+        shown, options_.optionsCollapsed, languages_.List(), startup_.CanBeUsed(),
         [this](const core::Settings& settings) { ApplySettings(settings); },
         [this](ui::OptionsSection section, bool collapsed) {
             OnOptionsSectionToggled(section, collapsed);
@@ -791,7 +805,9 @@ void Application::ShowOptions() {
 // only kept and asked for later needs no line here.
 void Application::ApplySettings(const core::Settings& settings) {
     const core::Settings before = std::exchange(options_.settings, settings);
-    SyncAutoStart();
+    if (!startup_.OnChosen(settings.autoStart)) {
+        log_.Write("Cannot update the startup entry");
+    }
     if (settings.language != before.language) {
         languages_.Activate(settings.language);
         ui::strings::NotifyLanguageChanged();

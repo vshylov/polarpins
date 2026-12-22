@@ -85,7 +85,7 @@ cmake --build --preset release --target PolarPins
 ```
 
 - **For the current user only**, into `%LOCALAPPDATA%\Programs\Polar Pins`, without administrator
-  rights. The program writes its log beside itself, and its startup entry is of the user.
+  rights. The program writes nothing into its own folder, and its startup entry is of the user.
 - **Closing the program.** Before an update or uninstalling, the installer runs the installed
   program with `--quit`, as its own menu does, and waits until its mutex is gone. If it is still
   there after 15 seconds, or a portable copy runs and nothing is installed, it asks the user to
@@ -95,7 +95,8 @@ cmake --build --preset release --target PolarPins
   brings the entry back.
 - **The startup entry** is made only by the program, because it follows its own options at every
   start. The uninstaller deletes it only if it starts the installed copy.
-- **Uninstalling** also deletes the log. It never deletes the profile, which has the photos.
+- **Uninstalling** never deletes the profile, which has the photos and the log. An update deletes
+  the log that version 0.6.0 had beside the program.
 - **`AppId` never changes.** It is how an update finds the installed version.
 - **The languages of the installer are those of the program.** Inno Setup has its own pages in
   each of them, and `polarpins.iss` has the four texts of Polar Pins. Setup offers the language
@@ -124,6 +125,27 @@ a temporary folder, and with `--no-welcome` if the photos of a first start would
 That is how these were tried on 2026-12-01: installing, updating and uninstalling while the program
 runs, with "smart autorun" as well, and a startup entry of this copy and of another one. After an
 update the program starts with the real profile, so try that only where there is none.
+
+## The package for the Microsoft Store
+
+`tools/make_package.ps1` packs the program with `packaging/windows/AppxManifest.xml` as an MSIX
+package, with `makeappx` and `makepri` of the Windows SDK
+([decision 0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)). It is not a
+part of a release yet, and nothing has been sent to the Store.
+
+```powershell
+cmake --build --preset release --target PolarPins
+.\tools\make_package.ps1        # the result is in dist
+```
+
+- **The identity.** Partner Center gives the product a name, a publisher and the name shown for it.
+  They go into `-Name`, `-Publisher` and `-PublisherDisplayName`. Without them the package is one to
+  try, which the Store refuses.
+- **It is not signed.** The Store signs what it accepts. To try it, sign a copy in Windows Sandbox
+  with a certificate made there. Never trust such a certificate on a real computer.
+- **The last number of the version is 0**, as the Store wants it for itself.
+- **`PolarPinsStartup` never changes.** Windows keeps under this id whether the user has turned the
+  start with Windows off.
 
 ## Signing
 

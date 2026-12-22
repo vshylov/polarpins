@@ -400,7 +400,7 @@ bool IsNameInProfile(std::wstring_view name) {
     };
     constexpr std::array<std::wstring_view, 4> kFolders{kImagesFolder, kThumbsFolder,
                                                         kLanguagesFolder, kRestoreFolder};
-    return isList(kOptionsFile) || isList(kPhotosFile) ||
+    return isList(kOptionsFile) || isList(kPhotosFile) || EqualsIgnoreCase(name, kLogFile) ||
            std::ranges::any_of(kFolders, [name](std::wstring_view folder) {
                return EqualsIgnoreCase(name, folder);
            });

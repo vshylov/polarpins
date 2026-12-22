@@ -5,7 +5,7 @@
 ;   /DProgram=the PolarPins.exe to install
 ;
 ; It installs for the current user without asking for administrator rights. The program
-; keeps its log beside itself, and its startup entry is of the user, too.
+; keeps nothing in its own folder, and its startup entry is of the user, too.
 
 #ifndef AppVersion
   #error AppVersion is not set. Use tools\make_installer.ps1
@@ -173,6 +173,10 @@ Filename: "{app}\PolarPins.exe"; Description: "{cm:LaunchProgram,Polar Pins}"; F
 
 ; The profile in the roaming folder has the photos of the user and always stays.
 [UninstallDelete]
+Type: files; Name: "{app}\PolarPins.log"
+
+; Version 0.6.0 had its log there. It is in the profile since then.
+[InstallDelete]
 Type: files; Name: "{app}\PolarPins.log"
 
 [Code]

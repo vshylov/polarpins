@@ -21,6 +21,7 @@
 #include "app/profile.hpp"
 #include "app/profile_place.hpp"
 #include "app/program_tray_icon.hpp"
+#include "app/startup.hpp"
 #include "core/photo_list.hpp"
 #include "ui/help_host.hpp"
 #include "ui/menus.hpp"
@@ -28,7 +29,6 @@
 #include "ui/photo_desk.hpp"
 #include "ui/photo_editors.hpp"
 #include "ui/photo_manager.hpp"
-#include "win/auto_start.hpp"
 #include "win/failure.hpp"
 #include "win/handles.hpp"
 #include "win/logger.hpp"
@@ -112,7 +112,6 @@ protected:
 private:
     void ShowHelp(const wchar_t* topic);
     void StoreHelpGeometry();
-    void SyncAutoStart();
 
     void ShowPhotoManager();
     // The size is in logical pixels. Without a place, the window opens in the
@@ -200,7 +199,7 @@ private:
     win::FailureLog failureLog_{log_};
     Profile profile_;
     LanguageCatalog languages_;
-    win::AutoStart autoStart_;
+    Startup startup_;
     core::AppOptions options_;
     // The photos of the profile. The desk gives those that have their pictures a window.
     core::PhotoList photos_;

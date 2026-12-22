@@ -393,7 +393,7 @@ try {
     $refused = $code -eq 7 -and -not $installed -and (Test-Running)
     Add-Check 'setup: refuses while the portable copy runs' $refused "exit $code"
     Add-Check 'portable: quits again' (Stop-Program $portableExe) ''
-    Copy-Item -LiteralPath (Join-Path $moved 'PolarPins.log') `
+    Copy-Item -LiteralPath (Join-Path $data 'PolarPins.log') `
         -Destination (Join-Path $out 'portable-PolarPins.log') -ErrorAction SilentlyContinue
 
     # --- Installing ---

@@ -261,6 +261,10 @@ item here.
 
 - **[The files of a release, which are not signed](tried.md#the-files-of-a-release-which-are-not-signed).**
   Not tried: what Smart App Control says about them, and an update from an older version.
+- **[A package for the Microsoft Store](tried.md#a-package-for-the-microsoft-store).** Not tried:
+  the certification of the Store, the Windows App Certification Kit, an update by the Store itself,
+  Windows 10, and the startup task turned off by hand in the settings of Windows. Nobody who speaks
+  the languages has read what the help says of this copy.
 
 ### The site
 
@@ -415,6 +419,19 @@ than of the owner. Selling copies, as in the Microsoft Store, raises questions o
       words that the lawyer gave
       ([decision 0094](decisions/0094-only-the-owner-changes-polar-pins.md)).
 
+## The Microsoft Store
+
+`tools/make_package.ps1` makes the package
+([decision 0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)).
+
+- [ ] Decide whether that copy costs a small price beside the free one, as with Krita, or nothing.
+      Only the owner changes Polar Pins, so the owner can choose its terms
+      ([decision 0094](decisions/0094-only-the-owner-changes-polar-pins.md)).
+- [ ] The owner opens an account in Partner Center and reserves the name.
+- [ ] Try the package with the Windows App Certification Kit.
+- [ ] Say on the page in the Store, on the privacy page of the site and on the download page that
+      this copy keeps its photos in a folder of its own, which is deleted with it.
+
 ## Once people use Polar Pins
 
 SignPath Foundation signs a program only when it has "a certain verifiable reputation", which its
@@ -444,8 +461,3 @@ terms do not measure
   Windows in a language that neither has, which falls back to one that the program has, gets
   English from Setup. Passing it only when the user has changed the choice needs the rule of
   Setup again in its script. Not decided.
-- The Microsoft Store, for a small price beside the free copy, as Krita does. The terms of a
-  contribution allow it, under the GPL
-  ([decision 0082](decisions/0082-contributions-come-under-version-3-and-later-and-are-signed-off.md)).
-  A packaged program cannot write its startup entry into the registry, and its `%APPDATA%` is
-  redirected, so starting with Windows and the profile would need another way.
