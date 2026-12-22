@@ -99,7 +99,7 @@ public:
     void Ask(std::optional<bool> on) {
         {
             const std::scoped_lock lock(mutex_);
-            asked_.push_back(on);
+            asked_.push_back({on});
             ++asks_;
         }
         changed_.notify_all();
@@ -109,32 +109,44 @@ public:
         Ask(std::nullopt);
         std::unique_lock lock(mutex_);
         const unsigned mine = asks_;
-        changed_.wait_for(lock, kPatienceOfWindow, [&] { return answers_ >= mine; });
+        changed_.wait_for(lock, kPatienceOfWindow, [this, mine] { return answers_ >= mine; });
         return isOn_;
     }
 
 private:
+    struct Request {
+        std::optional<bool> on;
+    };
+
     void Run() {
         const HRESULT joined = RoInitialize(RO_INIT_MULTITHREADED);
-        std::unique_lock lock(mutex_);
-        for (;;) {
-            changed_.wait(lock, [this] { return ending_ || !asked_.empty(); });
-            if (asked_.empty()) {
-                break;
-            }
-            const std::optional<bool> on = asked_.front();
-            asked_.pop_front();
-            lock.unlock();
-            const std::optional<bool> state = Handle(on);
-            lock.lock();
-            isOn_ = state.value_or(isOn_);
-            ++answers_;
-            changed_.notify_all();
+        while (const std::optional<Request> request = Next()) {
+            Answer(Handle(request->on));
         }
-        lock.unlock();
         if (SUCCEEDED(joined)) {
             RoUninitialize();
         }
+    }
+
+    // Waits for the next thing that is asked. Nothing at the end, when all of it is done.
+    std::optional<Request> Next() {
+        std::unique_lock lock(mutex_);
+        changed_.wait(lock, [this] { return ending_ || !asked_.empty(); });
+        if (asked_.empty()) {
+            return std::nullopt;
+        }
+        const Request request = asked_.front();
+        asked_.pop_front();
+        return request;
+    }
+
+    void Answer(std::optional<bool> state) {
+        {
+            const std::scoped_lock lock(mutex_);
+            isOn_ = state.value_or(isOn_);
+            ++answers_;
+        }
+        changed_.notify_all();
     }
 
     std::optional<bool> Handle(std::optional<bool> on) const {
@@ -175,7 +187,7 @@ private:
     const std::function<void(const std::string&)> report_;
     std::mutex mutex_;
     std::condition_variable changed_;
-    std::deque<std::optional<bool>> asked_;
+    std::deque<Request> asked_;
     unsigned asks_ = 0;
     unsigned answers_ = 0;
     bool isOn_ = false;
