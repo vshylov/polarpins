@@ -24,9 +24,9 @@ bool IsPackaged() {
     return GetCurrentPackageFullName(&length, nullptr) == ERROR_INSUFFICIENT_BUFFER;
 }
 
-std::filesystem::path PackageDataDirectory() {
+std::optional<std::filesystem::path> PackageDataDirectory() {
     if (!IsPackaged()) {
-        return {};
+        return std::nullopt;
     }
     ComPtr<storage::IApplicationDataStatics> statics;
     ComPtr<storage::IApplicationData> data;
@@ -38,9 +38,9 @@ std::filesystem::path PackageDataDirectory() {
             IID_PPV_ARGS(&statics))) ||
         FAILED(statics->get_Current(&data)) || FAILED(data->get_LocalFolder(&folder)) ||
         FAILED(folder.As(&item)) || FAILED(item->get_Path(path.GetAddressOf()))) {
-        return {};
+        return std::filesystem::path();
     }
-    return path.GetRawBuffer(nullptr);
+    return std::filesystem::path(path.GetRawBuffer(nullptr));
 }
 
 bool RestartAfterUpdates() {

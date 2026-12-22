@@ -2256,6 +2256,15 @@ package of `tools/make_package.ps1` was tried in the same way:
   Removing the package while it ran took about a second, and deleted its profile. The one in
   `%APPDATA%` stayed.
 
+**What Windows may not do for a package.** Two things that the program does then were tried with
+the tests alone, on 2026-12-22 in Windows Sandbox on build 26100.10251, since no package there
+could be brought to them. If Windows does not name the folder of the package, the program has no
+profile, where it took that of the account before, and ends with 1: `FindProfile` was asked with
+such a package, with a folder `Data` beside the program. And an exception on the thread of the
+startup task now ends the program with a line in the log, as on every other thread: a task whose
+report throws gave what was thrown to the reaction of the test. Before, the test program ended
+there without a word, with `0xC0000409`.
+
 **The languages that the manifest names.** The Store shows them as the languages of the program.
 Whether they also decide which languages Windows names to the program in a package, and so the
 language of a new profile, was tried on 2026-12-22 in Windows Sandbox, on build 26100.10251 at

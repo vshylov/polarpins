@@ -85,6 +85,7 @@ int WINAPI wWinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int) {
     app::ProfilePlace profile = app::FindProfile(commandLine.profileFolder, win::ExecutablePath(),
                                                  win::PackageDataDirectory());
     if (profile.folder.empty()) {
+        // Windows names no folder for the profile, so there is no log to say so either.
         return 1;
     }
     ui::sounds::SetMuted(commandLine.noSounds);

@@ -432,6 +432,9 @@ Until `started_` is set, there are no photo windows, so these reads do not hold 
 else the folder `Data` beside the program if there is one that is free for a profile, or else that
 of the account ([section 10](#10-the-profile)). In the first two cases the program leaves the
 startup entry alone, and the check box for it in the Settings window is off and cannot be used.
+If Windows names no folder for the profile, the program ends with 1, without a window and without
+a log. That holds for a package whose folder Windows does not name, too: the folder of the account
+does not stand in for it.
 
 ### 9.2 Loading photos
 
@@ -662,7 +665,8 @@ taken only if it has a `photos.ini`, or nothing that the program does not make i
 ([0071](decisions/0071-a-folder-data-beside-the-program-is-its-profile.md)). A copy that runs from
 an MSIX package, as from the Microsoft Store, has its profile in `LocalState\PolarPins`, in the
 folder that Windows keeps for the package (`win::PackageDataDirectory`)
-([0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)).
+([0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)). It never has the
+one in `%APPDATA%`, not even when Windows does not name that folder: it then has none.
 
 Otherwise the program keeps nothing in `%LOCALAPPDATA%`. Builds of 2026-12 had the help in WebView2, which
 left a folder `WebView2` there or in the profile. No version with it was released, and nothing

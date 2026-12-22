@@ -5,6 +5,7 @@
 #pragma once
 
 #include <filesystem>
+#include <optional>
 
 namespace polarpins::app {
 
@@ -35,9 +36,10 @@ struct ProfilePlace {
 
 // The named folder goes before the one beside the program, and that before the one of the
 // account. An empty path means that none was named. A package has the folder for its data
-// instead of the last two: Windows would mix what it has in %APPDATA% with the profile of a copy
-// that was installed in another way.
+// instead of the last two, as win::PackageDataDirectory gives it: Windows would mix what it has
+// in %APPDATA% with the profile of a copy that was installed in another way. So a package
+// whose folder Windows does not name has no profile at all, rather than that one.
 ProfilePlace FindProfile(const std::filesystem::path& named, const std::filesystem::path& program,
-                         const std::filesystem::path& packageData = {});
+                         const std::optional<std::filesystem::path>& packageData = std::nullopt);
 
 }  // namespace polarpins::app

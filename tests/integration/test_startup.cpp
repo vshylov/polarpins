@@ -232,5 +232,5 @@ TEST(StartupTaskSaysWhatItsThreadThrew) {
 
 TEST(ProgramOutsideAPackageHasNoFolderOfOne) {
     CHECK(!win::IsPackaged());
-    CHECK(win::PackageDataDirectory().empty());
+    CHECK(!win::PackageDataDirectory().has_value());
 }

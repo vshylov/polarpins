@@ -268,7 +268,8 @@ item here.
   Not tried: what Smart App Control says about them, and an update from an older version.
 - **[A package for the Microsoft Store](tried.md#a-package-for-the-microsoft-store).** Not tried:
   the certification of the Store, an update by the Store itself, Windows 10, and the startup task
-  turned off by hand in the settings of Windows. Which languages the page in the Store shows for
+  turned off by hand in the settings of Windows. A package whose folder Windows does not name, which
+  only the tests could make up. Which languages the page in the Store shows for
   the program, and a package on a Windows in another language than English or Russian. Nobody who
   speaks the languages has read what the help says of this copy.
 
