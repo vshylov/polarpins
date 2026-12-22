@@ -116,7 +116,7 @@ public:
 private:
     ScratchFolder folder_;
     HWND window_;
-    win::Logger log_;
+    win::Logger log_{folder_ / L"log.txt"};
     app::Profile profile_;
     app::ProfileSnapshot snapshot_;
     app::BackupCoordinator coordinator_;

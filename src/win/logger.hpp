@@ -18,8 +18,7 @@ namespace polarpins::win {
 // that thread must never wait for the disk, and a log is no reason to.
 class Logger {
 public:
-    Logger();
-    // For tests, which have no program file of their own to write beside.
+    // Makes the folder of the file if it is not there, as that of a new profile.
     explicit Logger(const std::filesystem::path& file);
     // Writes what is left, however long the disk takes, and ends the thread.
     ~Logger();

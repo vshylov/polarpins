@@ -652,13 +652,14 @@ that is being added is (9.8), and the others do not come either.
 
 The default folder is `%APPDATA%\PolarPins`, named as the program file, without a space
 ([0056](decisions/0056-the-folders-of-the-profile-are-named-as-the-program-file.md)). The log
-`PolarPins.log` lies beside the program. A portable copy has its profile in the folder `Data`
-beside the program instead. That folder is taken only if it has a `photos.ini`, or
-nothing that the program does not make itself in a profile (`core::IsNameInProfile`): a new name
-there belongs in that function as well
+`PolarPins.log` is in the folder of the profile, wherever that is
+([0100](decisions/0100-the-log-is-in-the-folder-of-the-profile.md)). A portable copy has its
+profile in the folder `Data` beside the program instead. That folder is
+taken only if it has a `photos.ini`, or nothing that the program does not make itself in a profile
+(`core::IsNameInProfile`): a new name there belongs in that function as well
 ([0071](decisions/0071-a-folder-data-beside-the-program-is-its-profile.md)). A copy that runs from
 an MSIX package, as from the Microsoft Store, has its profile in `LocalState\PolarPins`, in the
-folder that Windows keeps for the package (`win::PackageDataDirectory`), and the log beside it
+folder that Windows keeps for the package (`win::PackageDataDirectory`)
 ([0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)).
 
 Otherwise the program keeps nothing in `%LOCALAPPDATA%`. Builds of 2026-12 had the help in WebView2, which
@@ -668,6 +669,7 @@ reads or removes that folder now
 
 | Name | What it is | In a backup |
 | --- | --- | --- |
+| `PolarPins.log` | What the program has done since its last start | No |
 | `options.ini` | The settings, the counter of photo numbers (the number of the next photo), the recent colors | Yes |
 | `photos.ini` | The photos | Yes |
 | `photos.ini.bak` | `photos.ini` as it was when the program last started and found photos in it | No |

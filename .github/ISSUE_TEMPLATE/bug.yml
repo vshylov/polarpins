@@ -41,5 +41,5 @@ body:
     id: log
     attributes:
       label: Log
-      description: PolarPins.log is beside PolarPins.exe. It has no pictures, captions or names of files.
+      description: PolarPins.log is in %APPDATA%\PolarPins, in the folder Data of a portable copy, or up to version 0.6.0 beside PolarPins.exe. It has no pictures, captions or names of files.
       render: text

@@ -30,6 +30,7 @@ inline constexpr wchar_t kThumbsFolder[] = L"thumbs";
 inline constexpr wchar_t kLanguagesFolder[] = L"languages";
 inline constexpr wchar_t kPhotosBackupFile[] = L"photos.ini.bak";  // the list at the last start
 inline constexpr wchar_t kRestoreFolder[] = L"restore";            // a backup being restored
+inline constexpr wchar_t kLogFile[] = L"PolarPins.log";            // of the last start
 
 // Whether the program itself makes a file or a folder of this name in the folder of a profile.
 bool IsNameInProfile(std::wstring_view name);

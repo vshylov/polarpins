@@ -1036,14 +1036,14 @@ TEST(PhotoWhoseMonitorNoScreenCouldBeStaysWhereItLies) {
 
 // A folder beside the program is taken for a profile only if nothing else is in it.
 TEST(NamesInAProfileAreThoseThatTheProgramMakes) {
-    for (const wchar_t* name :
-         {L"options.ini", L"photos.ini", L"photos.ini.bak", L"images", L"thumbs", L"languages",
-          L"restore", L"options.ini.tmp", L"photos.ini.tmp", L"Languages", L"PHOTOS.INI"}) {
+    for (const wchar_t* name : {L"options.ini", L"photos.ini", L"photos.ini.bak", L"images",
+                                L"thumbs", L"languages", L"restore", L"options.ini.tmp",
+                                L"photos.ini.tmp", L"Languages", L"PHOTOS.INI", L"PolarPins.log"}) {
         CHECK_FOR(IsNameInProfile(name), name);
     }
     for (const wchar_t* name :
          {L"", L"photos", L"photos.txt", L"photos.initial", L"my photos.ini", L"image", L"images2",
-          L"images.tmp", L"settings.ini", L"readme.txt"}) {
+          L"images.tmp", L"settings.ini", L"readme.txt", L"other.log"}) {
         CHECK_FOR(!IsNameInProfile(name), name);
     }
 }

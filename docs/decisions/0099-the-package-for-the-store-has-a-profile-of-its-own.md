@@ -12,15 +12,16 @@ writes into `%APPDATA%` and into the registry:
   copy had made in `%APPDATA%` was used in its place, and with both the package saw a mixture of
   the two.
 - "Start with Windows" wrote an entry that Windows never looked at.
-- The log, which lies beside the program, could not be written.
+- The log, which lay beside the program, could not be written.
 - Windows closed the program for an update only after half a minute, and did not start it again.
 
 ## Decision
 
 - **The program is the same file everywhere.** It asks Windows whether it runs from a package.
 - **The profile of a package is in `LocalState\PolarPins`**, the folder that Windows keeps for its
-  data and does not redirect. The log is beside it. A profile in `%APPDATA%` is left alone, and
-  photos move from one copy to the other with a backup.
+  data and does not redirect, with the log in it
+  ([0100](0100-the-log-is-in-the-folder-of-the-profile.md)). A profile in `%APPDATA%` is left alone,
+  and photos move from one copy to the other with a backup.
 - **"Start with Windows" turns on the startup task** that the manifest names. A thread of its own
   asks Windows about it, because the answer comes when Windows likes. The settings wait for it for
   a quarter of a second at most.

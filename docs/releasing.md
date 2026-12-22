@@ -85,7 +85,7 @@ cmake --build --preset release --target PolarPins
 ```
 
 - **For the current user only**, into `%LOCALAPPDATA%\Programs\Polar Pins`, without administrator
-  rights. The program writes its log beside itself, and its startup entry is of the user.
+  rights. The program writes nothing into its own folder, and its startup entry is of the user.
 - **Closing the program.** Before an update or uninstalling, the installer runs the installed
   program with `--quit`, as its own menu does, and waits until its mutex is gone. If it is still
   there after 15 seconds, or a portable copy runs and nothing is installed, it asks the user to
@@ -95,7 +95,8 @@ cmake --build --preset release --target PolarPins
   brings the entry back.
 - **The startup entry** is made only by the program, because it follows its own options at every
   start. The uninstaller deletes it only if it starts the installed copy.
-- **Uninstalling** also deletes the log. It never deletes the profile, which has the photos.
+- **Uninstalling** never deletes the profile, which has the photos and the log. An update deletes
+  the log that version 0.6.0 had beside the program.
 - **`AppId` never changes.** It is how an update finds the installed version.
 - **The languages of the installer are those of the program.** Inno Setup has its own pages in
   each of them, and `polarpins.iss` has the four texts of Polar Pins. Setup offers the language

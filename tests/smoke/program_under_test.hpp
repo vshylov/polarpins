@@ -13,6 +13,7 @@
 #include <string_view>
 #include <thread>
 
+#include "core/profile_format.hpp"
 #include "scratch_folder.hpp"
 #include "test_framework.hpp"
 #include "win/file_io.hpp"
@@ -150,7 +151,7 @@ private:
     DWORD id_ = 0;
 };
 
-// A copy of the program in a folder of its own, so that its log lands there too.
+// A copy of the program in a folder of its own.
 // The home is another folder for the copy; the scratch folder stays the current
 // one, which cannot be longer than MAX_PATH.
 class ProgramCopy {
@@ -172,6 +173,12 @@ public:
             ReportFailure(__FILE__, __LINE__, "no hidden desktop to start the program on");
             return Process(nullptr, 0);
         }
+        constexpr std::wstring_view kProfile = L"--profile=\"";
+        if (const size_t at = arguments.find(kProfile); at != std::wstring::npos) {
+            const size_t begin = at + kProfile.size();
+            HasProfileIn(workingFolder_ /
+                         arguments.substr(begin, arguments.find(L'"', begin) - begin));
+        }
         std::wstring command = L"\"" + exe_.wstring() + L"\" --no-sounds " + arguments;
         std::wstring desktop = desktop_.name();
         STARTUPINFOW startup{};
@@ -192,9 +199,10 @@ public:
         return Start(arguments).WaitForExit(milliseconds);
     }
 
-    std::wstring Log() const {
-        return win::ReadTextFile(exe_.parent_path() / L"PolarPins.log").value_or(L"");
-    }
+    // Where the log of the program is. Start() knows it from --profile, if that is there.
+    void HasProfileIn(const std::filesystem::path& folder) const { profile_ = folder; }
+
+    std::wstring Log() const { return win::ReadTextFile(profile_ / core::kLogFile).value_or(L""); }
 
     // Waits until the log has the text, while the program runs.
     bool WaitForLog(std::wstring_view text, const Process& process, DWORD milliseconds) const {
@@ -246,6 +254,7 @@ public:
 private:
     std::filesystem::path exe_;
     std::filesystem::path workingFolder_;
+    mutable std::filesystem::path profile_;  // of the last start
     const HiddenDesktop& desktop_;
     bool copied_ = false;
 };

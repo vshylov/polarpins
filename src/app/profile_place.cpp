@@ -13,7 +13,7 @@
 namespace polarpins::app {
 namespace {
 
-// In the folder for the data of a package, where the log lies beside it.
+// In the folder for the data of a package.
 constexpr wchar_t kPackageFolder[] = L"PolarPins";
 
 // Whether the folder has a profile, or nothing but what a start that was cut short has left of

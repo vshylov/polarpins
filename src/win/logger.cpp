@@ -9,14 +9,11 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <system_error>
 
 #include "win/failure.hpp"
-#include "win/file_io.hpp"
 
 namespace polarpins::win {
-
-// The whole path: a cut one would put the log beside the program's folder.
-Logger::Logger() : Logger(ExecutablePath().replace_extension(L".log")) {}
 
 Logger::Logger(const std::filesystem::path& file) {
     // The thread opens the file too, so that the one that makes the log does not wait for the
@@ -52,7 +49,9 @@ bool Logger::Flush(std::chrono::milliseconds patience) {
 }
 
 void Logger::ThreadMain(const std::filesystem::path& path) {
-    // Stays closed if the folder of the program cannot be written to. The lines then go nowhere.
+    std::error_code error;
+    std::filesystem::create_directories(path.parent_path(), error);
+    // Stays closed if the folder cannot be written to. The lines then go nowhere.
     std::ofstream file(path, std::ios::trunc);
     std::string lines;
     std::unique_lock lock(mutex_);

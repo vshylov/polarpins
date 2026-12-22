@@ -93,12 +93,6 @@ std::string PlainLetters(std::wstring_view text) {
     return plain;
 }
 
-// Beside the program, but nobody can write into the folder of a package.
-std::filesystem::path LogFile(const ProfilePlace& place) {
-    const std::filesystem::path beside = win::ExecutablePath().replace_extension(L".log");
-    return win::IsPackaged() ? place.folder.parent_path() / beside.filename() : beside;
-}
-
 std::unique_ptr<win::StartupEntry> StartupEntryFor(const ProfilePlace& place, win::Logger& log) {
     if (!place.ManagesAutoStart()) {
         return nullptr;
@@ -115,7 +109,7 @@ std::unique_ptr<win::StartupEntry> StartupEntryFor(const ProfilePlace& place, wi
 Application::Application(CommandLine commandLine, ProfilePlace place)
     : commandLine_(std::move(commandLine)),
       place_(std::move(place)),
-      log_(LogFile(place_)),
+      log_(place_.folder / core::kLogFile),
       profile_(place_.folder),
       languages_(profile_.LanguagesFolder()),
       startup_(StartupEntryFor(place_, log_)),

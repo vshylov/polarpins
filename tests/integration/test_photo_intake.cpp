@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "app/photo_intake.hpp"
+#include "scratch_folder.hpp"
 #include "screen_checks.hpp"
 #include "test_framework.hpp"
 #include "win/logger.hpp"
@@ -41,7 +42,8 @@ TEST(PhotoIntakeTracksAbandonedRecords) {
 
 TEST(PhotoIntakeCollectsBatchFailuresAndFormatsPendingErrors) {
     app::PhotoIntake intake;
-    win::Logger log;
+    const test::ScratchFolder folder;
+    win::Logger log{folder / L"log.txt"};
     const auto batch = intake.StartBatch(1, MakeRecord(9));
     REQUIRE(batch != nullptr);
     CHECK(batch->total == 1);
@@ -78,7 +80,8 @@ TEST(PhotoIntakeCollectsBatchFailuresAndFormatsPendingErrors) {
 // read. Its file is in order, and the user is told what the matter is.
 TEST(PictureTooLargeForTheMemoryIsNamedWithThatReason) {
     app::PhotoIntake intake;
-    win::Logger log;
+    const test::ScratchFolder folder;
+    win::Logger log{folder / L"log.txt"};
     const auto batch = intake.StartBatch(1, std::nullopt);
     REQUIRE(batch != nullptr);
     app::PhotoLoaded failed;
@@ -101,7 +104,8 @@ TEST(PictureTooLargeForTheMemoryIsNamedWithThatReason) {
 TEST(PhotoIntakeOpensAndPurgesProgressWindowForMultiPhotoBatch) {
     const bool ran = OnHiddenDesktop([] {
         app::PhotoIntake intake;
-        win::Logger log;
+        const test::ScratchFolder folder;
+        win::Logger log{folder / L"log.txt"};
         const auto batch = intake.StartBatch(2, std::nullopt);
         REQUIRE(batch != nullptr);
         REQUIRE(batch->progress != nullptr);

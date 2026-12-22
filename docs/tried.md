@@ -2209,7 +2209,7 @@ The same day the program got what a package needs
 ([decision 0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)), and the
 package of `tools/make_package.ps1` was tried in the same way:
 
-- Its profile was in `LocalState\PolarPins`, with the log beside it. A profile of four photos in
+- Its profile was in `LocalState\PolarPins`. A profile of four photos in
   `%APPDATA%` stayed as it was, and the package did not see it.
 - The package saved a backup through the dialog of Windows, and restored one of the usual program:
   four photos, their pictures and an added language file, also after a new start. The usual program

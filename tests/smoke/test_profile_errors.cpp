@@ -756,8 +756,8 @@ TEST(ProgramAsksAboutAProfileThatStaysUnreadable) {
     CHECK(program.Log().ends_with(L" Exit\r\n"));
     CHECK(test::ReadBytes(profile / L"photos.ini") == list);
     CHECK(test::ReadBytes(profile / L"options.ini") == options);
-    CHECK(
-        (FilesIn(profile) == std::vector<std::wstring>{L"images", L"options.ini", L"photos.ini"}));
+    CHECK((FilesIn(profile) ==
+           std::vector<std::wstring>{L"PolarPins.log", L"images", L"options.ini", L"photos.ini"}));
 
     // The question goes by itself once the file can be read.
     win::UniqueHandle lock = LockFile(profile / L"photos.ini");
@@ -792,8 +792,8 @@ TEST(ProgramClosedBeforeItHasReadTheProfileChangesNothing) {
     }
     CHECK(test::ReadBytes(profile / L"photos.ini") == list);
     CHECK(test::ReadBytes(profile / L"options.ini") == options);
-    CHECK(
-        (FilesIn(profile) == std::vector<std::wstring>{L"images", L"options.ini", L"photos.ini"}));
+    CHECK((FilesIn(profile) ==
+           std::vector<std::wstring>{L"PolarPins.log", L"images", L"options.ini", L"photos.ini"}));
     CHECK(!std::filesystem::exists(folder / L"backup.zip"));
 }
 
@@ -818,8 +818,8 @@ TEST(ProgramDoesNotOpenAProfileOfANewerVersion) {
     CHECK(program.Log().find(L"Profile has") == std::wstring::npos);
     CHECK(test::ReadBytes(profile / L"photos.ini") == list);
     CHECK(test::ReadBytes(profile / L"options.ini") == options);
-    CHECK(
-        (FilesIn(profile) == std::vector<std::wstring>{L"images", L"options.ini", L"photos.ini"}));
+    CHECK((FilesIn(profile) ==
+           std::vector<std::wstring>{L"PolarPins.log", L"images", L"options.ini", L"photos.ini"}));
 }
 
 // A list that someone else has made, or a damaged one, can give a photo numbers that are far
