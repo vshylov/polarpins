@@ -156,6 +156,31 @@ zola --root site serve          # http://127.0.0.1:1111
 - What the site says about the program has to be true of the released version. The privacy page
   also has to match the code. The style sheet draws a photo as the program does: if the frames of
   the program change, `.pin` has to follow.
+- **The privacy page is the privacy policy that the Microsoft Store asks for.** Its
+  [policies](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies), in 10.5.1 of
+  version 7.20, want one from every desktop program, with its address entered in Partner Center.
+  It has to say which personal information the product reaches, collects or sends, how that is
+  used, stored and kept safe, to whom it is given, and what the user can do about it. What the
+  page says Microsoft shows the author is what the documentation of Microsoft said on 2026-12-22,
+  as Partner Center had no reports of Polar Pins to look at:
+  - the numbers are those of the reports
+    [Acquisitions](https://learn.microsoft.com/en-us/partner-center/insights/acquisitions-report)
+    and [Usage](https://learn.microsoft.com/en-us/partner-center/insights/usage-report);
+  - the failures are those of the report
+    [Health](https://learn.microsoft.com/en-us/partner-center/insights/msix-health-report), with
+    what the API of the Store gives for
+    [one failure](https://learn.microsoft.com/en-us/windows/uwp/monetize/get-details-for-an-error-in-your-app)
+    and [its CAB file](https://learn.microsoft.com/en-us/windows/uwp/monetize/download-the-cab-file-for-an-error-in-your-app),
+    which is there for 30 days. What such a file can hold, and that Windows sends it only with
+    optional diagnostic data, is from
+    [Diagnostics, feedback, and privacy in Windows](https://support.microsoft.com/en-us/windows/diagnostics-feedback-and-privacy-in-windows-28808a2b-a31b-dd73-dcd3-4559a5199319);
+  - the reviews are those of the report
+    [Ratings and reviews](https://learn.microsoft.com/en-us/windows/apps/publish/analyze-msi-exe/ratings-reviews-performance),
+    with what the API gives for
+    [one review](https://learn.microsoft.com/en-us/windows/uwp/monetize/get-app-reviews).
+
+  The page promises that the author gives none of this to anybody. If Partner Center shows more one
+  day, or the copy in the Store gets a price, the page has to follow.
 
 ## Measuring it
 

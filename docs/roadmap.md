@@ -442,8 +442,13 @@ than of the owner. Selling copies, as in the Microsoft Store, raises questions o
 - [ ] Try the package with the identity from Partner Center in the Windows App Certification Kit.
       The one with the identity to try it has passed, see
       [tried.md](tried.md#a-package-for-the-microsoft-store).
-- [ ] Say on the page in the Store, on the privacy page of the site and on the download page that
-      this copy keeps its photos in a folder of its own, which is deleted with it.
+- [ ] Say on the page in the Store and on the download page that this copy keeps its photos in a
+      folder of its own, which is deleted with it. The privacy page of the site says so.
+- [ ] Compare the privacy page with the reports of Partner Center once the product has some. What
+      it says Microsoft shows the author is taken from the documentation of Microsoft, see
+      [website.md](website.md#writing-it), and nobody has seen the reports themselves. If the copy
+      gets a price, the page also has to say that Microsoft takes the payment, and what the author
+      learns of it.
 
 ## Once people use Polar Pins
 
