@@ -105,7 +105,7 @@ Other targets in `CMakeLists.txt`:
 | `file_io` | Reading text, `WriteTextFileAtomic`, `MoveFileOnceOnDisk` for a file that someone else has written, `ExecutablePath`, the standard folders |
 | `random_access_file` | `RandomAccessFile`: the file side of the zip code |
 | `content` | `FindContent`: files built into the program |
-| `accent_color`, `taskbar_theme` | The accent color of Windows; whether the taskbar is light, its scale, and the message `TaskbarCreated` |
+| `accent_color`, `taskbar_theme` | The accent color of Windows; whether the taskbar is light, its scale, whether it answers at once, and the message `TaskbarCreated` |
 | `ui_languages` | `PreferredUiLanguages`: the languages that Windows shows its own texts in, in the user's order |
 | `font_faces` | `ListFontFaces`: the names, and the weights to ask for under them, from GDI, the families and weights from the set of fonts of DirectWrite, which opens no font for it |
 | `tray_icon`, `window_icons` | The notification area icon and its glyph; the icons of a window, in the sizes for its scale |
@@ -176,7 +176,7 @@ A new file goes into the toolkit if several windows are made of it and it knows 
 | `application` | `Application`: the hidden main window. It owns everything else and holds the flows of section 9 |
 | `main_window_messages.hpp` | The messages that the program sends to that window, in a header for the smoke tests, which post some of them |
 | `alerts` | `Alerts`: the message windows in which the program says why the profile cannot be opened, what has failed, what cannot be saved, and what a backup or a Crop Board has to tell. Each kind has one window. `FileErrorReason` words the errors of Windows for them |
-| `program_tray_icon` | `ProgramTrayIcon`: the icon beside the clock with the glyph for the taskbar as it is now, or with the icon of the program if the glyph cannot be loaded. It writes to the log what the notification area did |
+| `program_tray_icon` | `ProgramTrayIcon`: the icon beside the clock with the glyph for the taskbar as it is now, or with the icon of the program if the glyph cannot be loaded. It offers the icon again to a notification area that has refused it, and writes to the log what the notification area did |
 | `backup_coordinator` | `BackupCoordinator` and `BackupCoordinatorHost`: orchestrates saving and restoring backups, progress, confirmation and handoff of restored profiles |
 | `photo_intake` | `PhotoIntake`: tracks abandoned photos, batch progress windows and aggregated batch error messages |
 | `photo_loader` | `PhotoLoader`: a pool of threads that copy, decode, change and draw pictures, returning a `PhotoResult` variant (`PhotoLoaded`, `PictureDecoded`, `PictureChanged`) |
@@ -384,7 +384,13 @@ removal is not checked.
   the color or the size has changed. On `TaskbarCreated`, `TrayIcon::Restore` gives the icon its
   picture again with `NIM_MODIFY`, and adds it only if the notification area has lost it: Explorer
   of Windows 10 sends that message also after a change of the scale, with the icon still there.
-  The log says which it was.
+  The log says which it was. Explorer can also refuse the icon while its taskbar is there, as when
+  it is busy right after a sign-in, and then announces nothing later. So the timer of the owner
+  calls `ProgramTrayIcon::OfferAgain` every 2 s: while the icon is awaited and the taskbar answers
+  `WM_NULL` within 50 ms (`win::TaskbarAnswers`), `Restore` runs again. A taskbar that does not
+  answer is asked nothing, since `Shell_NotifyIcon` would wait for it for seconds, on the thread
+  of the photos. An icon that was added by an answer that came too late is found by `NIM_MODIFY`
+  and told the version of its messages then.
 - **The icons of the windows** on their title bars and taskbar buttons are those of
   `win::WindowIcons`, in the sizes for the scale of each window. `TopLevelWindow` (shared by
   `SdiWindow` and `DialogWindow`) loads them anew when a window is made, on `WM_DPICHANGED` and on
@@ -432,6 +438,9 @@ Until `started_` is set, there are no photo windows, so these reads do not hold 
 else the folder `Data` beside the program if there is one that is free for a profile, or else that
 of the account ([section 10](#10-the-profile)). In the first two cases the program leaves the
 startup entry alone, and the check box for it in the Settings window is off and cannot be used.
+If Windows names no folder for the profile, the program ends with 1, without a window and without
+a log. That holds for a package whose folder Windows does not name, too: the folder of the account
+does not stand in for it.
 
 ### 9.2 Loading photos
 
@@ -662,7 +671,8 @@ taken only if it has a `photos.ini`, or nothing that the program does not make i
 ([0071](decisions/0071-a-folder-data-beside-the-program-is-its-profile.md)). A copy that runs from
 an MSIX package, as from the Microsoft Store, has its profile in `LocalState\PolarPins`, in the
 folder that Windows keeps for the package (`win::PackageDataDirectory`)
-([0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)).
+([0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)). It never has the
+one in `%APPDATA%`, not even when Windows does not name that folder: it then has none.
 
 Otherwise the program keeps nothing in `%LOCALAPPDATA%`. Builds of 2026-12 had the help in WebView2, which
 left a folder `WebView2` there or in the profile. No version with it was released, and nothing

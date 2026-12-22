@@ -6,6 +6,7 @@
 #include <shellscalingapi.h>
 
 #include <string>
+#include <thread>
 
 #include "screen_checks.hpp"
 #include "test_framework.hpp"
@@ -100,6 +101,55 @@ TEST(TaskbarScaleIsTheScaleOfTheTaskbar) {
     }));
     CHECK(taskbarThere == nullptr);
     CHECK(withoutTaskbar == primary);
+}
+
+// The program asks this before it offers its icon to a notification area once more: a taskbar
+// that is busy would keep it waiting for seconds. The taskbars here are windows of the test.
+TEST(TaskbarAnswersWhereItIsThereAndNotBusy) {
+    constexpr wchar_t kTaskbarClass[] = L"Shell_TrayWnd";
+    WNDCLASSW taskbarClass{};
+    taskbarClass.lpfnWndProc = DefWindowProcW;
+    taskbarClass.hInstance = GetModuleHandleW(nullptr);
+    taskbarClass.lpszClassName = kTaskbarClass;
+    REQUIRE(RegisterClassW(&taskbarClass) != 0);
+    const auto makeTaskbar = [&] {
+        return CreateWindowExW(0, kTaskbarClass, L"", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr,
+                               taskbarClass.hInstance, nullptr);
+    };
+
+    bool withoutTaskbar = true;
+    bool idle = false;
+    bool busy = true;
+    CHECK(test::OnHiddenDesktop([&] {
+        withoutTaskbar = win::TaskbarAnswers();
+        // On the thread that asks, the window answers before the question returns.
+        const HWND own = makeTaskbar();
+        idle = own && win::TaskbarAnswers();
+        DestroyWindow(own);
+
+        // On a thread that takes no messages, as that of an Explorer with other things to do.
+        const HDESK desktop = GetThreadDesktop(GetCurrentThreadId());
+        const HANDLE made = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        const HANDLE asked = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        HWND other = nullptr;
+        std::thread elsewhere([&] {
+            SetThreadDesktop(desktop);
+            other = makeTaskbar();
+            SetEvent(made);
+            WaitForSingleObject(asked, INFINITE);
+            DestroyWindow(other);
+        });
+        WaitForSingleObject(made, INFINITE);
+        busy = !other || win::TaskbarAnswers();
+        SetEvent(asked);
+        elsewhere.join();
+        CloseHandle(made);
+        CloseHandle(asked);
+    }));
+    UnregisterClassW(kTaskbarClass, taskbarClass.hInstance);
+    CHECK(!withoutTaskbar);
+    CHECK(idle);
+    CHECK(!busy);
 }
 
 TEST(TaskbarModeIsNotTheModeOfApplications) {

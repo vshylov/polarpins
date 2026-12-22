@@ -547,6 +547,9 @@ LRESULT Application::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
                 // Windows does not report the owner's death to an owned window,
                 // and TaskbarCreated can arrive many seconds late.
                 desk_.EnsureAttached();
+                // Nor does anything say when a taskbar that was too busy for the icon can
+                // take it.
+                trayIcon_.OfferAgain();
             } else if (wParam == kOrderTimer) {
                 KillTimer(hwnd(), kOrderTimer);
                 desk_.KeepOrder();

@@ -1438,6 +1438,21 @@ changed the scale of the screen while the program ran, from 125% to 100%, 150%, 
 2026-12-05 the owner tried it with two monitors at 125% and 100%, also after making the one at 100%
 the primary one, which takes the notification area there: the icon was always sharp.
 
+### An icon that the notification area refused at first
+
+No Explorer that refuses an icon was at hand, so this was tried with the tests alone, on
+2026-12-22 in Windows Sandbox (Windows 11, build 26100.10251) at 125%. Their notification area
+refused the icon when it was shown. Offered again, it was asked nothing while the taskbar of the
+test did not answer, was asked and refused once more, and then took the icon, with the picture for
+its scale and the version of its messages. The log had one line for that. An icon that the
+notification area had taken although it said otherwise was not added a second time, and was told
+the version. Nothing was asked once the icon was there, before it was shown, or after the program
+had hidden it. With `OfferAgain` doing nothing, and with `Restore` as it was, these tests failed.
+Whether a taskbar answers was asked with windows of the test in its place, on a hidden desktop:
+none, one that answers, and one on a thread that takes no messages, which a function that only
+looks for the window took for one that answers. The copies of the smoke tests, on desktops without
+a taskbar, ran as before.
+
 ### The icons after a change of the display scale on Windows 10
 
 On 2026-12-08 the owner started the program at 100% on Windows 10 22H2 (build 19045.3803) and
@@ -2255,6 +2270,15 @@ package of `tools/make_package.ps1` was tried in the same way:
 - An update while the program ran took less than a second, and Windows started the program again.
   Removing the package while it ran took about a second, and deleted its profile. The one in
   `%APPDATA%` stayed.
+
+**What Windows may not do for a package.** Two things that the program does then were tried with
+the tests alone, on 2026-12-22 in Windows Sandbox on build 26100.10251, since no package there
+could be brought to them. If Windows does not name the folder of the package, the program has no
+profile, where it took that of the account before, and ends with 1: `FindProfile` was asked with
+such a package, with a folder `Data` beside the program. And an exception on the thread of the
+startup task now ends the program with a line in the log, as on every other thread: a task whose
+report throws gave what was thrown to the reaction of the test. Before, the test program ended
+there without a word, with `0xC0000409`.
 
 **The languages that the manifest names.** The Store shows them as the languages of the program.
 Whether they also decide which languages Windows names to the program in a package, and so the

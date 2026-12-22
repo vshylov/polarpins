@@ -34,7 +34,9 @@ constexpr UINT kTrayMessage = WM_APP + 31;
 struct Bench {
     explicit Bench(win::TrayGlyph glyph = win::TrayGlyph(GetModuleHandleW(nullptr),
                                                          IDI_TRAY_ON_DARK, IDI_TRAY_ON_LIGHT))
-        : icon(log, [this] { return taskbar; }, &test::TakeNotifyIcon, glyph) {
+        : icon(
+              log, [this] { return taskbar; }, &test::TakeNotifyIcon, glyph,
+              [this] { return taskbarAnswers; }) {
         g_notificationArea = test::NotificationArea{};
     }
 
@@ -54,6 +56,7 @@ struct Bench {
     win::Logger log{folder / L"log.txt"};
     test::IconOwner owner;
     app::TaskbarLook taskbar{false, 120};
+    bool taskbarAnswers = true;
     app::ProgramTrayIcon icon;
 };
 
@@ -158,6 +161,70 @@ TEST(ProgramTrayIconComesWhenTheTaskbarThatWasNotThereAnnouncesItself) {
     CHECK(g_notificationArea.hasIcon);
     CHECK_EQ(Examine(g_notificationArea.picture).side, 20);
     CHECK_EQ(bench.Logged("Taskbar created, the icon was added again"), 1);
+}
+
+// Right after a sign-in Explorer can have its taskbar and be too busy to take the icon. No
+// TaskbarCreated follows then, and the icon stayed away until Explorer was started again, and
+// with it the menu of the program, which no photo has.
+TEST(ProgramTrayIconIsOfferedAgainToATaskbarThatRefusedIt) {
+    Bench bench;
+    g_notificationArea.refuses = true;
+    bench.icon.Show(bench.owner.get(), kTrayMessage);
+    CHECK_EQ(bench.Logged("Tray icon is not available yet"), 1);
+
+    // A taskbar that does not answer is asked nothing: the thread of the photos would wait.
+    bench.taskbarAnswers = false;
+    const int calls = g_notificationArea.calls;
+    bench.icon.OfferAgain();
+    CHECK_EQ(g_notificationArea.calls, calls);
+
+    bench.taskbarAnswers = true;
+    bench.icon.OfferAgain();
+    CHECK(g_notificationArea.calls > calls);
+    CHECK(!g_notificationArea.hasIcon);
+    CHECK_EQ(bench.Logged("Tray icon came at a later try"), 0);
+
+    g_notificationArea.refuses = false;
+    bench.icon.OfferAgain();
+    CHECK(g_notificationArea.hasIcon);
+    CHECK(g_notificationArea.version == NOTIFYICON_VERSION_4);
+    CHECK_EQ(Examine(g_notificationArea.picture).side, 20);
+    CHECK_EQ(bench.Logged("Tray icon came at a later try"), 1);
+
+    // It is there, and is offered no more.
+    const int after = g_notificationArea.calls;
+    bench.icon.OfferAgain();
+    CHECK_EQ(g_notificationArea.calls, after);
+    CHECK_EQ(bench.Logged("Tray icon came at a later try"), 1);
+}
+
+TEST(ProgramTrayIconIsOfferedAgainOnlyWhileItIsAwaited) {
+    Bench bench;
+    // Before the profile is open, the icon has not been shown at all.
+    bench.icon.OfferAgain();
+    CHECK_EQ(g_notificationArea.calls, 0);
+
+    bench.icon.Show(bench.owner.get(), kTrayMessage);
+    const int calls = g_notificationArea.calls;
+    bench.icon.OfferAgain();
+    CHECK_EQ(g_notificationArea.calls, calls);
+
+    // A new taskbar that refuses the icon is offered it again as well.
+    g_notificationArea = test::NotificationArea{};
+    g_notificationArea.refuses = true;
+    bench.icon.OnTaskbarCreated();
+    g_notificationArea.refuses = false;
+    bench.icon.OfferAgain();
+    CHECK(g_notificationArea.hasIcon);
+
+    // The program closes while it waits for a taskbar: the icon does not come after that.
+    g_notificationArea = test::NotificationArea{};
+    g_notificationArea.refuses = true;
+    bench.icon.OnTaskbarCreated();
+    bench.icon.Hide();
+    g_notificationArea.refuses = false;
+    bench.icon.OfferAgain();
+    CHECK(!g_notificationArea.hasIcon);
 }
 
 TEST(ProgramTrayIconWithoutItsGlyphIsTheIconOfTheProgram) {

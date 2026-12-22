@@ -144,3 +144,21 @@ TEST(PackageHasItsProfileInTheFolderForItsData) {
     CHECK(named.kind == ProfileKind::Named);
     CHECK(named.folder == folder / L"named");
 }
+
+// Windows may fail to name the folder of a package. The program then took the profile of the
+// account, where Windows mixes what the package writes with the profile of a copy that was
+// installed in another way. It has no profile now, and does not start.
+TEST(PackageThatWindowsNamesNoFolderForHasNoProfile) {
+    const ScratchFolder folder;
+    std::filesystem::create_directory(folder / L"Data");
+    const ProfilePlace place = FindProfile(L"", ProgramIn(folder), std::filesystem::path());
+    CHECK(place.kind == ProfileKind::Package);
+    CHECK(place.folder.empty());
+    CHECK(!place.passedOverData);
+
+    // A folder that is named needs nothing of the package.
+    const ProfilePlace named =
+        FindProfile(folder / L"named", ProgramIn(folder), std::filesystem::path());
+    CHECK(named.kind == ProfileKind::Named);
+    CHECK(named.folder == folder / L"named");
+}

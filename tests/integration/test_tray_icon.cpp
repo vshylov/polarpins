@@ -125,3 +125,20 @@ TEST(TrayIconWaitsForATaskbarThatIsNotThereYet) {
     tray.Hide();
     CHECK(!g_tray.hasIcon);
 }
+
+// Explorer can answer too late, as when it is busy right after a sign-in: the program is told
+// that the icon was refused, and the icon is there all the same. It was never told how to
+// report then, and would report in the old way, which the program does not read.
+TEST(TrayIconThatWasTakenAfterAllIsToldHowToReport) {
+    g_tray = test::NotificationArea{};
+    g_tray.refuses = true;
+    const test::IconOwner owner;
+    win::TrayIcon tray(&test::TakeNotifyIcon);
+    CHECK(!tray.Show(owner.get(), WM_APP, FirstPicture(), L"Polar Pins"));
+    g_tray.refuses = false;
+    g_tray.hasIcon = true;  // Explorer has it
+    CHECK(tray.Restore() == win::TrayIcon::Restored::Kept);
+    CHECK(g_tray.version == NOTIFYICON_VERSION_4);
+    tray.Hide();
+    CHECK(!g_tray.hasIcon);
+}

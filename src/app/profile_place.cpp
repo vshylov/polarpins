@@ -44,7 +44,7 @@ ProfilePlace PlaceIn(std::filesystem::path folder, ProfileKind kind) {
 }  // namespace
 
 ProfilePlace FindProfile(const std::filesystem::path& named, const std::filesystem::path& program,
-                         const std::filesystem::path& packageData) {
+                         const std::optional<std::filesystem::path>& packageData) {
     std::error_code error;
     if (!named.empty()) {
         // The whole path, from the folder that is the current one now: a dialog for files makes
@@ -56,8 +56,12 @@ ProfilePlace FindProfile(const std::filesystem::path& named, const std::filesyst
         return PlaceIn(std::move(folder), ProfileKind::Named);
     }
 
-    if (!packageData.empty()) {
-        return PlaceIn(packageData / kPackageFolder, ProfileKind::Package);
+    if (packageData) {
+        // No folder beside the program and none of the account stands in for the one that
+        // Windows does not name: the program then ends, with no profile.
+        return PlaceIn(
+            packageData->empty() ? std::filesystem::path() : *packageData / kPackageFolder,
+            ProfileKind::Package);
     }
 
     std::filesystem::path beside = program.parent_path() / kPortableFolder;

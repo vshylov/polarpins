@@ -205,6 +205,10 @@ item here.
   signs in at the same screen; the lock screen alone; Windows 10.
 - **Other display scales.** The integration tests have passed on real screens at 125% and 200%, and
   CI runs them on a small one at 100%. At 150%, 175% and 225% they have not been run.
+- **[An icon that the notification area refused at first](tried.md#an-icon-that-the-notification-area-refused-at-first).**
+  Not tried: Explorer itself. Whether it refuses the icon of a program that starts with Windows on
+  a slow or busy computer, how long it then takes, and whether the icon comes afterwards, only a
+  desktop can show. Whether 50 ms is the right patience with a taskbar that works.
 - **[The tray icon after a change of the display scale](tried.md#the-tray-icon-after-a-change-of-the-display-scale).**
   Not tried: a remote session that comes back at another scale. Which of the messages that
   `ProgramTrayIcon::Refresh` waits for came has not been seen.
@@ -268,7 +272,8 @@ item here.
   Not tried: what Smart App Control says about them, and an update from an older version.
 - **[A package for the Microsoft Store](tried.md#a-package-for-the-microsoft-store).** Not tried:
   the certification of the Store, an update by the Store itself, Windows 10, and the startup task
-  turned off by hand in the settings of Windows. Which languages the page in the Store shows for
+  turned off by hand in the settings of Windows. A package whose folder Windows does not name, which
+  only the tests could make up. Which languages the page in the Store shows for
   the program, and a package on a Windows in another language than English or Russian. Nobody who
   speaks the languages has read what the help says of this copy.
 

@@ -26,6 +26,10 @@ bool TaskbarIsLight(const std::wstring& keyPath = kPersonalizeKey);
 // monitor. Without a taskbar, such as on another desktop, the scale of the primary monitor.
 UINT TaskbarDpi();
 
+// Whether the taskbar is there and takes a message at once. One that is busy keeps whoever
+// gives it an icon waiting for seconds.
+bool TaskbarAnswers();
+
 // The message that Explorer sends every top-level window when it has made its taskbar: after it
 // has restarted, and on Windows 10 also after a change of the display scale, when the icons of
 // the notification area are still there. Either way, the taskbar takes pictures again.

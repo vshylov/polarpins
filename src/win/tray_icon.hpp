@@ -56,9 +56,10 @@ public:
     TrayIcon& operator=(const TrayIcon&) = delete;
 
     bool Show(HWND owner, UINT callbackMessage, HICON icon, std::wstring_view tip);
-    // Shows the icon again after the taskbar has announced itself with TaskbarCreated. If the
-    // notification area still has it, adding it would fail, and then nothing more would
-    // reach it: it only gets its picture again, which the taskbar may have stretched.
+    // Shows the icon again after the taskbar has announced itself with TaskbarCreated, or after
+    // the notification area has refused it. If the notification area still has it, adding it
+    // would fail, and then nothing more would reach it: it only gets its picture again, which
+    // the taskbar may have stretched.
     Restored Restore();
     // Another picture for the icon, which the caller keeps alive like the first one.
     void SetIcon(HICON icon);
@@ -67,6 +68,8 @@ public:
 private:
     NOTIFYICONDATAW Describe() const;
     bool Add();
+    // Has the icon report as this class says, which a new icon does not do by itself.
+    void SetVersion(NOTIFYICONDATAW& data) const;
 
     Notify notify_;
     HWND owner_ = nullptr;

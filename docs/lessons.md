@@ -436,6 +436,17 @@ like any other list of Windows, if you know this:
   three changes. Windows 11 build 26300 sent none in four. `NIM_ADD` then fails, and a program
   that takes that for a missing taskbar stops sending pictures, so its icon stays blurry. Try
   `NIM_MODIFY` first, and `NIM_ADD` only if that fails (`TrayIcon::Restore`).
+- **The notification area can refuse an icon while the taskbar is there,** and nothing says when
+  to try again. `Shell_NotifyIcon` asks Explorer and waits for its answer for seconds. A program
+  that starts with Windows meets an Explorer that is busy, and is told that the icon was refused:
+  [others](https://devblogs.microsoft.com/oldnewthing/20181213-00/?p=100475) describe it. The
+  taskbar was there, so no `TaskbarCreated` follows, and the icon may have been added all the
+  same, by an answer that came too late. So try again later, with `NIM_MODIFY` first, which finds
+  such an icon, and send it `NIM_SETVERSION`, which it never got: without that it reports in the
+  old way (`TrayIcon::Restore`). Before each try, ask the taskbar for an answer to `WM_NULL` within
+  a few hundredths of a second (`win::TaskbarAnswers`): a try with a busy Explorer keeps the
+  thread of the photos waiting. No Explorer of ours has refused an icon: the tests have a
+  notification area of their own.
 - **The taskbar fetches the icon of a button only when the window gets another picture.** On
   Windows 11 (build 26300), `WM_SETICON` with the handle that the window already has told the shell
   nothing; another handle, at once `HSHELL_REDRAW`; a hidden window, never. So to make the taskbar

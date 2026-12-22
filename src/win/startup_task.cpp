@@ -19,6 +19,8 @@
 #include <thread>
 #include <utility>
 
+#include "win/failure.hpp"
+
 namespace polarpins::win {
 namespace {
 
@@ -82,7 +84,7 @@ bool IsOn(model::StartupTaskState state) {
 class StartupTask::Worker {
 public:
     Worker(std::wstring id, std::function<void(const std::string&)> report)
-        : id_(std::move(id)), report_(std::move(report)), thread_([this] { Run(); }) {}
+        : id_(std::move(id)), report_(std::move(report)), thread_(StartThread([this] { Run(); })) {}
 
     ~Worker() {
         {

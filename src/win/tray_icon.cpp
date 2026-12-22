@@ -70,10 +70,14 @@ bool TrayIcon::Add() {
     NOTIFYICONDATAW data = Describe();
     visible_ = notify_(NIM_ADD, &data) != FALSE;
     if (visible_) {
-        data.uVersion = NOTIFYICON_VERSION_4;
-        notify_(NIM_SETVERSION, &data);
+        SetVersion(data);
     }
     return visible_;
+}
+
+void TrayIcon::SetVersion(NOTIFYICONDATAW& data) const {
+    data.uVersion = NOTIFYICON_VERSION_4;
+    notify_(NIM_SETVERSION, &data);
 }
 
 TrayIcon::Restored TrayIcon::Restore() {
@@ -82,6 +86,11 @@ TrayIcon::Restored TrayIcon::Restore() {
     }
     NOTIFYICONDATAW data = Describe();
     if (notify_(NIM_MODIFY, &data)) {
+        if (!visible_) {
+            // It was added when Explorer seemed to refuse it, by an answer that came too late.
+            // So it has not been told how to report, and would report in the old way.
+            SetVersion(data);
+        }
         visible_ = true;
         return Restored::Kept;
     }
