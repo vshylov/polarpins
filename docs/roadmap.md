@@ -261,6 +261,9 @@ item here.
 
 - **[The files of a release, which are not signed](tried.md#the-files-of-a-release-which-are-not-signed).**
   Not tried: what Smart App Control says about them, and an update from an older version.
+- **[A package for the Microsoft Store](tried.md#a-package-for-the-microsoft-store).** Not tried:
+  the certification of the Store, the Windows App Certification Kit, an update by the Store itself,
+  Windows 10, and only the files without virtualization, with the registry left as it is.
 
 ### The site
 
@@ -444,8 +447,9 @@ terms do not measure
   Windows in a language that neither has, which falls back to one that the program has, gets
   English from Setup. Passing it only when the user has changed the choice needs the rule of
   Setup again in its script. Not decided.
-- The Microsoft Store, for a small price beside the free copy, as Krita does. The terms of a
-  contribution allow it, under the GPL
-  ([decision 0082](decisions/0082-contributions-come-under-version-3-and-later-and-are-signed-off.md)).
-  A packaged program cannot write its startup entry into the registry, and its `%APPDATA%` is
-  redirected, so starting with Windows and the profile would need another way.
+- The Microsoft Store, for a small price beside the free copy, as Krita does, or for free. Only the
+  owner changes Polar Pins, so the owner can choose the terms of that copy
+  ([decision 0094](decisions/0094-only-the-owner-changes-polar-pins.md)). A trial package shows the
+  photos, but starting with Windows needs a `StartupTask`, and the profile is deleted with the
+  package unless its files are kept out of the virtualization
+  ([tried.md](tried.md#a-package-for-the-microsoft-store)). Not decided.
