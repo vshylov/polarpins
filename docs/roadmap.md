@@ -378,9 +378,9 @@ item here.
       attested them ([tried.md](tried.md#the-files-of-a-release-which-are-not-signed)). The
       download page and the README say how to start them, as they are not signed
       ([decision 0093](decisions/0093-the-files-are-signed-by-signpath-foundation-once-it-accepts-polar-pins.md)).
-- [ ] Make the first release. Its tag is protected by the ruleset of the release tags, so it cannot
-      be deleted or moved afterwards. The links of the site to its files are tried after it is
-      published, while the site is still closed.
+- [x] Make the first release. 0.6.0 was published on 2026-12-22, and the links of the site lead to
+      its files ([tried.md](tried.md#the-files-of-a-release-which-are-not-signed)). Its tag is
+      protected by the ruleset of the release tags, so it cannot be deleted or moved.
 - [ ] Open the site, see [website.md](website.md).
 
 ## Before the first copy is sold
