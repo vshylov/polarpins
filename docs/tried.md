@@ -2222,6 +2222,16 @@ package of `tools/make_package.ps1` was tried in the same way:
   Removing the package while it ran took about a second, and deleted its profile. The one in
   `%APPDATA%` stayed.
 
+**The Windows App Certification Kit,** 10.0.26100.9457, went over that package of `main` in Windows
+Sandbox on 2026-12-22, with the identity to try it. Its result was `PASS`: 23 of its 24 tests
+passed, among them all 13 that it does not call optional. It looked at the files of the package and
+started nothing. The optional test "Blocked executables", which is about Windows in S mode, failed:
+
+- It names `ShellExecuteW`, with which the help opens its links in the browser.
+- It names `cmd`, `reg`, `cdb`, `csi` and `dnx`, which the program does not start. Every place
+  where the file of the program has these letters is inside a compressed picture of the help, so the
+  list can change with each new picture.
+
 ## The site
 
 ### The site open to everyone

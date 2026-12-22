@@ -262,9 +262,9 @@ item here.
 - **[The files of a release, which are not signed](tried.md#the-files-of-a-release-which-are-not-signed).**
   Not tried: what Smart App Control says about them, and an update from an older version.
 - **[A package for the Microsoft Store](tried.md#a-package-for-the-microsoft-store).** Not tried:
-  the certification of the Store, the Windows App Certification Kit, an update by the Store itself,
-  Windows 10, and the startup task turned off by hand in the settings of Windows. Nobody who speaks
-  the languages has read what the help says of this copy.
+  the certification of the Store, an update by the Store itself, Windows 10, and the startup task
+  turned off by hand in the settings of Windows. Nobody who speaks the languages has read what the
+  help says of this copy.
 
 ### The site
 
@@ -428,7 +428,9 @@ than of the owner. Selling copies, as in the Microsoft Store, raises questions o
       Only the owner changes Polar Pins, so the owner can choose its terms
       ([decision 0094](decisions/0094-only-the-owner-changes-polar-pins.md)).
 - [ ] The owner opens an account in Partner Center and reserves the name.
-- [ ] Try the package with the Windows App Certification Kit.
+- [ ] Try the package with the identity from Partner Center in the Windows App Certification Kit.
+      The one with the identity to try it has passed, see
+      [tried.md](tried.md#a-package-for-the-microsoft-store).
 - [ ] Say on the page in the Store, on the privacy page of the site and on the download page that
       this copy keeps its photos in a folder of its own, which is deleted with it.
 
