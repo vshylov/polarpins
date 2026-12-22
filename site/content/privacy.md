@@ -21,11 +21,43 @@ The installed program stores this on your computer, under your Windows account:
 The portable copy keeps the profile in the folder `Data` beside the program instead, and makes no
 startup entry. Anyone who has that folder has your pictures.
 
+The copy from the Microsoft Store keeps the profile, with the log, in the folder that Windows gives
+it for its data, under `%LOCALAPPDATA%\Packages`. For “Start with Windows” it makes no entry in the
+registry. It turns on a startup task, which Windows lists among its startup apps, in Settings and
+in Task Manager, where you can turn it off as well.
+
 A backup goes only to the file you choose, and it has your pictures in it. Keep it as safe as the
 pictures themselves.
 
 To remove everything, uninstall Polar Pins and then delete the folder of your profile. Of the
-portable copy, delete the folder that you unpacked it into.
+portable copy, delete the folder that you unpacked it into. When you uninstall the copy from the
+Microsoft Store, Windows deletes its profile with it, and so the photos in it: back up the profile
+first if you want to keep them.
+
+## The Microsoft Store
+
+The copy from the Microsoft Store is the same program, and it sends nothing either. But Microsoft
+delivers it and its updates, and Windows tells Microsoft how apps from the Store are used and when
+they fail, as far as its settings allow: see “Diagnostics & feedback” there. The
+[privacy statement of Microsoft](https://www.microsoft.com/privacy/privacystatement) says what
+Microsoft collects and what it does with it.
+
+Microsoft shows the author a part of it, as it does for every app in the Store:
+
+- **Numbers**: how many people got Polar Pins, installed it, use it and for how long, and
+  uninstalled it. They come by day, country, kind of device, and version of Windows and of Polar
+  Pins, and by the age group and gender that people have told Microsoft. No name and no address
+  comes with them.
+- **Failures**: where in the program it crashed or stopped answering, with the day, the country,
+  the version of Windows and the model of the computer. For 30 days the author may also get the
+  report that Windows made of the failure. Windows sends such a report only if you have chosen to
+  send optional diagnostic data. It can hold some of what the program had in memory then, such as
+  the name of a file or a part of a picture.
+- **Reviews**: what you write about Polar Pins in the Store, which everyone can read there, with
+  the name that the Store shows for you. The author also sees your country, your versions of
+  Windows and of Polar Pins, and what kind of computer you wrote it on.
+
+The author uses this to find faults and to see where Polar Pins is used, and gives it to nobody.
 
 ## The help window
 
