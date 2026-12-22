@@ -16,6 +16,7 @@ internal_level = "error"
 
 [extra]
 author = "Vladimir Shylov"
-# The version that can be downloaded, such as "1.0.0". Empty until the first release.
-release = ""
+# The version that can be downloaded, such as "1.0.0". The buttons of the site lead to its files
+# among the releases of the repository, so it is changed after a release has been published.
+release = "0.6.0"
 repository = "https://github.com/vshylov/polarpins"

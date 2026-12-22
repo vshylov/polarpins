@@ -2163,6 +2163,21 @@ processors, and made a draft marked as a pre-release, with the same three files.
   the release tags was on: it leaves out tags with a hyphen.
 - Not tried: Smart App Control, and an update from an older version, as there is none yet.
 
+On 2026-12-22 the owner released 0.6.0: the tag `v0.6.0` on `main` at `d158c03`. `release.yml` took
+7 minutes, and made a draft that was not marked as a pre-release, with the notes of `[0.6.0]`.
+
+- The SHA-256 of the three files were those of `sha256sums.txt` and of GitHub. They were attested
+  as those of the rehearsal, with `release.yml` at the tag and the commit `d158c03`, and a copy of
+  the installer with its last byte changed failed.
+- `tools/release_in_sandbox.ps1 -Tag v0.6.0` passed all its 35 checks, on Windows build
+  26100.10251. The entry among the installed apps had the version `0.6.0`.
+- Nobody tried the files by hand again. Since the rehearsal, only the documents had changed, among
+  them the changelog that the archive has.
+- Once the owner had published the release, the two links that the site has to its files, built
+  with `release = "0.6.0"`, were opened without signing in to GitHub. Each one led to its file,
+  with the same SHA-256.
+- Not tried: Smart App Control, and an update from an older version, as there is none yet.
+
 ## The site
 
 ### The site outside Edge

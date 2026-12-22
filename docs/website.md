@@ -147,9 +147,10 @@ zola --root site serve          # http://127.0.0.1:1111
   A new size in pixels belongs there as well. Beside a box whose size is in `--r` or `rem`, a
   picture in `px` is too large for a reader with small letters, and no check says so: look at
   the page with `--blink-settings=defaultFontSize=9`.
-- **The site has two states**, before the first release and after it. To see the other one, give
-  `release` a version for a moment. Before a release, the home page says "Coming soon" where its
-  buttons will be, and the two cards of the page for downloading have no buttons.
+- **The site has two states**, before the first release and after it, and it is in the second since
+  0.6.0. To see the first, empty `release` for a moment. Before a release, the home page says
+  "Coming soon" where its buttons are now, and the two cards of the page for downloading have no
+  buttons.
 - Templates of other versions of Zola can differ: 0.23 changed the language they are written in. To
   update it, change the version and the SHA-256 in `site.yml`, this page and your own copy together.
 - What the site says about the program has to be true of the released version. The privacy page
