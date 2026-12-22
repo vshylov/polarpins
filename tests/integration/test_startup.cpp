@@ -4,6 +4,7 @@
 
 #include <functional>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -11,6 +12,7 @@
 #include "app/startup.hpp"
 #include "stand_in_startup_task.hpp"
 #include "test_framework.hpp"
+#include "win/failure.hpp"
 #include "win/package.hpp"
 #include "win/startup_task.hpp"
 
@@ -206,6 +208,26 @@ TEST(StartupTaskOutsideAPackageStaysOffAndIsReported) {
     for (const std::string& line : reports) {
         CHECK(line.starts_with("The startup task does not answer, error 0x8"));
     }
+}
+
+// The thread of the task was the only one of the program that did not start with
+// win::StartThread, so whatever came to its end ended the program without a word.
+TEST(StartupTaskSaysWhatItsThreadThrew) {
+    const test::StandInStartupTask windows(TaskState::StartupTaskState_DisabledByUser);
+    std::vector<std::string> thrown;
+    const win::FailureReaction before =
+        win::SetFailureReaction([&thrown](const std::string& what) { thrown.push_back(what); });
+    {
+        // Windows keeps the task off, which is reported, and the report fails, as one that
+        // finds no memory for its line would.
+        const win::StartupTask task(
+            L"PolarPinsTest", [](const std::string&) { throw std::runtime_error("made up"); });
+        CHECK(task.Register());
+    }
+    // The end of the task has waited for its thread.
+    win::SetFailureReaction(before);
+    REQUIRE(thrown.size() == 1);
+    CHECK(thrown[0].starts_with("made up ("));
 }
 
 TEST(ProgramOutsideAPackageHasNoFolderOfOne) {
