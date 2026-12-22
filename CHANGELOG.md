@@ -15,6 +15,8 @@ release.
 
 ### Changed
 
+- Starting Polar Pins while it is already running opens the Photo Manager. Before, nothing
+  happened, and the icon in the notification area, which Windows may hide, was the only way to it.
 - The log, `PolarPins.log`, is now in the folder of the profile, and no longer beside the program,
   which may lie where it cannot write.
 

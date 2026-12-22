@@ -59,6 +59,9 @@ private:
     HWINEVENTHOOK hook_ = nullptr;
 };
 
+// What the program writes when another copy was started and it shows its Photo Manager for it.
+constexpr wchar_t kSecondStartLine[] = L"Started again: the Photo Manager is asked for";
+
 int PhotoWindowsShown() {
     int shown = 0;
     for (HWND photo = nullptr;
@@ -123,17 +126,58 @@ TEST(ProgramLogsNextToItselfInADeepFolder) {
     std::filesystem::remove_all(deep, error);
 }
 
-TEST(SecondCopyLeavesTheFirstRunning) {
+// Windows may hide the icon of the program, and a start that showed nothing would look like
+// one that has failed. So the copy that runs shows its Photo Manager, as for a click on the icon.
+TEST(SecondCopyShowsThePhotoManagerOfTheFirst) {
     const ScratchFolder folder;
     const HiddenDesktop desktop;
     const ProgramCopy program(folder, desktop);
-    const Process first = program.Start(ProfileArgument(folder / L"first"));
+    const auto profile = folder / L"first";
+    const Process first = program.Start(ProfileArgument(profile));
     CHECK(program.WaitForMainWindow(first, kStartMs));
+    CHECK(program.WaitForLog(L"Profile has 0 photo(s)", first, kStartMs));
+    test::OnDesktop(desktop, [] { CHECK(FindWindowW(L"PolarPins.Sdi", nullptr) == nullptr); });
 
     CHECK(program.Run(ProfileArgument(folder / L"second"), kExitMs) == 0u);
     CHECK(!std::filesystem::exists(folder / L"second"));
     CHECK(first.Running());
+    test::OnDesktop(desktop, [&first] {
+        const HWND manager = WaitForWindow(L"PolarPins.Sdi");
+        CHECK(manager != nullptr);
+        DWORD owner = 0;
+        GetWindowThreadProcessId(manager, &owner);
+        CHECK(owner == first.id());
+    });
+
+    // Once more, with the window open: it stays the only one.
+    CHECK(program.Run(L"", kExitMs) == 0u);
+    program.HasProfileIn(profile);  // the log is that of the first copy
     Quit(program, first);
+    CHECK(TimesInLog(program, kSecondStartLine) == 2);
+    CHECK(program.Log().find(L"failed") == std::wstring::npos);
+}
+
+// The second copy looks for the first on its own desktop only. The copies of these tests are on
+// hidden ones, so they never open a window of the copy that the person at the computer runs.
+TEST(SecondCopyOnAnotherDesktopLeavesTheFirstAlone) {
+    const ScratchFolder folder;
+    const HiddenDesktop desktop;
+    const HiddenDesktop other;
+    const ProgramCopy program(folder, desktop);
+    std::filesystem::create_directories(folder / L"elsewhere");
+    const ProgramCopy elsewhere(folder, other, folder / L"elsewhere");
+    CHECK(elsewhere.copied());
+    const Process first = program.Start(ProfileArgument(folder / L"first"));
+    CHECK(program.WaitForMainWindow(first, kStartMs));
+    CHECK(program.WaitForLog(L"Profile has 0 photo(s)", first, kStartMs));
+
+    CHECK(elsewhere.Run(ProfileArgument(folder / L"second"), kExitMs) == 0u);
+    CHECK(!std::filesystem::exists(folder / L"second"));
+    CHECK(first.Running());
+    // What the second copy had asked of the first would be done before the first closes.
+    Quit(program, first);
+    CHECK(TimesInLog(program, kSecondStartLine) == 0);
+    CHECK(program.Log().ends_with(L" Exit\r\n"));
 }
 
 TEST(QuitWithoutARunningCopySaysSo) {

@@ -9,6 +9,7 @@
 
 #include "app/application.hpp"
 #include "app/command_line.hpp"
+#include "app/main_window_messages.hpp"
 #include "app/profile_place.hpp"
 #include "render/gdiplus_session.hpp"
 #include "ui/sounds.hpp"
@@ -36,6 +37,22 @@ private:
         SUCCEEDED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE));
 };
 
+// Asks the copy that runs for its Photo Manager, as a click on its icon does. Windows may hide
+// that icon, and a start that showed nothing would look like one that has failed. Only a copy
+// on the desktop of this one is asked: another is not what the person who started this one sees.
+void ShowRunningCopy() {
+    const HWND running = FindWindowW(polarpins::app::kMainWindowClass, nullptr);
+    if (!running) {
+        return;
+    }
+    // Whoever started this copy lets it come to the foreground, and it shows no window. So it
+    // passes that on to the copy that will show one.
+    DWORD process = 0;
+    GetWindowThreadProcessId(running, &process);
+    AllowSetForegroundWindow(process);
+    PostMessageW(running, polarpins::app::SecondStartMessage(), 0, 0);
+}
+
 }  // namespace
 
 int WINAPI wWinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int) {
@@ -52,6 +69,7 @@ int WINAPI wWinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int) {
 
     const win::UniqueHandle instance(CreateMutexW(nullptr, FALSE, L"Local\\PolarPins.Instance"));
     if (!instance || GetLastError() == ERROR_ALREADY_EXISTS) {
+        ShowRunningCopy();
         return 0;
     }
 

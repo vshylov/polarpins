@@ -19,6 +19,12 @@ item here.
   Not tried: other versions of Windows 11 than builds 26100 and 26300. Windows 10, where the windows
   are shown as before: whether anything flashes there has not been looked at, and the changed
   program has not been started there.
+- **[A second start of the program](tried.md#a-second-start-of-the-program).** The owner tried it
+  on his desktop on 2026-12-22, on Windows 11. Not known to be tried: each way of starting it again,
+  from the Start menu, a shortcut and a button pinned to the taskbar, and the Photo Manager behind
+  another window or minimized then. Not tried: "Open" in the Microsoft Store. A copy of version
+  0.6.0 that runs, which should do nothing. A second start while a dialog of Windows is open or the
+  profile cannot be read. Windows 10.
 - **Another Explorer.** Photos are owned by a window of Explorer that is not documented. Each big
   update of Windows can change it. They were last tried on Windows 11 build 26300. The prototype
   that compared the ways of attaching them is in the history from before the repository was

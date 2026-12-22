@@ -400,7 +400,9 @@ removal is not checked.
 
 1. `--quit` posts `WM_CLOSE` to the window of class `PolarPins.Main` and returns 0, or 3 if there is
    none. Otherwise the mutex `Local\PolarPins.Instance` lets one copy run per session. A second one
-   ends silently.
+   posts `app::SecondStartMessage` to the main window of the first, if that is on its desktop, and
+   ends. The first then shows its Photo Manager, as for a click on its icon
+   ([decision 0101](decisions/0101-a-second-start-shows-the-photo-manager-of-the-copy-that-runs.md)).
 2. `win::EndStartFeedback` has Windows end the feedback of a starting program. COM (STA) and
    GDI+ start. `Application::Run` makes the hidden main window and calls `OpenProfile`.
    `Profile::Open` reads both files and lists `images`, and moves the counter of photo numbers on

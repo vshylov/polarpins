@@ -481,6 +481,13 @@ LRESULT Application::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         desk_.EnsureAttached();
         return 0;
     }
+    if (message == SecondStartMessage() && message != 0) {
+        // The program was started once more, and that copy has ended: see main.cpp. Whoever
+        // started it gets what a click on the icon gives, and nothing while that gives nothing.
+        log_.Write("Started again: the Photo Manager is asked for");
+        RunDeferredCommand(ui::Command::PhotoManager, std::nullopt);
+        return 0;
+    }
     switch (message) {
         case kTrayMessage:
             OnTrayEvent(LOWORD(lParam), POINT{GET_X_LPARAM(wParam), GET_Y_LPARAM(wParam)});
