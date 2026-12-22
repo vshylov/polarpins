@@ -1,0 +1,128 @@
+# What goes into Partner Center
+
+The fields of a submission of Polar Pins to the Microsoft Store, page by page, and what to put into
+them. The texts that buyers read are in [listing](listing), one file for each language. How the
+package is made is in [releasing.md](../../docs/releasing.md#the-package-for-the-microsoft-store).
+
+The names of the fields and their limits are those of the
+[documentation of Microsoft](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/create-app-submission)
+in 2026-12. Nobody has filled them in yet, so Partner Center may call some of them otherwise.
+
+## Pricing and availability
+
+| Field | Value |
+| --- | --- |
+| Base price | A small one, which the owner chooses ([decision 0102](../../docs/decisions/0102-the-copy-in-the-store-has-a-small-price-and-is-under-the-gpl.md)) |
+| Free trial | No free trial. The copy on the site is free, and a trial that ends would need code of its own in the program. |
+
+A paid product needs a tax profile and a payout profile in the account settings first.
+
+## Properties
+
+| Field | Value |
+| --- | --- |
+| Category | Personalization, Wallpaper + lock screens. The Store has none that fits better. |
+| Secondary category | Photo + video |
+| Does it access, collect or transmit personal information? | Yes. The photos are that, though they never leave the computer, and policy 10.5.1 asks every desktop program for a privacy policy. |
+| Privacy policy URL | `https://polarpins.com/privacy/` |
+| Website | `https://polarpins.com/` |
+| Support contact info | `https://github.com/vshylov/polarpins/issues`. The Store shows it to everyone, so no private mail address. |
+| Minimum hardware | Mouse. The photos are moved, turned and shuffled with it. |
+
+Product declarations:
+
+| Declaration | Checked | Why |
+| --- | --- | --- |
+| Purchases without the commerce system of the Store | No | Nothing can be bought in the program. |
+| Tested to meet accessibility guidelines | No | Not all of what Microsoft asks for has been tried. |
+| Can be installed to alternate drives | Yes, as it comes | |
+| Windows can include its data in automatic backups to OneDrive | **No.** It comes checked | The privacy page says that the photos stay on the computer. |
+| Pen and ink input | No | |
+| Generative AI features | No | The program makes no pictures or texts. |
+
+## Age ratings
+
+The category for a program that is no game, and "No" to every question about violence, fear, sex,
+language, drugs and gambling. Users cannot talk to each other or share anything through Polar Pins,
+it does not know where they are, and nothing can be bought in it. It opens links to other sites in
+the browser and shows no pages of the web itself.
+
+The rating service IARC gets the publisher display name and the mail address of the account.
+
+## Store listings
+
+Policy 10.7 asks for a description in every language that the package names, so there are 14.
+The owner approved the English and the Russian one on 2026-12-22. An AI model translated the others,
+with the names that the program and its help have in each language, and no native speaker has read
+them. After a change of one text, change them all: `python tools/check_repo.py` compares their
+languages with those of the package, counts their lines, and knows the limits below.
+
+Partner Center can export the listings as a CSV file and take it back filled in.
+
+| Field | Limit | Value |
+| --- | --- | --- |
+| Description | 10,000 characters, no addresses of sites | In the file of the language |
+| Short description | 270 characters are shown | In the file of the language |
+| Product features | 20, with 200 characters each | In the file of the language |
+| Search terms | 7, with 30 characters each, without words about the price | In the file of the language |
+| Screenshots | 1 to 10, PNG, 1366 x 768 pixels or larger, captions up to 200 characters | The captions are in the file of the language |
+| What's new in this version | 1,500 characters | Empty the first time |
+| Copyright and trademark info | | © 2026 Vladimir Shylov. Windows is a trademark of the Microsoft group of companies. |
+| Developed by | | Vladimir Shylov |
+
+### Additional license terms
+
+Without a text here the Standard Application License Terms of the Store would hold, which give a
+buyer less than the GPL does. It is the same in every language.
+
+```text
+Polar Pins
+Copyright (C) 2026 Vladimir Shylov
+
+These terms apply instead of the Standard Application License Terms of the Microsoft Store.
+
+Polar Pins is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3 of the License only, with an additional permission and additional terms under section 7 of it.
+
+Polar Pins is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+The GNU General Public License, version 3: https://www.gnu.org/licenses/gpl-3.0.html
+The additional permission and terms, and the parts by others with their own licenses: https://github.com/vshylov/polarpins/blob/main/NOTICE.txt
+The source code of every version: https://github.com/vshylov/polarpins
+
+Both texts also come with the program, as LICENSE.txt and NOTICE.txt. You may install and use Polar Pins on as many devices as you like.
+```
+
+## Submission options
+
+| Field | Value |
+| --- | --- |
+| Publishing hold options | Don't publish this submission until I select Publish now. The site gets its link to the Store at the same time. |
+
+### Notes for certification
+
+```text
+Thank you for testing Polar Pins. It needs no account, no network and no other software.
+
+1. Start Polar Pins. It has no main window. The first time, five sample photos lie on the desktop in the middle of the main monitor, with the Photo Manager window below them. The photos are under all other windows: if you cannot see them, press Win+D.
+2. Drag a photo to move it. Double-click it to show a grip that turns and resizes it. Right-click it for its menu.
+3. The icon of Polar Pins is in the notification area near the clock, where Windows may hide it behind the arrow. A left click opens the Photo Manager. A right click opens a menu with "Add photos...", "Settings...", "Help..." and "Close". Starting Polar Pins again while it runs opens the Photo Manager, too.
+4. Closing the Photo Manager does not end the program. "Close" in the menu of the icon does.
+
+"Start with Windows" in the settings is off until the user turns it on. It uses the startup task of the package, which Windows lists among its startup apps.
+
+Polar Pins keeps copies of the pictures in its app data folder and never changes the original files. Uninstalling it deletes the copies, as the description says.
+
+Polar Pins is open source under the GNU GPL, version 3. Its publisher here is its only author and holds the copyright. The same program is free of charge on https://polarpins.com, which the description says, too.
+
+In the Windows App Certification Kit the optional test "Blocked executables" names ShellExecuteW, cmd, reg, cdb, csi and dnx. ShellExecuteW opens the links of the help in the default browser. The others are bytes inside compressed pictures: the program starts none of them.
+```
+
+### Restricted capabilities: runFullTrust
+
+```text
+Polar Pins is a desktop program in C++ on the Windows API, packaged as MSIX. runFullTrust lets its only executable, PolarPins.exe, run as the desktop application that it is (EntryPoint Windows.FullTrustApplication).
+
+It uses this to show each photo as a window of its own on the desktop, over the wallpaper and under the windows of other programs, to show its icon in the notification area, and to read the picture files that the user chooses, drops or pastes.
+
+It runs with the rights of the user and never asks for those of an administrator. It installs no service and no driver, changes no settings of Windows but its own startup task, and has no code that uses the network.
+```

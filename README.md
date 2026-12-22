@@ -148,7 +148,7 @@ portable copy. `tools/release_in_sandbox.ps1` tries both in Windows Sandbox.
 | `resources` | The help, translations and icons, which are built into the program, and the icons of the tests and the tools |
 | `tests` | Unit, integration and smoke tests, and fuzz targets for what the program reads from elsewhere |
 | `tools` | Scripts, and the programs that make the help pictures. Each describes itself at its top. |
-| `packaging` | The installer |
+| `packaging` | The installer, and the package and the texts for the Microsoft Store |
 | `site`, `infra` | The site, and the template of its hosting on AWS |
 | `docs` | [What is known about the project](docs/README.md): architecture, decisions, lessons |
 

@@ -2312,6 +2312,15 @@ started nothing. The optional test "Blocked executables", which is about Windows
   where the file of the program has these letters is inside a compressed picture of the help, so the
   list can change with each new picture.
 
+**The identity from Partner Center.** Later that day the owner reserved the name, and a package of
+0.6.0 with this identity was tried in Windows Sandbox on the same build of Windows. It was signed
+there with a certificate that names the same publisher. The kit gave the same result, `PASS` with 23
+of 24 tests, and the same names in "Blocked executables". Then the package was installed and started
+from the list of apps. Windows called it
+`VladimirShylov.PolarPins_0.6.0.0_x64__db22ytv0tsc94`, its profile with the five first photos was in
+`LocalState\PolarPins`, and nothing was in `%APPDATA%`. Removing the package deleted the profile.
+The Store itself has not seen the package.
+
 ## The site
 
 ### The site open to everyone

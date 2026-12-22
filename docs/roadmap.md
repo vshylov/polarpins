@@ -435,20 +435,23 @@ than of the owner. Selling copies, as in the Microsoft Store, raises questions o
 `tools/make_package.ps1` makes the package
 ([decision 0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)).
 
-- [ ] Decide whether that copy costs a small price beside the free one, as with Krita, or nothing.
-      Only the owner changes Polar Pins, so the owner can choose its terms
-      ([decision 0094](decisions/0094-only-the-owner-changes-polar-pins.md)).
-- [ ] The owner opens an account in Partner Center and reserves the name.
-- [ ] Try the package with the identity from Partner Center in the Windows App Certification Kit.
-      The one with the identity to try it has passed, see
-      [tried.md](tried.md#a-package-for-the-microsoft-store).
-- [ ] Say on the page in the Store and on the download page that this copy keeps its photos in a
-      folder of its own, which is deleted with it. The privacy page of the site says so.
+- [x] The owner opens an account in Partner Center and reserves the name. Done on 2026-12-22. A
+      package with the identity from there has passed the Windows App Certification Kit
+      ([tried.md](tried.md#a-package-for-the-microsoft-store)).
+- [x] Decide whether that copy costs a small price beside the free one, or nothing. It costs a
+      small one
+      ([decision 0102](decisions/0102-the-copy-in-the-store-has-a-small-price-and-is-under-the-gpl.md)).
+- [ ] The owner asks Microsoft whether an account for an individual may sell Polar Pins, before
+      the first submission: an account cannot be changed into one for a company.
+- [ ] The owner enters the tax profile and the payout profile in Partner Center.
+- [ ] Take the pictures for the page in the Store: 1366 x 768 pixels or larger, as PNG files. Their
+      captions are with the texts. The wallpaper has to be one of our own.
+- [ ] Send 1.0.0 to the Store as [submission.md](../packaging/store/submission.md) says, with a
+      package made from `main` that has passed the kit again. Once it is published, enter the
+      address of its page as `store` in `site/zola.toml`.
 - [ ] Compare the privacy page with the reports of Partner Center once the product has some. What
       it says Microsoft shows the author is taken from the documentation of Microsoft, see
-      [website.md](website.md#writing-it), and nobody has seen the reports themselves. If the copy
-      gets a price, the page also has to say that Microsoft takes the payment, and what the author
-      learns of it.
+      [website.md](website.md#writing-it), and nobody has seen the reports themselves.
 
 ## Once people use Polar Pins
 
@@ -471,7 +474,7 @@ terms do not measure
 ## Ideas
 
 - Someone who speaks each of the twelve languages that an AI model translated, the ten of
-  decision 0031, Polish and Czech, reads its file and its help page. Until then the README and
+  decision 0031, Polish and Czech, reads its file, its help page and its text for the Store. Until then the README and
   the site say that nobody has.
 - The installer could hand its language over to the first start with `--language=`. Today the
   program asks Windows itself, so the two differ only for someone who chooses another language

@@ -135,12 +135,17 @@ part of a release yet, and nothing has been sent to the Store.
 
 ```powershell
 cmake --build --preset release --target PolarPins
-.\tools\make_package.ps1        # the result is in dist
+.\tools\make_package.ps1        # one to try. The result is in dist
+.\tools\make_package.ps1 -Name VladimirShylov.PolarPins `
+    -Publisher 'CN=00C4B4DD-5F13-4400-9D65-9F8CCD02EE33' `
+    -PublisherDisplayName 'Vladimir Shylov'        # the one for the Store
 ```
 
-- **The identity.** Partner Center gives the product a name, a publisher and the name shown for it.
-  They go into `-Name`, `-Publisher` and `-PublisherDisplayName`. Without them the package is one to
-  try, which the Store refuses.
+- **The identity.** Partner Center gives the product a name, a publisher and the name shown for it,
+  under "Product identity". They are in every package that the Store gives out, so they are no
+  secret. The Store refuses a package where one of them differs, as in the one to try.
+- **What goes into Partner Center** is in [submission.md](../packaging/store/submission.md), field
+  by field, and the texts of the page in the Store are beside it in `listing`.
 - **It is not signed.** The Store signs what it accepts. To try it, sign a copy in Windows Sandbox
   with a certificate made there. Never trust such a certificate on a real computer.
 - **The Windows App Certification Kit** makes tests that the Store may make, too. Run it on the
