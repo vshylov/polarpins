@@ -7,6 +7,12 @@
 #include <shellscalingapi.h>
 
 namespace polarpins::win {
+namespace {
+
+// How long TaskbarAnswers waits. A taskbar that has nothing else to do answers in far less.
+constexpr UINT kTaskbarPatienceMs = 50;
+
+}  // namespace
 
 bool IsLightColor(COLORREF color) {
     return GetRValue(color) * 299 + GetGValue(color) * 587 + GetBValue(color) * 114 >= 128 * 1000;
@@ -38,6 +44,13 @@ UINT TaskbarDpi() {
         return GetDpiForSystem();
     }
     return dpiX;
+}
+
+bool TaskbarAnswers() {
+    const HWND taskbar = FindWindowW(L"Shell_TrayWnd", nullptr);
+    DWORD_PTR answer = 0;
+    return taskbar && SendMessageTimeoutW(taskbar, WM_NULL, 0, 0, SMTO_ABORTIFHUNG,
+                                          kTaskbarPatienceMs, &answer) != 0;
 }
 
 UINT TaskbarCreatedMessage() {

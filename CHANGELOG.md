@@ -20,6 +20,12 @@ release.
 - The log, `PolarPins.log`, is now in the folder of the profile, and no longer beside the program,
   which may lie where it cannot write.
 
+### Fixed
+
+- The icon in the notification area now comes a little later if Windows was too busy to take it
+  when Polar Pins started, as it can be right after you sign in. Before, it stayed away until
+  Explorer was started again.
+
 ## [0.6.0] - 2026-12-22
 
 The first version. It runs on 64-bit Windows 10, version 1703 or later, and on Windows 11. Its

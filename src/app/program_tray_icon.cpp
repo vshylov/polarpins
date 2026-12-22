@@ -19,8 +19,12 @@ TaskbarLook CurrentTaskbarLook() {
 }
 
 ProgramTrayIcon::ProgramTrayIcon(win::Logger& log, Taskbar taskbar, win::TrayIcon::Notify notify,
-                                 win::TrayGlyph glyph)
-    : log_(log), taskbar_(std::move(taskbar)), glyph_(glyph), tray_(std::move(notify)) {
+                                 win::TrayGlyph glyph, Answers answers)
+    : log_(log),
+      taskbar_(std::move(taskbar)),
+      glyph_(glyph),
+      tray_(std::move(notify)),
+      answers_(std::move(answers)) {
     HICON icon = nullptr;
     if (SUCCEEDED(LoadIconMetric(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDI_APP), LIM_SMALL,
                                  &icon))) {
@@ -30,9 +34,21 @@ ProgramTrayIcon::ProgramTrayIcon(win::Logger& log, Taskbar taskbar, win::TrayIco
 
 void ProgramTrayIcon::Show(HWND owner, UINT callbackMessage) {
     Refresh();
-    if (!tray_.Show(owner, callbackMessage, glyphIcon_ ? glyphIcon_.get() : programIcon_.get(),
-                    ui::strings::kAppName)) {
+    awaited_ =
+        !tray_.Show(owner, callbackMessage, glyphIcon_ ? glyphIcon_.get() : programIcon_.get(),
+                    ui::strings::kAppName);
+    if (awaited_) {
         log_.Write("Tray icon is not available yet");
+    }
+}
+
+void ProgramTrayIcon::OfferAgain() {
+    if (!awaited_ || !answers_()) {
+        return;
+    }
+    awaited_ = tray_.Restore() == win::TrayIcon::Restored::Refused;
+    if (!awaited_) {
+        log_.Write("Tray icon came at a later try");
     }
 }
 
@@ -48,6 +64,7 @@ void ProgramTrayIcon::Refresh() {
 
 void ProgramTrayIcon::OnTaskbarCreated() {
     Refresh();  // the new taskbar may have another scale
+    awaited_ = false;
     switch (tray_.Restore()) {
         case win::TrayIcon::Restored::Kept:
             log_.Write("Taskbar created, the tray still had the icon");
@@ -57,11 +74,13 @@ void ProgramTrayIcon::OnTaskbarCreated() {
             break;
         case win::TrayIcon::Restored::Refused:
             log_.Write("Taskbar created, the tray refused the icon");
+            awaited_ = true;
             break;
     }
 }
 
 void ProgramTrayIcon::Hide() {
+    awaited_ = false;
     tray_.Hide();
 }
 

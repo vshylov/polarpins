@@ -205,6 +205,10 @@ item here.
   signs in at the same screen; the lock screen alone; Windows 10.
 - **Other display scales.** The integration tests have passed on real screens at 125% and 200%, and
   CI runs them on a small one at 100%. At 150%, 175% and 225% they have not been run.
+- **[An icon that the notification area refused at first](tried.md#an-icon-that-the-notification-area-refused-at-first).**
+  Not tried: Explorer itself. Whether it refuses the icon of a program that starts with Windows on
+  a slow or busy computer, how long it then takes, and whether the icon comes afterwards, only a
+  desktop can show. Whether 50 ms is the right patience with a taskbar that works.
 - **[The tray icon after a change of the display scale](tried.md#the-tray-icon-after-a-change-of-the-display-scale).**
   Not tried: a remote session that comes back at another scale. Which of the messages that
   `ProgramTrayIcon::Refresh` waits for came has not been seen.

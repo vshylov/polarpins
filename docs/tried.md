@@ -1438,6 +1438,21 @@ changed the scale of the screen while the program ran, from 125% to 100%, 150%, 
 2026-12-05 the owner tried it with two monitors at 125% and 100%, also after making the one at 100%
 the primary one, which takes the notification area there: the icon was always sharp.
 
+### An icon that the notification area refused at first
+
+No Explorer that refuses an icon was at hand, so this was tried with the tests alone, on
+2026-12-22 in Windows Sandbox (Windows 11, build 26100.10251) at 125%. Their notification area
+refused the icon when it was shown. Offered again, it was asked nothing while the taskbar of the
+test did not answer, was asked and refused once more, and then took the icon, with the picture for
+its scale and the version of its messages. The log had one line for that. An icon that the
+notification area had taken although it said otherwise was not added a second time, and was told
+the version. Nothing was asked once the icon was there, before it was shown, or after the program
+had hidden it. With `OfferAgain` doing nothing, and with `Restore` as it was, these tests failed.
+Whether a taskbar answers was asked with windows of the test in its place, on a hidden desktop:
+none, one that answers, and one on a thread that takes no messages, which a function that only
+looks for the window took for one that answers. The copies of the smoke tests, on desktops without
+a taskbar, ran as before.
+
 ### The icons after a change of the display scale on Windows 10
 
 On 2026-12-08 the owner started the program at 100% on Windows 10 22H2 (build 19045.3803) and
