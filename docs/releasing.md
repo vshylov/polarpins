@@ -148,6 +148,14 @@ cmake --build --preset release --target PolarPins
   ([lessons.md](lessons.md#windows-sandbox-and-remote-desktop)). What it says of the program is in
   [tried.md](tried.md#a-package-for-the-microsoft-store).
 - **The last number of the version is 0**, as the Store wants it for itself.
+- **The languages.** The manifest names `en-US`, and one language of Windows for each file of
+  `resources/languages`, as the file names it with `Locale=`. The Store shows them as the languages
+  of the program, and takes only the names of its own
+  [list](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/app-package-requirements).
+  `tools/check_repo.py` compares the manifest with the files. The package has no texts of its own in
+  these languages: the name and the description in the manifest are English. The language that a
+  new profile starts in does not depend on the manifest, see
+  [tried.md](tried.md#a-package-for-the-microsoft-store).
 - **`PolarPinsStartup` never changes.** Windows keeps under this id whether the user has turned the
   start with Windows off.
 

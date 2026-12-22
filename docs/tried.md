@@ -1335,6 +1335,14 @@ made-up lists: countries, scripts, the order of the user, and English among them
 the owner started the program on the real desktop with a new profile in a temporary folder and
 `--language=russian`: it opened in Russian.
 
+On 2026-12-22, in Windows Sandbox on build 26100.10251, Windows had two display languages, English
+and Russian. With the list of languages of the user set to `pt-PT`, `ru-RU`, `en-US`, Windows
+showed itself in Russian after a new sign-in, named `ru-RU, en-US` to the program, and a new profile
+took the built-in Russian without being told. With Windows in English it took English. A language
+that is only in that list, without Windows showing itself in it, was not named to the program. The
+same holds in a package, see [a package for the Microsoft Store](#a-package-for-the-microsoft-store).
+Only the log was read: no window was looked at.
+
 ## Monitors and display scales
 
 ### Several monitors with different display scales, and moving photos between them
@@ -2247,6 +2255,28 @@ package of `tools/make_package.ps1` was tried in the same way:
 - An update while the program ran took less than a second, and Windows started the program again.
   Removing the package while it ran took about a second, and deleted its profile. The one in
   `%APPDATA%` stayed.
+
+**The languages that the manifest names.** The Store shows them as the languages of the program.
+Whether they also decide which languages Windows names to the program in a package, and so the
+language of a new profile, was tried on 2026-12-22 in Windows Sandbox, on build 26100.10251 at
+125%, where Windows had English (`en-US`) and Russian (`ru-RU`) as display languages. The program
+was started with a new profile outside a package, in a package whose manifest names `en-US` alone,
+and in one whose manifest names the fourteen languages. Each package was installed for its start
+and removed after it. The log says which languages Windows named and which one the program took.
+
+- With Windows in English, all three were told `en-US` and took English.
+- With `de-AT`, `zh-Hans-CN`, `ja-JP` or `nl-NL` first in the list of languages of the user, which
+  Windows there cannot show itself in, all three were still told `en-US` alone, in the same session
+  and after a new sign-in.
+- With `pt-PT`, `ru-RU` and `en-US` in that list, Windows showed itself in Russian after a new
+  sign-in. All three were told `ru-RU, en-US` and took Russian.
+
+So the program in a package is told the display languages of Windows, as outside one, whatever its
+manifest names. `makepri` and `makeappx` made the package with the fourteen languages, which has
+no texts or pictures of its own for them, and Windows installed and started it each time. The
+Windows App Certification Kit went over that package the same day, as described below, with the
+same result as before: `PASS`, 23 of 24 tests, among them "Resource Packages" and "App resources".
+The scripts were not kept in the repository.
 
 **The Windows App Certification Kit,** 10.0.26100.9457, went over that package of `main` in Windows
 Sandbox on 2026-12-22, with the identity to try it. Its result was `PASS`: 23 of its 24 tests

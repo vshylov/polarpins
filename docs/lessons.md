@@ -1751,6 +1751,13 @@ sandbox, in `tools/windows_sandbox.ps1`.
   Windows locks the foreground at all. In PowerShell, `$null` for a string of a function of
   Windows arrives as an empty text, so `FindWindowW` looks for a window without a title: pass
   `[NullString]::Value`.
+- **A Windows in another language can be had there, if the computer has that language.** The
+  sandbox has the display languages of the computer (`HKLM\SYSTEM\CurrentControlSet\Control\MUI\UILanguages`),
+  in 2026-12 English and Russian. `Set-WinUserLanguageList` with one of them first, run as the user,
+  and a new sign-in make Windows show itself in it, and then `GetUserPreferredUILanguages` names
+  it. Without the new sign-in nothing changes, and a language that Windows cannot show itself in
+  is never named, wherever it stands in that list. The program says in its log which languages
+  Windows named for a new profile.
 - **What flashes can be written down there.** A second thread of such a script walks the
   top-level windows about every millisecond and notes the windows of the program from the
   highest one down, with the window in the foreground, each time that two walks in a row agree

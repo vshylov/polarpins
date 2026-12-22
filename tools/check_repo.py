@@ -18,6 +18,10 @@
 - actions: every action of a workflow is pinned to a commit, with its version
   in a comment. A tag can be moved to other code, and some actions are given
   secrets. Dependabot updates the commit and the comment together.
+- package: the manifest of the package for the Microsoft Store names en-US first,
+  then one language of Windows for every file of resources/languages, as the
+  file names them, and no other. The Store shows these as the languages of the
+  program, and nothing else would say that a new language is missing there.
 - site: the templates, the pages and the style sheet of the site have nothing
   that its content security policy refuses: a script, a style of their own, a
   frame, a form, a `<base>`, sound, video, a font, or anything from elsewhere.
@@ -99,6 +103,14 @@ NOTICE_SUFFIXES = (".cpp", ".hpp", ".hpp.in", ".inc", ".rc")
 
 USES = re.compile(r"^[ \t-]*uses:[ \t]*(\S+)(.*)", re.MULTILINE)
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
+
+PACKAGE_MANIFEST = "packaging/windows/AppxManifest.xml"
+PACKAGE_LANGUAGE = re.compile(r'<Resource\s+Language="([^"]*)"\s*/>')
+# The language of the texts in the program itself, which has no file.
+BUILT_IN_LANGUAGE = "en-US"
+LANGUAGE_FILE = re.compile(r"resources/languages/[^/]+\.ini")
+# The languages of Windows that a language file is for, in its section [Main].
+LOCALES = re.compile(r"^Locale=(.*)$", re.MULTILINE)
 
 SITE_SOURCES = ("site/templates/", "site/content/", "site/sass/")
 SASS_SUFFIX = ".scss"
@@ -301,6 +313,27 @@ def check_actions(root: Path, files: list[str]) -> list[str]:
     return problems
 
 
+def check_package(root: Path, files: list[str]) -> list[str]:
+    if PACKAGE_MANIFEST not in files:
+        return []
+    named = PACKAGE_LANGUAGE.findall(read(root, PACKAGE_MANIFEST))
+    problems = []
+    if named[:1] != [BUILT_IN_LANGUAGE]:
+        problems.append(f"{PACKAGE_MANIFEST}: its first language is not {BUILT_IN_LANGUAGE}")
+    # Windows does not tell capital letters from small ones in the name of a language.
+    without_file = {tag.lower(): tag for tag in named[1:]}
+    for name in files:
+        if not LANGUAGE_FILE.fullmatch(name):
+            continue
+        locales = LOCALES.search(read(root, name))
+        mine = [tag.strip().lower() for tag in locales.group(1).split(",")] if locales else []
+        if not any(without_file.pop(tag, None) for tag in mine):
+            problems.append(f"{PACKAGE_MANIFEST}: names no language of {name}")
+    problems += [f"{PACKAGE_MANIFEST}: {tag} is the language of no file of resources/languages"
+                 for tag in without_file.values()]
+    return problems
+
+
 def without_tera(match: re.Match[str]) -> str:
     """Blanks for a comment or a statement. An expression stays as dots in its braces: what it
     becomes is known only to Zola, so an address that begins with one is not judged."""
@@ -381,6 +414,7 @@ CHECKS = {
     "language": check_language,
     "notices": check_notices,
     "actions": check_actions,
+    "package": check_package,
     "site": check_site,
 }
 
@@ -460,8 +494,12 @@ def self_test() -> int:
         "tests/unit/test_lost.cpp": "\n",
         "tests/unit/good_data.hpp": header,
         "tools/note.py": f"# {russian}\n",
-        "resources/languages/russian.ini": f"[Strings]\nA={russian}\n",
+        "resources/languages/russian.ini": f"[Main]\nLocale=ru-RU, ru\n[Strings]\nA={russian}\n",
         "resources/languages/japanese.ini": f"[Strings]\nA={others['kana']}\n",
+        # Russian is named, in other letters than its file has. Japanese is not.
+        PACKAGE_MANIFEST: '<Resources>\n  <Resource Language="en-GB"/>\n'
+                          '  <Resource Language="RU"/>\n  <Resource Language="de"/>\n'
+                          '</Resources>\n',
         "docs/accents.md": f"A caf{chr(0xE9)} in M{chr(0xFC)}nchen.\n",
         "CMakeLists.txt": "src/core/good.cpp src/core/good.hpp src/core/bad.cpp src/render/bad.cpp"
                           " src/app/good.cpp src/ui/window.hpp src/ui/old.h src/extra/new.cpp"
@@ -497,6 +535,9 @@ def self_test() -> int:
                     "src/app/no_notice.rc: does not begin with the notice of the license"},
         "actions": {f".github/workflows/ci.yml:3: {pinned[6:]} has no version in a comment",
                     ".github/workflows/ci.yml:4: actions/cache@v5 is not pinned to a commit"},
+        "package": {f"{PACKAGE_MANIFEST}: its first language is not en-US",
+                    f"{PACKAGE_MANIFEST}: names no language of resources/languages/japanese.ini",
+                    f"{PACKAGE_MANIFEST}: de is the language of no file of resources/languages"},
         "site": {f"site/content/page.md:2: {own} https://example.com/photo.jpg",
                  "site/content/page.md:6: the site allows no style attribute",
                  f"site/templates/index.html:5: {own} //example.com/a.png",

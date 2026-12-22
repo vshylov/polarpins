@@ -189,9 +189,8 @@ item here.
   profile. Whether an open menu takes a letter with a mark, which a Czech keyboard has in its row of
   digits, is not known either, which is why no item has such a letter.
 - **[A first start on a Windows that is not in English](tried.md#a-first-start-on-a-windows-that-is-not-in-english).**
-  Not tried: a Windows that shows its texts in Russian or in any other language than English, where
-  the built-in Russian has to be found by what Windows itself says, a Windows with several display
-  languages, and Windows 10.
+  Not tried: a Windows that shows its texts in any other language than English or Russian, the
+  windows of the program after such a start, which nobody looked at, and Windows 10.
 
 ### Monitors and display scales
 
@@ -269,8 +268,9 @@ item here.
   Not tried: what Smart App Control says about them, and an update from an older version.
 - **[A package for the Microsoft Store](tried.md#a-package-for-the-microsoft-store).** Not tried:
   the certification of the Store, an update by the Store itself, Windows 10, and the startup task
-  turned off by hand in the settings of Windows. Nobody who speaks the languages has read what the
-  help says of this copy.
+  turned off by hand in the settings of Windows. Which languages the page in the Store shows for
+  the program, and a package on a Windows in another language than English or Russian. Nobody who
+  speaks the languages has read what the help says of this copy.
 
 ### The site
 
