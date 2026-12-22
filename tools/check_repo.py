@@ -118,7 +118,6 @@ LOCALES = re.compile(r"^Locale=(.*)$", re.MULTILINE)
 # The texts of the page in the Store, a file for each language of the package. The limits are
 # those of Partner Center: how many lines a part has at most, and how many characters a line.
 LISTINGS = "packaging/store/listing/"
-LISTING_PART = re.compile(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)
 LISTING_MARK = re.compile(r"^(?:- |\d+\. )")
 LISTING_LIMITS = {
     "Short description": (1, 270),
@@ -353,32 +352,44 @@ def check_package(root: Path, files: list[str]) -> list[str]:
 
 def listing_parts(text: str) -> dict[str, list[str]]:
     """The lines of each part, without the marks of lists and without empty lines."""
-    return {name: [LISTING_MARK.sub("", line) for line in body.splitlines() if line.strip()]
-            for name, body in LISTING_PART.findall(text)}
+    parts: dict[str, list[str]] = {}
+    lines: list[str] = []
+    for line in text.splitlines():
+        if line.startswith("## "):
+            lines = parts.setdefault(line[3:], [])
+        elif line.strip():
+            lines.append(LISTING_MARK.sub("", line))
+    return parts
+
+
+def listing_problems(parts: dict[str, list[str]], first: str,
+                     expected: dict[str, list[str]]) -> list[str]:
+    problems = []
+    for part, (most, longest) in LISTING_LIMITS.items():
+        lines = parts.get(part, [])
+        if not lines or len(lines) != len(expected.get(part, lines)):
+            problems.append(f"{part} has {len(lines)} lines, not those of {first}")
+        if most and len(lines) > most:
+            problems.append(f"{part} has more than {most} lines")
+        # The description is one text, and each line of the others is a text of its own.
+        texts = lines if most else ["\n".join(lines)]
+        if any(len(text) > longest for text in texts):
+            problems.append(f"{part} has more than {longest} characters")
+    if LISTED_ADDRESS.search("\n".join(parts.get("Description", []))):
+        problems.append("the Store wants no address of a site in Description")
+    return problems
 
 
 def check_listings(root: Path, files: list[str], languages: list[str]) -> list[str]:
-    wanted = {f"{LISTINGS}{tag}.md" for tag in languages}
-    present = {name for name in files if name.startswith(LISTINGS)}
-    problems = [f"there is no {name}" for name in wanted - present]
-    problems += [f"{name}: the package does not name this language" for name in present - wanted]
-    first = f"{LISTINGS}{languages[0]}.md" if languages else ""
-    lines = {part: len(texts) for part, texts in listing_parts(read(root, first)).items()} \
-        if first in present else {}
-    for name in sorted(present & wanted):
-        parts = listing_parts(read(root, name))
-        for part, (most, longest) in LISTING_LIMITS.items():
-            texts = parts.get(part, [])
-            if not texts or len(texts) != lines.get(part, len(texts)):
-                problems.append(f"{name}: {part} has {len(texts)} lines, not those of {first}")
-            if most and len(texts) > most:
-                problems.append(f"{name}: {part} has more than {most} lines")
-            # The description is one text, and each of the others is a line.
-            whole = ["\n".join(texts)] if most is None else texts
-            if any(len(text) > longest for text in whole):
-                problems.append(f"{name}: {part} has more than {longest} characters")
-        if LISTED_ADDRESS.search("\n".join(parts.get("Description", []))):
-            problems.append(f"{name}: the Store wants no address of a site in Description")
+    wanted = [f"{LISTINGS}{tag}.md" for tag in languages]
+    present = {name: listing_parts(read(root, name)) for name in files if name.startswith(LISTINGS)}
+    problems = [f"there is no {name}" for name in wanted if name not in present]
+    for name, parts in present.items():
+        if name in wanted:
+            problems += [f"{name}: {problem}" for problem in
+                         listing_problems(parts, wanted[0], present.get(wanted[0], {}))]
+        else:
+            problems.append(f"{name}: the package does not name this language")
     return problems
 
 
