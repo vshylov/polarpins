@@ -53,6 +53,10 @@ Microsoft shows the author a part of it, as it does for every app in the Store:
   report that Windows made of the failure. Windows sends such a report only if you have chosen to
   send optional diagnostic data. It can hold some of what the program had in memory then, such as
   the name of a file or a part of a picture.
+- **Purchases**: you pay Microsoft, and it does not give the author your name or the details of
+  your card or account. For each purchase and refund the author sees a number, the date, the price
+  and the tax, whether it was paid by card, PayPal or in another way, and the country and, for the
+  tax, the state, the city and the postal code.
 - **Reviews**: what you write about Polar Pins in the Store, which everyone can read there, with
   the name that the Store shows for you. The author also sees your country, your versions of
   Windows and of Polar Pins, and what kind of computer you wrote it on.

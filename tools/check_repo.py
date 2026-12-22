@@ -21,7 +21,10 @@
 - package: the manifest of the package for the Microsoft Store names en-US first,
   then one language of Windows for every file of resources/languages, as the
   file names them, and no other. The Store shows these as the languages of the
-  program, and nothing else would say that a new language is missing there.
+  program, and nothing else would say that a new language is missing there. It
+  also asks for a description in each of them, so packaging/store/listing has a
+  file for each, with the parts of the English one and within the limits of the
+  Store.
 - site: the templates, the pages and the style sheet of the site have nothing
   that its content security policy refuses: a script, a style of their own, a
   frame, a form, a `<base>`, sound, video, a font, or anything from elsewhere.
@@ -72,12 +75,13 @@ OTHER_ALPHABETS = re.compile(
         (0x400, 0x4FF), (0x3000, 0x30FF), (0x3400, 0x9FFF), (0xAC00, 0xD7AF), (0xFF00, 0xFFEF),
     )) + "]")
 # Where text in another language belongs: the translations, the help pages of the other
-# languages, which are help_ru.htm and the like, the messages of the installer, and the data
-# of tests.
+# languages, which are help_ru.htm and the like, the messages of the installer, the texts of the
+# page in the Store, and the data of tests.
 OTHER_LANGUAGES = (
     "resources/languages/",
     "resources/help/help_",
     "packaging/windows/polarpins.iss",
+    "packaging/store/listing/",
     "tests/",
 )
 TEXT_SUFFIXES = {
@@ -111,6 +115,18 @@ BUILT_IN_LANGUAGE = "en-US"
 LANGUAGE_FILE = re.compile(r"resources/languages/[^/]+\.ini")
 # The languages of Windows that a language file is for, in its section [Main].
 LOCALES = re.compile(r"^Locale=(.*)$", re.MULTILINE)
+# The texts of the page in the Store, a file for each language of the package. The limits are
+# those of Partner Center: how many lines a part has at most, and how many characters a line.
+LISTINGS = "packaging/store/listing/"
+LISTING_MARK = re.compile(r"^(?:- |\d+\. )")
+LISTING_LIMITS = {
+    "Short description": (1, 270),
+    "Description": (None, 10000),
+    "Features": (20, 200),
+    "Search terms": (7, 30),
+    "Screenshot captions": (10, 200),
+}
+LISTED_ADDRESS = re.compile(r"https?:|\bwww\.|\w\.com\b")
 
 SITE_SOURCES = ("site/templates/", "site/content/", "site/sass/")
 SASS_SUFFIX = ".scss"
@@ -331,6 +347,49 @@ def check_package(root: Path, files: list[str]) -> list[str]:
             problems.append(f"{PACKAGE_MANIFEST}: names no language of {name}")
     problems += [f"{PACKAGE_MANIFEST}: {tag} is the language of no file of resources/languages"
                  for tag in without_file.values()]
+    return problems + check_listings(root, files, named)
+
+
+def listing_parts(text: str) -> dict[str, list[str]]:
+    """The lines of each part, without the marks of lists and without empty lines."""
+    parts: dict[str, list[str]] = {}
+    lines: list[str] = []
+    for line in text.splitlines():
+        if line.startswith("## "):
+            lines = parts.setdefault(line[3:], [])
+        elif line.strip():
+            lines.append(LISTING_MARK.sub("", line))
+    return parts
+
+
+def listing_problems(parts: dict[str, list[str]], first: str,
+                     expected: dict[str, list[str]]) -> list[str]:
+    problems = []
+    for part, (most, longest) in LISTING_LIMITS.items():
+        lines = parts.get(part, [])
+        if not lines or len(lines) != len(expected.get(part, lines)):
+            problems.append(f"{part} has {len(lines)} lines, not those of {first}")
+        if most and len(lines) > most:
+            problems.append(f"{part} has more than {most} lines")
+        # The description is one text, and each line of the others is a text of its own.
+        texts = lines if most else ["\n".join(lines)]
+        if any(len(text) > longest for text in texts):
+            problems.append(f"{part} has more than {longest} characters")
+    if LISTED_ADDRESS.search("\n".join(parts.get("Description", []))):
+        problems.append("the Store wants no address of a site in Description")
+    return problems
+
+
+def check_listings(root: Path, files: list[str], languages: list[str]) -> list[str]:
+    wanted = [f"{LISTINGS}{tag}.md" for tag in languages]
+    present = {name: listing_parts(read(root, name)) for name in files if name.startswith(LISTINGS)}
+    problems = [f"there is no {name}" for name in wanted if name not in present]
+    for name, parts in present.items():
+        if name in wanted:
+            problems += [f"{name}: {problem}" for problem in
+                         listing_problems(parts, wanted[0], present.get(wanted[0], {}))]
+        else:
+            problems.append(f"{name}: the package does not name this language")
     return problems
 
 
@@ -431,6 +490,9 @@ def self_test() -> int:
     # One sign of each of the other alphabets, after a word with an accent, which is fine.
     others = {"kana": chr(0x30D8), "chinese": chr(0x7B80), "korean": chr(0xD55C),
               "wide": chr(0xFF1A)}
+    listing = ("# Polar Pins\n\n## Short description\n\nPhotos.\n\n## Description\n\n{text}\n\n"
+               "## Features\n\n- One\n- Two\n\n## Search terms\n\n- {term}\n\n"
+               "## Screenshot captions\n\n1. One\n")
     files = {
         "README.md": "# Title\n\n## Part `one`: *done*\n\n[a](docs/a.md) [b](docs/a.md#the-end)"
                      " [c](#part-one-done) [d](https://example.com/x)\n"
@@ -500,6 +562,10 @@ def self_test() -> int:
         PACKAGE_MANIFEST: '<Resources>\n  <Resource Language="en-GB"/>\n'
                           '  <Resource Language="RU"/>\n  <Resource Language="de"/>\n'
                           '</Resources>\n',
+        LISTINGS + "en-GB.md": listing.format(text="Photos.\n\nMore.", term="photo"),
+        # A line less than in English, a term that is too long, and an address.
+        LISTINGS + "de.md": listing.format(text="Mehr: https://example.com", term="F" * 31),
+        LISTINGS + "fr.md": listing.format(text="Photos.\n\nPlus.", term="photo"),
         "docs/accents.md": f"A caf{chr(0xE9)} in M{chr(0xFC)}nchen.\n",
         "CMakeLists.txt": "src/core/good.cpp src/core/good.hpp src/core/bad.cpp src/render/bad.cpp"
                           " src/app/good.cpp src/ui/window.hpp src/ui/old.h src/extra/new.cpp"
@@ -516,6 +582,7 @@ def self_test() -> int:
         if name.endswith(NOTICE_SUFFIXES) and "no_notice" not in name:
             files[name] = "\n".join(NOTICE) + "\n" + files[name]
     own = "the site loads only its own files, not"
+    german = f"{LISTINGS}de.md"
     expected = {
         "links": {"README.md:10: there is no missing.png",
                   "docs/a.md:7: there is no heading for ../README.md#nothing",
@@ -537,7 +604,12 @@ def self_test() -> int:
                     ".github/workflows/ci.yml:4: actions/cache@v5 is not pinned to a commit"},
         "package": {f"{PACKAGE_MANIFEST}: its first language is not en-US",
                     f"{PACKAGE_MANIFEST}: names no language of resources/languages/japanese.ini",
-                    f"{PACKAGE_MANIFEST}: de is the language of no file of resources/languages"},
+                    f"{PACKAGE_MANIFEST}: de is the language of no file of resources/languages",
+                    f"there is no {LISTINGS}RU.md",
+                    f"{LISTINGS}fr.md: the package does not name this language",
+                    f"{german}: Description has 1 lines, not those of {LISTINGS}en-GB.md",
+                    f"{german}: Search terms has more than 30 characters",
+                    f"{german}: the Store wants no address of a site in Description"},
         "site": {f"site/content/page.md:2: {own} https://example.com/photo.jpg",
                  "site/content/page.md:6: the site allows no style attribute",
                  f"site/templates/index.html:5: {own} //example.com/a.png",
