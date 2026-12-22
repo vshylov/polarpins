@@ -141,7 +141,11 @@ holds.
 
 1. Copy a profile and start `PolarPins.exe --profile=COPY`. The photos appear on the real desktop.
    Never use the real profile. When done, run `PolarPins.exe --quit` and wait for the process to end
-   before the next start, because a second copy ends without a word.
+   before the next start. A second copy starts nothing: it has the first one show its Photo Manager,
+   and ends
+   ([decision 0101](decisions/0101-a-second-start-shows-the-photo-manager-of-the-copy-that-runs.md)).
+   So first see that no copy of the person at the computer runs there, whose Photo Manager would
+   open in front of them.
 2. Walk the top-level windows about every millisecond with `EnumWindows` and note the visible ones
    of the class `PolarPins.Photo`. `EnumWindows` fixes its list before you check visibility, so a
    single walk may show an order that never was. Count only what two walks in a row agree on.
@@ -1736,6 +1740,17 @@ sandbox, in `tools/windows_sandbox.ps1`.
   the clicks on the desktop that showed why the other photos stayed dimmed (see
   [Windows and Z-order](#windows-and-z-order)), in a session at 100%. It was not kept: it is
   `Add-Type` with a dozen functions of `user32.dll` and a loop.
+- **Who may take the foreground can be tried there, with keys.** A script starts a program as a
+  person does with Win+R, the path typed key by key (`VkKeyScanW`, `keybd_event`), and Enter: the
+  program that Explorer then starts may come to the foreground, as one from the Start menu. A
+  start by the script itself is no comparison for it. The script has just sent a click, Windows
+  then lets it take the foreground too, and what it starts as well: in 2026-12 such a start
+  brought a window forward just as the keys did. Compare with a copy of the program built without
+  the call in question, as for `AllowSetForegroundWindow` in
+  [tried.md](tried.md#a-second-start-of-the-program). `SPI_GETFOREGROUNDLOCKTIMEOUT` says whether
+  Windows locks the foreground at all. In PowerShell, `$null` for a string of a function of
+  Windows arrives as an empty text, so `FindWindowW` looks for a window without a title: pass
+  `[NullString]::Value`.
 - **What flashes can be written down there.** A second thread of such a script walks the
   top-level windows about every millisecond and notes the windows of the program from the
   highest one down, with the window in the foreground, each time that two walks in a row agree

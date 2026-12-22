@@ -83,6 +83,32 @@ title bar was white for one picture before it had its text.
 He was asked to open and close the Crop Board and the properties of a photo some thirty times from
 the Photo Manager, and to watch the top left corner of the screen. He found that all is well now.
 
+### A second start of the program
+
+[Decision 0101](decisions/0101-a-second-start-shows-the-photo-manager-of-the-copy-that-runs.md).
+On 2026-12-22, in Windows Sandbox, whose Windows 11 said that it is build 26100.10251, at 125%:
+
+- **The tests** started the program twice on a hidden desktop. The second copy ended, and the first
+  one opened its Photo Manager. Started a third time, it kept that one window. A second copy on
+  another hidden desktop left the first alone. With the program of `main` the first of these tests
+  failed, and with the second copy put on the desktop of the first, the other one did.
+- **On the desktop of Explorer there,** a script did what a person does. With the program running
+  and a window of Explorer in the foreground after a real click, it pressed Win+R, typed the path
+  of the program with the keys, and pressed Enter. Each time the Photo Manager was the window in
+  the foreground afterwards: when none was open, when it lay behind the window of Explorer, when it
+  was minimized, and after it had been closed. There was one copy of the program throughout.
+- **A copy built without the call that passes the foreground on** (`AllowSetForegroundWindow`)
+  went through the same steps. Its Photo Manager opened, and the desktop had the foreground. Behind
+  the window of Explorer it stayed there. Only the minimized one came to the foreground. So the
+  call is what brings the window forward: Windows there kept the foreground locked
+  (`SPI_GETFOREGROUNDLOCKTIMEOUT` gave 2147483647 ms).
+
+The script and that copy were not kept in the repository.
+
+**The owner** started the program again on his desktop on the same day, on Windows 11, and the
+Photo Manager opened. Not noted: from where he started it, and whether the window had been open
+before.
+
 ## The profile, and files from elsewhere
 
 ### Backups, profiles and language files that nobody thought of

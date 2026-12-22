@@ -31,4 +31,12 @@ inline constexpr UINT kPhotoMenuMessage = WM_APP + 11;
 // Photos that have changed together wait to be drawn.
 inline constexpr UINT kDrawingMessage = WM_APP + 12;
 
+// What a second start of the program posts to the copy that runs, which then shows its Photo
+// Manager. Windows gives it its number by this name: the copy may be of another version, where a
+// number of the list above could be another message. One that does not know the name does nothing.
+inline UINT SecondStartMessage() {
+    static const UINT message = RegisterWindowMessageW(L"PolarPins.SecondStart");
+    return message;
+}
+
 }  // namespace polarpins::app

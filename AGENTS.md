@@ -109,6 +109,7 @@ checked nothing. Say so.
   [docs/lessons.md](docs/lessons.md) says how. Many windows there still keep the programs on the
   screen waiting, so whatever opens many of them runs in Windows Sandbox.
 - `--quit` closes any copy that runs on the same desktop. Ask before closing one you did not start.
+  A start there while a copy runs opens the Photo Manager of that copy, in front of the person.
 - Never send input to the real desktop or to Explorer.
 
 ## Branches, commits and pull requests
