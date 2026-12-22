@@ -13,6 +13,9 @@
 namespace polarpins::app {
 namespace {
 
+// In the folder for the data of a package, where the log lies beside it.
+constexpr wchar_t kPackageFolder[] = L"PolarPins";
+
 // Whether the folder has a profile, or nothing but what a start that was cut short has left of
 // one. Many programs have a folder "Data", and the files of another one are not to be touched.
 bool IsFreeForAProfile(const std::filesystem::path& folder) {
@@ -40,7 +43,8 @@ ProfilePlace PlaceIn(std::filesystem::path folder, ProfileKind kind) {
 
 }  // namespace
 
-ProfilePlace FindProfile(const std::filesystem::path& named, const std::filesystem::path& program) {
+ProfilePlace FindProfile(const std::filesystem::path& named, const std::filesystem::path& program,
+                         const std::filesystem::path& packageData) {
     std::error_code error;
     if (!named.empty()) {
         // The whole path, from the folder that is the current one now: a dialog for files makes
@@ -50,6 +54,10 @@ ProfilePlace FindProfile(const std::filesystem::path& named, const std::filesyst
             folder = named;
         }
         return PlaceIn(std::move(folder), ProfileKind::Named);
+    }
+
+    if (!packageData.empty()) {
+        return PlaceIn(packageData / kPackageFolder, ProfileKind::Package);
     }
 
     std::filesystem::path beside = program.parent_path() / kPortableFolder;

@@ -13,6 +13,7 @@ inline constexpr wchar_t kPortableFolder[] = L"Data";
 
 enum class ProfileKind {
     Account,   // that of the Windows account, in %APPDATA%\PolarPins
+    Package,   // in the folder that Windows keeps for an MSIX package
     Portable,  // in the folder beside the program, and goes wherever the program goes
     Named,     // in the folder that --profile names
 };
@@ -27,11 +28,16 @@ struct ProfilePlace {
     // Whether this run may make and remove the startup entry. The entry is one of the account.
     // A portable copy would leave it behind on every computer that it visits, and a run with a
     // folder of its own is mostly a test.
-    bool ManagesAutoStart() const { return kind == ProfileKind::Account; }
+    bool ManagesAutoStart() const {
+        return kind == ProfileKind::Account || kind == ProfileKind::Package;
+    }
 };
 
 // The named folder goes before the one beside the program, and that before the one of the
-// account. An empty path means that none was named.
-ProfilePlace FindProfile(const std::filesystem::path& named, const std::filesystem::path& program);
+// account. An empty path means that none was named. A package has the folder for its data
+// instead of the last two: Windows would mix what it has in %APPDATA% with the profile of a copy
+// that was installed in another way.
+ProfilePlace FindProfile(const std::filesystem::path& named, const std::filesystem::path& program,
+                         const std::filesystem::path& packageData = {});
 
 }  // namespace polarpins::app

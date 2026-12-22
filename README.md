@@ -74,6 +74,11 @@ the files of something else in it is left alone, and the program then uses `%APP
 as the log says. To update a portable copy, close it and unpack the new archive over it. It
 has been tried on a USB stick, on two computers.
 
+**A package for the Microsoft Store** can be made with `tools/make_package.ps1`. It is not in the
+Store yet. It keeps its profile and its log in a folder that Windows deletes with it, and starts
+with Windows through a startup task
+([decision 0099](docs/decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)).
+
 To add a translation or replace a built-in one, put a language file into the `languages` folder of
 the profile. The files in `resources/languages` are examples. The windows are as wide as the texts
 of the language need. If the language needs another font than the one Windows shows its messages

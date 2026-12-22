@@ -2205,6 +2205,23 @@ administrator, on Windows build 26100.10251 at 125%. The scripts were not kept i
   2004, the profile was in `%APPDATA%` and stayed when the package was removed. So did the startup
   entry, which then named a file that was gone.
 
+The same day the program got what a package needs
+([decision 0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)), and the
+package of `tools/make_package.ps1` was tried in the same way:
+
+- Its profile was in `LocalState\PolarPins`, with the log beside it. A profile of four photos in
+  `%APPDATA%` stayed as it was, and the package did not see it.
+- The package saved a backup through the dialog of Windows, and restored one of the usual program:
+  four photos, their pictures and an added language file, also after a new start. The usual program
+  restored the backup of the package, with its five photos.
+- With "smart autorun" the startup task was on while the program ran and off after it had been
+  closed. With the program running at the sign-out, Windows started it at the next sign-in. With the
+  state of the task set in the registry as when the user turns it off in Windows, the settings
+  of the program showed "Start with Windows" as off.
+- An update while the program ran took less than a second, and Windows started the program again.
+  Removing the package while it ran took about a second, and deleted its profile. The one in
+  `%APPDATA%` stayed.
+
 ## The site
 
 ### The site open to everyone

@@ -14,6 +14,7 @@
 #include "ui/sounds.hpp"
 #include "win/file_io.hpp"
 #include "win/handles.hpp"
+#include "win/package.hpp"
 #include "win/window.hpp"
 
 namespace {
@@ -63,7 +64,8 @@ int WINAPI wWinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int) {
     if (!gdiplus.ok()) {
         return 1;
     }
-    app::ProfilePlace profile = app::FindProfile(commandLine.profileFolder, win::ExecutablePath());
+    app::ProfilePlace profile = app::FindProfile(commandLine.profileFolder, win::ExecutablePath(),
+                                                 win::PackageDataDirectory());
     if (profile.folder.empty()) {
         return 1;
     }

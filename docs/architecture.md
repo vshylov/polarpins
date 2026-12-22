@@ -110,6 +110,7 @@ Other targets in `CMakeLists.txt`:
 | `font_faces` | `ListFontFaces`: the names, and the weights to ask for under them, from GDI, the families and weights from the set of fonts of DirectWrite, which opens no font for it |
 | `tray_icon`, `window_icons` | The notification area icon and its glyph; the icons of a window, in the sizes for its scale |
 | `logger` | `Logger`: the log, with a thread of its own for its file, so that a line never keeps the thread that asks for it |
+| `package`, `startup_task` | Whether the program runs from an MSIX package, the folder for its data, and the startup task that takes the place of the entry in the registry there |
 | `auto_start`, `handles` | The startup entry, RAII owners of Win32/GDI/COM handles (`UniqueHandle`, `UniqueMenu`, `UniqueIcon`, `UniqueFont`, `UniqueBrush`, `UniqueBitmap`, `UniqueDc`, `UniqueAccel`, `UniqueImageList`, `UniqueCoTaskMem`, `ScopedSelectObject`) |
 
 ## 4. `render`: drawing and pictures
@@ -186,6 +187,7 @@ A new file goes into the toolkit if several windows are made of it and it knows 
 | `language_catalog` | `LanguageCatalog`: the built-in languages and those in the profile, and which of them is for the languages of Windows |
 | `command_line` | The options of the command line, listed in `command_line.hpp` |
 | `profile_place` | `FindProfile`: which folder the profile of this run is in, and whether the run may start with Windows (`ProfilePlace`) |
+| `startup` | `Startup`: what the option "Start with Windows" does with the entry of this copy, and what the settings show of it |
 
 `version.hpp` is made by CMake from `src/app/version.hpp.in`, and the manifest of the program
 from `src/app/app.manifest.in`, both in `generated` of the build folder. The version is set
@@ -200,6 +202,7 @@ once, in the `project` command of `CMakeLists.txt`.
 | File writer | 1 | None | `AsyncFileWriter`, owned by `Profile` |
 | Backup | 0 or 1 | None | `BackgroundTask`, for saving, unpacking or putting a backup in place |
 | Help | 0 or 1 | STA | `HelpHost` and `HelpWindow`: the page is read, laid out and drawn there, and its pictures are decoded. UI Automation asks the parts of the page there, for screen readers |
+| Startup task | 0 or 1 | MTA | `win::StartupTask`, in a package only: asks Windows about the startup task and changes it |
 | Log | 1 | None | `Logger`: opens `PolarPins.log` and writes its lines |
 
 **The UI thread must not wait for the disk or for another process.** Photo windows share an input
@@ -653,9 +656,12 @@ The default folder is `%APPDATA%\PolarPins`, named as the program file, without 
 beside the program instead. That folder is taken only if it has a `photos.ini`, or
 nothing that the program does not make itself in a profile (`core::IsNameInProfile`): a new name
 there belongs in that function as well
-([0071](decisions/0071-a-folder-data-beside-the-program-is-its-profile.md)).
+([0071](decisions/0071-a-folder-data-beside-the-program-is-its-profile.md)). A copy that runs from
+an MSIX package, as from the Microsoft Store, has its profile in `LocalState\PolarPins`, in the
+folder that Windows keeps for the package (`win::PackageDataDirectory`), and the log beside it
+([0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)).
 
-The program keeps nothing in `%LOCALAPPDATA%`. Builds of 2026-12 had the help in WebView2, which
+Otherwise the program keeps nothing in `%LOCALAPPDATA%`. Builds of 2026-12 had the help in WebView2, which
 left a folder `WebView2` there or in the profile. No version with it was released, and nothing
 reads or removes that folder now
 ([0090](decisions/0090-nothing-removes-what-webview2-left.md)).

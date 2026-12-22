@@ -125,6 +125,27 @@ That is how these were tried on 2026-12-01: installing, updating and uninstallin
 runs, with "smart autorun" as well, and a startup entry of this copy and of another one. After an
 update the program starts with the real profile, so try that only where there is none.
 
+## The package for the Microsoft Store
+
+`tools/make_package.ps1` packs the program with `packaging/windows/AppxManifest.xml` as an MSIX
+package, with `makeappx` and `makepri` of the Windows SDK
+([decision 0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)). It is not a
+part of a release yet, and nothing has been sent to the Store.
+
+```powershell
+cmake --build --preset release --target PolarPins
+.\tools\make_package.ps1        # the result is in dist
+```
+
+- **The identity.** Partner Center gives the product a name, a publisher and the name shown for it.
+  They go into `-Name`, `-Publisher` and `-PublisherDisplayName`. Without them the package is one to
+  try, which the Store refuses.
+- **It is not signed.** The Store signs what it accepts. To try it, sign a copy in Windows Sandbox
+  with a certificate made there. Never trust such a certificate on a real computer.
+- **The last number of the version is 0**, as the Store wants it for itself.
+- **`PolarPinsStartup` never changes.** Windows keeps under this id whether the user has turned the
+  start with Windows off.
+
 ## Signing
 
 The files are not signed, so Windows SmartScreen warns about them. They will be signed by

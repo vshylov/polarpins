@@ -7,6 +7,12 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- Polar Pins can run from a package of the Microsoft Store. That copy keeps its photos and settings
+  in a folder of its own, which Windows deletes when it is uninstalled. The help says how to move
+  photos there and back.
+
 ## [0.6.0] - 2026-12-22
 
 The first version. It runs on 64-bit Windows 10, version 1703 or later, and on Windows 11. Its

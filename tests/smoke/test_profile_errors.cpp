@@ -125,10 +125,10 @@ win::UniqueHandle LimitMemoryOf(const Process& running, SIZE_T megabytes) {
 
 // Tells the program that the session ends, as Windows does when it shuts down, and waits for
 // its answer. Windows would end the program soon after. Here it runs on until the test ends.
-bool EndSession(HWND main) {
+bool EndSession(HWND main, LPARAM why = 0) {
     DWORD_PTR answer = 0;
-    return SendMessageTimeoutW(main, WM_ENDSESSION, TRUE, 0, SMTO_ABORTIFHUNG, kExitMs, &answer) !=
-           0;
+    return SendMessageTimeoutW(main, WM_ENDSESSION, TRUE, why, SMTO_ABORTIFHUNG, kExitMs,
+                               &answer) != 0;
 }
 
 // Opens a menu of the program and waits for it: that of the first photo, as a right click on
@@ -449,6 +449,26 @@ TEST(ProgramSavesWhileOneOfItsMenusIsOpenWhenWindowsShutsDown) {
                    std::vector<std::wstring>{L"00001.jpg", L"00002.png"}),
                   what);
     }
+}
+
+// As when it updates the package of the program: Windows itself goes on, and would end the
+// program by force after half a minute.
+TEST(ProgramSavesAndEndsWhenWindowsNeedsItsFiles) {
+    const ScratchFolder folder;
+    const HiddenDesktop desktop;
+    const ProgramCopy program(folder, desktop);
+    const auto profile = folder / L"profile";
+    const auto list = profile / L"photos.ini";
+    MakeProfile(profile, 2);
+    const Process running = program.Start(ProfileArgument(profile));
+    CHECK(program.WaitForLog(L"Profile has 2 photo(s)", running, kStartMs));
+    MarkAsNotSaved(list);
+    test::OnDesktop(desktop, [&] {
+        CHECK(EndSession(FindWindowW(L"PolarPins.Main", nullptr), ENDSESSION_CLOSEAPP));
+    });
+    CHECK(WaitUntil([&] { return !running.Running(); }, kExitMs));
+    CHECK(!IsMarked(list));
+    CHECK_EQ(PhotosOf(profile).size(), std::size_t{2});
 }
 
 // On the desktop it would be a strip, hard to see and to take hold of.
