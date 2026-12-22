@@ -19,9 +19,15 @@ release.
   happened, and the icon in the notification area, which Windows may hide, was the only way to it.
 - The log, `PolarPins.log`, is now in the folder of the profile, and no longer beside the program,
   which may lie where it cannot write.
+- The help no longer begins by saying that Polar Pins need not be installed and is started as
+  `PolarPins.exe`, which holds for the portable copy alone.
 
 ### Fixed
 
+- Some English texts read as they should: the question before a photo is deleted, the status bar
+  of the Photo Manager while nothing is selected, the messages about a picture that cannot be
+  pasted, was not found or has a format that is not supported, the option "Allow dropping photos
+  on the desktop", and "Close Crop Board" in the menu of the Crop Board.
 - The icon in the notification area now comes a little later if Windows was too busy to take it
   when Polar Pins started, as it can be right after you sign in. Before, it stayed away until
   Explorer was started again.

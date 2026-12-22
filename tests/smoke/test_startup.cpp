@@ -893,7 +893,7 @@ TEST(OptionsWindowSetsWhatItsRowsHaveOnOk) {
                      0);
         const HWND options = WaitForWindow(kDialogClass, L"Settings");
         const HWND confirmDelete = ControlWithText(options, L"Confirm delete");
-        const HWND dropping = ControlWithText(options, L"Allow dropping photos to desktop");
+        const HWND dropping = ControlWithText(options, L"Allow dropping photos on the desktop");
         const HWND autoClose = ControlWithText(options, L"Auto close");
         CHECK(options && confirmDelete && dropping && autoClose);
         SendMessageW(confirmDelete, BM_SETCHECK, BST_UNCHECKED, 0);
