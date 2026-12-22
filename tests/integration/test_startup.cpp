@@ -3,11 +3,14 @@
 // NOTICE.txt has the additional permission and terms under section 7.
 
 #include <memory>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "app/startup.hpp"
 #include "test_framework.hpp"
 #include "win/package.hpp"
+#include "win/startup_task.hpp"
 
 using namespace polarpins;
 using app::Startup;
@@ -86,6 +89,30 @@ TEST(StartupWithoutAnEntryDoesNothing) {
     CHECK(startup.OnChosen(AutoStartMode::Always));
     CHECK(startup.OnClosedByUser(AutoStartMode::Smart));
     CHECK(startup.Shown(AutoStartMode::Always) == AutoStartMode::Always);
+}
+
+// Windows has a startup task only for a package, and refuses everything here. What it does in a
+// package is tried by a person: see docs/tried.md.
+TEST(StartupTaskThatWindowsRefusesStaysOffAndIsReported) {
+    std::vector<std::string> reports;
+    constexpr size_t kRounds = 20;
+    {
+        const win::StartupTask task(
+            L"PolarPinsTest", [&reports](const std::string& line) { reports.push_back(line); });
+        CHECK(task.CanBeTurnedOnInWindows());
+        CHECK(!task.IsRegistered());
+        CHECK(task.Register());
+        CHECK(!task.IsRegistered());
+        for (size_t round = 0; round < kRounds; ++round) {
+            CHECK(task.Register());
+            CHECK(task.Unregister());
+        }
+    }
+    // The end of the task has waited for its thread, which has done all that was still asked.
+    CHECK(reports.size() == 3 + 2 * kRounds);
+    for (const std::string& line : reports) {
+        CHECK(line.starts_with("The startup task does not answer, error 0x8"));
+    }
 }
 
 TEST(ProgramOutsideAPackageHasNoFolderOfOne) {
