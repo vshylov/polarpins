@@ -1,12 +1,12 @@
 {% extends "page.html" %}
 {% import "macros.html" as macros %}
-{# The two cards lie over the lower edge of the head, which is deeper for them. #}
+{# The first two cards lie over the lower edge of the head, which is deeper for them. #}
 {% block headclass %} deep{% endblock headclass %}
 {% block eyebrow %}
 <p class="eyebrow">{% if config.extra.release %}Version {{ config.extra.release }}{% else %}Coming soon{% endif %}</p>
 {% endblock eyebrow %}
 {% block body %}
-<section class="wrap choose" aria-label="Installer or portable copy">
+<section class="wrap choose" aria-label="Ways to get Polar Pins">
   <article class="choice">
     <h2>Installer</h2>
     <p>The installer installs Polar Pins for your account only, so it does not ask for administrator
@@ -27,6 +27,16 @@
     <p class="file">polarpins-{{ config.extra.release }}-x64.zip</p>
     {% endif %}
   </article>
+  {% if config.extra.store %}
+  <article class="choice wide">
+    <h2>Microsoft Store</h2>
+    <p>The same program for a small price, with which you support its development. The Store installs
+      it and keeps it up to date, and Microsoft signs it, so Windows does not warn about it. Windows
+      keeps the photos and settings of this copy in a folder of its own and deletes them when you
+      remove it: back up the profile in the Photo Manager first if you want to keep them.</p>
+    <a class="button plain" href="{{ config.extra.store | safe }}">Get it in the Microsoft Store</a>
+  </article>
+  {% endif %}
   <p class="both">The installed program keeps your photos and settings in
     <code>%APPDATA%\PolarPins</code>, and removing it does not delete them. To switch from one to
     the other, back up the profile in the Photo Manager and restore it there. To update the portable

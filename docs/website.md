@@ -19,7 +19,7 @@ zola --root site serve          # http://127.0.0.1:1111
 | `site/sass/style.scss` | The look, with a light and a dark theme, and the place of every photo |
 | `site/pictures` | The wallpaper and the photos, with their sources in `README.txt`, and in `screenshots` the pictures of the help that the site and the README show, as WebP files |
 | `site/static/captions` | The captions of the photos, drawn by `tools/make_site_captions.ps1` |
-| `site/zola.toml` | `release` is the version that can be downloaded. While it is empty, the site says "Coming soon". |
+| `site/zola.toml` | `release` is the version that can be downloaded. While it is empty, the site says "Coming soon". `store` is the address of the page in the Microsoft Store. While it is empty, the page for downloading does not mention that copy. |
 
 - **The pages show a desktop.** The wallpaper is a drawing. The style sheet draws the frames of the
   photos, their shadows, and the taskbar. Only the windows of the program are pictures of the help.
@@ -174,13 +174,16 @@ zola --root site serve          # http://127.0.0.1:1111
     which is there for 30 days. What such a file can hold, and that Windows sends it only with
     optional diagnostic data, is from
     [Diagnostics, feedback, and privacy in Windows](https://support.microsoft.com/en-us/windows/diagnostics-feedback-and-privacy-in-windows-28808a2b-a31b-dd73-dcd3-4559a5199319);
+  - the purchases are those of the report
+    [Store](https://learn.microsoft.com/en-us/partner-center/earnings/earnings-store) of the
+    earnings, whose columns have nothing that names the buyer;
   - the reviews are those of the report
     [Ratings and reviews](https://learn.microsoft.com/en-us/windows/apps/publish/analyze-msi-exe/ratings-reviews-performance),
     with what the API gives for
     [one review](https://learn.microsoft.com/en-us/windows/uwp/monetize/get-app-reviews).
 
   The page promises that the author gives none of this to anybody. If Partner Center shows more one
-  day, or the copy in the Store gets a price, the page has to follow.
+  day, the page has to follow.
 
 ## Measuring it
 

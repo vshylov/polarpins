@@ -1569,6 +1569,15 @@ footer {
   .file {
     font: 0.86rem "Cascadia Mono", Consolas, monospace;
   }
+
+  // Under the other two, across both columns.
+  &.wide {
+    grid-column: 1 / -1;
+  }
+
+  &.wide p {
+    max-width: 47rem;
+  }
 }
 
 .both {
