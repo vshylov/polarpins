@@ -143,6 +143,10 @@ cmake --build --preset release --target PolarPins
   try, which the Store refuses.
 - **It is not signed.** The Store signs what it accepts. To try it, sign a copy in Windows Sandbox
   with a certificate made there. Never trust such a certificate on a real computer.
+- **The Windows App Certification Kit** makes tests that the Store may make, too. Run it on the
+  package before sending it, in Windows Sandbox, since it wants an administrator
+  ([lessons.md](lessons.md#windows-sandbox-and-remote-desktop)). What it says of the program is in
+  [tried.md](tried.md#a-package-for-the-microsoft-store).
 - **The last number of the version is 0**, as the Store wants it for itself.
 - **`PolarPinsStartup` never changes.** Windows keeps under this id whether the user has turned the
   start with Windows off.

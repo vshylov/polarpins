@@ -1713,6 +1713,16 @@ sandbox, in `tools/windows_sandbox.ps1`.
   each language, see
   [decision 0032](decisions/0032-the-help-in-every-language-of-the-interface.md). Look at a
   picture of every new language before you keep it.
+- **The Windows App Certification Kit runs in the sandbox, but not from its own folder alone.**
+  Without the rest of the Windows SDK it ends with "The system cannot find the file specified". Map
+  the whole of `C:\Program Files (x86)\Windows Kits\10` read-only to the same place, and write that
+  path as `KitsRoot10` under `SOFTWARE\Microsoft\Windows Kits\Installed Roots`, also under
+  `WOW6432Node`. Its installer also registers seven libraries, which `regsvr32` does in the sandbox:
+  `binaryinfo`, `compresslib`, `filetrace`, `certcom`, `appprelaunchlib`, `appxman` and `prchauto`.
+  Without them the kit goes on, and in 2026-12 it said that the program is not DPI-aware and has
+  files for another processor. Its log, in `%LOCALAPPDATA%\Microsoft\AppCertKit`, said "Class not
+  registered". The user has to be an administrator there and signed in. The task needs `-RunLevel
+  Highest`. A run takes about a minute.
 - **A real click on a real desktop can be had in the sandbox.** Explorer there is the real one,
   with the desktop window that owns the photos, and `GetForegroundWindow` answers as on the
   computer, which it does not on a hidden desktop. A script at the sign-in of the session can
