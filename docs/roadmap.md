@@ -264,6 +264,8 @@ item here.
 
 ### The site
 
+- **[The site open to everyone](tried.md#the-site-open-to-everyone).** Not tried: the site over
+  IPv6.
 - **[The site outside Edge](tried.md#the-site-outside-edge).** Safari, a screen
   reader and the contrast themes of Windows were not tried, and of Firefox and a real phone only
   the first screen. Nor was a browser that has no container query units, such as Chrome before 105
@@ -381,7 +383,8 @@ item here.
 - [x] Make the first release. 0.6.0 was published on 2026-12-22, and the links of the site lead to
       its files ([tried.md](tried.md#the-files-of-a-release-which-are-not-signed)). Its tag is
       protected by the ruleset of the release tags, so it cannot be deleted or moved.
-- [ ] Open the site, see [website.md](website.md).
+- [x] Open the site, see [website.md](website.md). The owner opened it on 2026-12-22
+      ([tried.md](tried.md#the-site-open-to-everyone)).
 
 ## Before the first copy is sold
 

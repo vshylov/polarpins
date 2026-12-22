@@ -2180,6 +2180,21 @@ On 2026-12-22 the owner released 0.6.0: the tag `v0.6.0` on `main` at `d158c03`.
 
 ## The site
 
+### The site open to everyone
+
+The owner opened the site on 2026-12-22, with an empty `AllowedIps`. Then, over IPv4:
+
+- From servers outside the network of the owner, the home page, the page for downloading and the
+  privacy page came as they are, without "This site is not open yet". The home page and the page
+  for downloading lead to the installer and the portable copy of 0.6.0, and say nothing of "Coming
+  soon".
+- From the computer of the owner, `https://www.polarpins.com/` and `http://polarpins.com/` gave 301
+  to `https://polarpins.com/`, and the old domain 301 to the same page of this one. A page that is
+  not there gave 404. The home page came with the content security policy,
+  `Strict-Transport-Security` and `X-Content-Type-Options: nosniff`.
+
+The domain has its IPv6 addresses again, but nothing was opened over IPv6: that computer has none.
+
 ### The site outside Edge
 
 Its pages were looked at in Edge on Windows, at several widths, in both themes and with the policy
