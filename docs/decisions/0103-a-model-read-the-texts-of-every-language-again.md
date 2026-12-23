@@ -8,6 +8,9 @@ choices below are those of the model, and the owner has not answered them yet.
 It replaces one point of
 [decision 0062](0062-the-window-of-the-settings-is-called-settings-in-english.md): the language
 files no longer keep their word for options as the name of that window.
+[Decision 0104](0104-a-second-model-read-the-texts-of-every-language.md) follows up on it later on
+the same day, and replaces what its consequences say about the Ukrainian and Korean words of
+Windows 11.
 
 ## Context
 

@@ -36,22 +36,27 @@ release.
   pasted, was not found or has a format that is not supported, the option "Allow dropping photos
   on the desktop", and "Close Crop Board" in the menu of the Crop Board.
 - The texts of all fourteen languages have been read through again: in the program, in its help,
-  in Setup and for the Microsoft Store. An AI model did it, and no native speaker has read them
+  in Setup and for the Microsoft Store. Two AI models did it, and no native speaker has read them
   yet. Among the changes:
-  - English: the help window goes "Back", not "Backward", and the mouse wheel of the Crop Board
-    is set to "Scrolling up and down" or "Scrolling left and right".
-  - Russian: the alignment of a caption, its two buttons for the left and the right edge, and
-    the two items of the Crop Board that flip a picture have the words that Windows and its
-    programs have for them.
+  - English: the help window goes "Back", not "Backward", the mouse wheel of the Crop Board is
+    set to "Scrolling up and down" or "Scrolling left and right", and the help no longer speaks
+    of loading the processor.
+  - Russian, Ukrainian: the alignment of a caption, its two buttons for the left and the right
+    edge, and the two items of the Crop Board that flip a picture have the words that Windows and
+    its programs have for them, and in Ukrainian so has the option for the accent color.
   - Czech: the option "Přizpůsobovat se rozlišení obrazovky" no longer reads as if the program
     changed the resolution of the screen.
+  - French: no keyboard letter of a menu has an accent, and "Tout sélectionner" has the order of
+    Windows.
   - German: "Foto-Editor" is written as "Foto-Manager" is, and no keyboard letter of a menu is an
     umlaut.
-  - Japanese: Setup calls the program free software, in the word for freedom. It had the word
-    that is read as freeware.
-  - Korean: the question before a profile is restored says that this cannot be undone. It said
-    that it cannot be canceled.
-  - Polish: "Zmień losowo" in the Photo Manager, a command as the items around it are.
+  - Japanese: Setup calls the program free software, in the word for freedom, and "Natural
+    shuffling" speaks of the overlap order of photos.
+  - Korean: the question before a profile is restored says that this cannot be undone, and
+    "Natural shuffling" speaks of the overlap order rather than mixing photos.
+  - Polish: "Zmień losowo" in the Photo Manager, a command as the items around it are, and
+    "Używaj koloru wiodącego systemu Windows" for the accent color.
+  - Portuguese (Portugal): "Acerca de..." in the "Ajuda" menus.
   - Spanish: "mouse", as Windows in Spanish has it, in place of "ratón".
   - French, Italian: the line "... and 1 more" under a list of files is right for one file, too.
 - The icon in the notification area now comes a little later if Windows was too busy to take it

@@ -59,7 +59,7 @@
 
 <p>You can handle them as you would paper photos on a real desk: move them with the mouse, turn them, let them overlap and shuffle them. The photos lie under the windows of your programs and stay in place when you minimize all windows with <kbd>Win+D</kbd>.</p>
 
-<p>The program asks little of the computer (see <a href="#requirements">System requirements</a>): it does not load the processor, and it unloads the pictures that it does not need at the moment from memory.</p>
+<p>The program asks little of the computer (see <a href="#requirements">System requirements</a>): it does not tax the processor, and it unloads pictures from memory while it does not need them.</p>
 
 <h3 id="features">Features</h3>
 
@@ -99,7 +99,7 @@
 
 <ol class="steps">
 <li>When you start %APPNAME%, its icon appears in the notification area, next to the clock. If you cannot see it, it is among the hidden icons: click the arrow at the edge of the notification area.</li>
-<li>The first time, five photos appear in the middle of the main monitor, with the <a href="#photomanager">Photo Manager</a> below them. The program has drawn them itself, so that you have something to try: drag them, turn them, change their look. They are photos like any other. Delete them when you no longer need them: they do not come back.</li>
+<li>The first time, five photos appear in the middle of the main monitor, with the <a href="#photomanager">Photo Manager</a> below them. The program draws them itself, so that you have something to try: drag them, turn them, change their look. They are photos like any other. Delete them when you no longer need them: they do not come back.</li>
 <li>To add your own photos, right-click the icon and select “Add photos...”. The pictures that you choose appear on the desktop. Drag them with the mouse to where you want them. All other actions are in the menu that opens when you right-click a <a href="#photos">photo</a>.</li>
 <li>To see all your photos at once, open the Photo Manager by clicking the icon with the left mouse button. Starting %APPNAME% again while it is running opens the Photo Manager, too.</li>
 </ol>
@@ -119,7 +119,7 @@
 <li>“Lock photos” <a href="#photos-moving">locks</a> all photos in place.</li>
 <li>“Default style...” sets the <a href="#defaultstyle">look of new photos</a>.</li>
 <li>“Settings...” opens the <a href="#optionwnd">program settings window</a>, and “Help...” opens this help.</li>
-<li>“Exit” quits the program. The photos leave the desktop and come back the next time you start it.</li>
+<li>“Exit” quits the program. The photos disappear from the desktop and come back the next time you start it.</li>
 </ul>
 
 <h2 id="photos">Photos on the desktop</h2>
@@ -267,7 +267,7 @@
 
 <p>To discard the changes, close the Crop Board without applying them, for example with the <kbd>Esc</kbd> key.</p>
 
-<p>The changes cannot be applied while a <a href="#photomanager-backup">backup of the profile</a> is being saved: the program asks you to wait until the backup is ready.</p>
+<p>The changes cannot be applied while a <a href="#photomanager-backup">backup of the profile</a> is being saved: the program asks you to wait until the backup is finished.</p>
 
 <p>Nor can they be applied if the photo would be too long and narrow: one side of a photo can be at most four times as long as the other. This holds for the selected area, or for the whole picture when nothing is selected. The program says so, and the Crop Board stays open, so that you can change the selection.</p>
 
@@ -337,7 +337,7 @@
 
 <p>The version from the Microsoft Store keeps its profile in a folder of its own. Windows deletes that folder together with the photos when you uninstall the program, so back up the profile first if you want to keep them. This version does not see the photos of a copy that you installed in another way: to move them, back up the profile there and restore it here.</p>
 
-<p>You can save the profile to a single Zip archive, for example to move your photos to another computer. To do this, select “Manager → Back up profile...” and choose where to save the archive. File Explorer can open it, and the pictures are in its “images” folder. While the backup is being saved you can go on working with your photos, but changes made in the <a href="#cropboard">Crop Board</a> can be applied only when it is ready. If the picture of a photo cannot be read, the photo is left out, and the program tells you so.</p>
+<p>You can save the profile to a single Zip archive, for example to move your photos to another computer. To do this, select “Manager → Back up profile...” and choose where to save the archive. File Explorer can open it, and the pictures are in its “images” folder. While the backup is being saved you can go on working with your photos, but changes made in the <a href="#cropboard">Crop Board</a> can be applied only when the backup is finished. If the picture of a photo cannot be read, the photo is left out, and the program tells you so.</p>
 
 <p>To restore the profile, select “Manager → Restore profile...” and choose the archive. The program first checks the whole backup and then asks whether to replace the profile. If only some of the pictures in the backup are damaged or missing, the program tells you how many photos cannot be restored before you decide. If you refuse, or the backup turns out to be damaged, your profile stays as it was.</p>
 
@@ -367,7 +367,7 @@
 <h3 id="optionwnd-program">“Program” section</h3>
 
 <ul class="optlist">
-<li><strong>Start with Windows</strong> — this check box has three states. Checked: the program starts every time you sign in to Windows. A dash in place of the check mark turns on “smart autorun”: the program starts with Windows only if it was running when you shut Windows down, and after you have closed it yourself it stays closed. Unchecked: the program does not start by itself. In a <a href="#photomanager-backup">portable copy</a>, which keeps its profile beside the program, this check box cannot be used. If you turn off the version from the Microsoft Store among the startup apps in the settings of Windows, only you can turn it on again, in the same place.</li>
+<li><strong>Start with Windows</strong> — this check box has three states. Checked: the program starts every time you sign in to Windows. A dash in place of the check mark turns on “smart autorun”: the program starts with Windows only if it was running when you shut Windows down, and after you have closed it yourself it stays closed. Unchecked: the program does not start by itself. In a <a href="#photomanager-backup">portable copy</a>, which keeps its profile beside the program, this check box cannot be used. If you turn off the version from the Microsoft Store under Startup apps in Windows Settings, only you can turn it on again, in the same place.</li>
 <li><strong>Interface language</strong> — the language of the program and of this help. Besides the built-in languages, the list shows the translations that you have put as files into the “languages” folder of the profile. With one of them the help is in English, unless its file names the help page of another language. At its first start %APPNAME% takes the language of Windows, if it has it, and English otherwise.</li>
 <li><strong>Use the Windows accent color</strong> — the buttons, check boxes, sliders and selected items in the windows of the program take the accent color chosen in Windows (Settings &gt; Personalization &gt; Colors) instead of their own blue. When that color is changed, the program follows at once. With a contrast theme the colors of the theme remain. This option is off by default.</li>
 </ul>

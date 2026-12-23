@@ -241,6 +241,50 @@ TEST(ContextMenusHaveNoAccessLetters) {
     CHECK(items > 0);
 }
 
+// Windows compares the letter of a menu with the key that was pressed without taking marks
+// off: Alt+E does not choose "&Édition", and some keyboards type such a letter only with
+// AltGr. Russian and Ukrainian have Cyrillic letters in their menus; every other language,
+// Japanese, Chinese and Korean with "(&F)" among them, has plain Latin letters A to Z.
+TEST(MenuAccessLettersHaveNoMarks) {
+    const auto isPlainLatin = [](wchar_t sign) {
+        return (sign >= L'A' && sign <= L'Z') || (sign >= L'a' && sign <= L'z');
+    };
+    const auto isPlainCyrillic = [](wchar_t sign) {
+        return (sign >= 0x0410 && sign <= 0x044F) || sign == 0x0406 || sign == 0x0456;
+    };
+    const auto checkMarks = [&](std::wstring_view where, std::wstring_view text, bool latin) {
+        int seen = 0;
+        for (size_t i = 0; i + 1 < text.size(); ++i) {
+            if (text[i] != L'&') {
+                continue;
+            }
+            if (text[i + 1] == L'&') {
+                ++i;
+                continue;
+            }
+            const wchar_t letter = text[i + 1];
+            const bool allowed = latin ? isPlainLatin(letter) : isPlainCyrillic(letter);
+            CHECK_FOR(allowed, std::wstring(where) + L": " + std::wstring(text));
+            ++seen;
+        }
+        return seen;
+    };
+    int marks = 0;
+    for (const TextEntry& text : kTexts) {
+        marks += checkMarks(text.key, text.english, true);
+    }
+    CHECK(marks > 50);
+    for (const std::wstring& id : BuiltInLanguages()) {
+        const bool latin = id != L"russian" && id != L"ukrainian";
+        const core::IniDocument file = core::IniDocument::Parse(test::BuiltInText(id + L".ini"));
+        for (const TextEntry& text : kTexts) {
+            if (const std::wstring* raw = file.Find(L"Strings", text.key)) {
+                checkMarks(id + L" " + text.key, *raw, latin);
+            }
+        }
+    }
+}
+
 // The item in the menu of the notification icon opens the window of the settings, and whoever
 // chose it looks for a window with that name. So the item is the title of the window with three
 // dots, in English and in every language file. In English the word is "Settings". "Options" is

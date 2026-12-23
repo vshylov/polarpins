@@ -1365,6 +1365,25 @@ Windows 11 in English (`en-US`) at 125%:
   characters of the texts for the Store.
 - The installer was compiled with the nine texts of Setup that changed. It was not run.
 
+[Decision 0104](decisions/0104-a-second-model-read-the-texts-of-every-language.md). Later on
+2026-12-23 another model read the C++ code that formats the messages, all fourteen language files
+and help pages, the texts of Setup and those for the Microsoft Store, and checked the names of the
+Windows 11 accent color and Startup apps page on the support pages of Microsoft in Ukrainian,
+Polish, European Portuguese and Korean. After the owner approved its report, 144 edits went in
+across 39 files, in all fourteen languages:
+
+- `MenuAccessLettersHaveNoMarks`, which requires every keyboard letter of a menu to be plain `A` to
+  `Z`, was seen to fail before the edit on `&Édition` and `Propri&étés...` in `french.ini`.
+- The 130 pictures of the help were made again in Windows Sandbox at 200%, and only the four
+  Settings windows whose option labels changed came out different: `options_wnd_ja.png`,
+  `options_wnd_ko.png`, `options_wnd_pl.png` and `options_wnd_uk.png`. The model looked at all
+  four: no text is cut or covered, and none of the four windows changed its width.
+- All the tests ran in Windows Sandbox at 125%, with nobody disconnected: 515 of
+  `polarpins_tests`, 683 of `polarpins_integration_tests` and 79 of `polarpins_smoke_tests`, with
+  no failed check and none skipped. `tools/check_repo.py` and `tools/format.py --check` passed.
+- The installer was compiled with Inno Setup 7 after nine `CloseProgram` texts changed. It was not
+  run.
+
 Not tried: see [roadmap.md](roadmap.md#languages).
 
 ### A first start on a Windows that is not in English
