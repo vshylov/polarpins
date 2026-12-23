@@ -2521,6 +2521,9 @@ thinner. In Chrome, with the pictures held back, the `alt` texts stood in their 
 Mona Lisa and the dog change places, a frame takes as long as before: in Edge with graphics in
 software, five times each, 7.3 ms in the middle run and 7.8 ms with the old pages.
 
+On the same day the owner looked at the published site on a Galaxy S26 Ultra: "Summer" and
+"October" are in the two handwritings that they have on Windows.
+
 ### The clock of the site
 
 On 2026-12-23, on Windows 11 at 125%, in the browser of the Claude desktop app, which is Chromium

@@ -307,7 +307,7 @@ item here.
   transitions: a photo that is pointed at or tapped should slide out from under its neighbor, come
   out on top and stay there, and no corner should flicker.
 - **[The captions of the site as pictures](tried.md#the-captions-of-the-site-as-pictures).** Not
-  tried: a real phone or a Mac, where "Summer" and "October" should be in the two handwritings that
+  tried: an iPhone or a Mac, where "Summer" and "October" should be in the two handwritings that
   they have on Windows, and Firefox and Safari.
 - **[The clock of the site](tried.md#the-clock-of-the-site).** Nobody has looked at it but a
   model, in one browser. Not tried: the published site, which shows the time only after the stack
