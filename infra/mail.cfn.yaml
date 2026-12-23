@@ -1,8 +1,8 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
-  Mail to addresses of the domain of Polar Pins, such as the one that the code of
-  conduct names: SES receives it, keeps it in a private bucket for 30 days, and a
-  function forwards it to the owner. How to deploy it is in docs/website.md. It is
+  Mail to addresses of the domain of Polar Pins, the one for support and the one that
+  the code of conduct names: SES receives it, keeps it in a private bucket for 30 days,
+  and a function forwards it to the owner. How to deploy it is in docs/website.md. It is
   in us-east-1, where SES receives mail.
 
 Parameters:
@@ -14,7 +14,7 @@ Parameters:
     Description: The public hosted zone of the domain.
   Recipients:
     Type: CommaDelimitedList
-    Default: conduct@polarpins.com
+    Default: conduct@polarpins.com,support@polarpins.com
     Description: >-
       The addresses that are forwarded. The first one is also the sender of the
       forwarded mail.

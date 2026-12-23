@@ -3,6 +3,10 @@ title = "Privacy"
 description = "What Polar Pins stores, and what it sends."
 +++
 
+Vladimir Shylov makes Polar Pins and this site, and is the author that this page speaks of. For
+questions about your data, or to have something deleted that the author has of you, write to
+[support@polarpins.com](mailto:support@polarpins.com).
+
 ## The program
 
 Polar Pins sends nothing to its author or to anyone else. It has no account, no telemetry and no
@@ -52,7 +56,8 @@ Microsoft shows the author a part of it, as it does for every app in the Store:
   the version of Windows and the model of the computer. For 30 days the author may also get the
   report that Windows made of the failure. Windows sends such a report only if you have chosen to
   send optional diagnostic data. It can hold some of what the program had in memory then, such as
-  the name of a file or a part of a picture.
+  the name of a file or a part of a picture. The author deletes a report as soon as the failure is
+  understood, and after 30 days at the latest.
 - **Purchases**: you pay Microsoft, and it does not give the author your name or the details of
   your card or account. For each purchase and refund the author sees a number, the date, the price
   and the tax, whether it was paid by card, PayPal or in another way, and the country and, for the
@@ -76,6 +81,8 @@ the site are turned off.
 
 ## Mail
 
-Mail to [conduct@polarpins.com](mailto:conduct@polarpins.com), where problems with the conduct
-of others are reported, is received by Amazon Web Services and forwarded to the author. A copy is
-kept there for 30 days and then deleted. Nothing else is done with it.
+Mail to [support@polarpins.com](mailto:support@polarpins.com), and to
+[conduct@polarpins.com](mailto:conduct@polarpins.com), where problems with the conduct of others are
+reported, is received by Amazon Web Services and forwarded to the author. A copy is kept there for
+30 days and then deleted. The author uses your mail to answer you and to look into what you write,
+and for nothing else.

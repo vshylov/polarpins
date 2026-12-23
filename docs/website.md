@@ -375,8 +375,9 @@ give the new one in the same way.
 ## Mail
 
 `infra/mail.cfn.yaml` is the stack `polarpins-mail`, also in `us-east-1`: SES receives the mail
-for the addresses in `Recipients`, `conduct@polarpins.com` by default, keeps every message in a
-private bucket for 30 days, and a function forwards it to the address in `ForwardTo`
+for the addresses in `Recipients`, `conduct@polarpins.com` and `support@polarpins.com` by default,
+keeps every message in a private bucket for 30 days, and a function forwards it to the address in
+`ForwardTo`
 ([decision 0042](decisions/0042-reports-of-conduct-go-to-an-address-of-the-domain.md)). The stack
 writes the records MX, DKIM and DMARC into the hosted zone of the site, and MX and SPF for
 `mail.polarpins.com`, where SES takes the bounces of what it forwards. Never put the address
@@ -406,7 +407,19 @@ aws ses set-active-receipt-rule-set --region us-east-1 --rule-set-name polarpins
   The log of the function, `/aws/lambda/polarpins-mail-forwarder`, says "Forwarded" with the id of
   the message, or why it was not. It names no one.
 - **A new address** of the domain goes into `Recipients`, separated by a comma. The first one is
-  the sender of what is forwarded.
+  the sender of what is forwarded. A stack that is there keeps the addresses that it has, whatever
+  the template says by default, so name them all. It keeps the other parameters as well:
+
+  ```powershell
+  aws cloudformation deploy --region us-east-1 --stack-name polarpins-mail `
+    --template-file infra/mail.cfn.yaml --capabilities CAPABILITY_IAM `
+    --parameter-overrides "Recipients=conduct@polarpins.com,support@polarpins.com"
+  ```
+
+  Do this before the site names the new address, or the mail to it is lost.
+- **An answer shows the address that it is sent from.** The mail is only forwarded, so whoever
+  answers from the mailbox behind `ForwardTo` tells the other its address. Answer from an address
+  that may be known, such as an alias of that mailbox made for Polar Pins.
 - **Junk mail.** A new domain has no name with mailboxes yet. The forwarded tests went to the junk
   mail of the owner's mailbox, also after SPF and DKIM both spoke for the domain. A rule of the mailbox
   that receives the mail has to let the domain in, or its first address of `Recipients`.

@@ -19,5 +19,5 @@ Polar Pins is free software, © 2026 Vladimir Shylov. You can use, change and sh
 without any warranty. There are a few additional terms: for example, the name of the author has to
 stay, and modified versions have to be marked as different.
 
-`LICENSE.txt` and `NOTICE.txt` have all the terms. They come with the installer and the portable
-copy, and they are with the [source code](https://github.com/vshylov/polarpins).
+`LICENSE.txt` and `NOTICE.txt` have all the terms. They come with every copy of the program, and
+they are with the [source code](https://github.com/vshylov/polarpins).
