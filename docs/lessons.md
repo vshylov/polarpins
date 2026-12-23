@@ -1671,9 +1671,9 @@ a window before.
 
 ## Windows Sandbox and Remote Desktop
 
-`tools/shots_in_sandbox.ps1`, `tools/tests_in_sandbox.ps1`, `tools/release_in_sandbox.ps1` and
-`tools/sandbox_session` do what this section describes. The three scripts share the set-up of the
-sandbox, in `tools/windows_sandbox.ps1`.
+`tools/shots_in_sandbox.ps1`, `tools/tests_in_sandbox.ps1`, `tools/release_in_sandbox.ps1`,
+`tools/make_store_screenshots.ps1` and `tools/sandbox_session` do what this section describes. The
+four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
 
 - **`wsb.exe` is not on the path.** It is an alias of the app, in
   `%LOCALAPPDATA%\Microsoft\WindowsApps`. `wsb start --config` with the XML of a configuration
@@ -1760,6 +1760,15 @@ sandbox, in `tools/windows_sandbox.ps1`.
   files for another processor. Its log, in `%LOCALAPPDATA%\Microsoft\AppCertKit`, said "Class not
   registered". The user has to be an administrator there and signed in. The task needs `-RunLevel
   Highest`. A run takes about a minute.
+- **The taskbar in the sandbox, for a picture of the whole screen.** On build 26100 the search box
+  went only with the policy `SearchOnTaskbarMode`, set for the computer before the sign-in:
+  `SearchboxTaskbarMode` of the user did nothing. A new icon near the clock is among the hidden
+  ones until `IsPromoted` is 1 in its key under `HKCU\Control Panel\NotifyIconSettings`, which is
+  there once the program has run. Explorer has to start anew for both that and `HideIcons`.
+- **A click on the icon near the clock leaves its hint on the menu.** The window of the hint
+  (`Xaml_WindowedPopupClass`) lay on the menu for as long as that was open, more than twelve
+  seconds. For a picture, post the message that the taskbar would send, `kTrayMessage` with
+  `WM_CONTEXTMENU`, while the pointer is somewhere else.
 - **A real click on a real desktop can be had in the sandbox.** Explorer there is the real one,
   with the desktop window that owns the photos, and `GetForegroundWindow` answers as on the
   computer, which it does not on a hidden desktop. A script at the sign-in of the session can

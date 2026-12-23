@@ -2384,6 +2384,27 @@ from the list of apps. Windows called it
 `LocalState\PolarPins`, and nothing was in `%APPDATA%`. Removing the package deleted the profile.
 The Store itself has not seen the package.
 
+### The pictures for the page in the Microsoft Store
+
+On 2026-12-23 `tools/make_store_screenshots.ps1` made the six pictures in all 14 languages, 84 PNG
+files, in Windows Sandbox on build 26100, with the program as it was after
+[decision 0104](decisions/0104-a-second-model-read-the-texts-of-every-language.md).
+
+- **They were compared with a set that had been looked at.** A first form of the script, which was
+  not kept, had made the same 84 an hour before from the same profiles, and the model that wrote it
+  had looked at each. No text was cut off, no letter was an empty box, and nothing lay on the menu.
+  The owner got the six in Russian and in English of that set.
+- **The two sets are the same** but for the clock, the blinking caret in the properties and single
+  pixels. One photo was a little less sharp in the first, where the program still showed it from a
+  smaller copy of its picture: nobody would see it.
+- **A run that cannot work says so.** With another program in place of Polar Pins the script failed
+  with "0 photos of 8". A language without a table in `captions.toml` and an unknown language or
+  scene stop it before the sandbox starts.
+
+A caption is fitted into its frame by the height of its letters, marks and all, so the Czech word
+for October came out half as large as the German one at the same size of the font. The script now
+gives each word a size at which the letters are equally large.
+
 ## The site
 
 ### The site open to everyone

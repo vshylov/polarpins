@@ -49,6 +49,7 @@ no picture of them.
 | Privacy policy URL | `https://polarpins.com/privacy/` |
 | Website | `https://polarpins.com/` |
 | Support contact info | `support@polarpins.com`, so that a buyer needs no account at GitHub. The Store shows it to everyone, so no private mail address. How the mail reaches the owner, and what an answer shows, is in [website.md](../../docs/website.md#mail). |
+| Phone number and address, under "Support info" | Empty. An individual [may leave them out](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/support-info), and Microsoft has both from the account. |
 | Minimum hardware | Mouse. The photos are moved, turned and shuffled with it. |
 
 Product declarations:
@@ -87,7 +88,7 @@ Partner Center can export the listings as a CSV file and take it back filled in.
 | Short description | 270 characters are shown | In the file of the language |
 | Product features | 20, with 200 characters each | In the file of the language |
 | Search terms | 7, with 30 characters each, without words about the price | In the file of the language |
-| Screenshots | 1 to 10, PNG, 1366 x 768 pixels or larger, captions up to 200 characters | The captions are in the file of the language |
+| Screenshots | 1 to 10, PNG, 1366 x 768 pixels or larger, captions up to 200 characters | Six, which `tools/make_store_screenshots.ps1` makes in `out\store-screenshots`. The number in the name of each is that of its caption in the file of the language. |
 | What's new in this version | 1,500 characters | Empty the first time |
 | Copyright and trademark info | | © 2026 Vladimir Shylov. Windows is a trademark of the Microsoft group of companies. |
 | Developed by | | Vladimir Shylov |

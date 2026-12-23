@@ -161,7 +161,8 @@ wrong translations are welcome as issues, see [CONTRIBUTING.md](CONTRIBUTING.md)
 file, or as a JPEG XR file where that is under half the size, as with a photo in it, and keeps
 copies as WebP files of those that this README and the site show. That needs Python with Pillow.
 With `-Scale 200` it makes them in Windows Sandbox, at the scale of the help, whatever the scale
-of the screen.
+of the screen. `tools/make_store_screenshots.ps1` makes the pictures for the page in the Microsoft
+Store, there as well.
 
 ## Privacy
 

@@ -1,0 +1,106 @@
+# The captions of the photos in the pictures for the page in the Microsoft Store, with a table for
+# each file of packaging/store/listing. tools/store_shots/scenes.py reads them.
+#
+# culture  what Windows in the sandbox is set to, which the clock of the taskbar follows
+# font     for a language whose letters the two usual fonts of the captions do not have
+
+[en-US]
+culture = "en-US"
+mona_lisa = "Mona Lisa"
+summer = "Summer"
+october = "October"
+sunday = "Sunday"
+
+[de]
+culture = "de-DE"
+mona_lisa = "Mona Lisa"
+summer = "Sommer"
+october = "Oktober"
+sunday = "Sonntag"
+
+[fr]
+culture = "fr-FR"
+mona_lisa = "La Joconde"
+summer = "Été"
+october = "Octobre"
+sunday = "Dimanche"
+
+[es]
+culture = "es-ES"
+mona_lisa = "La Gioconda"
+summer = "Verano"
+october = "Octubre"
+sunday = "Domingo"
+
+[it]
+culture = "it-IT"
+mona_lisa = "La Gioconda"
+summer = "Estate"
+october = "Ottobre"
+sunday = "Domenica"
+
+[pt-BR]
+culture = "pt-BR"
+mona_lisa = "Mona Lisa"
+summer = "Verão"
+october = "Outubro"
+sunday = "Domingo"
+
+[pt-PT]
+culture = "pt-PT"
+mona_lisa = "Mona Lisa"
+summer = "Verão"
+october = "Outubro"
+sunday = "Domingo"
+
+[pl]
+culture = "pl-PL"
+mona_lisa = "Mona Lisa"
+summer = "Lato"
+october = "Październik"
+sunday = "Niedziela"
+
+[cs]
+culture = "cs-CZ"
+mona_lisa = "Mona Lisa"
+summer = "Léto"
+october = "Říjen"
+sunday = "Neděle"
+
+[ru]
+culture = "ru-RU"
+mona_lisa = "Мона Лиза"
+summer = "Лето"
+october = "Октябрь"
+sunday = "Воскресенье"
+
+[uk]
+culture = "uk-UA"
+mona_lisa = "Мона Ліза"
+summer = "Літо"
+october = "Жовтень"
+sunday = "Неділя"
+
+[zh-Hans]
+culture = "zh-CN"
+font = "Microsoft YaHei"
+mona_lisa = "蒙娜丽莎"
+summer = "夏天"
+october = "十月"
+sunday = "星期日"
+
+[ja]
+culture = "ja-JP"
+font = "Yu Gothic"
+mona_lisa = "モナ・リザ"
+summer = "夏"
+october = "十月"
+sunday = "日曜日"
+
+[ko]
+culture = "ko-KR"
+font = "Malgun Gothic"
+mona_lisa = "모나리자"
+summer = "여름"
+october = "10월"
+sunday = "일요일"
