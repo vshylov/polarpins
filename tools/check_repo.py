@@ -426,6 +426,12 @@ def elsewhere(shown: str, text: str, addresses: list[tuple[int, int]]) -> list[t
     ]
 
 
+def written_script(element: str, attributes: list[re.Match[str]]) -> bool:
+    """Whether the tag is a script that names no file: then the page itself has the script."""
+    return element == "script" and not any(
+        one.group(1).lower() == "src" and one.group(2) for one in attributes)
+
+
 def refused_in_page(shown: str, markdown: bool) -> list[tuple[int, str]]:
     """What a template or a page has that the site does not allow, and where."""
     text = INLINE_CODE.sub(blank, FENCE.sub(blank, shown)) if markdown else shown
@@ -437,8 +443,7 @@ def refused_in_page(shown: str, markdown: bool) -> list[tuple[int, str]]:
         attributes = list(names)
         if element in REFUSED:
             found.append((tag.start(), f"the site allows no <{element}>"))
-        elif element == "script" and not any(
-                one.group(1).lower() == "src" and one.group(2) for one in attributes):
+        elif written_script(element, attributes):
             found.append((tag.start(), WRITTEN_SCRIPT))
         for attribute in attributes:
             key = attribute.group(1).lower()
