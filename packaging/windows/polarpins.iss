@@ -141,20 +141,20 @@ zh_CN.InfoBeforeLabel=Polar Pins 是自由软件，仅依据 GNU 通用公共许
 zh_CN.InfoBeforeClickLabel=可以按照以下条款（英文）使用、修改和分享它。本软件不提供任何担保。许可证全文将保存在程序文件夹的 LICENSE.txt 中。
 
 [CustomMessages]
-en.CloseProgram=Polar Pins is still running. Close it with the menu of its icon in the notification area, and try again.
-cs.CloseProgram=Program Polar Pins je stále spuštěný. Zavřete ho pomocí nabídky jeho ikony v oznamovací oblasti a zkuste to znovu.
-de.CloseProgram=Polar Pins wird noch ausgeführt. Schließen Sie das Programm über das Menü seines Symbols im Infobereich und versuchen Sie es erneut.
-es.CloseProgram=Polar Pins sigue en ejecución. Ciérrelo con el menú de su icono en el área de notificación e inténtelo de nuevo.
-fr.CloseProgram=Polar Pins est toujours en cours d’exécution. Fermez-le avec le menu de son icône dans la zone de notification, puis réessayez.
-it.CloseProgram=Polar Pins è ancora in esecuzione. Chiuderlo dal menu della sua icona nell’area di notifica e riprovare.
+en.CloseProgram=Polar Pins is still running. Close it from the menu of its icon in the notification area, and try again.
+cs.CloseProgram=Program Polar Pins je stále spuštěný. Ukončete ho z nabídky ikony v oznamovací oblasti a zkuste to znovu.
+de.CloseProgram=Polar Pins wird noch ausgeführt. Beenden Sie das Programm über das Menü seines Symbols im Infobereich und versuchen Sie es erneut.
+es.CloseProgram=Polar Pins sigue en ejecución. Ciérrelo desde el menú de su icono en el área de notificación e inténtelo de nuevo.
+fr.CloseProgram=Polar Pins est toujours en cours d’exécution. Quittez-le depuis le menu de son icône dans la zone de notification, puis réessayez.
+it.CloseProgram=Polar Pins è ancora in esecuzione. Chiudilo dal menu della sua icona nell’area di notifica e riprova.
 ja.CloseProgram=Polar Pins はまだ実行中です。通知領域のアイコンのメニューから終了して、もう一度お試しください。
-ko.CloseProgram=Polar Pins가 아직 실행 중입니다. 알림 영역에 있는 아이콘의 메뉴에서 닫은 후 다시 시도하세요.
-pl.CloseProgram=Program Polar Pins nadal działa. Zamknij go za pomocą menu jego ikony w obszarze powiadomień i spróbuj ponownie.
+ko.CloseProgram=Polar Pins가 아직 실행 중입니다. 알림 영역에 있는 아이콘의 메뉴에서 프로그램을 끝낸 후 다시 시도하세요.
+pl.CloseProgram=Program Polar Pins nadal działa. Zakończ go z menu ikony w obszarze powiadomień i spróbuj ponownie.
 pt.CloseProgram=O Polar Pins ainda está em execução. Feche-o através do menu do respetivo ícone na área de notificação e tente novamente.
 pt_BR.CloseProgram=O Polar Pins ainda está em execução. Feche-o pelo menu do ícone dele na área de notificação e tente novamente.
 ru.CloseProgram=Программа Polar Pins ещё работает. Закройте её с помощью меню значка в области уведомлений и попробуйте снова.
 uk.CloseProgram=Програма Polar Pins ще працює. Закрийте її за допомогою меню піктограми в області сповіщень і спробуйте ще раз.
-zh_CN.CloseProgram=Polar Pins 仍在运行。请通过通知区域中其图标的菜单将其关闭，然后重试。
+zh_CN.CloseProgram=Polar Pins 仍在运行。请通过通知区域图标的菜单退出程序，然后重试。
 
 [Files]
 Source: "{#Program}"; DestDir: "{app}"; DestName: "PolarPins.exe"; Flags: ignoreversion

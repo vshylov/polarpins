@@ -47,7 +47,7 @@ POLARPINS_TEXT(kErrorSave, L"Main.Error.Save", L"Cannot save the list of photos 
 POLARPINS_TEXT(kErrorSaveAtExit, L"Main.Error.SaveAtExit", L"The latest changes have not been saved. {}\n\nIf the program closes now, they will be lost.", L"")
 
 POLARPINS_TEXT(kProfileUnreadable, L"Profile.Unreadable", L"Cannot read a file of the profile:\n{}\n{}\n\nThe profile has not been changed. Polar Pins will start as soon as it can read the file. Try again now?", L"")
-POLARPINS_TEXT(kProfileNewer, L"Profile.Newer", L"A newer version of Polar Pins has saved this profile:\n{}\n\nThis version could damage it, so it has not changed anything. Please install the newer version.", L"")
+POLARPINS_TEXT(kProfileNewer, L"Profile.Newer", L"This profile was saved by a newer version of Polar Pins:\n{}\n\nThis version could damage it, so it has not changed anything. Please install the newer version.", L"")
 
 // The captions of two of the photos that a new profile starts with.
 POLARPINS_TEXT(kWelcomePolarNight, L"Welcome.PolarNight", L"Polar night", L"")
@@ -230,7 +230,7 @@ POLARPINS_TEXT(kBackupTitle, L"Backup.Title", L"Back up profile", L"")
 POLARPINS_TEXT(kBackupSaved, L"Backup.Saved", L"The backup has been saved. Photos in it: {}.\n{}", L"")
 POLARPINS_TEXT(kBackupLeftOut, L"Backup.LeftOut", L"Photos that are not in the backup because their pictures cannot be read: {}.", L"")
 POLARPINS_TEXT(kBackupFailed, L"Backup.Failed", L"Sorry, cannot save the backup. {}", L"")
-POLARPINS_TEXT(kBackupBusy, L"Backup.Busy", L"Pictures cannot be changed while a backup is being saved. Please apply the changes when it is ready.", L"")
+POLARPINS_TEXT(kBackupBusy, L"Backup.Busy", L"Pictures cannot be changed while a backup is being saved. Please apply the changes when it is finished.", L"")
 
 POLARPINS_TEXT(kRestoreDialogTitle, L"Restore.OpenDialog.Caption", L"Select a backup of the profile", L"")
 POLARPINS_TEXT(kRestoreProgress, L"Restore.Progress.Caption", L"Reading the backup: {} of {}", L"")
@@ -238,5 +238,5 @@ POLARPINS_TEXT(kRestoreTitle, L"Restore.Title", L"Restore profile", L"")
 POLARPINS_TEXT(kRestoreConfirm, L"Restore.Confirm", L"The backup “{}” has been checked. Photos in it: {}.\n\nReplace the whole profile with it? The photos that you have now ({}) and the current settings will be deleted. This cannot be undone.", L"")
 POLARPINS_TEXT(kRestoreLost, L"Restore.Lost", L"Photos that cannot be restored because their pictures are missing from the backup or damaged: {}.", L"")
 POLARPINS_TEXT(kRestoreFailed, L"Restore.Failed", L"Sorry, cannot restore the profile. The current one has not been changed. {}", L"")
-POLARPINS_TEXT(kRestoreNotBackup, L"Restore.NotBackup", L"This file is not a backup of a Polar Pins profile, or a newer version of the program has made it.", L"")
+POLARPINS_TEXT(kRestoreNotBackup, L"Restore.NotBackup", L"This file is not a backup of a Polar Pins profile, or it was created by a newer version of the program.", L"")
 POLARPINS_TEXT(kRestoreUnreadable, L"Restore.Unreadable", L"The backup is damaged or cannot be read.", L"")

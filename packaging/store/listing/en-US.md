@@ -26,7 +26,7 @@ GOOD TO KNOW
 • Polar Pins has no main window. Its icon is near the clock, where Windows may hide it behind the small arrow. Starting Polar Pins again opens the Photo Manager.
 • The first time, five photos lie on the desktop for you to try everything on. Delete them when you no longer need them.
 • It shows JPG, PNG, BMP, GIF and TIFF pictures, and WebP and HEIC ones if Windows has their codecs. An animated picture stands still. One side of a photo can be at most four times as long as the other.
-• Uninstalling Polar Pins deletes the photos and settings that it keeps, but not your own files. To keep them, first save a backup in the Photo Manager.
+• Uninstalling Polar Pins deletes the photos and settings that it keeps, but not your own files. To keep your photos and settings, first save a backup in the Photo Manager.
 • The program and its help speak 14 languages. The texts in all of them but English and Russian were written by an AI model, and no native speakers have read them yet.
 • Polar Pins is free software under the GNU General Public License, version 3. The same program is on its website at no charge. If you buy it here, the Microsoft Store installs it and keeps it up to date, and you support its development.
 

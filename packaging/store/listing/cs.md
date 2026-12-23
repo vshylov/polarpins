@@ -6,7 +6,7 @@ Vaše oblíbené fotky na ploše Windows, v bílých rámečcích a s popisky. P
 
 ## Description
 
-Polar Pins umisťuje vaše fotky na plochu Windows, nad tapetu a pod vaše okna. Vypadají jako fotky z instantního fotoaparátu: každá má rámeček, stín a, pokud chcete, i popisek.
+Polar Pins umisťuje vaše fotky na plochu Windows, nad tapetu a pod okna programů. Vypadají jako fotky z instantního fotoaparátu: každá má rámeček, stín, a pokud chcete, i popisek.
 
 Zacházejte s nimi jako s papírovými. Přesouvejte fotku myší, otáčejte ji a měňte její velikost úchytem, vytáhněte ji zpod ostatních a položte ji navrch. Když zobrazíte plochu klávesami Win+D, fotky zůstanou na místě.
 
@@ -26,13 +26,13 @@ DOBRÉ VĚDĚT
 • Polar Pins nemá hlavní okno. Ikona programu je u hodin, kde ji systém Windows může skrýt za malou šipkou. Když Polar Pins spustíte znovu, otevře se Správce fotek.
 • Při prvním spuštění leží na ploše pět fotek, na kterých si můžete všechno vyzkoušet. Až je nebudete potřebovat, odstraňte je.
 • Program zobrazuje obrázky JPG, PNG, BMP, GIF a TIFF a také WebP a HEIC, pokud má systém Windows jejich kodeky. Animované obrázky se nehýbou. Jedna strana fotky může být nejvýše čtyřikrát delší než druhá.
-• Odinstalováním Polar Pins se odstraní fotky a nastavení, které program uchovává, ale ne vaše vlastní soubory. Pokud si je chcete nechat, nejprve ve Správci fotek zálohujte profil.
+• Odinstalováním Polar Pins se odstraní fotky a nastavení, které program uchovává, ale ne vaše vlastní soubory. Pokud o fotky a nastavení nechcete přijít, nejprve ve Správci fotek zálohujte profil.
 • Program i jeho nápověda jsou ve 14 jazycích. Texty ve všech jazycích kromě angličtiny a ruštiny napsal model umělé inteligence a žádný rodilý mluvčí je zatím nečetl.
 • Polar Pins je svobodný software pod licencí GNU General Public License, verze 3. Stejný program je na jeho webu zdarma. Když si ho koupíte zde, Microsoft Store ho nainstaluje a bude ho aktualizovat a vy podpoříte jeho vývoj.
 
 ## Features
 
-- Fotky na ploše, nad tapetou a pod vašimi okny
+- Fotky na ploše, nad tapetou a pod okny programů
 - Přesouvání, otáčení, změna velikosti a míchání fotek myší
 - Vlastní rámeček, stín a popisek pro každou fotku
 - Popisky libovolným písmem systému Windows, s barevnými emoji

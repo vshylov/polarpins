@@ -2,7 +2,7 @@
 
 ## Short description
 
-Ihre Lieblingsfotos auf dem Windows-Desktop, in weißen Rahmen und mit Beschriftungen. Verschieben und drehen Sie die Fotos und lassen Sie sie überlappen, wie Papierfotos auf einem echten Schreibtisch.
+Ihre Lieblingsfotos auf dem Windows-Desktop, in weißen Rahmen und mit Beschriftungen. Verschieben und drehen Sie die Fotos und lassen Sie sie einander überlappen, wie Papierfotos auf einem echten Schreibtisch.
 
 ## Description
 
@@ -20,7 +20,7 @@ ALLE FOTOS IN EINEM FENSTER
 Der Foto-Manager zeigt jedes Foto auf dem Desktop. Wählen Sie mehrere aus, um sie einander anzugleichen, oder lassen Sie den Zufall jedes ein wenig drehen, als hätten Sie sie von Hand hingelegt. Der Foto-Manager holt auch Fotos zurück, die außerhalb des Bildschirms liegen.
 
 IHRE BILDER BLEIBEN IHRE BILDER
-Polar Pins arbeitet mit Kopien und ändert Ihre Dateien nie. Es gibt kein Konto und keine Werbung, und das Programm sendet niemandem etwas. Eine Sicherung speichert alle Fotos und Einstellungen in einem ZIP-Archiv.
+Polar Pins arbeitet mit Kopien und ändert Ihre Dateien nie. Es gibt kein Konto und keine Werbung, und das Programm versendet keinerlei Daten. Eine Sicherung speichert alle Fotos und Einstellungen in einem ZIP-Archiv.
 
 GUT ZU WISSEN
 • Polar Pins hat kein Hauptfenster. Das Symbol des Programms ist neben der Uhr, wo Windows es hinter dem kleinen Pfeil verbergen kann. Wenn Sie Polar Pins noch einmal starten, öffnet sich der Foto-Manager.
@@ -42,7 +42,7 @@ GUT ZU WISSEN
 - Mehrere Monitore und eine Anordnung, die sich der Bildschirmauflösung anpasst
 - Start mit Windows, wenn Sie ihn einschalten
 - Sicherung aller Fotos und Einstellungen in einem ZIP-Archiv
-- Kein Konto, keine Werbung, und das Programm sendet niemandem etwas
+- Kein Konto, keine Werbung, und es werden keinerlei Daten versendet
 - 14 Sprachen, und die Hilfe in jeder davon
 
 ## Search terms

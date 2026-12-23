@@ -14,7 +14,7 @@ CADA UMA COM O SEU ASPETO
 Escolha a largura e a cor da moldura, o tamanho da sombra e o tipo de letra, o tamanho e a cor da legenda. Altere uma fotografia ou várias de uma só vez, e defina o aspeto das novas fotografias.
 
 A PARTE QUE IMPORTA
-No Editor de Fotografias, escolhe que parte da imagem aparece no ambiente de trabalho. Uma grelha segundo a regra dos terços ou a proporção áurea ajuda a compô-la. Também pode rodar a imagem, invertê-la ou substituí-la por outra.
+No Editor de Fotografias, pode escolher que parte da imagem aparece no ambiente de trabalho. Uma grelha segundo a regra dos terços ou a proporção áurea ajuda a compô-la. Também pode rodar a imagem, invertê-la ou substituí-la por outra.
 
 TODAS AS FOTOGRAFIAS NUMA SÓ JANELA
 O Gestor de Fotografias mostra todas as fotografias do ambiente de trabalho. Selecione várias para as tornar iguais, ou deixe que o acaso rode um pouco cada uma, como se as tivesse pousado à mão. Também traz de volta as fotografias que ficaram fora do ecrã.
