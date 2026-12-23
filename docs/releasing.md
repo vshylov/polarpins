@@ -136,10 +136,21 @@ part of a release yet, and nothing has been sent to the Store.
 ```powershell
 cmake --build --preset release --target PolarPins
 .\tools\make_package.ps1        # one to try. The result is in dist
-.\tools\make_package.ps1 -Name VladimirShylov.PolarPins `
-    -Publisher 'CN=00C4B4DD-5F13-4400-9D65-9F8CCD02EE33' `
-    -PublisherDisplayName 'Vladimir Shylov'        # the one for the Store
 ```
+
+The one for the Store is made at the tag of a published release, of the program in its files:
+
+```powershell
+git switch --detach vX.Y.Z
+gh release download vX.Y.Z --pattern '*-x64.zip' --dir out\store
+gh attestation verify out\store\polarpins-X.Y.Z-x64.zip --repo vshylov/polarpins
+Expand-Archive out\store\polarpins-X.Y.Z-x64.zip out\store\files
+.\tools\make_package.ps1 -Program out\store\files\PolarPins.exe -Name VladimirShylov.PolarPins `
+    -Publisher 'CN=00C4B4DD-5F13-4400-9D65-9F8CCD02EE33' -PublisherDisplayName 'Vladimir Shylov'
+```
+
+- **The program is the one of the release.** So the Store sells the very file that everyone can
+  have for free and check, and its source code stays under a tag that nobody can move.
 
 - **The identity.** Partner Center gives the product a name, a publisher and the name shown for it,
   under "Product identity". They are in every package that the Store gives out, so they are no

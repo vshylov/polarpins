@@ -41,6 +41,9 @@ one belongs to a person. The domain polarpins.com had no mail at all.
 
 ## Consequences
 
+- **`support@polarpins.com` goes the same way,** since 2026-12. It is for those who buy the program
+  in the Microsoft Store and for questions about personal data, so that nobody needs an account at
+  GitHub to ask. The privacy page and the page in the Store name it.
 - **A reply shows the address of the owner.** The owner answers from their own mailbox, to the
   address in Reply-To. To answer as `conduct@polarpins.com` would need sending through SES from
   the mailbox, which is not set up.

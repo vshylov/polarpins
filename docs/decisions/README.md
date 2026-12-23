@@ -46,7 +46,7 @@ change a decision, write a new record that replaces the old one, and say so in b
 | [0039](0039-the-letters-of-a-caption-stand-where-its-font-puts-them.md) | The letters of a caption stand where its font puts them, without the room that GDI+ gave them; replaces a part of 0037 |
 | [0040](0040-the-program-file-asks-windows-for-its-protections.md) | The program file asks Windows for Control Flow Guard, shadow stacks and libraries from System32 only |
 | [0041](0041-the-readers-of-files-from-elsewhere-are-fuzzed.md) | The code that reads backups, profiles and language files is fuzzed with the libFuzzer and AddressSanitizer of MSVC, outside the usual build |
-| [0042](0042-reports-of-conduct-go-to-an-address-of-the-domain.md) | Reports of conduct go to conduct@polarpins.com, which SES receives and forwards to the owner |
+| [0042](0042-reports-of-conduct-go-to-an-address-of-the-domain.md) | Reports of conduct go to conduct@polarpins.com, which SES receives and forwards to the owner; since 2026-12 mail for support@polarpins.com goes the same way |
 | [0043](0043-two-sonar-rules-about-buckets-are-switched-off-for-the-stacks.md) | Two rules of SonarQube Cloud about versions and access logs of buckets are switched off for the stacks in `infra` |
 | [0044](0044-english-is-spelled-the-american-way.md) | All English of the project is spelled the American way, as the interface, the code and Windows have it |
 | [0045](0045-three-checks-of-clang-tidy-are-switched-off-in-the-editors.md) | `.clang-tidy` lists the checks that CLion runs by default, without three that ask for another style |

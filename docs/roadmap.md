@@ -449,8 +449,9 @@ than of the owner. Selling copies, as in the Microsoft Store, raises questions o
 - [ ] Take the pictures for the page in the Store: 1366 x 768 pixels or larger, as PNG files. Their
       captions are with the texts. The wallpaper has to be one of our own.
 - [ ] Send 1.0.0 to the Store as [submission.md](../packaging/store/submission.md) says, with a
-      package made from `main` that has passed the kit again. Once it is published, enter the
-      address of its page as `store` in `site/zola.toml`.
+      package made of the published release
+      ([releasing.md](releasing.md#the-package-for-the-microsoft-store)) that has passed the kit
+      again. Once it is published, enter the address of its page as `store` in `site/zola.toml`.
 - [ ] Compare the privacy page with the reports of Partner Center once the product has some. What
       it says Microsoft shows the author is taken from the documentation of Microsoft, see
       [website.md](website.md#writing-it), and nobody has seen the reports themselves.

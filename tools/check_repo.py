@@ -24,7 +24,8 @@
   program, and nothing else would say that a new language is missing there. It
   also asks for a description in each of them, so packaging/store/listing has a
   file for each, with the parts of the English one and within the limits of the
-  Store.
+  Store. The license terms in packaging/store/submission.md have NOTICE.txt in
+  them word for word, as buyers read them there and not in the file.
 - site: the templates, the pages and the style sheet of the site have nothing
   that its content security policy refuses: a script, a style of their own, a
   frame, a form, a `<base>`, sound, video, a font, or anything from elsewhere.
@@ -118,6 +119,8 @@ LOCALES = re.compile(r"^Locale=(.*)$", re.MULTILINE)
 # The texts of the page in the Store, a file for each language of the package. The limits are
 # those of Partner Center: how many lines a part has at most, and how many characters a line.
 LISTINGS = "packaging/store/listing/"
+SUBMISSION = "packaging/store/submission.md"
+LICENSE_TERMS = "NOTICE.txt"
 LISTING_MARK = re.compile(r"^(?:- |\d+\. )")
 LISTING_LIMITS = {
     "Short description": (1, 270),
@@ -347,6 +350,9 @@ def check_package(root: Path, files: list[str]) -> list[str]:
             problems.append(f"{PACKAGE_MANIFEST}: names no language of {name}")
     problems += [f"{PACKAGE_MANIFEST}: {tag} is the language of no file of resources/languages"
                  for tag in without_file.values()]
+    if {SUBMISSION, LICENSE_TERMS} <= set(files) and \
+            read(root, LICENSE_TERMS).strip() not in read(root, SUBMISSION):
+        problems.append(f"{SUBMISSION}: its license terms do not have the text of {LICENSE_TERMS}")
     return problems + check_listings(root, files, named)
 
 
@@ -566,6 +572,8 @@ def self_test() -> int:
         # A line less than in English, a term that is too long, and an address.
         LISTINGS + "de.md": listing.format(text="Mehr: https://example.com", term="F" * 31),
         LISTINGS + "fr.md": listing.format(text="Photos.\n\nPlus.", term="photo"),
+        LICENSE_TERMS: "The name of the author stays.\n",
+        SUBMISSION: "The name of the author may go.\n",
         "docs/accents.md": f"A caf{chr(0xE9)} in M{chr(0xFC)}nchen.\n",
         "CMakeLists.txt": "src/core/good.cpp src/core/good.hpp src/core/bad.cpp src/render/bad.cpp"
                           " src/app/good.cpp src/ui/window.hpp src/ui/old.h src/extra/new.cpp"
@@ -605,6 +613,7 @@ def self_test() -> int:
         "package": {f"{PACKAGE_MANIFEST}: its first language is not en-US",
                     f"{PACKAGE_MANIFEST}: names no language of resources/languages/japanese.ini",
                     f"{PACKAGE_MANIFEST}: de is the language of no file of resources/languages",
+                    f"{SUBMISSION}: its license terms do not have the text of {LICENSE_TERMS}",
                     f"there is no {LISTINGS}RU.md",
                     f"{LISTINGS}fr.md: the package does not name this language",
                     f"{german}: Description has 1 lines, not those of {LISTINGS}en-GB.md",
