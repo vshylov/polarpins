@@ -2566,6 +2566,17 @@ looked at it yet.
   `python tools/site_widths.py` passed in Edge 159 on the same computer, with letters of 16, 24
   and 9 px: it opens the pages with their script, and the clock in American English.
 
+On 2026-12-24 the owner had deployed the stack and merged the change, and saw the time and the date
+of his computer on the published site. Then, from the same computer and in the same browser of
+the Claude desktop app:
+
+- The site sends the policy with `script-src 'self'`. The home page and the page for downloading
+  name `clock.js`, and the privacy page and the credits name no script.
+- `clock.js` comes as `text/javascript`, with `X-Content-Type-Options: nosniff`, and is the file
+  of the repository, byte for byte.
+- Both pages showed `12:37 AM` and `12/24/2026`, the time of the computer, and the console of the
+  browser had nothing to say.
+
 ### The site in the fonts of other systems
 
 The pages ask for Segoe UI and Sitka, which only Windows has. With Arial, Tahoma, Verdana, Georgia,

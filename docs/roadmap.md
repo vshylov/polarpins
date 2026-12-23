@@ -311,13 +311,12 @@ item here.
 - **[The captions of the site as pictures](tried.md#the-captions-of-the-site-as-pictures).** Not
   tried: an iPhone or a Mac, where "Summer" and "October" should be in the two handwritings that
   they have on Windows, and Firefox and Safari.
-- **[The clock of the site](tried.md#the-clock-of-the-site).** Nobody has looked at it but a
-  model, in one browser. Not tried: the published site, which shows the time only after the stack
-  with the new policy is deployed, and whose server has to send `clock.js` as a script. Edge,
-  Chrome, Firefox and Safari, a phone, and a browser whose first language is not the one of its
-  menus: the clock should say the time of the computer, in two lines, as that first language
-  writes it. A tab that was in the background for hours, a computer that has slept, and midnight:
-  the clock should be right within a minute.
+- **[The clock of the site](tried.md#the-clock-of-the-site).** The owner has seen it on the
+  published site, in a browser that was not written down. Not tried: Firefox and Safari, a phone,
+  and a browser whose first language is not the one of its menus: the clock should say the time
+  of the computer, in two lines, as that first language writes it. A tab that was in the
+  background for hours, a computer that has slept, and midnight: the clock should be right within
+  a minute.
 - **[The site in the fonts of other systems](tried.md#the-site-in-the-fonts-of-other-systems).** The
   fonts that Android, iOS and macOS really use were not tried, nor a Linux with other fonts.
 - **[The site with larger letters](tried.md#the-site-with-larger-letters).** Not tried: the same
