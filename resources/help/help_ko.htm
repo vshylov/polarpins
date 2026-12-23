@@ -32,7 +32,7 @@
   흐리게 표시된 축소판=photomanager-blended
   프로필 백업 및 복원=photomanager-backup
   옵션=photomanager-options
- 프로그램 옵션 창=optionwnd
+ 프로그램 설정 창=optionwnd
   [프로그램] 섹션=optionwnd-program
   [사진] 섹션=optionwnd-photos
   [사진 관리자] 섹션=optionwnd-photomanager
@@ -118,8 +118,8 @@
 <li>[크기 조정 및 회전]은 모든 사진의 <a href="#photos-resizing">손잡이</a>를 한꺼번에 표시하거나 숨깁니다.</li>
 <li>[사진 잠금]은 모든 사진을 제자리에 <a href="#photos-moving">잠급니다</a>.</li>
 <li>[기본 스타일...]은 <a href="#defaultstyle">새 사진의 모양</a>을 정합니다.</li>
-<li>[옵션...]은 <a href="#optionwnd">프로그램 옵션 창</a>을 열고, [도움말...]은 이 도움말을 엽니다.</li>
-<li>[닫기]는 프로그램을 종료합니다. 사진은 바탕 화면에서 사라졌다가 다음에 프로그램을 시작하면 다시 나타납니다.</li>
+<li>[설정...]은 <a href="#optionwnd">프로그램 설정 창</a>을 열고, [도움말...]은 이 도움말을 엽니다.</li>
+<li>[끝내기]는 프로그램을 종료합니다. 사진은 바탕 화면에서 사라졌다가 다음에 프로그램을 시작하면 다시 나타납니다.</li>
 </ul>
 
 <h2 id="photos">바탕 화면의 사진</h2>
@@ -281,7 +281,7 @@
 <li><strong>격자</strong>: 카메라의 뷰파인더에서처럼 사진의 구도를 잡는 데 도움이 되도록 이미지 위에 표시되는 선으로, 삼등분 법칙 또는 황금 비율에 따라 그려집니다. 격자는 선택 영역을 나누며, 선택한 것이 없으면 이미지 전체를 나눕니다. 격자는 기본적으로 꺼져 있습니다.</li>
 </ul>
 
-<p>같은 옵션이 프로그램 옵션 창의 [<a href="#optionwnd-cropboard">사진 편집기</a>] 섹션에도 있습니다.</p>
+<p>같은 옵션이 프로그램 설정 창의 [<a href="#optionwnd-cropboard">사진 편집기</a>] 섹션에도 있습니다.</p>
 
 <h2 id="photomanager">사진 관리자</h2>
 
@@ -354,15 +354,15 @@
 <li><strong>축소판 크기</strong>: 축소판 한 변의 길이(픽셀)입니다. 32에서 256까지 정할 수 있습니다. 상태 표시줄의 슬라이더로도 똑같이 바꿀 수 있습니다.</li>
 </ul>
 
-<p>같은 옵션이 프로그램 옵션 창의 [<a href="#optionwnd-photomanager">사진 관리자</a>] 섹션에도 있습니다.</p>
+<p>같은 옵션이 프로그램 설정 창의 [<a href="#optionwnd-photomanager">사진 관리자</a>] 섹션에도 있습니다.</p>
 
 <p>메뉴의 마지막 항목인 [기본 스타일...]은 사진 관리자의 옵션이 아니라 <a href="#defaultstyle">새 사진의 모양</a>을 정하는 항목입니다.</p>
 
-<h2 id="optionwnd">프로그램 옵션 창</h2>
+<h2 id="optionwnd">프로그램 설정 창</h2>
 
-<figure><img src="img/screenshots/options_wnd_ko.png" width="350" alt="프로그램 옵션 창" /></figure>
+<figure><img src="img/screenshots/options_wnd_ko.png" width="350" alt="프로그램 설정 창" /></figure>
 
-<p>이 창에는 프로그램의 모든 옵션이 있습니다. 창을 열려면 <a href="#trayicon">알림 영역 아이콘</a>의 메뉴에서 [옵션...]을 선택하세요. 변경 내용은 [확인]을 클릭하면 적용됩니다. 섹션 제목 오른쪽에 있는 화살표는 섹션을 접거나 폅니다.</p>
+<p>이 창에는 프로그램의 모든 설정이 있습니다. 창을 열려면 <a href="#trayicon">알림 영역 아이콘</a>의 메뉴에서 [설정...]을 선택하세요. 변경 내용은 [확인]을 클릭하면 적용됩니다. 섹션 제목 오른쪽에 있는 화살표는 섹션을 접거나 폅니다.</p>
 
 <h3 id="optionwnd-program">[프로그램] 섹션</h3>
 
@@ -390,7 +390,7 @@
 <li><strong>선택한 사진을 앞으로 가져오기</strong>: 사진 관리자가 활성 창인 동안에는 사진 관리자에서 선택한 사진이 바탕 화면에서 다른 사진들 위에 놓이고, 다른 사진들은 어둡게 표시됩니다.</li>
 </ul>
 
-<p>같은 옵션이 <a href="#photomanager-options">사진 관리자</a>의 [옵션] 메뉴에도 있습니다.</p>
+<p>같은 설정이 <a href="#photomanager-options">사진 관리자</a>의 [옵션] 메뉴에도 있습니다.</p>
 
 <h3 id="optionwnd-cropboard">[사진 편집기] 섹션</h3>
 
@@ -400,7 +400,7 @@
 <li><strong>격자</strong>: 카메라의 뷰파인더에서처럼 사진의 구도를 잡는 데 도움이 되도록 이미지 위에 표시되는 선으로, 삼등분 법칙 또는 황금 비율에 따라 그려집니다. 격자는 선택 영역을 나누며, 선택한 것이 없으면 이미지 전체를 나눕니다. 격자는 기본적으로 꺼져 있습니다.</li>
 </ul>
 
-<p>같은 옵션이 <a href="#cropboard-options">사진 편집기</a>의 [옵션] 메뉴에도 있습니다.</p>
+<p>같은 설정이 <a href="#cropboard-options">사진 편집기</a>의 [옵션] 메뉴에도 있습니다.</p>
 
 </main>
 

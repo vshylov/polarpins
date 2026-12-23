@@ -26,7 +26,7 @@ WARTO WIEDZIEĆ
 • Polar Pins nie ma okna głównego. Ikona programu znajduje się obok zegara, gdzie system Windows może ją ukryć za małą strzałką. Ponowne uruchomienie Polar Pins otwiera Menedżera zdjęć.
 • Za pierwszym razem na pulpicie leży pięć zdjęć, na których można wszystko wypróbować. Usuń je, gdy nie będą już potrzebne.
 • Program pokazuje obrazy JPG, PNG, BMP, GIF i TIFF, a także WebP i HEIC, jeśli system Windows ma ich kodeki. Obrazy animowane są nieruchome. Jeden bok zdjęcia może być najwyżej cztery razy dłuższy od drugiego.
-• Odinstalowanie Polar Pins usuwa zdjęcia i ustawienia, które program przechowuje, ale nie Twoje własne pliki. Aby je zachować, najpierw utwórz kopię zapasową profilu w Menedżerze zdjęć.
+• Odinstalowanie Polar Pins usuwa zdjęcia i ustawienia, które program przechowuje, ale nie Twoje własne pliki. Aby zachować zdjęcia i ustawienia, najpierw utwórz kopię zapasową profilu w Menedżerze zdjęć.
 • Program i jego pomoc są dostępne w 14 językach. Teksty we wszystkich językach poza angielskim i rosyjskim napisał model AI i nie czytał ich jeszcze żaden rodzimy użytkownik tych języków.
 • Polar Pins jest wolnym oprogramowaniem na licencji GNU General Public License w wersji 3. Ten sam program jest dostępny bezpłatnie na jego stronie internetowej. Jeśli kupisz go tutaj, sklep Microsoft Store zainstaluje go i będzie aktualizować, a Ty wesprzesz jego rozwój.
 

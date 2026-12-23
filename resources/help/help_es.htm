@@ -32,7 +32,7 @@
   Miniaturas atenuadas=photomanager-blended
   Copia de seguridad y restauración del perfil=photomanager-backup
   Opciones=photomanager-options
- Ventana de opciones del programa=optionwnd
+ Ventana de configuración del programa=optionwnd
   Sección «Programa»=optionwnd-program
   Sección «Fotos»=optionwnd-photos
   Sección «Administrador de fotos»=optionwnd-photomanager
@@ -57,9 +57,9 @@
 
 <p>%APPNAME% coloca sus fotos favoritas en el escritorio de Windows, sobre el fondo de escritorio. Parecen fotos instantáneas: cada una tiene un marco, una sombra y una leyenda.</p>
 
-<p>Puede manejarlas como lo haría con fotos en papel sobre un escritorio de verdad: moverlas con el ratón, girarlas, superponerlas y barajarlas. Las fotos quedan debajo de las ventanas de sus programas y permanecen en su sitio cuando minimiza todas las ventanas con <kbd>Win+D</kbd>.</p>
+<p>Puede manejarlas como lo haría con fotos en papel sobre un escritorio de verdad: moverlas con el mouse, girarlas, superponerlas y barajarlas. Las fotos quedan debajo de las ventanas de sus programas y permanecen en su sitio cuando minimiza todas las ventanas con <kbd>Win+D</kbd>.</p>
 
-<p>El programa exige poco del equipo (consulte los <a href="#requirements">requisitos del sistema</a>): no carga el procesador y descarga de la memoria las imágenes que no necesita en ese momento.</p>
+<p>El programa exige poco del equipo (consulte los <a href="#requirements">requisitos del sistema</a>): no carga el procesador y quita de la memoria las imágenes que no necesita en ese momento.</p>
 
 <h3 id="features">Características</h3>
 
@@ -100,8 +100,8 @@
 <ol class="steps">
 <li>Al iniciar %APPNAME%, su icono aparece en el área de notificación, junto al reloj. Si no lo ve, está entre los iconos ocultos: haga clic en la flecha situada en el borde del área de notificación.</li>
 <li>La primera vez aparecen cinco fotos en el centro del monitor principal, con el <a href="#photomanager">Administrador de fotos</a> debajo de ellas. Las ha dibujado el propio programa para que usted tenga algo con lo que probar: arrástrelas, gírelas, cambie su aspecto. Son fotos como cualquier otra. Elimínelas cuando ya no las necesite: no volverán.</li>
-<li>Para agregar sus propias fotos, haga clic con el botón derecho en el icono y seleccione «Agregar fotos...». Las imágenes que elija aparecerán en el escritorio. Arrástrelas con el ratón hasta donde quiera tenerlas. Todas las demás acciones están en el menú que se abre al hacer clic con el botón derecho en una <a href="#photos">foto</a>.</li>
-<li>Para ver todas sus fotos a la vez, abra el Administrador de fotos haciendo clic en el icono con el botón izquierdo del ratón. El Administrador de fotos también se abre si vuelve a iniciar %APPNAME% mientras ya está en ejecución.</li>
+<li>Para agregar sus propias fotos, haga clic con el botón derecho en el icono y seleccione «Agregar fotos...». Las imágenes que elija aparecerán en el escritorio. Arrástrelas con el mouse hasta donde quiera tenerlas. Todas las demás acciones están en el menú que se abre al hacer clic con el botón derecho en una <a href="#photos">foto</a>.</li>
+<li>Para ver todas sus fotos a la vez, abra el Administrador de fotos haciendo clic en el icono con el botón izquierdo del mouse. El Administrador de fotos también se abre si vuelve a iniciar %APPNAME% mientras ya está en ejecución.</li>
 </ol>
 
 <p>Para abrir esta ayuda, seleccione «Ayuda...» en el menú del icono o presione <kbd>F1</kbd> en el Administrador de fotos o en el Editor de fotos. Para buscar una palabra en la ayuda, presione <kbd>Ctrl+F</kbd>.</p>
@@ -110,7 +110,7 @@
 
 <figure class="taskbar"><img src="img/screenshots/tray_icon_menu_es.png" width="273" alt="El menú del icono del área de notificación" /></figure>
 
-<p>El icono del área de notificación es el control principal del programa. Un clic con el botón izquierdo del ratón abre el <a href="#photomanager">Administrador de fotos</a>, y un clic con el botón derecho abre un menú:</p>
+<p>El icono del área de notificación es el control principal del programa. Un clic con el botón izquierdo del mouse abre el <a href="#photomanager">Administrador de fotos</a>, y un clic con el botón derecho abre un menú:</p>
 
 <ul>
 <li>«Administrador de fotos...» abre el Administrador de fotos, igual que un clic con el botón izquierdo.</li>
@@ -118,8 +118,8 @@
 <li>«Cambiar tamaño y girar» muestra u oculta los <a href="#photos-resizing">tiradores</a> de todas las fotos a la vez.</li>
 <li>«Bloquear fotos» <a href="#photos-moving">bloquea</a> todas las fotos en su sitio.</li>
 <li>«Estilo predeterminado...» establece el <a href="#defaultstyle">aspecto de las fotos nuevas</a>.</li>
-<li>«Opciones...» abre la <a href="#optionwnd">ventana de opciones del programa</a> y «Ayuda...» abre esta ayuda.</li>
-<li>«Cerrar» finaliza el programa. Las fotos desaparecen del escritorio y vuelven la próxima vez que lo inicie.</li>
+<li>«Configuración...» abre la <a href="#optionwnd">ventana de configuración del programa</a> y «Ayuda...» abre esta ayuda.</li>
+<li>«Salir» finaliza el programa. Las fotos desaparecen del escritorio y vuelven la próxima vez que lo inicie.</li>
 </ul>
 
 <h2 id="photos">Fotos en el escritorio</h2>
@@ -138,7 +138,7 @@
 <li>Seleccione «Agregar fotos...» en el menú del <a href="#trayicon">icono del área de notificación</a>, o «Agregar nuevas fotos...» en el menú contextual de cualquier foto, y elija uno o varios archivos</li>
 <li>En el <a href="#photomanager">Administrador de fotos</a>, seleccione «Foto → Abrir desde archivos...»</li>
 <li>Arrastre archivos de imagen desde el Explorador de archivos hasta una foto que ya esté en el escritorio o hasta la ventana del Administrador de fotos</li>
-<li>Copie una imagen o archivos de imagen en el portapapeles y seleccione «Pegar fotos» en el menú del icono o de una foto, o «Foto → Pegar desde el Portapapeles» en el Administrador de fotos</li>
+<li>Copie una imagen o archivos de imagen en el portapapeles y seleccione «Pegar fotos» en el menú del icono o de una foto, o «Foto → Pegar desde el portapapeles» en el Administrador de fotos</li>
 </ul>
 
 <p class="note">Asegúrese de soltar los archivos sobre una foto. Un archivo que se suelta en una parte vacía del escritorio no llega al programa: Windows lo coloca en el escritorio como un archivo normal.</p>
@@ -169,11 +169,11 @@
 
 <p>«Cambiar tamaño y girar», en el menú del <a href="#trayicon">icono del área de notificación</a>, muestra y oculta los tiradores de todas las fotos a la vez, y el mismo elemento en el <a href="#photomanager-multi">Administrador de fotos</a> lo hace con los de las fotos seleccionadas.</p>
 
-<p>También puede prescindir del tirador. Coloque el puntero sobre una foto y, manteniendo presionada la tecla <kbd>Ctrl</kbd>, mueva la rueda del ratón: la foto gira. Con la tecla <kbd>Shift</kbd> presionada, la rueda cambia el tamaño de la foto.</p>
+<p>También puede prescindir del tirador. Coloque el puntero sobre una foto y, manteniendo presionada la tecla <kbd>Ctrl</kbd>, mueva la rueda del mouse: la foto gira. Con la tecla <kbd>Shift</kbd> presionada, la rueda cambia el tamaño de la foto.</p>
 
 <h3 id="photos-moving">Mover y bloquear</h3>
 
-<p>Para mover una foto, arrástrela con el ratón. También puede arrastrarla a otro monitor.</p>
+<p>Para mover una foto, arrástrela con el mouse. También puede arrastrarla a otro monitor.</p>
 
 <p>Para evitar que las fotos se muevan por accidente, puede bloquearlas: seleccione «Bloquear fotos» en el menú contextual de cualquier foto o en el del <a href="#trayicon">icono del área de notificación</a>. Se bloquean todas las fotos a la vez: no se pueden mover, girar ni cambiar de tamaño, y sus tiradores desaparecen. Sus menús y todas las demás acciones siguen funcionando.</p>
 
@@ -183,7 +183,7 @@
 
 <p>Las fotos pueden superponerse, igual que las fotos en papel. «Traer al frente» y «Enviar al fondo», en el menú contextual de una foto, la colocan encima de todas las demás o debajo de ellas.</p>
 
-<p>Con la opción «<a href="#optionwnd-photos">Barajado natural</a>», que está activada de forma predeterminada, también puede cambiar el orden con el ratón, como lo haría con fotos en papel: saque la foto de debajo de las que tiene encima y, sin soltar el botón del ratón, colóquela sobre ellas.</p>
+<p>Con la opción «<a href="#optionwnd-photos">Barajado natural</a>», que está activada de forma predeterminada, también puede cambiar el orden con el mouse, como lo haría con fotos en papel: saque la foto de debajo de las que tiene encima y, sin soltar el botón del mouse, colóquela sobre ellas.</p>
 
 <h3 id="photos-cropping">Cambiar la imagen y recortar</h3>
 
@@ -203,7 +203,7 @@
 <li><strong>Sombra</strong>: el tamaño y el color de la sombra.</li>
 </ul>
 
-<p>Los cambios se ven en la foto al instante. «Aceptar» los conserva, «Cancelar» devuelve a la foto el aspecto que tenía y «Predeterminados» le da el <a href="#defaultstyle">estilo predeterminado</a> sin tocar el texto de la leyenda.</p>
+<p>Los cambios se ven en la foto al instante. «Aceptar» los conserva, «Cancelar» devuelve a la foto el aspecto que tenía y «Valores predeterminados» le da el <a href="#defaultstyle">estilo predeterminado</a> sin tocar el texto de la leyenda.</p>
 
 <p>Para elegir un color, haga clic en el cuadro de color situado a la derecha de un control deslizante. El programa recuerda los colores que ha elegido últimamente y se los vuelve a ofrecer.</p>
 
@@ -215,9 +215,9 @@
 
 <p>El estilo predeterminado es el aspecto que recibe una foto nueva: su marco, su sombra y la fuente, la alineación, el estilo, el tamaño y el color de su leyenda. Para cambiarlo, seleccione «Estilo predeterminado...» en el menú del <a href="#trayicon">icono del área de notificación</a>, o «Opciones → Estilo predeterminado...» en el <a href="#photomanager">Administrador de fotos</a>.</p>
 
-<p>La ventana funciona como la <a href="#propwnd">ventana de propiedades de la foto</a>, y la foto que aparece a su derecha muestra el estilo a medida que usted lo cambia. No hay ninguna leyenda que escribir, porque cada foto tiene la suya. «Aceptar» conserva el estilo, «Cancelar» lo deja como estaba y «Predeterminados» recupera el aspecto con el que viene el programa.</p>
+<p>La ventana funciona como la <a href="#propwnd">ventana de propiedades de la foto</a>, y la foto que aparece a su derecha muestra el estilo a medida que usted lo cambia. No hay ninguna leyenda que escribir, porque cada foto tiene la suya. «Aceptar» conserva el estilo, «Cancelar» lo deja como estaba y «Valores predeterminados» recupera el aspecto con el que viene el programa.</p>
 
-<p>El estilo es para las fotos que agregue a partir de ahora. Las que ya están en el escritorio conservan su aspecto. Para dar a una de ellas el estilo predeterminado, haga clic en «Predeterminados» en su ventana de propiedades. Si son varias fotos, selecciónelas antes en el Administrador de fotos.</p>
+<p>El estilo es para las fotos que agregue a partir de ahora. Las que ya están en el escritorio conservan su aspecto. Para dar a una de ellas el estilo predeterminado, haga clic en «Valores predeterminados» en su ventana de propiedades. Si son varias fotos, selecciónelas antes en el Administrador de fotos.</p>
 
 <p class="note">Una foto que se <a href="#photos-adding">agrega desde el menú de otra foto</a>, o que se suelta sobre ella, toma el aspecto de esa foto y no el estilo predeterminado.</p>
 
@@ -229,7 +229,7 @@
 
 <h3 id="cropboard-area">Seleccionar el área</h3>
 
-<p>Presione el botón izquierdo del ratón en una esquina del área que quiera, arrastre hasta la esquina opuesta y suelte el botón. Todo lo que quede fuera del recuadro no se mostrará en el escritorio.</p>
+<p>Presione el botón izquierdo del mouse en una esquina del área que quiera, arrastre hasta la esquina opuesta y suelte el botón. Todo lo que quede fuera del recuadro no se mostrará en el escritorio.</p>
 
 <p>Puede ajustar la selección: arrastre cualquiera de los ocho controladores de sus esquinas y lados, o arrastre la propia selección desde dentro para moverla. Para empezar de nuevo, dibuje un nuevo recuadro fuera de la selección o seleccione «Edición → Quitar selección» (<kbd>Ctrl+D</kbd>): sin selección, la foto muestra la imagen completa.</p>
 
@@ -243,7 +243,7 @@
 
 <p>Al principio la imagen completa se ajusta a la ventana y cambia de tamaño con ella: en el menú «Zoom» está marcado «Ajustar automáticamente a la ventana» (la tecla <kbd>*</kbd> lo activa y lo desactiva). «Acercar» (la tecla <kbd>+</kbd> o la <kbd>Flecha arriba</kbd>) y «Alejar» (la tecla <kbd>−</kbd> o la <kbd>Flecha abajo</kbd>) cambian el zoom, y «Restablecer zoom» (la tecla <kbd>/</kbd>) muestra la imagen al 100&nbsp;%.</p>
 
-<p>De forma predeterminada, la rueda del ratón también cambia el zoom. En las <a href="#cropboard-options">opciones</a> puede hacer que, en su lugar, desplace la imagen.</p>
+<p>De forma predeterminada, la rueda del mouse también cambia el zoom. En las <a href="#cropboard-options">opciones</a> puede hacer que, en su lugar, desplace la imagen.</p>
 
 <h3 id="cropboard-editing">Girar y voltear</h3>
 
@@ -276,18 +276,18 @@
 <p>Las opciones del Editor de fotos están en su menú «Opciones»:</p>
 
 <ul class="optlist">
-<li><strong>Cerrar después de aplicar los cambios</strong>: el Editor de fotos se cierra solo en cuanto se aplican los cambios. Desactive esta opción para que la ventana siga abierta.</li>
-<li><strong>Acción de la rueda del ratón</strong>: lo que hace la rueda del ratón sobre la imagen, ya sea cambiar el zoom o desplazar la imagen arriba y abajo o a izquierda y derecha.</li>
+<li><strong>Cerrar después de aplicar los cambios</strong>: el Editor de fotos se cierra por sí solo en cuanto se aplican los cambios. Desactive esta opción para que la ventana siga abierta.</li>
+<li><strong>Acción de la rueda del mouse</strong>: lo que hace la rueda del mouse sobre la imagen, ya sea cambiar el zoom o desplazar la imagen arriba y abajo o a izquierda y derecha.</li>
 <li><strong>Cuadrícula</strong>: líneas sobre la imagen que ayudan a componer la foto, como en el visor de una cámara, según la regla de los tercios o la proporción áurea. Dividen el área seleccionada o, cuando no hay nada seleccionado, la imagen completa. De forma predeterminada, la cuadrícula está desactivada.</li>
 </ul>
 
-<p>Las mismas opciones están en la sección «<a href="#optionwnd-cropboard">Editor de fotos</a>» de la ventana de opciones del programa.</p>
+<p>Las mismas opciones están en la sección «<a href="#optionwnd-cropboard">Editor de fotos</a>» de la ventana de configuración del programa.</p>
 
 <h2 id="photomanager">Administrador de fotos</h2>
 
 <figure><img src="img/screenshots/photomanager_wnd_es.jxr" width="533" alt="La ventana del Administrador de fotos" /></figure>
 
-<p>El Administrador de fotos muestra miniaturas de todas las fotos del escritorio, junto con sus leyendas. Es el lugar indicado para trabajar con varias fotos a la vez y para encontrar las que han quedado fuera de la pantalla. Para abrirlo, haga clic en el <a href="#trayicon">icono del área de notificación</a> con el botón izquierdo del ratón o seleccione «Administrador de fotos...» en su menú.</p>
+<p>El Administrador de fotos muestra miniaturas de todas las fotos del escritorio, junto con sus leyendas. Es el lugar indicado para trabajar con varias fotos a la vez y para encontrar las que han quedado fuera de la pantalla. Para abrirlo, haga clic en el <a href="#trayicon">icono del área de notificación</a> con el botón izquierdo del mouse o seleccione «Administrador de fotos...» en su menú.</p>
 
 <p>El menú «Foto» se parece mucho al menú contextual de una foto del escritorio y actúa sobre las miniaturas seleccionadas. Un clic con el botón derecho en una miniatura abre el mismo menú, y un doble clic abre la <a href="#propwnd">ventana de propiedades</a>.</p>
 
@@ -308,26 +308,26 @@
 <li>Eliminarlas</li>
 </ul>
 
-<p>Una de las fotos seleccionadas sirve de referencia para las demás, y su miniatura está más resaltada: el fondo es más oscuro y el contorno, más grueso. Con un tema de contraste, la miniatura tiene en cambio un anillo a su alrededor. Por regla general, es la foto en cuya miniatura hizo clic por última vez y, después de arrastrar un recuadro, la primera de las fotos que contiene. Para que otra sirva de referencia, haga clic en su miniatura con el botón derecho del ratón: la selección se queda como está y se abre el mismo menú «Foto». El <a href="#cropboard">Editor de fotos</a> se abre solo para la foto de referencia.</p>
+<p>Una de las fotos seleccionadas sirve de referencia para las demás, y su miniatura está más resaltada: el fondo es más oscuro y el contorno, más grueso. Con un tema de contraste, la miniatura tiene en cambio un anillo a su alrededor. Por regla general, es la foto en cuya miniatura hizo clic por última vez y, después de arrastrar un recuadro, la primera de las fotos que contiene. Para que otra sirva de referencia, haga clic en su miniatura con el botón derecho del mouse: la selección se queda como está y se abre el mismo menú «Foto». El <a href="#cropboard">Editor de fotos</a> se abre únicamente para la foto de referencia.</p>
 
 <p>Los elementos de «Variar al azar» giran una foto entre 2 y 6 grados, la agrandan o la achican entre un 4 y un 10 por ciento, o la desplazan entre un 4 y un 10 por ciento de su tamaño. El azar decide cuánto y en qué dirección, para cada foto por separado, de modo que las fotos que «Igualar» ha dejado iguales parecen colocadas a mano. Funciona también con una sola foto, y una foto que está en la pantalla no sale de ella.</p>
 
 <h3 id="photomanager-dragndrop">Arrastrar miniaturas</h3>
 
-<p>Puede arrastrar las miniaturas con el ratón, una sola o todas las seleccionadas juntas:</p>
+<p>Puede arrastrar las miniaturas con el mouse, una sola o todas las seleccionadas juntas:</p>
 
 <ul>
 <li>Dentro de la ventana del Administrador de fotos, para cambiar su orden. Una línea muestra dónde quedarán. Para ello debe estar activada la opción «Permitir reordenar las fotos». El orden de las miniaturas no influye en la posición de las fotos en el escritorio.</li>
-<li>Al escritorio, para mover las fotos al punto donde suelte el botón del ratón: todas se reúnen en ese punto. Cada foto cuelga de él por el centro de su borde superior y, cerca del borde de la pantalla, se desplaza lo justo para que se vea entera. Es una forma práctica de recuperar las fotos que han quedado fuera de la pantalla. Para ello debe activar la opción «Permitir soltar fotos en el escritorio».</li>
+<li>Al escritorio, para mover las fotos al punto donde suelte el botón del mouse: todas se reúnen en ese punto. Cada foto cuelga de él por el centro de su borde superior y, cerca del borde de la pantalla, se desplaza lo justo para que se vea entera. Es una forma práctica de recuperar las fotos que han quedado fuera de la pantalla. Para ello debe activar la opción «Permitir soltar fotos en el escritorio».</li>
 </ul>
 
-<p>Para cancelar un arrastre que ya ha iniciado, presione <kbd>Esc</kbd> o haga clic con el botón derecho del ratón.</p>
+<p>Para cancelar un arrastre que ya ha iniciado, presione <kbd>Esc</kbd> o haga clic con el botón derecho del mouse.</p>
 
 <h3 id="photomanager-blended">Miniaturas atenuadas</h3>
 
 <figure class="piece"><img src="img/screenshots/blended_thumbs.jxr" width="480" alt="Miniaturas atenuadas entre otras normales" /></figure>
 
-<p>Una miniatura atenuada significa que la foto está fuera de la pantalla: no puede verla ni alcanzarla con el ratón. Para recuperarla, seleccione la miniatura y elija «Foto → Devolver a la pantalla»: la foto se mueve al centro de la pantalla en la que está el Administrador de fotos. Este elemento solo está en el menú mientras hay seleccionada al menos una miniatura de este tipo.</p>
+<p>Una miniatura atenuada significa que la foto está fuera de la pantalla: no puede verla ni alcanzarla con el mouse. Para recuperarla, seleccione la miniatura y elija «Foto → Devolver a la pantalla»: la foto se mueve al centro de la pantalla en la que está el Administrador de fotos. Este elemento solo está en el menú mientras hay seleccionada al menos una miniatura de este tipo.</p>
 
 <h3 id="photomanager-backup">Copia de seguridad y restauración del perfil</h3>
 
@@ -349,20 +349,20 @@
 
 <ul class="optlist">
 <li><strong>Permitir reordenar las fotos</strong>: las miniaturas se pueden arrastrar para cambiar su orden.</li>
-<li><strong>Permitir soltar fotos en el escritorio</strong>: las miniaturas se pueden arrastrar al escritorio, y las fotos se mueven al punto donde suelte el botón del ratón.</li>
+<li><strong>Permitir soltar fotos en el escritorio</strong>: las miniaturas se pueden arrastrar al escritorio, y las fotos se mueven al punto donde suelte el botón del mouse.</li>
 <li><strong>Traer al frente las fotos seleccionadas</strong>: mientras el Administrador de fotos es la ventana activa, las fotos seleccionadas en él quedan encima de las demás en el escritorio, y las demás se oscurecen. Así se ve qué fotos están seleccionadas.</li>
 <li><strong>Tamaño de las miniaturas</strong>: el lado de una miniatura en píxeles, de 32 a 256. El control deslizante de la barra de estado hace lo mismo.</li>
 </ul>
 
-<p>Las mismas opciones están en la sección «<a href="#optionwnd-photomanager">Administrador de fotos</a>» de la ventana de opciones del programa.</p>
+<p>Las mismas opciones están en la sección «<a href="#optionwnd-photomanager">Administrador de fotos</a>» de la ventana de configuración del programa.</p>
 
 <p>El último elemento del menú, «Estilo predeterminado...», no es una opción del Administrador de fotos: establece el <a href="#defaultstyle">aspecto de las fotos nuevas</a>.</p>
 
-<h2 id="optionwnd">Ventana de opciones del programa</h2>
+<h2 id="optionwnd">Ventana de configuración del programa</h2>
 
-<figure><img src="img/screenshots/options_wnd_es.png" width="457" alt="La ventana de opciones del programa" /></figure>
+<figure><img src="img/screenshots/options_wnd_es.png" width="465" alt="La ventana de configuración del programa" /></figure>
 
-<p>Esta ventana reúne todas las opciones del programa. Para abrirla, seleccione «Opciones...» en el menú del <a href="#trayicon">icono del área de notificación</a>. Los cambios surten efecto cuando hace clic en «Aceptar». La flecha situada a la derecha del título de una sección la contrae y la expande.</p>
+<p>Esta ventana reúne toda la configuración del programa. Para abrirla, seleccione «Configuración...» en el menú del <a href="#trayicon">icono del área de notificación</a>. Los cambios surten efecto cuando hace clic en «Aceptar». La flecha situada a la derecha del título de una sección la contrae y la expande.</p>
 
 <h3 id="optionwnd-program">Sección «Programa»</h3>
 
@@ -375,7 +375,7 @@
 <h3 id="optionwnd-photos">Sección «Fotos»</h3>
 
 <ul class="optlist">
-<li><strong>Barajado natural</strong>: una foto se puede traer al frente con el ratón, sacándola de debajo de las que tiene encima y colocándola sobre ellas. Para obtener más información, consulte «<a href="#photos-shuffling">Barajar las fotos</a>».</li>
+<li><strong>Barajado natural</strong>: una foto se puede traer al frente con el mouse, sacándola de debajo de las que tiene encima y colocándola sobre ellas. Para obtener más información, consulte «<a href="#photos-shuffling">Barajar las fotos</a>».</li>
 <li><strong>Adaptar a la resolución de pantalla</strong>: cuando cambia la resolución de pantalla, las fotos se mueven y cambian de tamaño con ella, de modo que el escritorio se ve igual que antes. Con esta opción desactivada, las fotos conservan su tamaño y su distancia a la esquina superior izquierda de la pantalla.</li>
 <li><strong>Traer al frente las fotos en edición</strong>: mientras la ventana de propiedades o el Editor de fotos es la ventana activa, la foto con la que trabaja en esa ventana queda encima de las demás, y las demás se oscurecen.</li>
 <li><strong>Confirmar eliminación</strong>: el programa pide confirmación antes de eliminar fotos.</li>
@@ -386,7 +386,7 @@
 <ul class="optlist">
 <li><strong>Tamaño de las miniaturas</strong>: el lado de una miniatura en píxeles, de 32 a 256.</li>
 <li><strong>Permitir reordenar</strong>: las miniaturas se pueden arrastrar para cambiar su orden.</li>
-<li><strong>Permitir soltar fotos en el escritorio</strong>: las miniaturas se pueden arrastrar al escritorio, y las fotos se mueven al punto donde suelte el botón del ratón.</li>
+<li><strong>Permitir soltar fotos en el escritorio</strong>: las miniaturas se pueden arrastrar al escritorio, y las fotos se mueven al punto donde suelte el botón del mouse.</li>
 <li><strong>Traer al frente las fotos seleccionadas</strong>: mientras el Administrador de fotos es la ventana activa, las fotos seleccionadas en él quedan encima de las demás en el escritorio, y las demás se oscurecen.</li>
 </ul>
 
@@ -395,8 +395,8 @@
 <h3 id="optionwnd-cropboard">Sección «Editor de fotos»</h3>
 
 <ul class="optlist">
-<li><strong>Cerrar automáticamente</strong>: el Editor de fotos se cierra solo en cuanto se aplican los cambios.</li>
-<li><strong>Acción de la rueda del ratón</strong>: lo que hace la rueda del ratón sobre la imagen, ya sea cambiar el zoom o desplazar la imagen arriba y abajo o a izquierda y derecha.</li>
+<li><strong>Cerrar automáticamente</strong>: el Editor de fotos se cierra por sí solo en cuanto se aplican los cambios.</li>
+<li><strong>Acción de la rueda del mouse</strong>: lo que hace la rueda del mouse sobre la imagen, ya sea cambiar el zoom o desplazar la imagen arriba y abajo o a izquierda y derecha.</li>
 <li><strong>Cuadrícula</strong>: líneas sobre la imagen que ayudan a componer la foto, como en el visor de una cámara, según la regla de los tercios o la proporción áurea. Dividen el área seleccionada o, cuando no hay nada seleccionado, la imagen completa. De forma predeterminada, la cuadrícula está desactivada.</li>
 </ul>
 

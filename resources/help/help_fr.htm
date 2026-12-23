@@ -32,7 +32,7 @@
   Miniatures estompées=photomanager-blended
   Sauvegarde et restauration du profil=photomanager-backup
   Options=photomanager-options
- Fenêtre des options du programme=optionwnd
+ Fenêtre des paramètres du programme=optionwnd
   Section « Programme »=optionwnd-program
   Section « Photos »=optionwnd-photos
   Section « Gestionnaire de photos »=optionwnd-photomanager
@@ -118,8 +118,8 @@
 <li>«&nbsp;Redimensionner et faire pivoter&nbsp;» affiche ou masque les <a href="#photos-resizing">poignées</a> de toutes les photos à la fois.</li>
 <li>«&nbsp;Verrouiller les photos&nbsp;» <a href="#photos-moving">verrouille</a> toutes les photos à leur place.</li>
 <li>«&nbsp;Style par défaut...&nbsp;» définit l’<a href="#defaultstyle">apparence des nouvelles photos</a>.</li>
-<li>«&nbsp;Options...&nbsp;» ouvre la <a href="#optionwnd">fenêtre des options du programme</a>, et «&nbsp;Aide...&nbsp;» ouvre cette aide.</li>
-<li>«&nbsp;Fermer&nbsp;» quitte le programme. Les photos disparaissent du bureau et reviennent au prochain démarrage.</li>
+<li>«&nbsp;Paramètres...&nbsp;» ouvre la <a href="#optionwnd">fenêtre des paramètres du programme</a>, et «&nbsp;Aide...&nbsp;» ouvre cette aide.</li>
+<li>«&nbsp;Quitter&nbsp;» ferme le programme. Les photos disparaissent du bureau et reviennent au prochain démarrage.</li>
 </ul>
 
 <h2 id="photos">Photos sur le bureau</h2>
@@ -276,12 +276,12 @@
 <p>Les options de l’Éditeur de photos se trouvent dans son menu «&nbsp;Options&nbsp;»&nbsp;:</p>
 
 <ul class="optlist">
-<li><strong>Fermer après l’application des modifications</strong>&nbsp;– l’Éditeur de photos se ferme de lui-même dès que les modifications ont été appliquées. Désactivez cette option pour garder la fenêtre ouverte.</li>
+<li><strong>Fermer après avoir appliqué les modifications</strong>&nbsp;– l’Éditeur de photos se ferme de lui-même dès que les modifications ont été appliquées. Désactivez cette option pour garder la fenêtre ouverte.</li>
 <li><strong>Action de la roulette de la souris</strong>&nbsp;– ce que fait la roulette de la souris au-dessus de l’image&nbsp;: elle modifie le zoom, ou fait défiler l’image de haut en bas ou de gauche à droite.</li>
 <li><strong>Grille</strong>&nbsp;– des lignes tracées sur l’image, qui aident à composer la photo comme dans le viseur d’un appareil photo&nbsp;: selon la règle des tiers ou selon le nombre d’or. Elles divisent la zone sélectionnée, ou l’image entière si rien n’est sélectionné. La grille est désactivée par défaut.</li>
 </ul>
 
-<p>Les mêmes options se trouvent dans la section «&nbsp;<a href="#optionwnd-cropboard">Éditeur de photos</a>&nbsp;» de la fenêtre des options du programme.</p>
+<p>Les mêmes options se trouvent dans la section «&nbsp;<a href="#optionwnd-cropboard">Éditeur de photos</a>&nbsp;» de la fenêtre des paramètres du programme.</p>
 
 <h2 id="photomanager">Gestionnaire de photos</h2>
 
@@ -321,7 +321,7 @@
 <li>Vers le bureau, pour déplacer les photos à l’endroit où vous relâchez le bouton de la souris&nbsp;: elles se rassemblent toutes en ce point. Chaque photo y est suspendue par le milieu de son bord supérieur et, près du bord de l’écran, se décale juste assez pour être visible en entier. C’est un moyen pratique de récupérer des photos qui se trouvent hors de l’écran. Pour cela, vous devez activer l’option «&nbsp;Autoriser le dépôt de photos sur le bureau&nbsp;».</li>
 </ul>
 
-<p>Pour annuler un glissement que vous avez commencé, appuyez sur <kbd>Esc</kbd> ou cliquez avec le bouton droit de la souris.</p>
+<p>Pour annuler un glisser-déposer en cours, appuyez sur <kbd>Esc</kbd> ou cliquez avec le bouton droit de la souris.</p>
 
 <h3 id="photomanager-blended">Miniatures estompées</h3>
 
@@ -354,15 +354,15 @@
 <li><strong>Taille des miniatures</strong>&nbsp;– le côté d’une miniature en pixels, de 32 à 256. Le curseur de la barre d’état a le même effet.</li>
 </ul>
 
-<p>Les mêmes options se trouvent dans la section «&nbsp;<a href="#optionwnd-photomanager">Gestionnaire de photos</a>&nbsp;» de la fenêtre des options du programme.</p>
+<p>Les mêmes options se trouvent dans la section «&nbsp;<a href="#optionwnd-photomanager">Gestionnaire de photos</a>&nbsp;» de la fenêtre des paramètres du programme.</p>
 
 <p>La dernière commande du menu, «&nbsp;Style par défaut...&nbsp;», n’est pas une option du Gestionnaire de photos&nbsp;: elle définit l’<a href="#defaultstyle">apparence des nouvelles photos</a>.</p>
 
-<h2 id="optionwnd">Fenêtre des options du programme</h2>
+<h2 id="optionwnd">Fenêtre des paramètres du programme</h2>
 
-<figure><img src="img/screenshots/options_wnd_fr.png" width="433" alt="La fenêtre des options du programme" /></figure>
+<figure><img src="img/screenshots/options_wnd_fr.png" width="433" alt="La fenêtre des paramètres du programme" /></figure>
 
-<p>Cette fenêtre réunit toutes les options du programme. Pour l’ouvrir, choisissez «&nbsp;Options...&nbsp;» dans le menu de l’<a href="#trayicon">icône de la zone de notification</a>. Les modifications prennent effet lorsque vous cliquez sur «&nbsp;OK&nbsp;». La flèche à droite du titre d’une section la replie et la déplie.</p>
+<p>Cette fenêtre réunit tous les paramètres du programme. Pour l’ouvrir, choisissez «&nbsp;Paramètres...&nbsp;» dans le menu de l’<a href="#trayicon">icône de la zone de notification</a>. Les modifications prennent effet lorsque vous cliquez sur «&nbsp;OK&nbsp;». La flèche à droite du titre d’une section la replie et la déplie.</p>
 
 <h3 id="optionwnd-program">Section «&nbsp;Programme&nbsp;»</h3>
 
@@ -390,7 +390,7 @@
 <li><strong>Mettre au premier plan les photos sélectionnées</strong>&nbsp;– tant que le Gestionnaire de photos est la fenêtre active, les photos qui y sont sélectionnées sont placées au-dessus des autres sur le bureau, et les autres sont assombries.</li>
 </ul>
 
-<p>Les mêmes options se trouvent dans le menu «&nbsp;Options&nbsp;» du <a href="#photomanager-options">Gestionnaire de photos</a>.</p>
+<p>Les mêmes paramètres se trouvent dans le menu «&nbsp;Options&nbsp;» du <a href="#photomanager-options">Gestionnaire de photos</a>.</p>
 
 <h3 id="optionwnd-cropboard">Section «&nbsp;Éditeur de photos&nbsp;»</h3>
 
@@ -400,7 +400,7 @@
 <li><strong>Grille</strong>&nbsp;– des lignes tracées sur l’image, qui aident à composer la photo comme dans le viseur d’un appareil photo&nbsp;: selon la règle des tiers ou selon le nombre d’or. Elles divisent la zone sélectionnée, ou l’image entière si rien n’est sélectionné. La grille est désactivée par défaut.</li>
 </ul>
 
-<p>Les mêmes options se trouvent dans le menu «&nbsp;Options&nbsp;» de l’<a href="#cropboard-options">Éditeur de photos</a>.</p>
+<p>Les mêmes paramètres se trouvent dans le menu «&nbsp;Options&nbsp;» de l’<a href="#cropboard-options">Éditeur de photos</a>.</p>
 
 </main>
 

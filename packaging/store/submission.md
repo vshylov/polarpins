@@ -183,8 +183,8 @@ Thank you for testing Polar Pins. It needs no account, no network and no other s
 
 1. Start Polar Pins. It has no main window. The first time, five sample photos lie on the desktop in the middle of the main monitor, with the Photo Manager window below them. The photos are under all other windows: if you cannot see them, press Win+D.
 2. Drag a photo to move it. Double-click it to show a grip that turns and resizes it. Right-click it for its menu.
-3. The icon of Polar Pins is in the notification area near the clock, where Windows may hide it behind the arrow. A left click opens the Photo Manager. A right click opens a menu with "Add photos...", "Settings...", "Help..." and "Close". Starting Polar Pins again while it runs opens the Photo Manager, too.
-4. Closing the Photo Manager does not end the program. "Close" in the menu of the icon does.
+3. The icon of Polar Pins is in the notification area near the clock, where Windows may hide it behind the arrow. A left click opens the Photo Manager. A right click opens a menu with "Add photos...", "Settings...", "Help..." and "Exit". Starting Polar Pins again while it runs opens the Photo Manager, too.
+4. Closing the Photo Manager does not end the program. "Exit" in the menu of the icon does.
 
 "Start with Windows" in the settings is off until the user turns it on. It uses the startup task of the package, which Windows lists among its startup apps.
 

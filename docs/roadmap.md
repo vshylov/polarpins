@@ -170,6 +170,13 @@ item here.
   the pictures show the menus in the font that the language file names, which is what such a Windows
   should show and nobody has seen. Not known to be tried: the search with a Korean text, and a text
   typed into the search box through the input method of Japanese, Chinese or Korean.
+- **[The texts of every language, read again](tried.md#the-texts-of-every-language-read-again).**
+  Not tried: reading by anyone who speaks one of the languages, as before. A Windows 11 in
+  Ukrainian, for what it calls the accent color and the page of its startup apps, and one in
+  Korean for the name of that page: the help pages have the words that the models remembered.
+  Setup run with its nine changed texts: it was only compiled. The program started in any of the
+  languages on the real desktop after the change, and the 42 pictures of the 51 that the
+  model did not look at.
 - **[Setup in the twelve languages](tried.md#setup-in-the-twelve-languages).** Not tried: reading by
   anyone who speaks one of the ten languages. A Windows in any of them, where Setup offers its
   language by itself and where the message boxes have their buttons in it. Setup on Windows 10, an

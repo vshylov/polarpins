@@ -1323,6 +1323,50 @@ On 2026-12-07, on a Windows 11 in English (`en-US`) at 125%:
   `--language=czech` and a profile of its own, and found everything good. He did not say
   which windows he opened or which keys he pressed.
 
+### The texts of every language, read again
+
+[Decision 0103](decisions/0103-a-model-read-the-texts-of-every-language-again.md). On 2026-12-23
+the owner asked for the translations, the English texts and the help pages to be gone through.
+**A model read them, and still no native speaker has read any but the Russian ones.** On a
+Windows 11 in English (`en-US`) at 125%:
+
+- For each of the twelve languages other than English and Russian, a model of its own read the
+  whole language file, the whole help page, the text for the Store and the four texts of Setup
+  against the English ones, and wrote a list of edits with a reason for each: 251 edits in all.
+  The model of the session read every edit and its reason. It took 247 of them, 90 of these only
+  when the owner had chosen the word of Windows for the window of the settings, which decision
+  0062 had left to a speaker of each language. It refused 4: 2 for a longer text on the Polish
+  toolbar, and 2 for the Ukrainian status bar. It read the English and the Russian texts itself
+  and made 58 edits more: 8 in the English texts, 18 in the Russian ones, 2 in the Ukrainian ones
+  that follow the Russian, and 30 for "Exit" in the fourteen languages, with the words that the
+  reviews had named.
+- A script applied the lists, and after each list another script repeated in Python what the
+  tests ask of the language files and the pages: the keys, the placeholders, the keyboard
+  letters and that no menu has one twice, the names that the help quotes, the tags of every
+  line against the English page and against the page as it was, the signature and the line
+  ends. It found nothing. Neither script is in the repository.
+- The two new tests were each seen to fail once: `EnglishHelpQuotesTheInterfaceAndLittleElse`
+  with the page that named the option "Allow dropping photos to desktop", and
+  `ItemThatEndsTheProgramIsNotNamedAsOneThatClosesAWindow` with a Russian file that had the word
+  for "Close" again.
+- The 130 pictures of the help were made again in Windows Sandbox at 200%, and 51 came out
+  different: the menu of the icon, twice, and the Settings window in each of the fourteen
+  languages, the properties in Russian and Spanish, the default style in German, Russian,
+  Spanish and Chinese, the Crop Board in German and in the Portuguese of Portugal, and the Photo
+  Manager in Japanese. The picture of the menu that the site shows changed with them. The model
+  looked at nine: the menu of the icon in English, Russian and German, the
+  Settings window in English, Russian and Japanese, the properties in Russian and Spanish, and
+  the Photo Manager in Japanese. No text is cut or covered. The English Settings window is 12
+  logical pixels wider than before, because the list of what the mouse wheel does has a longer
+  line, and the Spanish one 8. No menu changed its width.
+- All the tests ran in Windows Sandbox at 125%, with nobody disconnected: 515 of
+  `polarpins_tests`, 682 of `polarpins_integration_tests` and 79 of `polarpins_smoke_tests`,
+  with no failed check and none skipped. `tools/check_repo.py` found nothing, and it counts the
+  characters of the texts for the Store.
+- The installer was compiled with the nine texts of Setup that changed. It was not run.
+
+Not tried: see [roadmap.md](roadmap.md#languages).
+
 ### A first start on a Windows that is not in English
 
 [Decision 0029](decisions/0029-a-new-profile-starts-in-the-language-of-windows.md). On 2026-12-06,

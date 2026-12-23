@@ -686,6 +686,28 @@ like any other list of Windows, if you know this:
 - **The pages of all languages have the same blocks,** with as many keys, bold words and links
   in each: `HelpPagesHaveTheSameBlocksInEveryLanguage`. The window counts on it: a reader who
   changes the language stays at the same block of the other page.
+- **Read the decisions before you change a word of a translation.** In 2026-12 a model read each
+  language again, and eleven models that knew nothing of each other asked for the same change:
+  the word that Windows has for its settings as the name of the Settings window.
+  [Decision 0062](decisions/0062-the-window-of-the-settings-is-called-settings-in-english.md) had
+  left exactly that to a speaker of each language. The edits went in and out again, and in once
+  more when the owner had chosen them, and the pictures were made three times. A review finds
+  what reads wrong, not what was chosen:
+  [decision 0103](decisions/0103-a-model-read-the-texts-of-every-language-again.md) lists the
+  words that are a choice.
+- **Change the texts of many pages with a list of edits and a script,** not by hand: for each
+  edit the old text, which has to stand exactly once in its file, and the new one. The script
+  reads and writes bytes, so the signature and the line ends stay
+  ([Shell and encoding](#shell-and-encoding)), and the list can be read, taken in part and
+  applied again. After a rename, look for the other name of the same option: one has a longer
+  name in the Settings window and a shorter one in a menu, and the page uses each in its place.
+- **A name of the interface that the English page gets wrong was passed over,** because the test
+  that compares the names skips what is no text of the program. When the option "Allow dropping
+  photos on the desktop" got that name, one of the places where the page names it kept the old
+  one, "Allow dropping photos to desktop". `EnglishHelpQuotesTheInterfaceAndLittleElse`
+  now takes whatever the page has in quotation marks or in bold for a text of the interface or
+  for one of the few other things that it lists. Add to that list when the page quotes
+  something new.
 - **The lines of a page depend on the fonts of the computer.** Segoe UI Variable is not on
   Windows 10, and `render::HelpPageView` takes what there is. So the tests ask nothing that a
   font decides, such as where a line breaks or how high a text is: they ask the view where a

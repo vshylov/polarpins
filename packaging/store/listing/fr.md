@@ -20,7 +20,7 @@ TOUTES VOS PHOTOS DANS UNE SEULE FENÊTRE
 Le Gestionnaire de photos affiche toutes les photos du bureau. Sélectionnez-en plusieurs pour les uniformiser, ou laissez le hasard faire pivoter un peu chacune d’elles, comme si vous les aviez posées à la main. Il ramène aussi les photos qui se trouvent hors de l’écran.
 
 VOS IMAGES RESTENT LES VÔTRES
-Polar Pins travaille sur des copies et ne modifie jamais vos fichiers. Le programme n’a ni compte ni publicité et n’envoie rien à personne. Une sauvegarde réunit toutes les photos et tous les paramètres dans une archive Zip.
+Polar Pins travaille sur des copies et ne modifie jamais vos fichiers. Il fonctionne sans compte ni publicité et n’envoie rien à personne. Une sauvegarde réunit toutes les photos et tous les paramètres dans une archive Zip.
 
 BON À SAVOIR
 • Polar Pins n’a pas de fenêtre principale. Son icône se trouve près de l’horloge, où Windows peut la masquer derrière la petite flèche. Si vous démarrez Polar Pins une seconde fois, le Gestionnaire de photos s’ouvre.
