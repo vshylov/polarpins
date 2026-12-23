@@ -109,19 +109,33 @@ void CheckAttendsOnlyWhileActive(const ui::PhotoEditors& editors, HWND editor, c
     CHECK((editors.AttendedBy(editor) == std::optional(ids)));
 }
 
+// The longest that the desktop was seen to need until it had the foreground, after a click on it
+// had given the foreground to a window of the program first (decision 0106).
+constexpr ULONGLONG kDesktopTakesOverMs = 42;
+
 // A window that opened in the background is the active one of its thread, though another program
 // has the foreground. When the user brings it forward, Windows tells it only to draw its title as
 // that of the active window. No window of a hidden desktop comes to the foreground, so the test
 // says that instead of Windows: the program has to be told to look again. Not at once, for a click
-// on the desktop gives the window the foreground for a moment, too, and the photos would flash.
+// on the desktop gives the window the foreground for a moment, too, and the photos would flash:
+// not while the window hears the message, and not before the desktop could have taken over.
+//
+// Only "no sooner than" can be asked of a time. To let the waiting messages come first and want
+// no news after them fails on a busy runner, where they take longer than the program waits. The
+// time is that of the tick count, by which a timer of Windows never comes early. By a precise
+// clock it does.
 void CheckTellsWhenItHasComeForward(Bench& bench, HWND editor) {
     REQUIRE(editor != nullptr);
     CHECK(GetActiveWindow() == editor);
-    bench.listener.activationNews = 0;
-    SendMessageW(editor, WM_NCACTIVATE, TRUE, 0);
+    // The window is painted before, so that only the wait of the program is measured: with
+    // its first painting, news that comes too soon would still seem late enough.
     test::PaintPending();
+    bench.listener.activationNews = 0;
+    const ULONGLONG heard = GetTickCount64();
+    SendMessageW(editor, WM_NCACTIVATE, TRUE, 0);
     CHECK(bench.listener.activationNews == 0);
     CHECK(test::WaitUntil([&bench] { return bench.listener.activationNews > 0; }));
+    CHECK(GetTickCount64() - heard >= kDesktopTakesOverMs);
 }
 
 }  // namespace

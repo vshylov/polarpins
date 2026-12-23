@@ -1270,6 +1270,23 @@ a window before.
   come (`MessageArrives`). A fixed sleep is fine before a check that nothing more came: a slow
   computer makes that check weaker, but never wrong. An attempt slowed on purpose with `Sleep`
   shows the difference.
+- **"Not yet" is safe only where nothing can come in between.** A window of the program that
+  hears `WM_NCACTIVATE` tells the program 60 ms later, with a timer.
+  `CheckTellsWhenItHasComeForward` sent the message, let the waiting messages come, and wanted no
+  news yet. The first painting of the window was among those messages, and in the job "Build and
+  test" on `main` it once took longer than the 60 ms, on 2026-12-23: after four runs that had
+  passed, and for a change without a line of C++. With `Sleep(100)` before the messages the check
+  failed every time. Right after `SendMessage` nothing can have come, so "not yet" is asked there.
+  That the news is late enough is asked as a time, at least the 42 ms that the desktop was seen
+  to need. A slow computer makes everything later: "at least" is never wrong on it, and "not
+  yet" after other work, like "at most", is. What else takes time has to be over before the
+  clock starts, here the first painting of the window: measured with it, a program that waited
+  no time at all still seemed to wait long enough.
+- **A timer of Windows never comes early by the tick count, and it does by a precise clock.** Of
+  200 timers of 60 ms on Windows 11, `WM_TIMER` came after 62 to 78 ms by `GetTickCount64`, and
+  after 37 to 78 ms by `QueryPerformanceCounter`. So a test that asks for "at least" measures
+  with the tick count. And a wait of the program that has to outlast something can be shorter
+  than its number says, by 23 ms here: give it more than a tick or two of 16 ms to spare.
 - **Give no time limit to what the code waits for however long it takes.**
   `FlushWaitsForSlowWorkButNotForAFailure` wanted `Flush` back within ten seconds, but `Flush`
   waits for a text of 32 MB to be written, and on 2026-12-11 it took longer in the coverage job.
