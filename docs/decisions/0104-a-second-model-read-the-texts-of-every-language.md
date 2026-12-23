@@ -19,7 +19,8 @@ apps.
 
 ## Decision
 
-- **144 edits went in across 39 files, in all fourteen languages.**
+- **144 edits went in across 39 files, in all fourteen languages.** Three of them were taken back
+  before the merge, see Chinese below.
 - **No access letter of a menu has a diacritic, in any language,** and `MenuAccessLettersHaveNoMarks`
   holds every language written in Latin letters, and Japanese, Chinese and Korean with `(&F)`, to
   plain `A` to `Z`: `french.ini` still had `&Édition` and `Propri&étés...`, which `Alt+E` does not
@@ -29,8 +30,9 @@ apps.
   to the support pages of Microsoft: `"Kolor wiodący"` in Polish (`"Używaj koloru wiodącego systemu
   Windows"`), where the file had a literal `"koloru akcentu"`, and the Ukrainian word for accent
   color where the file had calqued the Russian `"color of elements"`. The Ukrainian help also
-  names the Startup apps page with the word for startup loading rather than AutoPlay, and the
-  Korean help already had `"startup apps"` as Windows 10 and 11 in Korean title that list.
+  speaks of startup apps with the word for startup loading rather than that of AutoPlay, and the
+  Korean help already had `"startup apps"`. The support pages have both words for the apps, but
+  not for the page in the settings of Windows, which has another name there.
 - **Ukrainian aligns its caption-alignment buttons and its flip items with Word and Paint,** as
   0103 did for Russian, and drops the Russian `-sya` passive for unreadable files.
 - **Japanese and Korean translate "Natural shuffling" by changing the overlap order of photos.**
@@ -41,9 +43,14 @@ apps.
   de arquivos..."`; Italian has `"... e %i in più."` in place of `"... e altri: %i."`, which still
   had a plural word before `1`; and `it.CloseProgram` in Setup addresses the user as `Italian.isl`
   of Inno Setup 7 does (`"Chiudilo ... e riprova"`).
-- **Simplified Chinese uses the normative Mainland character for "undo",** distinguishes a physical
-  mouse button from an on-screen UI button in the help, and rewords the feature line for the Store
-  whose literal rendering of "and the help in all of them" read as "every language is helpful".
+- **Simplified Chinese distinguishes a physical mouse button from an on-screen UI button** in the
+  help, and rewords the feature line for the Store whose literal rendering of "and the help in all
+  of them" read as "every language is helpful".
+- **Simplified Chinese keeps the word of Microsoft for "undo".** The review had put the spelling
+  that dictionaries prefer, which differs in the second character, into the question before a
+  profile is restored and into two places of the help. It was taken back: the Chinese texts of
+  .NET have the other spelling in all 11 places, and the support page of Office about undoing has
+  it about 28 times against 2. As 0031 says, the words are those of Windows.
 - **Four help pages that still said "program options" for the profile's settings** (`es`, `fr`,
   `ko`, `zh-CN`) and two Portuguese pages that still said `"As mesmas opções"` at the end of the
   Settings sections now use their word for settings, completing 0103.
@@ -67,6 +74,6 @@ apps.
 ## Consequences
 
 - **Still no native speaker has read the twelve translations,** and no live Windows in Ukrainian,
-  Polish or Korean has been looked at directly: the terms come from Microsoft's published support
-  pages in those languages.
+  Polish or Korean has been looked at directly: the words for the accent color and for startup
+  apps come from Microsoft's published support pages in those languages.
 - **Four pictures of the Settings window changed** (`uk`, `pl`, `ja`, `ko`).

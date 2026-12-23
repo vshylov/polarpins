@@ -172,8 +172,10 @@ item here.
   typed into the search box through the input method of Japanese, Chinese or Korean.
 - **[The texts of every language, read again](tried.md#the-texts-of-every-language-read-again).**
   Not tried: reading by anyone who speaks one of the languages, as before. A running Windows 11 in
-  Ukrainian, Polish or Korean, for what it calls the accent color and the page of its startup apps:
-  those names come from the support pages of Microsoft in those languages. Setup run with its
+  Ukrainian, Polish or Korean, for what it calls the accent color and the page of its startup apps.
+  The words for the accent color come from the support pages of Microsoft in Ukrainian and Polish.
+  Those in Ukrainian and Korean name the page of startup apps otherwise than the help, which has
+  their words for the apps themselves. Setup run with its
   changed texts: it was only compiled. The program started in any of the languages on the real
   desktop after the changes, and the 42 pictures of the 51 from the first review that no model
   looked at.

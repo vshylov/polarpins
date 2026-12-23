@@ -1381,7 +1381,7 @@ across 39 files, in all fourteen languages:
 - All the tests ran in Windows Sandbox at 125%, with nobody disconnected: 515 of
   `polarpins_tests`, 683 of `polarpins_integration_tests` and 79 of `polarpins_smoke_tests`, with
   no failed check and none skipped. `tools/check_repo.py` and `tools/format.py --check` passed.
-- The installer was compiled with Inno Setup 7 after eight `CloseProgram` texts changed. It was not
+- The installer was compiled with Inno Setup 7 after nine `CloseProgram` texts changed. It was not
   run.
 
 Not tried: see [roadmap.md](roadmap.md#languages).
