@@ -266,6 +266,29 @@ TEST(ItemThatOpensTheSettingsIsNamedAsTheirWindow) {
     }
 }
 
+// The last item in the menu of the notification icon ends the program. "Close" is what the
+// menus of the windows call the item that closes a window, and the program goes on after
+// that. So the item is "Exit" in English, and no language file has the word of the item
+// that closes a window for it.
+TEST(ItemThatEndsTheProgramIsNotNamedAsOneThatClosesAWindow) {
+    const std::wstring_view kItem = L"TrayMenu.MnClose.Caption";
+    const wchar_t kCloseWindow[] = L"HelpBrowser.MnFileClose.Caption";
+    int items = 0;
+    for (const TextEntry& text : kTexts) {
+        if (kItem == text.key) {
+            CHECK(std::wstring_view(text.english) == L"Exit");
+            ++items;
+        }
+    }
+    CHECK(items == 1);
+    for (const std::wstring& id : BuiltInLanguages()) {
+        const core::IniDocument file = core::IniDocument::Parse(test::BuiltInText(id + L".ini"));
+        const std::wstring* item = file.Find(L"Strings", kItem);
+        const std::wstring* closeWindow = file.Find(L"Strings", kCloseWindow);
+        CHECK_FOR(item && closeWindow && NameInTheHelp(*item) != NameInTheHelp(*closeWindow), id);
+    }
+}
+
 TEST(BuiltInLanguagesHaveNoUnknownTexts) {
     std::set<std::wstring> known;
     for (const TextEntry& text : kTexts) {
@@ -438,4 +461,30 @@ TEST(HelpPagesCallTheInterfaceWhatTheirLanguagesDo) {
             CHECK_FOR(isThere, id + L": " + name.english);
         }
     }
+}
+
+// The test above passes over a name that is no text of the interface, so it did not notice
+// that the English page had an option as "Allow dropping photos to desktop", which no menu
+// has. Whatever the English page quotes is therefore a text of the interface, or one of the
+// few other things that it has in quotation marks or in bold.
+TEST(EnglishHelpQuotesTheInterfaceAndLittleElse) {
+    const std::set<std::wstring> others = {
+        L"all",   // in bold, in the warning about a profile that is restored
+        L"Data",  // three folders
+        L"images",
+        L"languages",
+        L"Shuffling photos",  // a topic
+        L"smart",
+        L"smart autorun",
+    };
+    int texts = 0;
+    for (const std::wstring& quoted : NamesQuotedInTheEnglishHelp()) {
+        bool isText = false;
+        for (const TextEntry& text : kTexts) {
+            isText = isText || NameInTheHelp(text.english) == quoted;
+        }
+        CHECK_FOR(isText || others.contains(quoted), quoted);
+        texts += isText ? 1 : 0;
+    }
+    CHECK(texts > 60);
 }

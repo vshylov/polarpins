@@ -32,7 +32,7 @@
   Miniaturas esbatidas=photomanager-blended
   Cópia de segurança e restauro do perfil=photomanager-backup
   Opções=photomanager-options
- Janela de opções do programa=optionwnd
+ Janela de definições do programa=optionwnd
   Secção «Programa»=optionwnd-program
   Secção «Fotografias»=optionwnd-photos
   Secção «Gestor de Fotografias»=optionwnd-photomanager
@@ -98,8 +98,8 @@
 <h2 id="begin">Primeiros passos</h2>
 
 <ol class="steps">
-<li>Quando inicia o %APPNAME%, o ícone do programa aparece na área de notificação, junto ao relógio. Se não o vir, está entre os ícones escondidos: clique na seta na extremidade da área de notificação.</li>
-<li>Da primeira vez, aparecem cinco fotografias no meio do monitor principal, com o <a href="#photomanager">Gestor de Fotografias</a> por baixo delas. Foi o próprio programa que as desenhou, para que tenha algo com que experimentar: arraste-as, rode-as, altere-lhes o aspeto. São fotografias como quaisquer outras. Elimine-as quando já não precisar delas: não voltam a aparecer.</li>
+<li>Quando inicia o %APPNAME%, o ícone do programa aparece na área de notificação, junto ao relógio. Se não o vir, está entre os ícones ocultos: clique na seta na extremidade da área de notificação.</li>
+<li>Da primeira vez, aparecem cinco fotografias no meio do monitor principal, com o <a href="#photomanager">Gestor de Fotografias</a> abaixo delas. Foi o próprio programa que as desenhou, para que tenha algo com que experimentar: arraste-as, rode-as, altere-lhes o aspeto. São fotografias como quaisquer outras. Elimine-as quando já não precisar delas: não voltam a aparecer.</li>
 <li>Para adicionar as suas próprias fotografias, clique com o botão direito do rato no ícone e selecione «Adicionar fotografias...». As imagens que escolher aparecem no ambiente de trabalho. Arraste-as com o rato para onde quiser. Todas as outras ações estão no menu que se abre quando clica com o botão direito do rato numa <a href="#photos">fotografia</a>.</li>
 <li>Para ver todas as suas fotografias de uma só vez, abra o Gestor de Fotografias com um clique do botão esquerdo do rato no ícone. O Gestor de Fotografias também se abre se iniciar o %APPNAME% novamente enquanto este já está em execução.</li>
 </ol>
@@ -118,8 +118,8 @@
 <li>«Redimensionar e rodar» mostra ou oculta as <a href="#photos-resizing">pegas</a> de todas as fotografias de uma só vez.</li>
 <li>«Bloquear fotografias» <a href="#photos-moving">bloqueia</a> todas as fotografias no lugar.</li>
 <li>«Estilo predefinido...» define o <a href="#defaultstyle">aspeto das novas fotografias</a>.</li>
-<li>«Opções...» abre a <a href="#optionwnd">janela de opções do programa</a> e «Ajuda...» abre esta ajuda.</li>
-<li>«Fechar» termina o programa. As fotografias saem do ambiente de trabalho e regressam da próxima vez que o iniciar.</li>
+<li>«Definições...» abre a <a href="#optionwnd">janela de definições do programa</a> e «Ajuda...» abre esta ajuda.</li>
+<li>«Sair» termina o programa. As fotografias saem do ambiente de trabalho e regressam da próxima vez que o iniciar.</li>
 </ul>
 
 <h2 id="photos">Fotografias no ambiente de trabalho</h2>
@@ -138,7 +138,7 @@
 <li>Selecione «Adicionar fotografias...» no menu do <a href="#trayicon">ícone da área de notificação</a>, ou «Adicionar novas fotografias...» no menu de contexto de qualquer fotografia, e escolha um ou mais ficheiros</li>
 <li>No <a href="#photomanager">Gestor de Fotografias</a>, selecione «Fotografia → Abrir a partir de ficheiros...»</li>
 <li>Arraste ficheiros de imagem do Explorador de Ficheiros para cima de uma fotografia que já esteja no ambiente de trabalho ou para a janela do Gestor de Fotografias</li>
-<li>Copie uma imagem ou ficheiros de imagem para a área de transferência e selecione «Colar fotografias» no menu do ícone ou de uma fotografia, ou «Fotografia → Colar da Área de Transferência» no Gestor de Fotografias</li>
+<li>Copie uma imagem ou ficheiros de imagem para a área de transferência e selecione «Colar fotografias» no menu do ícone ou de uma fotografia, ou «Fotografia → Colar da área de transferência» no Gestor de Fotografias</li>
 </ul>
 
 <p class="note">Tenha o cuidado de largar os ficheiros em cima de uma fotografia. Um ficheiro largado numa zona vazia do ambiente de trabalho não chega ao programa: o Windows coloca-o no ambiente de trabalho como um ficheiro normal.</p>
@@ -281,7 +281,7 @@
 <li><strong>Grelha</strong> — linhas sobre a imagem que ajudam a compor a fotografia, como no visor de uma câmara: segundo a regra dos terços ou segundo a proporção áurea. Dividem a área selecionada ou a imagem inteira, quando nada está selecionado. Por predefinição, a grelha está desativada.</li>
 </ul>
 
-<p>As mesmas opções estão na secção «<a href="#optionwnd-cropboard">Editor de Fotografias</a>» da janela de opções do programa.</p>
+<p>As mesmas opções estão na secção «<a href="#optionwnd-cropboard">Editor de Fotografias</a>» da janela de definições do programa.</p>
 
 <h2 id="photomanager">Gestor de Fotografias</h2>
 
@@ -310,7 +310,7 @@
 
 <p>De entre as fotografias selecionadas, uma é a principal, e a respetiva miniatura fica mais destacada: o fundo é mais escuro e o contorno é mais grosso. Com um tema de contraste, a miniatura tem, em vez disso, um anel à volta. Em regra, é a fotografia em cuja miniatura clicou por último e, depois de arrastar um retângulo de seleção, a primeira das fotografias dentro dele. Para que outra passe a ser a principal, clique na respetiva miniatura com o botão direito do rato: a seleção mantém-se tal como está e abre-se o mesmo menu «Fotografia». O <a href="#cropboard">Editor de Fotografias</a> abre-se apenas para a fotografia principal.</p>
 
-<p>Os itens de «Variar aleatoriamente» rodam uma fotografia de 2 a 6 graus, aumentam-na ou diminuem-na de 4 a 10 por cento, ou deslocam-na de 4 a 10 por cento do seu tamanho. O acaso decide quanto e em que direção, para cada fotografia em separado, pelo que fotografias que «Igualar» tornou iguais parecem pousadas à mão. Funciona também com uma única fotografia, e uma fotografia que está no ecrã permanece nele.</p>
+<p>Os itens de «Variar aleatoriamente» rodam uma fotografia entre 2 e 6 graus, aumentam-na ou diminuem-na entre 4 e 10 por cento, ou deslocam-na entre 4 e 10 por cento do seu tamanho. O acaso decide quanto e em que direção, para cada fotografia em separado, pelo que fotografias que «Igualar» tornou iguais parecem pousadas à mão. Funciona também com uma única fotografia, e uma fotografia que está no ecrã permanece nele.</p>
 
 <h3 id="photomanager-dragndrop">Arrastar miniaturas</h3>
 
@@ -331,7 +331,7 @@
 
 <h3 id="photomanager-backup">Cópia de segurança e restauro do perfil</h3>
 
-<p>O perfil é tudo aquilo que o %APPNAME% guarda: as fotografias com os respetivos lugares, legendas e aspetos, as opções do programa com o estilo predefinido e as traduções do programa que tenha adicionado. Encontra-se na pasta %APPDATA%\PolarPins.</p>
+<p>O perfil é tudo aquilo que o %APPNAME% guarda: as fotografias com os respetivos lugares, legendas e aspetos, as definições do programa com o estilo predefinido e as traduções do programa que tenha adicionado. Encontra-se na pasta %APPDATA%\PolarPins.</p>
 
 <p>Já uma cópia portátil guarda o perfil ao lado do programa, na pasta «Data». O arquivo Zip do %APPNAME% inclui esta pasta, pelo que pode levar o programa consigo juntamente com as fotografias. Qualquer outra cópia torna-se portátil no arranque seguinte se criar uma pasta vazia com o nome «Data» ao lado do PolarPins.exe. As fotografias que já tem não passam para lá sozinhas: primeiro faça uma cópia de segurança do perfil e depois restaure-o na cópia portátil. Só pode estar em execução uma cópia do %APPNAME% de cada vez.</p>
 
@@ -354,20 +354,20 @@
 <li><strong>Tamanho das miniaturas</strong> — o lado de uma miniatura em píxeis, de 32 a 256. O controlo de deslize na barra de estado faz o mesmo.</li>
 </ul>
 
-<p>As mesmas opções estão na secção «<a href="#optionwnd-photomanager">Gestor de Fotografias</a>» da janela de opções do programa.</p>
+<p>As mesmas opções estão na secção «<a href="#optionwnd-photomanager">Gestor de Fotografias</a>» da janela de definições do programa.</p>
 
 <p>O último item do menu, «Estilo predefinido...», não é uma opção do Gestor de Fotografias: define o <a href="#defaultstyle">aspeto das novas fotografias</a>.</p>
 
-<h2 id="optionwnd">Janela de opções do programa</h2>
+<h2 id="optionwnd">Janela de definições do programa</h2>
 
-<figure><img src="img/screenshots/options_wnd_pt_pt.png" width="385" alt="A janela de opções do programa" /></figure>
+<figure><img src="img/screenshots/options_wnd_pt_pt.png" width="385" alt="A janela de definições do programa" /></figure>
 
-<p>Esta janela reúne todas as opções do programa. Para a abrir, selecione «Opções...» no menu do <a href="#trayicon">ícone da área de notificação</a>. As alterações entram em vigor quando clica em «OK». A seta à direita do título de uma secção recolhe-a e expande-a.</p>
+<p>Esta janela reúne todas as definições do programa. Para a abrir, selecione «Definições...» no menu do <a href="#trayicon">ícone da área de notificação</a>. As alterações entram em vigor quando clica em «OK». A seta à direita do título de uma secção recolhe-a e expande-a.</p>
 
 <h3 id="optionwnd-program">Secção «Programa»</h3>
 
 <ul class="optlist">
-<li><strong>Iniciar com o Windows</strong> — esta caixa de verificação tem três estados. Assinalada: o programa arranca sempre que inicia sessão no Windows. Um traço no lugar da marca de verificação ativa o «arranque automático inteligente»: o programa só arranca com o Windows se estava em execução quando o Windows foi encerrado e, se tiver sido fechado por si, continua fechado. Não assinalada: o programa não arranca sozinho. Numa <a href="#photomanager-backup">cópia portátil</a>, que guarda o perfil ao lado do programa, esta caixa não está disponível. Se desativar a versão da Microsoft Store entre as aplicações de arranque nas definições do Windows, só o próprio utilizador a pode voltar a ativar, no mesmo local.</li>
+<li><strong>Iniciar com o Windows</strong> — esta caixa de verificação tem três estados. Assinalada: o programa arranca sempre que inicia sessão no Windows. Um traço no lugar da marca de verificação ativa o «arranque automático inteligente»: o programa só arranca com o Windows se estava em execução quando o Windows foi encerrado e, se tiver sido fechado pelo utilizador, continua fechado. Não assinalada: o programa não arranca sozinho. Numa <a href="#photomanager-backup">cópia portátil</a>, que guarda o perfil ao lado do programa, esta caixa não está disponível. Se desativar a versão da Microsoft Store entre as aplicações de arranque nas definições do Windows, só o próprio utilizador a pode voltar a ativar, no mesmo local.</li>
 <li><strong>Idioma da interface</strong> — o idioma do programa e desta ajuda. Além dos idiomas incorporados, a lista mostra as traduções que tenha colocado, sob a forma de ficheiros, na pasta «languages» do perfil. Com uma delas, a ajuda é apresentada em inglês, salvo se o respetivo ficheiro indicar a página de ajuda de outro idioma. No primeiro arranque, o %APPNAME% adota o idioma do Windows, se o tiver, ou o inglês, caso contrário.</li>
 <li><strong>Utilizar a cor de destaque do Windows</strong> — os botões, as caixas de verificação, os controlos de deslize e os itens selecionados nas janelas do programa adotam a cor de destaque escolhida no Windows (Definições &gt; Personalização &gt; Cores), em vez do seu azul próprio. Quando essa cor é alterada, o programa acompanha de imediato a mudança. Com um tema de contraste, mantêm-se as cores do tema. Por predefinição, esta opção está desativada.</li>
 </ul>

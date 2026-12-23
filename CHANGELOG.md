@@ -21,6 +21,13 @@ release.
   which may lie where it cannot write.
 - The help no longer begins by saying that Polar Pins need not be installed and is started as
   `PolarPins.exe`, which holds for the portable copy alone.
+- The item that ends the program, the last one in the menu of the icon, is "Exit" and no longer
+  "Close", in every language with the word that its programs have for it. "Close" is what closes
+  a window.
+- In the eleven languages that had their word for options there, the window of the settings and
+  its item in the menu of the icon have the word that Windows has for its settings, such as
+  "Einstellungen" or "Paramètres". English had "Settings" already. The "Options" menus of the
+  Photo Manager and of the Crop Board keep their name.
 
 ### Fixed
 
@@ -28,6 +35,25 @@ release.
   of the Photo Manager while nothing is selected, the messages about a picture that cannot be
   pasted, was not found or has a format that is not supported, the option "Allow dropping photos
   on the desktop", and "Close Crop Board" in the menu of the Crop Board.
+- The texts of all fourteen languages have been read through again: in the program, in its help,
+  in Setup and for the Microsoft Store. An AI model did it, and no native speaker has read them
+  yet. Among the changes:
+  - English: the help window goes "Back", not "Backward", and the mouse wheel of the Crop Board
+    is set to "Scrolling up and down" or "Scrolling left and right".
+  - Russian: the alignment of a caption, its two buttons for the left and the right edge, and
+    the two items of the Crop Board that flip a picture have the words that Windows and its
+    programs have for them.
+  - Czech: the option "Přizpůsobovat se rozlišení obrazovky" no longer reads as if the program
+    changed the resolution of the screen.
+  - German: "Foto-Editor" is written as "Foto-Manager" is, and no keyboard letter of a menu is an
+    umlaut.
+  - Japanese: Setup calls the program free software, in the word for freedom. It had the word
+    that is read as freeware.
+  - Korean: the question before a profile is restored says that this cannot be undone. It said
+    that it cannot be canceled.
+  - Polish: "Zmień losowo" in the Photo Manager, a command as the items around it are.
+  - Spanish: "mouse", as Windows in Spanish has it, in place of "ratón".
+  - French, Italian: the line "... and 1 more" under a list of files is right for one file, too.
 - The icon in the notification area now comes a little later if Windows was too busy to take it
   when Polar Pins started, as it can be right after you sign in. Before, it stayed away until
   Explorer was started again.

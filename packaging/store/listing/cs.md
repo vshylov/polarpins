@@ -2,7 +2,7 @@
 
 ## Short description
 
-Vaše oblíbené fotky na ploše Windows, v bílých rámečcích a s popisky. Přesouvejte je, otáčejte je a nechte je překrývat se, jako papírové fotky na skutečném stole.
+Vaše oblíbené fotky na ploše Windows, v bílých rámečcích a s popisky. Přesouvejte je, otáčejte je a pokládejte je přes sebe jako papírové fotky na skutečném stole.
 
 ## Description
 
@@ -17,14 +17,14 @@ TO PODSTATNÉ
 V Editoru fotek vybíráte, která část obrázku je na ploše vidět. S kompozicí pomáhá mřížka podle pravidla třetin nebo zlatého řezu. Obrázek můžete také otočit, překlopit nebo nahradit jiným.
 
 VŠECHNY FOTKY V JEDNOM OKNĚ
-Správce fotek ukazuje všechny fotky na ploše. Vyberte jich několik a sjednoťte je, nebo nechte náhodu každou trochu pootočit, jako byste je položili rukou. Vrací také fotky, které jsou mimo obrazovku.
+Správce fotek ukazuje všechny fotky na ploše. Vyberte jich několik a sjednoťte je, nebo nechte náhodu každou trochu pootočit, jako byste je položili rukou. Správce také vrací fotky, které se ocitly mimo obrazovku.
 
 VAŠE OBRÁZKY ZŮSTÁVAJÍ VAŠE
 Polar Pins pracuje s kopiemi a vaše soubory nikdy nemění. Nepotřebuje účet, nemá reklamy a nikomu nic neposílá. Záloha uloží všechny fotky a nastavení do jednoho archivu ZIP.
 
 DOBRÉ VĚDĚT
 • Polar Pins nemá hlavní okno. Ikona programu je u hodin, kde ji systém Windows může skrýt za malou šipkou. Když Polar Pins spustíte znovu, otevře se Správce fotek.
-• Poprvé leží na ploše pět fotek, na kterých si můžete všechno vyzkoušet. Až je nebudete potřebovat, odstraňte je.
+• Při prvním spuštění leží na ploše pět fotek, na kterých si můžete všechno vyzkoušet. Až je nebudete potřebovat, odstraňte je.
 • Program zobrazuje obrázky JPG, PNG, BMP, GIF a TIFF a také WebP a HEIC, pokud má systém Windows jejich kodeky. Animované obrázky se nehýbou. Jedna strana fotky může být nejvýše čtyřikrát delší než druhá.
 • Odinstalováním Polar Pins se odstraní fotky a nastavení, které program uchovává, ale ne vaše vlastní soubory. Pokud si je chcete nechat, nejprve ve Správci fotek zálohujte profil.
 • Program i jeho nápověda jsou ve 14 jazycích. Texty ve všech jazycích kromě angličtiny a ruštiny napsal model umělé inteligence a žádný rodilý mluvčí je zatím nečetl.

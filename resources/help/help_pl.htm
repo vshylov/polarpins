@@ -32,7 +32,7 @@
   Wyblakłe miniatury=photomanager-blended
   Kopia zapasowa i przywracanie profilu=photomanager-backup
   Opcje=photomanager-options
- Okno opcji programu=optionwnd
+ Okno ustawień programu=optionwnd
   Sekcja „Program”=optionwnd-program
   Sekcja „Zdjęcia”=optionwnd-photos
   Sekcja „Menedżer zdjęć”=optionwnd-photomanager
@@ -118,8 +118,8 @@
 <li>„Zmiana rozmiaru i obracanie” pokazuje lub ukrywa <a href="#photos-resizing">uchwyty</a> na wszystkich zdjęciach naraz.</li>
 <li>„Zablokuj zdjęcia” <a href="#photos-moving">blokuje</a> wszystkie zdjęcia na ich miejscach.</li>
 <li>„Styl domyślny...” ustawia <a href="#defaultstyle">wygląd nowych zdjęć</a>.</li>
-<li>„Opcje...” otwiera <a href="#optionwnd">okno opcji programu</a>, a „Pomoc...” otwiera tę pomoc.</li>
-<li>„Zamknij” kończy działanie programu. Zdjęcia znikają z pulpitu i wracają przy następnym uruchomieniu.</li>
+<li>„Ustawienia...” otwiera <a href="#optionwnd">okno ustawień programu</a>, a „Pomoc...” otwiera tę pomoc.</li>
+<li>„Zakończ” kończy działanie programu. Zdjęcia znikają z pulpitu i wracają przy następnym uruchomieniu.</li>
 </ul>
 
 <h2 id="photos">Zdjęcia na pulpicie</h2>
@@ -263,7 +263,7 @@
 
 <h3 id="cropboard-applying">Stosowanie i odrzucanie zmian</h3>
 
-<p>Dopóki nie zastosujesz zmian, zdjęcie na pulpicie pozostaje takie, jakie było. Aby je zastosować, wybierz „Plik → Zastosuj zmiany”, kliknij „Zastosuj” na pasku narzędzi albo naciśnij <kbd>Enter</kbd>.</p>
+<p>Zdjęcie na pulpicie pozostaje takie, jakie było, dopóki nie zastosujesz zmian. Aby je zastosować, wybierz „Plik → Zastosuj zmiany”, kliknij „Zastosuj” na pasku narzędzi albo naciśnij <kbd>Enter</kbd>.</p>
 
 <p>Aby odrzucić zmiany, zamknij Edytor zdjęć bez ich stosowania, na przykład klawiszem <kbd>Esc</kbd>.</p>
 
@@ -276,12 +276,12 @@
 <p>Opcje Edytora zdjęć są w jego menu „Opcje”:</p>
 
 <ul class="optlist">
-<li><strong>Zamknij po zastosowaniu zmian</strong> – Edytor zdjęć zamyka się sam, gdy tylko zmiany zostaną zastosowane. Wyłącz tę opcję, aby okno pozostawało otwarte.</li>
+<li><strong>Zamykaj po zastosowaniu zmian</strong> – Edytor zdjęć zamyka się sam, gdy tylko zmiany zostaną zastosowane. Wyłącz tę opcję, aby okno pozostawało otwarte.</li>
 <li><strong>Działanie kółka myszy</strong> – co robi kółko myszy nad obrazem: zmienia powiększenie albo przewija obraz w górę i w dół lub w lewo i w prawo.</li>
 <li><strong>Siatka</strong> – linie na obrazie, które pomagają skomponować zdjęcie, tak jak w wizjerze aparatu: według reguły trójpodziału albo złotego podziału. Dzielą zaznaczony obszar albo cały obraz, gdy nic nie jest zaznaczone. Domyślnie siatka jest wyłączona.</li>
 </ul>
 
-<p>Te same opcje są w sekcji „<a href="#optionwnd-cropboard">Edytor zdjęć</a>” okna opcji programu.</p>
+<p>Te same opcje są w sekcji „<a href="#optionwnd-cropboard">Edytor zdjęć</a>” okna ustawień programu.</p>
 
 <h2 id="photomanager">Menedżer zdjęć</h2>
 
@@ -303,14 +303,14 @@
 <li><a href="#photos-shuffling">Przesunąć zdjęcia na wierzch albo na spód</a></li>
 <li>Włączyć lub wyłączyć dla nich <a href="#photos-resizing">zmianę rozmiaru i obracanie</a></li>
 <li>Ujednolicić je: polecenia podmenu „Ujednolić” nadają wszystkim zaznaczonym zdjęciom kąt, szerokość, wysokość albo styl (ramkę, cień i wygląd podpisu) zdjęcia, które jest dla nich wzorem</li>
-<li>Wprowadzić trochę nieładu: polecenia podmenu „Losowo zmienić” zmieniają trochę, losowo, kąt, rozmiar albo położenie każdego zaznaczonego zdjęcia</li>
+<li>Wprowadzić trochę nieładu: polecenia podmenu „Zmień losowo” nieznacznie i losowo zmieniają kąt, rozmiar albo położenie każdego zaznaczonego zdjęcia</li>
 <li>Zmienić ich <a href="#propwnd">właściwości</a></li>
 <li>Usunąć je</li>
 </ul>
 
-<p>Jedno z zaznaczonych zdjęć jest wzorem dla pozostałych, a jego miniatura jest wyróżniona mocniej: tło jest ciemniejsze, a obrys grubszy. Przy motywie kontrastowym miniaturę otacza zamiast tego pierścień. Z reguły jest to zdjęcie, którego miniatura została kliknięta jako ostatnia, a po przeciągnięciu ramki pierwsze ze zdjęć w niej. Aby wzorem było inne zdjęcie, kliknij jego miniaturę prawym przyciskiem myszy: zaznaczenie pozostaje bez zmian i otwiera się to samo menu „Zdjęcie”. <a href="#cropboard">Edytor zdjęć</a> otwiera się tylko dla zdjęcia, które jest wzorem.</p>
+<p>Jedno z zaznaczonych zdjęć jest wzorem dla pozostałych, a jego miniatura jest wyróżniona mocniej: tło jest ciemniejsze, a obrys grubszy. Przy motywie kontrastu miniaturę otacza zamiast tego pierścień. Z reguły jest to zdjęcie, którego miniatura została kliknięta jako ostatnia, a po przeciągnięciu ramki pierwsze ze zdjęć w niej. Aby wzorem było inne zdjęcie, kliknij jego miniaturę prawym przyciskiem myszy: zaznaczenie pozostaje bez zmian i otwiera się to samo menu „Zdjęcie”. <a href="#cropboard">Edytor zdjęć</a> otwiera się tylko dla zdjęcia, które jest wzorem.</p>
 
-<p>Polecenia „Losowo zmienić” obracają zdjęcie o 2 do 6 stopni, powiększają je lub pomniejszają o 4 do 10 procent albo przesuwają je o 4 do 10 procent jego rozmiaru. O tym, o ile i w którą stronę, decyduje przypadek, osobno dla każdego zdjęcia, więc zdjęcia ujednolicone poleceniem „Ujednolić” wyglądają jak położone ręcznie. Działa to także dla jednego zdjęcia, a zdjęcie na ekranie na nim pozostaje.</p>
+<p>Polecenia podmenu „Zmień losowo” obracają zdjęcie o 2 do 6 stopni, powiększają je lub pomniejszają o 4 do 10 procent albo przesuwają je o 4 do 10 procent jego rozmiaru. O tym, o ile i w którą stronę, decyduje przypadek, osobno dla każdego zdjęcia, więc zdjęcia ujednolicone poleceniem „Ujednolić” wyglądają jak położone ręcznie. Działa to także dla jednego zdjęcia, a zdjęcie na ekranie na nim pozostaje.</p>
 
 <h3 id="photomanager-dragndrop">Przeciąganie miniatur</h3>
 
@@ -331,7 +331,7 @@
 
 <h3 id="photomanager-backup">Kopia zapasowa i przywracanie profilu</h3>
 
-<p>Profil to wszystko, co przechowuje %APPNAME%: zdjęcia z ich położeniem, podpisami i wyglądem, opcje programu ze stylem domyślnym oraz dodane przez ciebie tłumaczenia programu. Znajduje się w folderze %APPDATA%\PolarPins.</p>
+<p>Profil to wszystko, co przechowuje %APPNAME%: zdjęcia z ich położeniem, podpisami i wyglądem, ustawienia programu ze stylem domyślnym oraz dodane przez ciebie tłumaczenia programu. Znajduje się w folderze %APPDATA%\PolarPins.</p>
 
 <p>Wersja przenośna przechowuje natomiast profil obok programu, w folderze „Data”. Archiwum ZIP programu %APPNAME% zawiera ten folder, więc program można zabrać ze sobą razem ze zdjęciami. Każda inna kopia staje się przenośna przy następnym uruchomieniu, jeśli obok pliku PolarPins.exe utworzysz pusty folder o nazwie „Data”. Zdjęcia, które już masz, same się tam nie przeniosą: najpierw utwórz kopię zapasową profilu, a potem przywróć profil w wersji przenośnej. Jednocześnie może działać tylko jedna kopia programu %APPNAME%.</p>
 
@@ -354,22 +354,22 @@
 <li><strong>Rozmiar miniatur</strong> – bok miniatury w pikselach, od 32 do 256. To samo robi suwak na pasku stanu.</li>
 </ul>
 
-<p>Te same opcje są w sekcji „<a href="#optionwnd-photomanager">Menedżer zdjęć</a>” okna opcji programu.</p>
+<p>Te same opcje są w sekcji „<a href="#optionwnd-photomanager">Menedżer zdjęć</a>” okna ustawień programu.</p>
 
 <p>Ostatnie polecenie menu, „Styl domyślny...”, nie jest opcją Menedżera zdjęć: ustawia <a href="#defaultstyle">wygląd nowych zdjęć</a>.</p>
 
-<h2 id="optionwnd">Okno opcji programu</h2>
+<h2 id="optionwnd">Okno ustawień programu</h2>
 
-<figure><img src="img/screenshots/options_wnd_pl.png" width="410" alt="Okno opcji programu" /></figure>
+<figure><img src="img/screenshots/options_wnd_pl.png" width="410" alt="Okno ustawień programu" /></figure>
 
-<p>To okno zawiera wszystkie opcje programu. Aby je otworzyć, wybierz „Opcje...” w menu <a href="#trayicon">ikony w obszarze powiadomień</a>. Zmiany zaczynają obowiązywać po kliknięciu „OK”. Strzałka po prawej stronie tytułu sekcji zwija ją i rozwija.</p>
+<p>To okno zawiera wszystkie ustawienia programu. Aby je otworzyć, wybierz „Ustawienia...” w menu <a href="#trayicon">ikony w obszarze powiadomień</a>. Zmiany zaczynają obowiązywać po kliknięciu „OK”. Strzałka po prawej stronie tytułu sekcji zwija ją i rozwija.</p>
 
 <h3 id="optionwnd-program">Sekcja „Program”</h3>
 
 <ul class="optlist">
-<li><strong>Uruchamiaj z systemem Windows</strong> – to pole wyboru ma trzy stany. Zaznaczone: program uruchamia się przy każdym logowaniu do systemu Windows. Kreska w miejscu znacznika włącza „inteligentny autostart”: program uruchamia się z systemem Windows tylko wtedy, gdy działał podczas jego zamykania, a po samodzielnym zamknięciu programu pozostaje zamknięty. Niezaznaczone: program nie uruchamia się sam. W <a href="#photomanager-backup">wersji przenośnej</a>, która przechowuje profil obok programu, to pole wyboru jest niedostępne. Jeśli wyłączysz wersję ze sklepu Microsoft Store wśród aplikacji autostartu w ustawieniach systemu Windows, tylko Ty możesz ją ponownie włączyć, w tym samym miejscu.</li>
+<li><strong>Uruchamiaj z systemem Windows</strong> – to pole wyboru ma trzy stany. Zaznaczone: program uruchamia się przy każdym logowaniu do systemu Windows. Kreska w miejscu znacznika wyboru włącza „inteligentny autostart”: program uruchamia się z systemem Windows tylko wtedy, gdy działał podczas jego zamykania, a jeśli samodzielnie zamkniesz program, pozostaje on zamknięty. Niezaznaczone: program nie uruchamia się sam. W <a href="#photomanager-backup">wersji przenośnej</a>, która przechowuje profil obok programu, to pole wyboru jest niedostępne. Jeśli wyłączysz wersję ze sklepu Microsoft Store wśród aplikacji autostartu w ustawieniach systemu Windows, tylko ty możesz ją ponownie włączyć, w tym samym miejscu.</li>
 <li><strong>Język interfejsu</strong> – język programu i tej pomocy. Oprócz wbudowanych języków lista pokazuje tłumaczenia umieszczone jako pliki w folderze „languages” profilu. Przy takim tłumaczeniu pomoc jest po angielsku, chyba że jego plik wskazuje stronę pomocy w innym języku. Przy pierwszym uruchomieniu %APPNAME% przyjmuje język systemu Windows, jeśli go ma, a w przeciwnym razie angielski.</li>
-<li><strong>Używaj koloru akcentu systemu Windows</strong> – przyciski, pola wyboru, suwaki i zaznaczone elementy w oknach programu przyjmują kolor akcentu wybrany w systemie Windows (Ustawienia &gt; Personalizacja &gt; Kolory) zamiast własnego niebieskiego. Gdy ten kolor się zmieni, program od razu się dostosuje. Przy motywie kontrastowym pozostają kolory motywu. Domyślnie ta opcja jest wyłączona.</li>
+<li><strong>Używaj koloru akcentu systemu Windows</strong> – przyciski, pola wyboru, suwaki i zaznaczone elementy w oknach programu przyjmują kolor akcentu wybrany w systemie Windows (Ustawienia &gt; Personalizacja &gt; Kolory) zamiast własnego niebieskiego. Gdy ten kolor się zmieni, program od razu się dostosuje. Przy motywie kontrastu pozostają kolory motywu. Domyślnie ta opcja jest wyłączona.</li>
 </ul>
 
 <h3 id="optionwnd-photos">Sekcja „Zdjęcia”</h3>
@@ -390,7 +390,7 @@
 <li><strong>Przesuwaj zaznaczone zdjęcia na wierzch</strong> – gdy Menedżer zdjęć jest aktywnym oknem, zaznaczone w nim zdjęcia leżą na pulpicie na wierzchu pozostałych, a pozostałe są przyciemnione.</li>
 </ul>
 
-<p>Te same opcje są w menu „Opcje” <a href="#photomanager-options">Menedżera zdjęć</a>.</p>
+<p>Te same ustawienia są w menu „Opcje” <a href="#photomanager-options">Menedżera zdjęć</a>.</p>
 
 <h3 id="optionwnd-cropboard">Sekcja „Edytor zdjęć”</h3>
 
@@ -400,7 +400,7 @@
 <li><strong>Siatka</strong> – linie na obrazie, które pomagają skomponować zdjęcie, tak jak w wizjerze aparatu: według reguły trójpodziału albo złotego podziału. Dzielą zaznaczony obszar albo cały obraz, gdy nic nie jest zaznaczone. Domyślnie siatka jest wyłączona.</li>
 </ul>
 
-<p>Te same opcje są w menu „Opcje” <a href="#cropboard-options">Edytora zdjęć</a>.</p>
+<p>Te same ustawienia są w menu „Opcje” <a href="#cropboard-options">Edytora zdjęć</a>.</p>
 
 </main>
 

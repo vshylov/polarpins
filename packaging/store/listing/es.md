@@ -8,7 +8,7 @@ Sus fotos favoritas en el escritorio de Windows, con marcos blancos y leyendas. 
 
 Polar Pins coloca sus fotos en el escritorio de Windows, sobre el fondo de escritorio y debajo de sus ventanas. Parecen fotos instantáneas: cada una tiene un marco, una sombra y, si lo desea, una leyenda.
 
-Manéjelas como fotos en papel. Mueva una foto con el ratón, gírela y cambie su tamaño con el tirador, sáquela de debajo de las demás y póngala encima. Las fotos permanecen en su sitio cuando muestra el escritorio con Win+D.
+Manéjelas como fotos en papel. Mueva una foto con el mouse, gírela y cambie su tamaño con el tirador, sáquela de debajo de las demás y póngala encima. Las fotos permanecen en su sitio cuando muestra el escritorio con Win+D.
 
 CADA UNA CON SU ASPECTO
 Elija el ancho y el color del marco, el tamaño de la sombra, y la fuente, el tamaño y el color de la leyenda. Cambie una foto o muchas a la vez, y defina el aspecto de las fotos nuevas.
@@ -33,7 +33,7 @@ CONVIENE SABER
 ## Features
 
 - Fotos en el escritorio, sobre el fondo y debajo de sus ventanas
-- Mover, girar, cambiar de tamaño y barajar las fotos con el ratón
+- Mover, girar, cambiar de tamaño y barajar las fotos con el mouse
 - Marco, sombra y leyenda propios para cada foto
 - Leyendas en cualquier fuente que tenga Windows, con emojis en color
 - Editor de fotos: elegir la parte visible, girar, voltear o reemplazar la imagen

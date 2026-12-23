@@ -32,7 +32,7 @@
   Vybledlé miniatury=photomanager-blended
   Zálohování a obnovení profilu=photomanager-backup
   Možnosti=photomanager-options
- Okno možností programu=optionwnd
+ Okno nastavení programu=optionwnd
   Oddíl „Program“=optionwnd-program
   Oddíl „Fotky“=optionwnd-photos
   Oddíl „Správce fotek“=optionwnd-photomanager
@@ -57,7 +57,7 @@
 
 <p>%APPNAME% umisťuje vaše oblíbené fotky na plochu Windows, nad tapetu. Vypadají jako fotky z instantního fotoaparátu: každá má rámeček, stín a popisek.</p>
 
-<p>Můžete s nimi zacházet jako s papírovými fotkami na skutečném stole: přesouvat je myší, otáčet je, nechat je překrývat se a míchat je. Fotky leží pod okny programů a zůstávají na místě, i když všechna okna minimalizujete klávesami <kbd>Win+D</kbd>.</p>
+<p>Můžete s nimi zacházet jako s papírovými fotkami na skutečném stole: přesouvat je myší, otáčet je, pokládat je přes sebe a míchat je. Fotky leží pod okny programů a zůstávají na místě, i když všechna okna minimalizujete klávesami <kbd>Win+D</kbd>.</p>
 
 <p>Program má na počítač malé nároky (viz <a href="#requirements">Požadavky na systém</a>): nezatěžuje procesor a obrázky, které právě nepotřebuje, uvolňuje z paměti.</p>
 
@@ -70,7 +70,7 @@
 <li>Vlastní rámeček, stín a popisek pro každou fotku</li>
 <li>Ořezávání, otáčení a překlápění obrázků v Editoru fotek</li>
 <li>Zamykání fotek proti nechtěným změnám</li>
-<li>Podpora více monitorů a přizpůsobení rozmístění fotek rozlišení obrazovky</li>
+<li>Podpora více monitorů a rozmístění fotek, které se přizpůsobuje rozlišení obrazovky</li>
 <li>Správce fotek: všechny fotky v jednom okně, akce s více fotkami najednou a vrácení fotek, které jsou mimo obrazovku</li>
 <li>Zálohování všech fotek a nastavení do archivu ZIP a jejich obnovení</li>
 <li>Spouštění se systémem Windows, včetně „chytrého“ způsobu</li>
@@ -118,8 +118,8 @@
 <li>„Změna velikosti a otáčení“ zobrazí nebo skryje <a href="#photos-resizing">úchyty</a> na všech fotkách najednou.</li>
 <li>„Zamknout fotky“ <a href="#photos-moving">zamkne</a> všechny fotky na místě.</li>
 <li>„Výchozí styl...“ nastavuje <a href="#defaultstyle">vzhled nových fotek</a>.</li>
-<li>„Možnosti...“ otevře <a href="#optionwnd">okno možností programu</a> a „Nápověda...“ tuto nápovědu.</li>
-<li>„Zavřít“ ukončí program. Fotky z plochy zmizí a vrátí se při jeho příštím spuštění.</li>
+<li>„Nastavení...“ otevře <a href="#optionwnd">okno nastavení programu</a> a „Nápověda...“ tuto nápovědu.</li>
+<li>„Ukončit“ zavře program. Fotky z plochy zmizí a vrátí se při jeho příštím spuštění.</li>
 </ul>
 
 <h2 id="photos">Fotky na ploše</h2>
@@ -145,7 +145,7 @@
 
 <p>Jedna strana fotky může být nejvýše čtyřikrát delší než druhá. Delší a užší obrázek, například dlouhé panoráma nebo snímek celé webové stránky, se nepřidá: na ploše by z něj byl tenký proužek, který je špatně vidět a špatně se uchopuje. Chcete-li zobrazit jeho část, otevřete obrázek v <a href="#cropboard-changing">Editoru fotek</a> některé fotky a tuto část vyberte.</p>
 
-<p>Fotka přidaná z nabídky jiné fotky nebo na ni puštěná leží na této fotce a převezme její velikost, rámeček, stín a styl popisku. Totéž se stane, když soubor pustíte na miniaturu ve Správci fotek, a když přidáte fotky z jeho nabídky „Fotka“, zatímco je vybraná miniatura, na kterou jste klikli naposledy. Fotka přidaná jakýmkoli jiným způsobem dostane <a href="#defaultstyle">výchozí styl</a>.</p>
+<p>Fotka přidaná z nabídky jiné fotky nebo na ni puštěná leží na této fotce a převezme její velikost, rámeček, stín a styl popisku. Totéž se stane, když soubor pustíte na miniaturu ve Správci fotek a když přidáte fotky z jeho nabídky „Fotka“, zatímco je vybraná miniatura, na kterou jste klikli naposledy. Fotka přidaná jakýmkoli jiným způsobem dostane <a href="#defaultstyle">výchozí styl</a>.</p>
 
 <p class="note">%APPNAME% si uchovává vlastní kopii každého obrázku. Po přidání fotky můžete původní soubor přejmenovat, přesunout nebo odstranit: fotka na ploše zůstane, jak je.</p>
 
@@ -163,9 +163,9 @@
 
 <figure class="photo"><img src="img/screenshots/photo_wnd_grip.jxr" width="235" alt="Fotka s úchytem" /></figure>
 
-<p>Vyberte „Změna velikosti a otáčení“ v místní nabídce fotky nebo na fotku dvakrát klikněte. Objeví se na ní úchyt: kulatá značka na konci čáry, která vychází ze středu fotky. Úchyt přetáhněte: čím je dál od středu, tím je fotka větší, a pohybem kolem středu se fotka otáčí.</p>
+<p>Vyberte „Změna velikosti a otáčení“ v místní nabídce fotky nebo na fotku dvakrát klikněte. Objeví se na ní úchyt: kulatá značka na konci čáry, která vychází ze středu fotky. Táhněte za úchyt: čím je dál od středu, tím je fotka větší, a pohybem kolem středu se fotka otáčí.</p>
 
-<p>Chcete-li úchyt skrýt, vyberte stejnou položku znovu nebo na fotku ještě jednou dvakrát klikněte.</p>
+<p>Chcete-li úchyt skrýt, vyberte stejnou položku znovu nebo na fotku opět dvakrát klikněte.</p>
 
 <p>„Změna velikosti a otáčení“ v nabídce <a href="#trayicon">ikony v oznamovací oblasti</a> zobrazí a skryje úchyty na všech fotkách najednou a stejná položka ve <a href="#photomanager-multi">Správci fotek</a> na těch vybraných.</p>
 
@@ -276,12 +276,12 @@
 <p>Možnosti Editoru fotek jsou v jeho nabídce „Možnosti“:</p>
 
 <ul class="optlist">
-<li><strong>Zavřít po použití změn</strong> – Editor fotek se sám zavře, jakmile jsou změny použity. Vypněte tuto možnost, má-li okno zůstat otevřené.</li>
+<li><strong>Zavírat po použití změn</strong> – Editor fotek se sám zavře, jakmile jsou změny použity. Vypněte tuto možnost, má-li okno zůstat otevřené.</li>
 <li><strong>Akce kolečka myši</strong> – co dělá kolečko myši nad obrázkem: mění zvětšení, nebo posouvá obrázek nahoru a dolů či doleva a doprava.</li>
 <li><strong>Mřížka</strong> – čáry přes obrázek, které pomáhají fotku zkomponovat, jako v hledáčku fotoaparátu: podle pravidla třetin nebo podle zlatého řezu. Dělí vybranou oblast, nebo celý obrázek, když není vybráno nic. Ve výchozím nastavení je mřížka vypnutá.</li>
 </ul>
 
-<p>Stejné možnosti jsou v oddílu „<a href="#optionwnd-cropboard">Editor fotek</a>“ okna možností programu.</p>
+<p>Stejné možnosti jsou v oddílu „<a href="#optionwnd-cropboard">Editor fotek</a>“ okna nastavení programu.</p>
 
 <h2 id="photomanager">Správce fotek</h2>
 
@@ -289,7 +289,7 @@
 
 <p>Správce fotek zobrazuje miniatury všech fotek na ploše i s jejich popisky. Je to místo pro práci s více fotkami najednou a pro hledání těch, které se ocitly mimo obrazovku. Otevřete ho kliknutím levým tlačítkem myši na <a href="#trayicon">ikonu v oznamovací oblasti</a> nebo položkou „Správce fotek...“ v její nabídce.</p>
 
-<p>Nabídka „Fotka“ se velmi podobá místní nabídce fotky na ploše a působí na vybrané miniatury. Kliknutí pravým tlačítkem myši na miniaturu otevře stejnou nabídku a dvojité kliknutí otevře <a href="#propwnd">okno vlastností</a>.</p>
+<p>Nabídka „Fotka“ se velmi podobá místní nabídce fotky na ploše a vztahuje se na vybrané miniatury. Kliknutí pravým tlačítkem myši na miniaturu otevře stejnou nabídku a dvojité kliknutí otevře <a href="#propwnd">okno vlastností</a>.</p>
 
 <p>Posuvník v pravém dolním rohu okna mění velikost miniatur.</p>
 
@@ -297,7 +297,7 @@
 
 <figure class="piece"><img src="img/screenshots/mass_operations.jxr" width="360" alt="Tři miniatury vybrané rámečkem" /></figure>
 
-<p>Vyberte několik miniatur: táhněte kolem nich rámeček, klikejte na ně se stisknutou klávesou <kbd>Ctrl</kbd> nebo <kbd>Shift</kbd>, nebo stiskněte <kbd>Ctrl+A</kbd> a vyberte všechny. Nabídka „Fotka“ pak umožňuje:</p>
+<p>Vyberte několik miniatur: tažením myši kolem nich nakreslete rámeček, klikejte na ně se stisknutou klávesou <kbd>Ctrl</kbd> nebo <kbd>Shift</kbd>, nebo stisknutím <kbd>Ctrl+A</kbd> vyberte všechny. Nabídka „Fotka“ pak umožňuje:</p>
 
 <ul>
 <li><a href="#photos-shuffling">Přenést fotky do popředí nebo do pozadí</a></li>
@@ -308,9 +308,9 @@
 <li>Odstranit je</li>
 </ul>
 
-<p>Jedna z vybraných fotek vede ostatní a její miniatura je označena výrazněji: pozadí je tmavší a obrys silnější. S kontrastním motivem má miniatura místo toho kolem sebe kroužek. Zpravidla je to fotka, na jejíž miniaturu jste klikli naposledy, a po tažení rámečku první z fotek v něm. Má-li vést jiná, klikněte na její miniaturu pravým tlačítkem myši: výběr zůstane, jak je, a otevře se stejná nabídka „Fotka“. <a href="#cropboard">Editor fotek</a> se otevře jen pro vedoucí fotku.</p>
+<p>Jedna z vybraných fotek vede ostatní a její miniatura je označena výrazněji: pozadí je tmavší a obrys silnější. S kontrastním motivem má miniatura místo toho kolem sebe kroužek. Zpravidla je to fotka, na jejíž miniaturu jste klikli naposledy, a po nakreslení rámečku první z fotek v něm. Má-li vést jiná, klikněte na její miniaturu pravým tlačítkem myši: výběr zůstane, jak je, a otevře se stejná nabídka „Fotka“. <a href="#cropboard">Editor fotek</a> se otevře jen pro vedoucí fotku.</p>
 
-<p>Položky „Náhodně změnit“ otočí fotku o 2 až 6 stupňů, zvětší ji nebo zmenší o 4 až 10 procent nebo ji posunou o 4 až 10 procent její velikosti. Kolik a kterým směrem, rozhoduje náhoda u každé fotky zvlášť, takže fotky, které „Sjednotit“ udělalo stejnými, vypadají jako položené rukou. Funguje to i pro jedinou fotku a fotka na obrazovce na ní zůstane.</p>
+<p>Položky „Náhodně změnit“ otočí fotku o 2 až 6 stupňů, zvětší ji nebo zmenší o 4 až 10 procent nebo ji posunou o 4 až 10 procent její velikosti. O kolik a kterým směrem, rozhoduje náhoda u každé fotky zvlášť, takže fotky sjednocené položkou „Sjednotit“ vypadají jako položené rukou. Funguje to i pro jedinou fotku a fotka na obrazovce na ní zůstane.</p>
 
 <h3 id="photomanager-dragndrop">Přetahování miniatur</h3>
 
@@ -331,7 +331,7 @@
 
 <h3 id="photomanager-backup">Zálohování a obnovení profilu</h3>
 
-<p>Profil je vše, co %APPNAME% uchovává: fotky s jejich místy, popisky a vzhledem, možnosti programu s výchozím stylem a překlady programu, které jste přidali. Je ve složce %APPDATA%\PolarPins.</p>
+<p>Profil je vše, co %APPNAME% uchovává: fotky s jejich umístěním, popisky a vzhledem, nastavení programu s výchozím stylem a překlady programu, které jste přidali. Je ve složce %APPDATA%\PolarPins.</p>
 
 <p>Přenosná verze uchovává profil místo toho vedle programu, ve složce „Data“. Tuto složku obsahuje archiv ZIP programu %APPNAME%, takže si program můžete vzít s sebou i s fotkami. Z každé jiné kopie se při příštím spuštění stane přenosná, když vedle souboru PolarPins.exe vytvoříte prázdnou složku s názvem „Data“. Fotky, které už máte, se tam samy nepřesunou: nejprve profil zálohujte a potom ho obnovte v přenosné verzi. Najednou může běžet jen jedna kopie programu %APPNAME%.</p>
 
@@ -354,29 +354,29 @@
 <li><strong>Velikost miniatur</strong> – strana miniatury v pixelech, od 32 do 256. Totéž dělá posuvník ve stavovém řádku.</li>
 </ul>
 
-<p>Stejné možnosti jsou v oddílu „<a href="#optionwnd-photomanager">Správce fotek</a>“ okna možností programu.</p>
+<p>Stejné možnosti jsou v oddílu „<a href="#optionwnd-photomanager">Správce fotek</a>“ okna nastavení programu.</p>
 
 <p>Poslední položka nabídky, „Výchozí styl...“, není možností Správce fotek: nastavuje <a href="#defaultstyle">vzhled nových fotek</a>.</p>
 
-<h2 id="optionwnd">Okno možností programu</h2>
+<h2 id="optionwnd">Okno nastavení programu</h2>
 
-<figure><img src="img/screenshots/options_wnd_cs.png" width="384" alt="Okno možností programu" /></figure>
+<figure><img src="img/screenshots/options_wnd_cs.png" width="384" alt="Okno nastavení programu" /></figure>
 
-<p>Toto okno obsahuje všechny možnosti programu. Otevřete ho položkou „Možnosti...“ v nabídce <a href="#trayicon">ikony v oznamovací oblasti</a>. Změny se projeví po kliknutí na „OK“. Šipka vpravo od názvu oddílu ho sbalí a rozbalí.</p>
+<p>Toto okno obsahuje všechna nastavení programu. Otevřete ho položkou „Nastavení...“ v nabídce <a href="#trayicon">ikony v oznamovací oblasti</a>. Změny se projeví po kliknutí na „OK“. Šipka vpravo od názvu oddílu ho sbalí a rozbalí.</p>
 
 <h3 id="optionwnd-program">Oddíl „Program“</h3>
 
 <ul class="optlist">
 <li><strong>Spouštět se systémem Windows</strong> – toto zaškrtávací políčko má tři stavy. Zaškrtnuto: program se spustí při každém přihlášení do systému Windows. Pomlčka místo značky zaškrtnutí zapíná „chytré automatické spouštění“: program se spustí se systémem Windows jen tehdy, pokud běžel při jeho vypnutí, a poté, co ho zavřete sami, zůstane zavřený. Nezaškrtnuto: program se sám nespouští. V <a href="#photomanager-backup">přenosné verzi</a>, která uchovává profil vedle programu, nelze toto políčko použít. Pokud verzi z Microsoft Storu vypnete v nastavení systému Windows mezi aplikacemi po spuštění, můžete ji znovu zapnout jen vy sami, na stejném místě.</li>
-<li><strong>Jazyk rozhraní</strong> – jazyk programu a této nápovědy. Kromě vestavěných jazyků seznam zobrazuje překlady, které jste jako soubory vložili do složky „languages“ profilu. S některým z nich je nápověda v angličtině, pokud jeho soubor neuvádí stránku nápovědy v jiném jazyce. Při prvním spuštění %APPNAME% převezme jazyk systému Windows, pokud ho má, a jinak angličtinu.</li>
-<li><strong>Používat barvu motivu Windows</strong> – tlačítka, zaškrtávací políčka, posuvníky a vybrané položky v oknech programu převezmou barvu motivu zvolenou v systému Windows (Nastavení &gt; Přizpůsobení &gt; Barvy) místo vlastní modré. Když se tato barva změní, program se hned přizpůsobí. S kontrastním motivem zůstávají barvy motivu. Ve výchozím nastavení je tato možnost vypnutá.</li>
+<li><strong>Jazyk rozhraní</strong> – jazyk programu a této nápovědy. Kromě vestavěných jazyků seznam zobrazuje překlady, které jste jako soubory vložili do složky „languages“ profilu. S takovým překladem je nápověda v angličtině, pokud jeho soubor neuvádí stránku nápovědy v jiném jazyce. Při prvním spuštění %APPNAME% převezme jazyk systému Windows, pokud ho má, a jinak angličtinu.</li>
+<li><strong>Používat barvu motivu Windows</strong> – tlačítka, zaškrtávací políčka, posuvníky a vybrané položky v oknech programu převezmou barvu motivu zvolenou v systému Windows (Nastavení &gt; Přizpůsobení &gt; Barvy) místo vlastní modré. Když se tato barva změní, program se hned přizpůsobí. S kontrastním motivem zůstávají jeho barvy. Ve výchozím nastavení je tato možnost vypnutá.</li>
 </ul>
 
 <h3 id="optionwnd-photos">Oddíl „Fotky“</h3>
 
 <ul class="optlist">
 <li><strong>Přirozené míchání</strong> – fotku lze přenést do popředí myší: vytáhněte ji zpod těch, které na ní leží, a položte ji na ně. Podrobnosti najdete v části „<a href="#photos-shuffling">Míchání fotek</a>“.</li>
-<li><strong>Přizpůsobovat rozlišení obrazovky</strong> – když se změní rozlišení obrazovky, fotky se s ním posunou a změní velikost, takže plocha vypadá jako předtím. Když je tato možnost vypnutá, fotky si zachovají velikost i vzdálenost od levého horního rohu obrazovky.</li>
+<li><strong>Přizpůsobovat se rozlišení obrazovky</strong> – když se změní rozlišení obrazovky, fotky se s ním posunou a změní velikost, takže plocha vypadá jako předtím. Když je tato možnost vypnutá, fotky si zachovají velikost i vzdálenost od levého horního rohu obrazovky.</li>
 <li><strong>Přenášet upravované fotky do popředí</strong> – dokud je aktivním oknem okno vlastností nebo Editor fotek, leží fotka, se kterou v něm pracujete, nad ostatními a ostatní jsou ztlumené.</li>
 <li><strong>Potvrzovat odstranění</strong> – program před odstraněním fotek žádá o potvrzení.</li>
 </ul>
@@ -390,7 +390,7 @@
 <li><strong>Přenášet vybrané fotky do popředí</strong> – dokud je Správce fotek aktivním oknem, leží fotky v něm vybrané na ploše nad ostatními a ostatní jsou ztlumené.</li>
 </ul>
 
-<p>Stejné možnosti jsou v nabídce „Možnosti“ <a href="#photomanager-options">Správce fotek</a>.</p>
+<p>Stejná nastavení jsou v nabídce „Možnosti“ <a href="#photomanager-options">Správce fotek</a>.</p>
 
 <h3 id="optionwnd-cropboard">Oddíl „Editor fotek“</h3>
 
@@ -400,7 +400,7 @@
 <li><strong>Mřížka</strong> – čáry přes obrázek, které pomáhají fotku zkomponovat, jako v hledáčku fotoaparátu: podle pravidla třetin nebo podle zlatého řezu. Dělí vybranou oblast, nebo celý obrázek, když není vybráno nic. Ve výchozím nastavení je mřížka vypnutá.</li>
 </ul>
 
-<p>Stejné možnosti jsou v nabídce „Možnosti“ <a href="#cropboard-options">Editoru fotek</a>.</p>
+<p>Stejná nastavení jsou v nabídce „Možnosti“ <a href="#cropboard-options">Editoru fotek</a>.</p>
 
 </main>
 
