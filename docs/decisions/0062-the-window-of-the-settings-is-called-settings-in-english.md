@@ -1,6 +1,9 @@
 # 0062. The window of the settings is called "Settings" in English
 
 Accepted, 2026-12. The owner chose it on 2026-12-14.
+[Decision 0103](0103-a-model-read-the-texts-of-every-language-again.md) replaces one point of it:
+since 2026-12-23 every language file has the word that Windows has for its settings as the name of
+this window. The rest of this record holds.
 
 ## Context
 
