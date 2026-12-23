@@ -15,7 +15,29 @@ in 2026-12. Nobody has filled them in yet, so Partner Center may call some of th
 | Base price | A small one, which the owner chooses ([decision 0102](../../docs/decisions/0102-the-copy-in-the-store-has-a-small-price-and-is-under-the-gpl.md)) |
 | Free trial | No free trial. The copy on the site is free, and a trial that ends would need code of its own in the program. |
 
-A paid product needs a tax profile and a payout profile in the account settings first.
+A paid product needs a [tax profile and a payment profile](#tax-and-payment-profiles) first.
+
+## Tax and payment profiles
+
+They belong to the account, not to a submission, and are in "Account settings", under "Payout and
+tax profile assignment". The owner made them in 2026-12. The forms do not say what is wrong with
+them, so this is what they wanted:
+
+1. **The tax profile comes first.** At its end stands the form W-8BEN as a PDF file. Read its line
+   10 before signing it. The first time it had "Independent Personal Services" there, without an
+   article and a rate, though royalties under a tax treaty had been entered.
+   [Another developer](https://learn.microsoft.com/en-us/answers/questions/6058021/microsoft-store-w-8ben-tax-treaty-mismatch-and-eng)
+   got the same. Opened again with "Edit", the profile had nothing under "Treaty Benefits". Filled
+   in once more, the line was right: the article, the rate, and "Other Copyright Royalties".
+2. **The payment profile** wants "Taxpayer identification number" as the "Tax ID Type". With "Not
+   VAT Registered" the form failed in two browsers with "Sorry, we are having technical problems",
+   and saved nothing. The name of the account is spelled as the bank has it.
+3. **The payment profile is assigned twice,** to the earning type "Sell" and to "AdsRevenue", though
+   the program shows no ads. "Submit" is gray until both have a profile and a currency.
+
+While Microsoft validates a profile, which it says can take 48 hours, the profile can be neither
+selected nor edited. Nothing of these forms belongs in the repository: no numbers, no PDF file and
+no picture of them.
 
 ## Properties
 

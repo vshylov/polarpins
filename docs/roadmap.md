@@ -441,9 +441,11 @@ than of the owner. Selling copies, as in the Microsoft Store, raises questions o
 - [x] Decide whether that copy costs a small price beside the free one, or nothing. It costs a
       small one
       ([decision 0102](decisions/0102-the-copy-in-the-store-has-a-small-price-and-is-under-the-gpl.md)).
-- [ ] The owner asks Microsoft whether an account for an individual may sell Polar Pins, before
-      the first submission: an account cannot be changed into one for a company.
-- [ ] The owner enters the tax profile and the payout profile in Partner Center.
+- [x] Find out whether an account for an individual may sell Polar Pins, as it cannot be changed
+      into one for a company. It may, as the owner found out on 2026-12-22.
+- [x] The owner enters the tax profile and the payment profile in Partner Center. Done on
+      2026-12-23, when Microsoft still had to verify that they are assigned. What the forms want is
+      in [submission.md](../packaging/store/submission.md#tax-and-payment-profiles).
 - [ ] Take the pictures for the page in the Store: 1366 x 768 pixels or larger, as PNG files. Their
       captions are with the texts. The wallpaper has to be one of our own.
 - [ ] Send 1.0.0 to the Store as [submission.md](../packaging/store/submission.md) says, with a

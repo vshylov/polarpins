@@ -35,6 +35,6 @@ the Usage Rules of the Store say.
 - The account in Partner Center is one for an individual. Section 2 of the App Developer Agreement,
   version 8.10, asks for a company account if the distribution "is in relation to your business,
   trade, or profession", and an individual account cannot become one. Whether a small price makes
-  it so, the agreement does not say: Microsoft has to be asked before the first submission.
+  it so, the agreement does not say. The owner found out on 2026-12-22 that an individual may sell.
 - The privacy page says that Microsoft takes the payment, and what the author sees of it.
 - If the terms of the Store stop going with the GPL, the owner has to choose again.
