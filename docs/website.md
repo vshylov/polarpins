@@ -169,6 +169,11 @@ zola --root site serve          # http://127.0.0.1:1111
   A new size in pixels belongs there as well. Beside a box whose size is in `--r` or `rem`, a
   picture in `px` is too large for a reader with small letters, and no check says so: look at
   the page with `--blink-settings=defaultFontSize=9`.
+- **The note under the buttons has lines of about the same length** where it needs two, with
+  `text-wrap: balance`. Left to itself, it had "11" alone in its second line on a phone 412 px
+  wide. Its lines would be most alike with a break at the hyphen of "64-bit", so the macro
+  `download` has a word joiner after that hyphen, `&#8288;`: it has no width, and no line ends
+  beside it. A browser that does not know `text-wrap` shows the note as before.
 - **The site has two states**, before the first release and after it, and it is in the second since
   0.6.0. To see the first, empty `release` for a moment. Before a release, the home page says
   "Coming soon" where its buttons are now, and the two cards of the page for downloading have no
@@ -276,7 +281,7 @@ texts:
   picture that loses a part that it should show, unless it is named in `WHOLE`: of the Crop
   Board, the check does not know how much is enough. The clock of the taskbar in another
   language than that of the browser, or over the plain icons beside it, which are no texts. A
-  text that is too small to read. Windows
+  text that is too small to read. A last line that holds one short word. Windows
   of another height, another zoom, or letters of another size than the two: `--letters` tries
   one, such as 9 px, the smallest that those settings offer. Letters that are too large for
   the window itself, so that a column as wide as the window holds a word or two in a line. A

@@ -48,17 +48,20 @@
 {{ config.extra.repository | safe }}/releases/download/v{{ config.extra.release }}/polarpins-{{ config.extra.release }}-x64{{ ending }}
 {%- endmacro release_file %}
 
-{# The buttons, or a note while there is nothing to download yet. #}
+{# The buttons, or a note while there is nothing to download yet. Where the note needs two lines,
+   the style sheet makes them about equally long. They would be most alike with a break at the
+   hyphen of "64-bit", so a word joiner follows it, `&#8288;`: it has no width, and no line ends
+   beside it. #}
 {% macro download() %}
 {% if config.extra.release %}
 <p class="buttons">
   <a class="button" href="{{ self::release_file(ending='-setup.exe') }}">Download the installer</a>
   <a class="button quiet" href="{{ self::release_file(ending='.zip') }}">Portable copy</a>
 </p>
-<p class="note">Version {{ config.extra.release }}, for 64-bit Windows 10 and 11</p>
+<p class="note">Version {{ config.extra.release }}, for 64-&#8288;bit Windows 10 and 11</p>
 {% else %}
 <p class="buttons"><span class="button soon">Coming soon</span></p>
-<p class="note">For 64-bit Windows 10 and 11</p>
+<p class="note">For 64-&#8288;bit Windows 10 and 11</p>
 {% endif %}
 {% endmacro download %}
 
