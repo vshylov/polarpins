@@ -77,12 +77,13 @@ OTHER_ALPHABETS = re.compile(
     )) + "]")
 # Where text in another language belongs: the translations, the help pages of the other
 # languages, which are help_ru.htm and the like, the messages of the installer, the texts of the
-# page in the Store, and the data of tests.
+# page in the Store and the words in its pictures, and the data of tests.
 OTHER_LANGUAGES = (
     "resources/languages/",
     "resources/help/help_",
     "packaging/windows/polarpins.iss",
     "packaging/store/listing/",
+    "tools/store_shots/captions.toml",
     "tests/",
 )
 TEXT_SUFFIXES = {

@@ -157,6 +157,11 @@ Expand-Archive out\store\polarpins-X.Y.Z-x64.zip out\store\files
   secret. The Store refuses a package where one of them differs, as in the one to try.
 - **What goes into Partner Center** is in [submission.md](../packaging/store/submission.md), field
   by field, and the texts of the page in the Store are beside it in `listing`.
+- **The pictures of the page** are made by `tools/make_store_screenshots.ps1`, in every language, in
+  about seven minutes
+  ([decision 0105](decisions/0105-the-pictures-for-the-store-are-made-in-windows-sandbox.md)).
+  Make them again when a window, a menu or a text that they show has changed, with
+  `-Program out\store\files\PolarPins.exe` at the tag of the release, and look at each of them.
 - **It is not signed.** The Store signs what it accepts. To try it, sign a copy in Windows Sandbox
   with a certificate made there. Never trust such a certificate on a real computer.
 - **The Windows App Certification Kit** makes tests that the Store may make, too. Run it on the

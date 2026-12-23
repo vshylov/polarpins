@@ -285,6 +285,9 @@ item here.
   only the tests could make up. Which languages the page in the Store shows for
   the program, and a package on a Windows in another language than English or Russian. Nobody who
   speaks the languages has read what the help says of this copy.
+- **[The pictures for the page in the Microsoft Store](tried.md#the-pictures-for-the-page-in-the-microsoft-store).**
+  Not tried: whether Partner Center takes them, and how the Store shows them. No native speaker has
+  read the words under the photos.
 
 ### The site
 
@@ -455,8 +458,10 @@ than of the owner. Selling copies, as in the Microsoft Store, raises questions o
 - [x] The owner enters the tax profile and the payment profile in Partner Center. Done on
       2026-12-23, when Microsoft still had to verify that they are assigned. What the forms want is
       in [submission.md](../packaging/store/submission.md#tax-and-payment-profiles).
-- [ ] Take the pictures for the page in the Store: 1366 x 768 pixels or larger, as PNG files. Their
-      captions are with the texts. The wallpaper has to be one of our own.
+- [x] Take the pictures for the page in the Store. `tools/make_store_screenshots.ps1` makes them in
+      every language
+      ([decision 0105](decisions/0105-the-pictures-for-the-store-are-made-in-windows-sandbox.md),
+      [tried.md](tried.md#the-pictures-for-the-page-in-the-microsoft-store)).
 - [ ] Send 1.0.0 to the Store as [submission.md](../packaging/store/submission.md) says, with a
       package made of the published release
       ([releasing.md](releasing.md#the-package-for-the-microsoft-store)) that has passed the kit
