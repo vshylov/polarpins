@@ -48,7 +48,7 @@ no picture of them.
 | Does it access, collect or transmit personal information? | Yes. The photos are that, though they never leave the computer, and policy 10.5.1 asks every desktop program for a privacy policy. |
 | Privacy policy URL | `https://polarpins.com/privacy/` |
 | Website | `https://polarpins.com/` |
-| Support contact info | `https://github.com/vshylov/polarpins/issues`. The Store shows it to everyone, so no private mail address. |
+| Support contact info | `support@polarpins.com`, so that a buyer needs no account at GitHub. The Store shows it to everyone, so no private mail address. How the mail reaches the owner, and what an answer shows, is in [website.md](../../docs/website.md#mail). |
 | Minimum hardware | Mouse. The photos are moved, turned and shuffled with it. |
 
 Product declarations:
@@ -95,23 +95,79 @@ Partner Center can export the listings as a CSV file and take it back filled in.
 ### Additional license terms
 
 Without a text here the Standard Application License Terms of the Store would hold, which give a
-buyer less than the GPL does. It is the same in every language.
+buyer less than the GPL does. It is the same in every language. From its third paragraph on it is
+`NOTICE.txt` as it is, so that a buyer reads it before paying, and not behind a link to a file that
+can change: `python tools/check_repo.py` compares the two.
 
 ```text
+These terms apply instead of the Standard Application License Terms of the Microsoft Store. You may install and use Polar Pins on as many devices as you like.
+
+The GNU General Public License, version 3, is at https://www.gnu.org/licenses/gpl-3.0.html and comes with the program as LICENSE.txt. The text below comes with it as NOTICE.txt. The source code of every version is at https://github.com/vshylov/polarpins under a tag with its number, such as v1.0.0.
+
 Polar Pins
 Copyright (C) 2026 Vladimir Shylov
 
-These terms apply instead of the Standard Application License Terms of the Microsoft Store.
+Polar Pins is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, version 3 of the License only, with the additional permission and
+terms below.
 
-Polar Pins is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3 of the License only, with an additional permission and additional terms under section 7 of it.
+Polar Pins is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
 
-Polar Pins is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+You should have received a copy of the GNU General Public License along with
+Polar Pins, in LICENSE.txt. If not, see <https://www.gnu.org/licenses/>.
 
-The GNU General Public License, version 3: https://www.gnu.org/licenses/gpl-3.0.html
-The additional permission and terms, and the parts by others with their own licenses: https://github.com/vshylov/polarpins/blob/main/NOTICE.txt
-The source code of every version: https://github.com/vshylov/polarpins
+The source code is at https://github.com/vshylov/polarpins
 
-Both texts also come with the program, as LICENSE.txt and NOTICE.txt. You may install and use Polar Pins on as many devices as you like.
+This applies to the program and to everything in its repository, except the
+parts by others that are listed at the end.
+
+
+Additional permission under GNU GPL version 3 section 7
+-------------------------------------------------------
+
+If you convey this Program, or any covered work, linked or combined with any of
+the parts by others listed below (or a modified version of them), containing
+parts covered by the terms of their licenses, the licensors of this Program
+grant you additional permission to convey the resulting work. The Corresponding
+Source for such a combination need not include the source code of those parts.
+Their own licenses still apply to them.
+
+
+Additional terms under GNU GPL version 3 section 7
+--------------------------------------------------
+
+b) You must preserve the copyright notices of Polar Pins and the attribution to
+   its author, Vladimir Shylov, in the material from Polar Pins, and in the
+   Appropriate Legal Notices displayed by works containing it. In Polar Pins,
+   they are in the section "License" of the help.
+
+c) You must not misrepresent the origin of the material from Polar Pins.
+   Modified versions must be marked in reasonable ways as different from the
+   original version.
+
+e) No rights are granted under trademark law to use the name Polar Pins or its
+   icons. You may still say truthfully that a work is based on Polar Pins.
+
+
+Parts by others
+---------------
+
+These are not covered by the license of Polar Pins, but by their own terms. The
+README in the source code says more about them.
+
+- The runtime libraries of Microsoft Visual C++, which are linked into the
+  program, under the license terms of Microsoft Visual Studio.
+
+- Fugue Icons 3.5.6 by Yusuke Kamiyamane, https://p.yusukekamiyamane.com/, and
+  their 32-pixel versions by Chris Billington,
+  https://github.com/chrisjbillington/fugue-2x-icons, under Creative Commons
+  Attribution 3.0, https://creativecommons.org/licenses/by/3.0/
+
+- The Mona Lisa in the pictures of the help and on the site, photographed by
+  C2RMF and retouched by Dcoetzee, from Wikimedia Commons, in the public domain.
 ```
 
 ## Submission options
