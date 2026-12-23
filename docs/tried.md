@@ -2105,6 +2105,9 @@ bright, when it was the first window after the sign-in. Tried on that day in Win
   `ManagerSaysWhenItComesToTheForegroundThoughItWasActiveBefore` the Photo Manager. Both failed for
   every window without the change, and also when it asked at once. The three test programs passed
   in Windows Sandbox at 125%, 516, 687 and 79 tests, and none was skipped.
+- **On a real desktop** the owner tried it on the same day, on Windows 11 build 26300, with a script
+  that opens the Crop Board behind the window in use, and found nothing wrong. The display scale was
+  not noted.
 
 ### The order of the photos that Windows undoes, and a heap moved one window at a time
 
