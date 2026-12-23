@@ -37,9 +37,10 @@ struct DeskListener final : ui::PhotoDeskListener {
 };
 
 // Stands in for the program behind the editors, and does nothing of what they ask for. It
-// only notes which picture a Crop Board has asked for.
+// only notes which picture a Crop Board has asked for, and counts how often it was told to look
+// which window is in the foreground now.
 struct EditorsListener final : ui::PhotoEditorsListener {
-    void OnEditorsActivationChanged() override {}
+    void OnEditorsActivationChanged() override { ++activationNews; }
     void OnEditorsNeedPurge() override {}
     void OnStylesCommitted() override {}
     core::PhotoStyle DefaultStyle() const override { return {}; }
@@ -60,6 +61,7 @@ struct EditorsListener final : ui::PhotoEditorsListener {
     void OnCropHelp(const wchar_t*) override {}
 
     int cropToken = 0;
+    int activationNews = 0;
 };
 
 // The editors of a desk with the photos 1 and 2, on the hidden desktop of the tests. That
@@ -107,6 +109,21 @@ void CheckAttendsOnlyWhileActive(const ui::PhotoEditors& editors, HWND editor, c
     CHECK((editors.AttendedBy(editor) == std::optional(ids)));
 }
 
+// A window that opened in the background is the active one of its thread, though another program
+// has the foreground. When the user brings it forward, Windows tells it only to draw its title as
+// that of the active window. No window of a hidden desktop comes to the foreground, so the test
+// says that instead of Windows: the program has to be told to look again. Not at once, for a click
+// on the desktop gives the window the foreground for a moment, too, and the photos would flash.
+void CheckTellsWhenItHasComeForward(Bench& bench, HWND editor) {
+    REQUIRE(editor != nullptr);
+    CHECK(GetActiveWindow() == editor);
+    bench.listener.activationNews = 0;
+    SendMessageW(editor, WM_NCACTIVATE, TRUE, 0);
+    test::PaintPending();
+    CHECK(bench.listener.activationNews == 0);
+    CHECK(test::WaitUntil([&bench] { return bench.listener.activationNews > 0; }));
+}
+
 }  // namespace
 
 TEST(PropertiesAttendTheirPhotosOnlyWhileTheirWindowIsActive) {
@@ -148,6 +165,33 @@ TEST(CropBoardAttendsItsPhotoOnlyWhileItsWindowIsActive) {
                                          test::SolidPicture(300, 400, test::kGreen), 300, 400);
         const HWND board = test::FindWindowOfThread(ui::strings::kCropTitle.str());
         CheckAttendsOnlyWhileActive(bench.editors, board, {1});
+    });
+    CHECK(ran);
+}
+
+TEST(EveryEditorTellsWhenItComesToTheForegroundThoughItWasActiveBefore) {
+    const bool ran = OnHiddenDesktop([] {
+        Bench bench;
+        bench.editors.ShowProperties({2}, 2);
+        const HWND properties = test::FindWindowOfThread(ui::strings::kPropertiesTitle.str());
+        CheckTellsWhenItHasComeForward(bench, properties);
+
+        const int color = ui::PropertiesWindow::kIdFrameColor;
+        SendMessageW(properties, WM_COMMAND, MAKEWPARAM(color, BN_CLICKED),
+                     reinterpret_cast<LPARAM>(GetDlgItem(properties, color)));
+        CheckTellsWhenItHasComeForward(
+            bench, test::FindWindowOfThread(ui::strings::kFrameColorTitle.str()));
+
+        bench.editors.ShowConfirmDelete({1, 2}, true);
+        CheckTellsWhenItHasComeForward(
+            bench, test::FindWindowOfThread(ui::strings::kConfirmDeleteTitle.str()));
+
+        bench.editors.ShowCropBoard(1, {});
+        bench.editors.DeliverCropPicture(1, bench.listener.cropToken,
+                                         test::SolidPicture(300, 400, test::kGreen), 300, 400);
+        CheckTellsWhenItHasComeForward(bench,
+                                       test::FindWindowOfThread(ui::strings::kCropTitle.str()));
+        bench.editors.CancelAll();
     });
     CHECK(ran);
 }

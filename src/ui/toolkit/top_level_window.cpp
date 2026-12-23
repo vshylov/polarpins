@@ -11,6 +11,16 @@
 
 namespace polarpins::ui {
 
+namespace {
+
+// The windows number their own timers from 1.
+constexpr UINT_PTR kForegroundTimer = 0x100;
+// The desktop took over 3 to 42 ms after the window had come to the foreground, when it was the
+// desktop that had been clicked.
+constexpr UINT kForegroundDelayMs = 60;
+
+}  // namespace
+
 void TopLevelWindow::BringToForeground() {
     if (!hwnd()) {
         return;
@@ -97,6 +107,26 @@ LRESULT TopLevelWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             }
             return 0;
         }
+        case WM_NCACTIVATE:
+            // A window that opened behind the one in the foreground, as Windows wants it when
+            // the user is busy elsewhere, has been the active one of its thread since then.
+            // When the user brings it forward, it is told no WM_ACTIVATE again, only this. But
+            // it is told the same when the user clicks the desktop, which shares the input queue
+            // of the program: the window has the foreground for a moment, and then the desktop.
+            // So the news waits until that moment is over.
+            if (wParam && active_) {
+                SetTimer(hwnd(), kForegroundTimer, kForegroundDelayMs, nullptr);
+            }
+            break;  // Windows draws the title
+        case WM_TIMER:
+            if (wParam == kForegroundTimer) {
+                KillTimer(hwnd(), kForegroundTimer);
+                if (onActivation_) {
+                    onActivation_();
+                }
+                return 0;
+            }
+            break;
         case WM_WINDOWPOSCHANGED:
             // The taskbar activates a minimized window first and restores it then, and
             // nothing says WM_ACTIVATE after that. Whoever goes by the activation would

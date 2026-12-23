@@ -1696,6 +1696,25 @@ TEST(ManagerKnowsWhenAnotherWindowHasBecomeTheActiveOne) {
     CHECK(ran);
 }
 
+// A window that opened in the background is the active one of its thread already. When the user
+// brings it forward, Windows says nothing of activation again, only that its title is that of the
+// active window now. A hidden desktop has no foreground, so the test says it instead of Windows.
+// Not at once, for a click on the desktop gives the window the foreground for a moment, too.
+TEST(ManagerSaysWhenItComesToTheForegroundThoughItWasActiveBefore) {
+    const bool ran = OnHiddenDesktop([] {
+        Delegate delegate;
+        ui::PhotoManagerWindow window({}, delegate);
+        CHECK(window.Open(500, 400, false, {}));
+        CHECK(window.active());
+        int news = 0;
+        window.SetActivationHandler([&news] { ++news; });
+        SendMessageW(window.hwnd(), WM_NCACTIVATE, TRUE, 0);
+        CHECK(news == 0);
+        CHECK(test::WaitUntil([&news] { return news > 0; }));
+    });
+    CHECK(ran);
+}
+
 // The taskbar makes a minimized window the active one first and restores it then, and Windows
 // says nothing of activation after that. Whoever decided at the first news would still take the
 // window for a minimized one, and leave the photos that it works on where they are.

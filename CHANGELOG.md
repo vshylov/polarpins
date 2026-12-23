@@ -31,6 +31,8 @@ release.
 
 ### Fixed
 
+- The other photos are dimmed also when a window that works on a photo, such as the Crop Board,
+  opened behind the window that was in use and is brought forward later. They stayed bright then.
 - Some English texts read as they should: the question before a photo is deleted, the status bar
   of the Photo Manager while nothing is selected, the messages about a picture that cannot be
   pasted, was not found or has a format that is not supported, the option "Allow dropping photos

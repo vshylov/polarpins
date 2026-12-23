@@ -257,10 +257,15 @@ item here.
   of the log for a window that Windows does not make.
 - **[The shade after a click on the desktop](tried.md#the-shade-after-a-click-on-the-desktop).**
   The owner tried it on his desktop on 2026-12-15: the shade went, and he found what the next
-  item is about. Not tried: another display scale than 100%, a second monitor, and a click on an
-  icon of the desktop while a window that works on photos is in the foreground. The question
+  item is about. Not tried: a display scale besides 100% and 200%, a second monitor, and a click on
+  an icon of the desktop while a window that works on photos is in the foreground. The question
   before a photo is deleted and a color chooser with a real desktop: only the tests asked the
   editors about them. Windows 10.
+- **[An editor that opens in the background](tried.md#an-editor-that-opens-in-the-background).**
+  The owner tried it on a real desktop on 2026-12-23. Not tried: Windows 10, a second monitor, and
+  a computer so busy that the desktop takes more than 60 ms to take over after a click, where the
+  shade would show for a moment. A color chooser and the Photo Manager that open in the
+  background: only the tests asked them.
 - **[The order of the photos that Windows undoes, and a heap moved one window at a time](tried.md#the-order-of-the-photos-that-windows-undoes-and-a-heap-moved-one-window-at-a-time).**
   Not tried: the desktop of the owner with this change, and so whether the flash that he saw
   when a Crop Board or the question before a deletion opened is gone: it was not caught as such.

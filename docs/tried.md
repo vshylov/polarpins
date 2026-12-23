@@ -2043,6 +2043,72 @@ them. Tried on that day:
   answering yes to everything. The three test programs passed on build 26300 at 100%, in a
   session with somebody connected through Remote Desktop, and none was skipped.
 
+### An editor that opens in the background
+
+[Decision 0106](decisions/0106-a-window-tells-that-its-title-is-drawn-as-active.md). On 2026-12-23
+two of three pictures for the Store showed a Crop Board in the foreground and the other photos
+bright, when it was the first window after the sign-in. Tried on that day in Windows Sandbox, build
+26100 at 200% on 2560 x 1440, in a session that `polarpins_sandbox_session` held, with real clicks:
+
+- **What Windows says.** A build wrote down the messages of the window, with the foreground at each
+  of them, and every answer of `UpdateShading`. With the script of the pictures for the Store, the
+  Crop Board opened while Search or Start had the foreground. It heard `WM_ACTIVATEAPP` and
+  `WM_ACTIVATE`, and `UpdateShading` rightly found nothing to dim, 16 ms after the window had
+  appeared. The click on the title 370 ms later brought `WM_NCACTIVATE` alone, with the Crop Board
+  already in the foreground, and `UpdateShading` was not asked. In that run a console window took
+  the foreground for 40 ms after another 370 ms, by chance, and with that the shade came: the
+  picture was right that time. So it is no race: `GetForegroundWindow` was right whenever it was
+  asked.
+- **Every way to the front.** A script gave the foreground to a window of Explorer, had the program
+  open an editor behind it, and brought that forward. It then looked whether the dimming layer was
+  visible:
+
+  | The editor, and how it came to the front | Before the change | Now |
+  | --- | --- | --- |
+  | a Crop Board, a click on its title | the others stayed bright 3 times of 3 | 0 of 3 |
+  | the properties of a photo, the same | 3 of 3 | 0 of 3 |
+  | the question before a deletion, the same | 3 of 3 | 0 of 3 |
+  | a Crop Board, a click into its picture | 2 of 2 | 0 of 2 |
+  | a Crop Board, a click on its button on the taskbar | 2 of 2 | 0 of 2 |
+  | a Crop Board, the window over it closed | 2 of 2 | 0 of 2 |
+  | a Crop Board, Alt+Tab | 1 of 1 | 0 of 5 |
+
+  The program was started anew for each round, but for the one of Alt+Tab before the change. Once
+  one of its windows has been clicked, Windows lets it take the foreground, the next editor opens
+  in front, and all is well: that is why the fault came and went. A click on another photo left
+  the window of Explorer in the foreground, and nothing was dimmed, before and now.
+- **A click on the desktop instead,** with the editor still behind a window of Explorer or behind
+  Start: the editor had the foreground for 3 to 42 ms, in 16 cases that were written down, and
+  then the desktop. A first version of the change asked at once, and the layer was visible for 4
+  ms, 2 times of 2. Now it was not shown at all, 10 of 10.
+- **The first Crop Board after a sign-in,** with a new user of the sandbox each time: Start opens
+  by itself, the program opens the Crop Board under it, Esc closes Start, which keeps the
+  foreground, and a click on the title brings the Crop Board forward. The others stayed bright 3
+  times of 3 before the change, and were dimmed 10 times of 10 with it.
+- **The table of [the shade after a click on the desktop](#the-shade-after-a-click-on-the-desktop)**
+  once more, with the program as it is now, at 200%:
+
+  | After | Now |
+  | --- | --- |
+  | the properties of a photo, a click on the desktop | the shade stayed 0 times of 20 |
+  | the properties, a click on the window of Explorer | 0 of 10 |
+  | the properties, the menu of a photo opened with the right button and closed with Esc | the properties had the foreground and the shade, 6 of 6 |
+  | the same menu, closed by a click on the desktop | the shade went, 10 of 10 |
+  | a Crop Board, a click on the desktop | 0 of 20 |
+  | the Photo Manager, set to bring forward and with one photo selected, a click on the desktop | 0 of 20 |
+
+  Before each of them the window had the foreground and the others were dimmed. A thread of the
+  script looked at the layer all the time that a menu was used: it did not go and come back in
+  the 6 rounds with Esc, and went once in each of the 10 others.
+- **The tests:** `EveryEditorTellsWhenItComesToTheForegroundThoughItWasActiveBefore` has the
+  properties, a color chooser, the question before a deletion and a Crop Board, and
+  `ManagerSaysWhenItComesToTheForegroundThoughItWasActiveBefore` the Photo Manager. Both failed for
+  every window without the change, and also when it asked at once. The three test programs passed
+  in Windows Sandbox at 125%, 516, 687 and 79 tests, and none was skipped.
+- **On a real desktop** the owner tried it on the same day, on Windows 11 build 26300, with a script
+  that opens the Crop Board behind the window in use, and found nothing wrong. The display scale was
+  not noted.
+
 ### The order of the photos that Windows undoes, and a heap moved one window at a time
 
 On 2026-12-15 the owner tried the change above on his desktop, Windows 11 build 26300 through
