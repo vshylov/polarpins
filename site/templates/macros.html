@@ -62,7 +62,10 @@
 {% endif %}
 {% endmacro download %}
 
-{# The notification area of the taskbar that the pages draw, with the icon of the program. #}
+{# The notification area of the taskbar that the pages draw, with the icon of the program. Its
+   clock comes with its script, the only one of the site, which writes the time and the date of
+   the visitor's computer over those that stand here: see static/clock.js. The policy of the site
+   allows a script only as a file of the site, never written into a page. #}
 {% macro tray(tip=false) %}
 <div class="tray">
   <span class="chev"></span>
@@ -70,4 +73,5 @@
     {%- if tip %}<span class="tip">Polar Pins</span>{% endif %}</span>
   <span class="clock">12:00<br>01/12/2026</span>
 </div>
+<script src="{{ get_url(path='clock.js', cachebust=true) | safe }}" defer></script>
 {% endmacro tray %}

@@ -27,10 +27,10 @@
   Store. The license terms in packaging/store/submission.md have NOTICE.txt in
   them word for word, as buyers read them there and not in the file.
 - site: the templates, the pages and the style sheet of the site have nothing
-  that its content security policy refuses: a script, a style of their own, a
-  frame, a form, a `<base>`, sound, video, a font, or anything from elsewhere.
-  `zola serve` sends no policy, so such a page looks right until it is
-  published.
+  that its content security policy refuses: a script or a style that is written
+  into a page, a frame, a form, a `<base>`, sound, video, a font, or anything
+  from elsewhere. `zola serve` sends no policy, so such a page looks right until
+  it is published.
 
 Python's standard library is all this needs.
 
@@ -134,9 +134,12 @@ LISTED_ADDRESS = re.compile(r"https?:|\bwww\.|\w\.com\b")
 
 SITE_SOURCES = ("site/templates/", "site/content/", "site/sass/")
 SASS_SUFFIX = ".scss"
-# The policy of the site, in infra/website.cfn.yaml, allows a page only the style sheet and the
-# pictures of the site itself. These lists have to follow it.
-REFUSED = ("script", "style", "iframe", "object", "embed", "form", "base", "audio", "video")
+# The policy of the site, in infra/website.cfn.yaml, allows a page only the style sheets, the
+# pictures and the scripts of the site itself. These lists have to follow it.
+REFUSED = ("style", "iframe", "object", "embed", "form", "base", "audio", "video")
+# A script is a file of the site, which the page names. The policy refuses one that is written
+# into the page, as it refuses an attribute such as `onclick`.
+WRITTEN_SCRIPT = "the site allows no script that is written into a page"
 LOADING = ("src", "srcset", "poster")
 ELSEWHERE = ("http:", "https:", "//", "data:")
 # What a browser does not read as a part of the page: Tera's comments, statements and
@@ -423,6 +426,12 @@ def elsewhere(shown: str, text: str, addresses: list[tuple[int, int]]) -> list[t
     ]
 
 
+def written_script(element: str, attributes: list[re.Match[str]]) -> bool:
+    """Whether the tag is a script that names no file: then the page itself has the script."""
+    return element == "script" and not any(
+        one.group(1).lower() == "src" and one.group(2) for one in attributes)
+
+
 def refused_in_page(shown: str, markdown: bool) -> list[tuple[int, str]]:
     """What a template or a page has that the site does not allow, and where."""
     text = INLINE_CODE.sub(blank, FENCE.sub(blank, shown)) if markdown else shown
@@ -431,9 +440,12 @@ def refused_in_page(shown: str, markdown: bool) -> list[tuple[int, str]]:
     for tag in TAG.finditer(text):
         names = NAME.finditer(text, *tag.span(1))
         element = next(names).group(1).lower()
+        attributes = list(names)
         if element in REFUSED:
             found.append((tag.start(), f"the site allows no <{element}>"))
-        for attribute in names:
+        elif written_script(element, attributes):
+            found.append((tag.start(), WRITTEN_SCRIPT))
+        for attribute in attributes:
             key = attribute.group(1).lower()
             if key == "style" or re.fullmatch(r"on[a-z]+", key):
                 found.append((attribute.start(), f"the site allows no {key} attribute"))
@@ -525,10 +537,11 @@ def self_test() -> int:
               {%- if a > b %} STYLE="top: 0"{% endif %} alt="">
             <svg stroke-width="2"><use href="#a"/><image xlink:href="//example.com/b.png"/></svg>
             <button class="on" title="on > off" onclick="go()">Go</button>
-            <Script src="{{ x }}"></Script><style>p { margin: 0 }</style>
+            <Script src="{{ x }}" defer></Script><script>go()</script><style>p { margin: 0 }</style>
             <iframe src=http://example.com/></iframe><object></object><embed><form></form>
             <audio></audio><video poster='data:image/png;base64,AA'></video><base href="/">
             <link rel="stylesheet" href="https://example.com/{{ name }}.css">
+            <script src="clock.js"></script><script src="//example.com/a.js"></script><script src>
             """),
         "site/sass/style.scss": dedent("""\
             // No @import "https://example.com/a.css" and no url(data:image/png;base64,AA) here.
@@ -626,7 +639,7 @@ def self_test() -> int:
                  "site/templates/index.html:6: the site allows no style attribute",
                  f"site/templates/index.html:7: {own} //example.com/b.png",
                  "site/templates/index.html:8: the site allows no onclick attribute",
-                 "site/templates/index.html:9: the site allows no <script>",
+                 f"site/templates/index.html:9: {WRITTEN_SCRIPT}",
                  "site/templates/index.html:9: the site allows no <style>",
                  "site/templates/index.html:10: the site allows no <iframe>",
                  f"site/templates/index.html:10: {own} http://example.com/",
@@ -638,6 +651,8 @@ def self_test() -> int:
                  f"site/templates/index.html:11: {own} data:image/png;base64",
                  "site/templates/index.html:11: the site allows no <base>",
                  f"site/templates/index.html:12: {own} " + "https://example.com/{{ name }}.css",
+                 f"site/templates/index.html:13: {own} //example.com/a.js",
+                 f"site/templates/index.html:13: {WRITTEN_SCRIPT}",
                  f"site/sass/style.scss:4: {own} https://example.com/b.css",
                  f"site/sass/style.scss:5: {own} //example.com/c.css",
                  "site/sass/style.scss:6: the site allows no font files, not even its own",

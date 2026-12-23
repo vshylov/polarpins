@@ -1,5 +1,6 @@
-// The look of polarpins.com. The site allows no inline styles and no scripts, so where a photo
-// lies, how it is turned and what moves is all described here.
+// The look of polarpins.com. The site allows no inline styles, and its only script writes the
+// time into the clock of the taskbar, so where a photo lies, how it is turned and what moves is
+// all described here.
 
 // So many of --r, the rem of the bars and the pictures: see :root.
 @function r($units) {
@@ -474,7 +475,7 @@ code {
 // two slide apart, change their order where they do not touch, and slide together again. They
 // stay like that until the other one is pointed at.
 //
-// There are no scripts here, so the style sheet itself has to remember which photo is on top. Each
+// No script does this, so the style sheet itself has to remember which photo is on top. Each
 // pair of photos that overlap has a number for that: 1 if the first of the two, which lies lower
 // at the start, is on top now. The number changes when the photo under the pointer is back in its
 // place. When the pointer leaves, the number goes back as well, but only after eleven days, so
@@ -760,7 +761,11 @@ $shuffled: dog mona houses sloth road;
   inset: auto 0 0;
   z-index: 3;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  // The icons are in the middle while the clock has room beside them. Its text is as long as the
+  // language of the visitor writes a date, so in a narrow window the column of the clock takes
+  // what it needs, and the icons move to the left.
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  column-gap: r(0.85);
   align-items: center;
   height: r(3);
   padding-inline: r(0.9);
@@ -829,8 +834,13 @@ $shuffled: dog mona houses sloth road;
     white-space: nowrap;
   }
 
+  // The script of the clock writes its two lines as one text, with a line break between them. A
+  // line is never broken elsewhere, also where a language writes the time or the date with
+  // spaces. Digits of one width keep the icon in its place when a minute passes.
   .clock {
     text-align: right;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
   }
 }
 

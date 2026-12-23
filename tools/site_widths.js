@@ -1,5 +1,5 @@
 // The part of tools/site_widths.py that runs in the browser. It belongs to the page that the
-// check serves beside the built site, never to the site itself, which has no scripts.
+// check serves beside the built site, never to the site itself, whose only script is its clock.
 //
 // It opens every page in a frame as wide as each window, finds the texts that a reader sees and
 // the pictures that have to be seen whole, and writes what is wrong with them into its own page,

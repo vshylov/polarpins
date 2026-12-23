@@ -2521,6 +2521,51 @@ thinner. In Chrome, with the pictures held back, the `alt` texts stood in their 
 Mona Lisa and the dog change places, a frame takes as long as before: in Edge with graphics in
 software, five times each, 7.3 ms in the middle run and 7.8 ms with the old pages.
 
+On the same day the owner looked at the published site on a Galaxy S26 Ultra: "Summer" and
+"October" are in the two handwritings that they have on Windows.
+
+### The clock of the site
+
+On 2026-12-23, on Windows 11 at 125%, in the browser of the Claude desktop app, which is Chromium
+156 and names American English and Russian as its languages. A model tried it, and no person has
+looked at it yet.
+
+- **The time.** With `zola serve`, the home page and the page for downloading showed `11:38 PM` and
+  `12/23/2026`, the time of the computer, in two lines. The text changed once, 3 ms after the next
+  minute had begun. A clock that was given another text had the time again after
+  `visibilitychange`, and after `pageshow`.
+- **Other languages.** The script was run again in the same page, each time with another list in
+  place of `navigator.languages`. It wrote `23:42` and `23.12.2026` for German, Russian and
+  Ukrainian, `23/12/2026` for British English and French, `23-12-2026` for Dutch, `2026-12-23` for
+  Swedish, `2026/12/23` for Japanese, the word for the afternoon before `11:42` and then
+  `2026. 12. 23.` for Korean, the digits of Arabic for Egypt, the year 1405 of the Persian
+  calendar for Iran and the year 2569 for Thailand. With a first language that the browser does
+  not know it took the next one, and with an empty list or none the language of the browser.
+- **The policy.** The built site was served at `127.0.0.1` with the policy of the stack. First a
+  page that breaks it on purpose: the script and the `style` attribute that were written into it
+  were refused, `clock.js` ran, and a second script of the site was refused its `fetch`, to the
+  site and to another one, and what it sent with `sendBeacon`. Then the five pages of the site:
+  nothing was refused, the two pages with a taskbar loaded one script, and the privacy page, the
+  credits and the page for an address that is not there loaded none. With the policy that the
+  stack had before, the script was refused, and the clock said `12:00` and `01/12/2026` in two
+  lines, as the published site does.
+- **The room.** For 83 languages that this browser can write, of 129 that it was asked for, the
+  clock of the home page was given the text of four moments, in windows 320, 360, 375, 412, 576,
+  577, 993 and 1440 px wide. It always had two lines, no page was wider than its window, and the
+  icon of the program was never closer than 13.6 px to the plain icons. The clock is 59 px wide
+  with the text of the template and in English, 62 to 64 px with the longer dates of Bulgarian,
+  Croatian, Hungarian, Korean, Marathi and Serbian, and 79 px in Bengali. From 412 px on the
+  plain icons are in the middle in every language. At 375 px only Bengali moved them, by 10.7 px.
+  At 360 px nine languages did, Bulgarian by 3.5 px. At 320 px every language did, with 330 of
+  the 332 texts: by 19 px with the text of the template, and by up to 38 px, in Bengali. Before
+  the change the icon of the program lay 5 px over the last plain icon there, with the text of
+  the template, and 25 px with that of Bengali. The page for downloading was looked at in a
+  window of 320 px: its menu still stands over the icon of the program, also in Bengali.
+- **The checks.** `python tools/check_repo.py --self-test` fails if the rule about scripts is
+  taken out: a script without `src`, and one whose `src` names nothing, are no longer found.
+  `python tools/site_widths.py` passed in Edge 159 on the same computer, with letters of 16, 24
+  and 9 px: it opens the pages with their script, and the clock in American English.
+
 ### The site in the fonts of other systems
 
 The pages ask for Segoe UI and Sitka, which only Windows has. With Arial, Tahoma, Verdana, Georgia,

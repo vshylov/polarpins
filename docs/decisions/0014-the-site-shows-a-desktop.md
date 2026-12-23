@@ -1,6 +1,8 @@
 # 0014. The site shows a desktop, which its style sheet draws
 
-Accepted, 2026-12.
+Accepted, 2026-12. Since
+[0107](0107-the-site-has-one-script-for-the-clock-of-its-taskbar.md) the site has one script, for
+the clock of its taskbar, and its policy allows scripts that are files of the site.
 
 ## Context
 

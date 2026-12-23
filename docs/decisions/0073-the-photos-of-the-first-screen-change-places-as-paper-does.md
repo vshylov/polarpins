@@ -1,6 +1,8 @@
 # 0073. The photos of the first screen change places as paper does, without a script
 
-Accepted, 2026-12. The owner asked for it on 2026-12-16.
+Accepted, 2026-12. The owner asked for it on 2026-12-16. Since
+[0107](0107-the-site-has-one-script-for-the-clock-of-its-taskbar.md) the site has one script, for
+the clock of its taskbar. The photos still change places without one.
 
 ## Context
 

@@ -174,8 +174,11 @@ Resources:
           return request;
         }
 
-  # What the managed policy of AWS sends, and a policy for the content: the site
-  # has no scripts and loads nothing from elsewhere.
+  # What the managed policy of AWS sends, and a policy for the content: a page
+  # loads nothing from elsewhere, and of the site only style sheets, pictures and
+  # scripts. Neither a style nor a script can be written into a page, and a script
+  # can open no connection: the site has one, the clock of the taskbar that its
+  # pages draw (docs/decisions/0107).
   ResponseHeaders:
     Type: AWS::CloudFront::ResponseHeadersPolicy
     Properties:
@@ -184,8 +187,8 @@ Resources:
         SecurityHeadersConfig:
           ContentSecurityPolicy:
             ContentSecurityPolicy: >-
-              default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none';
-              form-action 'none'; frame-ancestors 'none'
+              default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self';
+              base-uri 'none'; form-action 'none'; frame-ancestors 'none'
             Override: true
           ContentTypeOptions:
             Override: true
