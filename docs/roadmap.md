@@ -263,8 +263,10 @@ item here.
   editors about them. Windows 10.
 - **[An editor that opens in the background](tried.md#an-editor-that-opens-in-the-background).**
   The owner tried it on a real desktop on 2026-12-23. Not tried: Windows 10, a second monitor, and
-  a computer so busy that the desktop takes more than 60 ms to take over after a click, where the
-  shade would show for a moment. A color chooser and the Photo Manager that open in the
+  a computer so busy that the desktop takes longer to take over after a click than the program
+  waits, where the shade would show for a moment. The program waits 60 ms by the tick count of
+  Windows, and by a precise clock such a timer came after as little as 37 ms
+  ([lessons](lessons.md#testing)). A color chooser and the Photo Manager that open in the
   background: only the tests asked them.
 - **[The order of the photos that Windows undoes, and a heap moved one window at a time](tried.md#the-order-of-the-photos-that-windows-undoes-and-a-heap-moved-one-window-at-a-time).**
   Not tried: the desktop of the owner with this change, and so whether the flash that he saw
