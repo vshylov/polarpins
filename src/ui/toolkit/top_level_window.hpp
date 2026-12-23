@@ -28,7 +28,8 @@ public:
     bool active() const { return active_; }
 
     // Runs whenever this window is activated or deactivated, and when it is minimized or
-    // comes back from that.
+    // comes back from that. Also a moment after it has come to the foreground though it was
+    // the active one of its thread before.
     void SetActivationHandler(std::function<void()> handler);
     // Runs once when the window has closed. The object may be destroyed only later.
     void SetClosedHandler(std::function<void()> handler);

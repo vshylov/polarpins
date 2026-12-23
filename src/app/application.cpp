@@ -682,7 +682,8 @@ ui::MenuState Application::MenuStateFor(bool resizeAndRotate) const {
 
 void Application::OnEditorsActivationChanged() {
     // Windows names the new foreground window only after the activation messages, and not
-    // always then: UpdateShading does not take its word alone.
+    // always then: UpdateShading does not take its word alone. Nothing asks again later, so
+    // every way in which a window comes to the foreground or leaves it has to lead here.
     if (!shadingUpdatePosted_ && hwnd()) {
         shadingUpdatePosted_ = true;
         PostMessageW(hwnd(), kShadingMessage, 0, 0);

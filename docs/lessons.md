@@ -128,6 +128,17 @@ holds.
   A hidden desktop has no foreground window at all, so no test of the program shows this by
   itself: see "A real click on a real desktop" under
   [Windows Sandbox and Remote Desktop](#windows-sandbox-and-remote-desktop).
+- **A window can come to the foreground without `WM_ACTIVATE`.** One that Windows does not let
+  take the foreground as it opens, because the user is busy in the Start menu or in another
+  program, is made the active window of its thread, and hears `WM_ACTIVATE` and `WM_ACTIVATEAPP`
+  then, in the background. When the user brings it forward later, the active window of the thread
+  stays the same, and only `WM_NCACTIVATE` comes. In 2026-12 the other photos were not dimmed for
+  such a Crop Board. The same message comes when the user clicks the desktop instead: the desktop
+  shares the input queue, so the window has the foreground for some milliseconds before the
+  desktop does. So `TopLevelWindow` tells its activation handler at that message too, but 60 ms
+  later ([decision 0106](decisions/0106-a-window-tells-that-its-title-is-drawn-as-active.md)).
+  It looked like a race, because it depended on what had the foreground when the window opened. A
+  line for every message, with the foreground at that moment, showed in one run that it was none.
 - **The taskbar activates a minimized window before it restores it.** `WM_ACTIVATE` comes while
   the window is still minimized, and nothing says it again after the restore. Whoever decides
   something at the activation that depends on `IsIconic` decides it too early now and then.
@@ -1793,6 +1804,11 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   Windows locks the foreground at all. In PowerShell, `$null` for a string of a function of
   Windows arrives as an empty text, so `FindWindowW` looks for a window without a title: pass
   `[NullString]::Value`.
+- **To have a window of the program open in the background there, start the program anew for each
+  round,** give the foreground to a window of Explorer with a click, and post the command. In
+  2026-12 a program that no click had reached yet opened its window behind that one every time.
+  Once one of its windows had been clicked, the next one mostly came to the front by itself, also
+  after a click on the desktop and with another window opened and closed in between.
 - **A Windows in another language can be had there, if the computer has that language.** The
   sandbox has the display languages of the computer (`HKLM\SYSTEM\CurrentControlSet\Control\MUI\UILanguages`),
   in 2026-12 English and Russian. `Set-WinUserLanguageList` with one of them first, run as the user,

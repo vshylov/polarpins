@@ -357,6 +357,9 @@ removal is not checked.
   [decision 0066](decisions/0066-a-window-told-that-it-is-not-active-is-not-the-foreground-window.md)).
   A window asks for that decision when it is activated or deactivated, and when it is minimized
   or back from it: the taskbar activates a minimized window first and restores it afterwards.
+  It also asks 60 ms after Windows has told it only to draw its title as active
+  (`WM_NCACTIVATE`): that is all it hears when it opened in the background and is brought forward
+  ([decision 0106](decisions/0106-a-window-tells-that-its-title-is-drawn-as-active.md)).
 - **When Explorer restarts,** the old owner is gone. Photos get no `WM_DESTROY`, and
   `TaskbarCreated` may come many seconds late. So a timer calls `PhotoDesk::EnsureAttached` every
   2 seconds, which compares the owner of every window with the current desktop window and makes

@@ -2,6 +2,8 @@
 
 Accepted, 2026-12. The owner chose it on 2026-12-15 among three ways that he was shown, after he
 had seen the other photos stay dimmed when the properties of a photo had lost the foreground.
+[Decision 0106](0106-a-window-tells-that-its-title-is-drawn-as-active.md) adds the way to the
+foreground that comes without `WM_ACTIVATE`.
 
 ## Context
 
@@ -77,7 +79,8 @@ is faster.
   Manager to its word.
 - **The other direction was not seen and is not guarded.** When a window of the program becomes
   the active one, its own thread does it, and the queue has the new window before `WM_ACTIVATE`
-  comes.
+  comes. A window that was the active one before and only comes to the foreground is another
+  matter: [decision 0106](0106-a-window-tells-that-its-title-is-drawn-as-active.md).
 - **Whether photos are dimmed is still not in a test,** since that needs a foreground window.
   [What has been tried](../tried.md#the-shade-after-a-click-on-the-desktop) says what was seen
   with a real desktop, and [lessons](../lessons.md#windows-sandbox-and-remote-desktop) how to

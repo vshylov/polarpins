@@ -218,6 +218,17 @@ inline void PaintPending() {
     }
 }
 
+// Lets the messages and timers of this thread come until something has happened, and says whether
+// it has: after three seconds it has not.
+inline bool WaitUntil(const std::function<bool()>& done) {
+    const ULONGLONG end = GetTickCount64() + 3000;
+    while (!done() && GetTickCount64() < end) {
+        PaintPending();
+        MsgWaitForMultipleObjects(0, nullptr, FALSE, 10, QS_ALLINPUT);
+    }
+    return done();
+}
+
 // A visible window of this thread with the given title.
 inline HWND FindWindowOfThread(const std::wstring& title) {
     struct Search {
