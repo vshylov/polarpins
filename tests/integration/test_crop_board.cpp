@@ -14,6 +14,7 @@
 #include <variant>
 #include <vector>
 
+#include "core/ini_document.hpp"
 #include "frame_drawing.hpp"
 #include "menu_letters.hpp"
 #include "render/handle.hpp"
@@ -21,6 +22,7 @@
 #include "test_framework.hpp"
 #include "test_pictures.hpp"
 #include "ui/crop_board.hpp"
+#include "ui/strings.hpp"
 
 using namespace polarpins;
 using test::OnHiddenDesktop;
@@ -550,6 +552,45 @@ TEST(CropBoardMenuChoosesTheGrid) {
                          selection.right - selection.left - margin * 2)
                   .starts.empty());
     });
+    CHECK(ran);
+}
+
+// The status bar is drawn, so its text can only be seen in its pixels.
+TEST(CropBoardWritesTheZoomInTheNewLanguageAtOnce) {
+    // The columns of the status bar, in logical pixels, as in crop_board.cpp.
+    constexpr int kZoomStart = 130;
+    constexpr int kZoomEnd = 210;
+    const core::IniDocument onlyTheZoom =
+        core::IniDocument::Parse(L"[Strings]\nCropBoard.LblStatusZoom.Caption=%d,%d %\n");
+    const bool ran = WithBoard(kMiddle, [&](const Board& board) {
+        const HWND window = board.window.hwnd();
+        const HWND bar = FindWindowExW(window, nullptr, L"PolarPins.StatusStrip", nullptr);
+        CHECK(bar != nullptr);
+        RECT client{};
+        GetClientRect(bar, &client);
+        const auto paintedIn = [&](const core::IniDocument* texts) {
+            ui::strings::SetLanguage(texts);
+            SendMessageW(window, ui::strings::LanguageChangedMessage(), 0, 0);
+            test::Canvas canvas(client.right, client.bottom);
+            SendMessageW(bar, WM_PRINTCLIENT, reinterpret_cast<WPARAM>(canvas.dc()), PRF_CLIENT);
+            return canvas.Pixels();
+        };
+
+        const std::vector<DWORD> english = paintedIn(nullptr);
+        const std::vector<DWORD> translated = paintedIn(&onlyTheZoom);
+        int changed = 0;
+        int elsewhere = 0;
+        for (size_t i = 0; i < english.size(); ++i) {
+            if (english[i] != translated[i]) {
+                const int x = static_cast<int>(i) % client.right;
+                ++(x >= board.Px(kZoomStart) && x < board.Px(kZoomEnd) ? changed : elsewhere);
+            }
+        }
+        CHECK(changed > 0);
+        CHECK(elsewhere == 0);
+        CHECK(paintedIn(nullptr) == english);
+    });
+    ui::strings::SetLanguage(nullptr);
     CHECK(ran);
 }
 

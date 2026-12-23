@@ -165,6 +165,7 @@ POLARPINS_TEXT(kStatusSelected, L"PhotoManager.Statusbar.Photos.Selected.Caption
 POLARPINS_TEXT(kStatusNoSelected, L"PhotoManager.Statusbar.Photos.NotSelected.Caption", L"None selected", L"")
 
 POLARPINS_TEXT(kCropTitle, L"CropBoard.Form.Caption", L"Crop Board", L"")
+POLARPINS_TEXT(kCropStatusZoom, L"CropBoard.LblStatusZoom.Caption", L"{}.{}%", L"")
 POLARPINS_TEXT(kCropStatusTip, L"CropBoard.LblStatusTip.Caption", L"Click and drag to select a photo area", L"")
 POLARPINS_TEXT(kCropOpenTitle, L"CropBoard.OpenDialog.Caption", L"Select picture", L"")
 POLARPINS_TEXT(kCropTooNarrow, L"CropBoard.TooNarrow", L"One side of a photo can be at most {} times as long as the other. Please select a part of the picture with suitable proportions.", L"")

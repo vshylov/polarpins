@@ -5,7 +5,9 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <format>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <set>
 #include <string>
@@ -413,6 +415,53 @@ TEST(FrenchKeepsItsPunctuationWithItsWord) {
         }
     }
     CHECK(spaces > 0);
+}
+
+// "42.7%" is "42,7 %" in German. Windows knows the decimal sign of every language, and the help
+// has a space before the percent sign in the languages that want one there: the one that keeps
+// the two on one line.
+TEST(ZoomIsWrittenAsTheHelpAndWindowsWriteIt) {
+    constexpr wchar_t kKey[] = L"CropBoard.LblStatusZoom.Caption";
+    const auto check = [](std::wstring_view format, const std::wstring& locale,
+                          const std::wstring& pageName) {
+        const std::wstring page = ReadableHelpPage(pageName);
+        const bool spaced = page.find(L"100 %") != std::wstring::npos;
+        CHECK_FOR(spaced != (page.find(L"100%") != std::wstring::npos), pageName);
+        wchar_t decimal[8]{};
+        CHECK_FOR(GetLocaleInfoEx(locale.c_str(), LOCALE_SDECIMAL | LOCALE_NOUSEROVERRIDE, decimal,
+                                  static_cast<int>(std::size(decimal))) > 0,
+                  locale);
+        std::wstring expected = std::wstring(L"42") + decimal + L"7";
+        if (spaced) {
+            expected += kNoBreakSpace;
+        }
+        const int whole = 42;
+        const int tenth = 7;
+        CHECK_FOR(std::vformat(format, std::make_wformat_args(whole, tenth)) == expected + L"%",
+                  locale);
+    };
+
+    std::wstring_view english;
+    for (const TextEntry& text : kTexts) {
+        if (std::wstring_view(text.key) == kKey) {
+            english = text.english;
+        }
+    }
+    CHECK(!english.empty());
+    if (english.empty()) {
+        return;
+    }
+    check(english, L"en-US", kEnglishPage);
+    for (const std::wstring& id : BuiltInLanguages()) {
+        const core::IniDocument file = core::IniDocument::Parse(test::BuiltInText(id + L".ini"));
+        const std::wstring* raw = file.Find(L"Strings", kKey);
+        const std::wstring* page = file.Find(L"Strings", L"HelpBrowser.Page");
+        const std::vector<std::wstring> locales = core::LanguageLocales(file);
+        CHECK_FOR(raw && page && !locales.empty(), id);
+        if (raw && page && !locales.empty()) {
+            check(core::ResolveTranslation(*raw, english), locales.front(), *page);
+        }
+    }
 }
 
 TEST(EveryLanguageHasAHelpPage) {
