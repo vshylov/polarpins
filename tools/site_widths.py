@@ -59,8 +59,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 SCRIPT = Path(__file__).with_suffix(".js")
 HARNESS = "site_widths.html"
-# The page that does the measuring. It is a part of this tool: the site has no scripts, and
-# its policy allows no frames, so the pages are served here without the policy.
+# The page that does the measuring. It is a part of this tool: the policy of the site allows no
+# frames and no script that is written into a page, so the pages are served here without the
+# policy.
 HARNESS_PAGE = """\
 <!doctype html>
 <html lang="en">

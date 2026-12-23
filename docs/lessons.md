@@ -833,17 +833,31 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
 
 - **A `style` attribute works on your computer and not on the real site.** CloudFront sends the
   content security policy of `infra/website.cfn.yaml`, which allows only the style sheet, and
-  `zola serve` sends none. The same goes for a script, a `data:` picture and anything from another
-  site. Give the element a class, see [website.md](website.md#writing-it). A font, sound or video
-  is refused even as a file of the site: of its own files, a page may load only style sheets and
-  pictures. `python tools/check_repo.py` looks for all of these in the templates, the pages and
-  the style sheet, and CI runs it. It does not see what Zola makes of an expression or a
-  shortcode, so the next item still holds.
+  `zola serve` sends none. The same goes for a script that is written into a page, a `data:`
+  picture and anything from another site. Give the element a class, see
+  [website.md](website.md#writing-it). A font, sound or video is refused even as a file of the
+  site: of its own files, a page may load only style sheets, pictures and scripts.
+  `python tools/check_repo.py` looks for all of these in the templates, the pages and the style
+  sheet, and CI runs it. It does not see what Zola makes of an expression or a shortcode, so the
+  next item still holds.
 - **Try the pages with the policy before you believe them.** Build the site, serve the result with
   a few lines of Python that add the header `Content-Security-Policy` with the text from the stack,
   and open every page in Edge without a window: `--headless=new --enable-logging=stderr` prints
   what the console says, and a refusal names the policy. Open a page that breaks the policy on
-  purpose first. If nothing is refused there, the check sees nothing.
+  purpose first. If nothing is refused there, the check sees nothing. Open the pages at the
+  address that the site was built for, with `--base-url`: `'self'` is that address to the letter,
+  and at `localhost` a site built for `127.0.0.1` is refused its own style sheet and pictures.
+- **A page cannot ask how Windows writes a date.** `Intl.DateTimeFormat` writes it as a language
+  does, and the browser names the languages: no page is told the regional format of Windows, so
+  that it cannot know its visitor by it. The clock of the taskbar that the site draws therefore
+  shows `11:38 PM` and `12/23/2026` in a browser in American English, also where the taskbar of
+  Windows beside it says `23:38` and `23.12.2026`. That is not a fault of the script. To see the
+  clock of another language, put that language first in the settings of the browser.
+- **A text in the visitor's language has no known width.** The date of that clock is 59 px wide in
+  English and 79 px in Bengali, whose digits come from another font. In a window of 320 px, the
+  clock of the template was already 5 px over the icon beside it, which no check saw: the icons
+  are no texts. Give such a text a column that takes what it needs (`minmax(max-content, 1fr)`),
+  keep it in one line, and measure it with the longest texts that `Intl` can make, not with yours.
 - **A screen at 125% loads the picture for 200%** if `srcset` offers only `1x` and `2x`: Chromium
   takes the next larger one. Many laptops with Windows are at 125% or 150%, so the macro `webp`
   offers `1.5x` as well.

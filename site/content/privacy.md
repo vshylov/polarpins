@@ -75,9 +75,10 @@ itself. The help connects to nothing. Links to other sites open in your browser.
 
 ## This site
 
-This site sets no cookies, has no analytics and loads nothing from other sites. It is hosted on
-Amazon Web Services, which handles your IP address in order to send you the pages. The access logs of
-the site are turned off.
+This site sets no cookies, has no analytics and loads nothing from other sites. Its only script
+shows the time and the date of your computer on the taskbar that two of its pages draw, and sends
+nothing. It is hosted on Amazon Web Services, which handles your IP address in order to send you the
+pages. The access logs of the site are turned off.
 
 ## Mail
 

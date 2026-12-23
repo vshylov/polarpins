@@ -1,9 +1,10 @@
 # The site
 
 polarpins.com is a static site made with [Zola](https://www.getzola.org/) **0.22.1**, in English. It
-has no scripts, cookies or analytics, and loads nothing from other sites. The privacy page says so,
-the content security policy in `infra/website.cfn.yaml` enforces it, and `tools/check_repo.py`
-looks for what the policy would refuse. If one of these changes, all of them have to.
+has no cookies or analytics, and loads nothing from other sites. Its only script is the clock of the
+taskbar that two of its pages draw, and it can send nothing. The privacy page says so, the content
+security policy in `infra/website.cfn.yaml` enforces it, and `tools/check_repo.py` looks for what
+the policy would refuse. If one of these changes, all of them have to.
 
 ## Writing it
 
@@ -19,6 +20,7 @@ zola --root site serve          # http://127.0.0.1:1111
 | `site/sass/style.scss` | The look, with a light and a dark theme, and the place of every photo |
 | `site/pictures` | The wallpaper and the photos, with their sources in `README.txt`, and in `screenshots` the pictures of the help that the site and the README show, as WebP files |
 | `site/static/captions` | The captions of the photos, drawn by `tools/make_site_captions.ps1` |
+| `site/static/clock.js` | The only script: the clock of the taskbar |
 | `site/zola.toml` | `release` is the version that can be downloaded. While it is empty, the site says "Coming soon". `store` is the address of the page in the Microsoft Store. While it is empty, the page for downloading does not mention that copy. |
 
 - **The pages show a desktop.** The wallpaper is a drawing. The style sheet draws the frames of the
@@ -30,11 +32,31 @@ zola --root site serve          # http://127.0.0.1:1111
   the photo is, where it lies and how it is turned. To show only the upper part of a picture, the
   template gives it a smaller height (`cut` in `macros.html`), and the class `cut` does the rest.
   `python tools/check_repo.py` reads the templates, the pages and the style sheet. It fails for a
-  `style` attribute, an attribute such as `onclick`, a script, a frame, a form, a font, sound or
-  video, and for anything that a page loads from another site or has written into it as `data:`.
+  `style` attribute, an attribute such as `onclick`, a script that is written into a page, a frame,
+  a form, a font, sound or video, and for anything that a page loads from another site or has
+  written into it as `data:`.
   It knows the policy only from its own lists, and it reads what is written, not what Zola makes
   of it. So try the built pages with the policy as well: [the lessons](lessons.md#the-site) say
   how.
+- **The clock of the taskbar shows the visitor's time**
+  ([decision 0107](decisions/0107-the-site-has-one-script-for-the-clock-of-its-taskbar.md)). The
+  macro `tray` loads `site/static/clock.js` with the clock, so the home page and the page for
+  downloading have a script, and the other pages have none. It writes the time and the date of
+  the visitor's computer as the first language of the browser's list writes them, at the
+  beginning of every minute.
+  - **A page is not told the regional format of Windows.** A browser in American English shows
+    `11:38 PM` and `12/23/2026` in every country, whatever the taskbar of Windows says there.
+  - **Without the script the clock says 12:00 on 01/12/2026**, as the template has it: in a
+    browser that runs no scripts, and while the policy refuses the script.
+  - **The script can send nothing.** The policy allows a script only as a file of the site, and
+    no connection at all, not even to the site. Keep it so: the privacy page says it.
+  - **The clock is as wide as its language makes it**, and never has more than two lines. With
+    the date of some languages it is a third wider than in English. Its column of the taskbar
+    takes the room that it needs, so in windows narrower than about 400 px the plain icons move
+    to the left of the middle. The check of the widths measures the language of its own browser
+    only.
+  - **A second script needs a reason and a decision record of its own.** What moves on the pages
+    is in the style sheet.
 - **Zola makes the copies that the pages show.** The macro `webp` asks for three sizes, as WebP: for
   screens with one pixel to a logical one, with one and a half and with two. They land in
   `site/static/processed_images`, which git ignores. Zola names a copy after the path and the size,
@@ -252,7 +274,9 @@ texts:
 - **What it does not see.** A text that the style sheet writes (`content`), such as the numbers of
   the first steps. A picture over a text, or a text over a bright part of the wallpaper. A
   picture that loses a part that it should show, unless it is named in `WHOLE`: of the Crop
-  Board, the check does not know how much is enough. A text that is too small to read. Windows
+  Board, the check does not know how much is enough. The clock of the taskbar in another
+  language than that of the browser, or over the plain icons beside it, which are no texts. A
+  text that is too small to read. Windows
   of another height, another zoom, or letters of another size than the two: `--letters` tries
   one, such as 9 px, the smallest that those settings offer. Letters that are too large for
   the window itself, so that a column as wide as the window holds a word or two in a line. A
@@ -335,6 +359,21 @@ aws cloudformation deploy --region us-east-1 --stack-name polarpins-website `
   gh secret set SITE_DEPLOY_ROLE --repo vshylov/polarpins --body $outputs.DeployRoleArn
   ```
 - A parameter that is left out keeps its value. The bucket stays if the stack is deleted.
+- **The content security policy is a part of the stack.** After a change of it, deploy the stack
+  again, with no parameters:
+
+  ```powershell
+  aws cloudformation deploy --region us-east-1 --stack-name polarpins-website `
+    --template-file infra/website.cfn.yaml --capabilities CAPABILITY_IAM
+  ```
+
+  CloudFront adds the header to every answer, also to the pages in its cache, so nothing has to
+  be cleared. Then read the header of the real site, and open its pages with the console of the
+  browser in view: a refusal names the policy.
+
+  ```powershell
+  curl.exe -sI https://polarpins.com/ | Select-String content-security-policy
+  ```
 
 ### A domain that the site had before
 
