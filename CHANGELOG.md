@@ -59,6 +59,8 @@ release.
   - Portuguese (Portugal): "Acerca de..." in the "Ajuda" menus.
   - Spanish: "mouse", as Windows in Spanish has it, in place of "ratón".
   - French, Italian: the line "... and 1 more" under a list of files is right for one file, too.
+- The Crop Board shows the zoom as the language of the program writes it, such as "42,7%" in Russian
+  and "42,7 %" in German. It was "42.7%" in every language.
 - The icon in the notification area now comes a little later if Windows was too busy to take it
   when Polar Pins started, as it can be right after you sign in. Before, it stayed away until
   Explorer was started again.

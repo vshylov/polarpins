@@ -77,6 +77,10 @@ double FitZoom(int imageWidth, int imageHeight, int boardWidth, int boardHeight,
 // The zoom after the longer side of the zoomed picture changes by the given pixels.
 double ZoomByPixels(double zoom, int imageWidth, int imageHeight, int pixels);
 
+// The zoom in tenths of a percent. The status bar shows them as two whole numbers, for what
+// stands between the two depends on the language.
+int TenthsOfPercent(double zoom);
+
 // While the selection is being moved, the coordinate along one axis that the
 // view scrolls to show. A selection that fits in the view keeps its far edge
 // in view when the pointer moves forward, and its near edge otherwise. A larger

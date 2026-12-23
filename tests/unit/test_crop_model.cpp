@@ -226,6 +226,14 @@ TEST(ZoomByPixelsChangesLongerSide) {
     CHECK(ZoomByPixels(0.02, 100, 100, -100) >= kMinCropZoom);
 }
 
+TEST(ZoomIsRoundedToTenthsOfAPercent) {
+    CHECK(TenthsOfPercent(1) == 1000);
+    CHECK(TenthsOfPercent(kMinCropZoom) == 10);
+    CHECK(TenthsOfPercent(0.42662) == 427);
+    // Not 99 and ten tenths.
+    CHECK(TenthsOfPercent(0.99962) == 1000);
+}
+
 TEST(MovedSelectionKeepsItsLeadingEdgeInView) {
     // A 100 pixel selection in a 400 pixel view.
     CHECK(CoordinateToKeepInView(300, 320, 280, 380, 400) == 380);  // forward: the far edge

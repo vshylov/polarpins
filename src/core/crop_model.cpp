@@ -213,6 +213,10 @@ double FitZoom(int imageWidth, int imageHeight, int boardWidth, int boardHeight,
     return std::max(zoom, kMinCropZoom);
 }
 
+int TenthsOfPercent(double zoom) {
+    return static_cast<int>(std::lround(zoom * 1000));
+}
+
 double ZoomByPixels(double zoom, int imageWidth, int imageHeight, int pixels) {
     const double side = std::max(imageWidth, imageHeight) * zoom;
     if (side <= 0) {

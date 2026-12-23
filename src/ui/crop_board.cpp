@@ -187,6 +187,7 @@ void CropBoardWindow::BuildMenu() {
 }
 
 void CropBoardWindow::OnLanguageChanged() {
+    UpdateStatus();
     SetStatusText(2, strings::kCropStatusTip);
 }
 
@@ -302,7 +303,9 @@ void CropBoardWindow::UpdateStatus() {
     }
     SetStatusText(0, std::format(L"{}, {}–{}, {}", rect.x, rect.y, rect.x + rect.width,
                                  rect.y + rect.height));
-    SetStatusText(1, std::format(L"{:.1f}%", zoom_ * 100));
+    // As the language of the program writes it, whatever the regional settings of Windows are.
+    const int zoom = core::TenthsOfPercent(zoom_);
+    SetStatusText(1, strings::Format(strings::kCropStatusZoom, zoom / 10, zoom % 10));
 }
 
 void CropBoardWindow::OpenPictureFile() {
