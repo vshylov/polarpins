@@ -468,13 +468,19 @@ void CropBoardWindow::SetZoom(double zoom) {
     if (!hasPicture()) {
         return;
     }
-    const core::CropView view = core::ZoomAroundCenter(View(), zoom);
-    zoom_ = view.zoom;
+    ShowView(core::ZoomAroundCenter(View(), zoom));
+}
+
+// Takes the zoom and the place of a view. The scroll bars keep the place in their range.
+void CropBoardWindow::ShowView(const core::CropView& view) {
+    if (view.zoom != zoom_) {
+        zoom_ = view.zoom;
+        scaled_.reset();
+        SetTimer(hwnd(), kCacheTimer, kCacheDelayMs, nullptr);
+    }
     scrollX_ = view.scrollX;
     scrollY_ = view.scrollY;
-    scaled_.reset();
     UpdateScrollBars();
-    SetTimer(hwnd(), kCacheTimer, kCacheDelayMs, nullptr);
     UpdateStatus();
     InvalidateRect(canvas_->hwnd(), nullptr, FALSE);
 }
@@ -876,6 +882,22 @@ void CropBoardWindow::OnCanvasResized() {
 
 void CropBoardWindow::OnCanvasWheel(int delta) {
     OnWheel(delta);
+}
+
+void CropBoardWindow::OnCanvasTwoFingers(POINT from, POINT to, double spread) {
+    if (!hasPicture()) {
+        return;
+    }
+    const double zoom = core::ZoomByFingers(zoom_, spread);
+    if (zoom != zoom_ && fit_) {
+        fit_ = false;
+        UpdateCommands();
+    }
+    // A picture that fits its window is not moved in it.
+    if (fit_) {
+        return;
+    }
+    ShowView(core::ZoomAround(View(), zoom, ToPoint(from), ToPoint(to)));
 }
 
 void CropBoardWindow::OnWheel(int delta) {

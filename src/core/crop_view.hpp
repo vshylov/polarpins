@@ -37,6 +37,11 @@ struct CropView {
 // there. The scroll position may need clamping to the scroll range afterwards.
 CropView ZoomAroundCenter(const CropView& view, double zoom);
 
+// The same view at another zoom, moved so that the point of the picture that was at `from` in
+// the view is at `to`: where two fingers were on the picture, and where they are now. The scroll
+// position may need clamping to the scroll range afterwards.
+CropView ZoomAround(const CropView& view, double zoom, ScreenPoint from, ScreenPoint to);
+
 // How far to scroll so that the point comes into the view.
 ScreenPoint ScrollToReveal(const CropView& view, ScreenPoint point);
 

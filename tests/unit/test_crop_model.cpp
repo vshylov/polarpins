@@ -220,6 +220,21 @@ TEST(FitZoomUsesTheTighterSide) {
     CHECK_NEAR(static_cast<float>(FitZoom(500, 1000, 900, 530, 15)), 0.5f, 0.0001f);
 }
 
+TEST(FingersZoomByHowFarTheySpread) {
+    CHECK_NEAR(ZoomByFingers(0.5, 2), 1.0, 1e-9);
+    CHECK_NEAR(ZoomByFingers(2, 0.25), 0.5, 1e-9);
+    CHECK(ZoomByFingers(1.5, 1) == 1.5);
+    // Not below the smallest zoom, and not beyond the largest for fingers.
+    CHECK(ZoomByFingers(0.02, 0.1) == kMinCropZoom);
+    CHECK(ZoomByFingers(20, 4) == kMaxFingerZoom);
+    // The keys zoom in further. From there, fingers zoom out and not in.
+    CHECK(ZoomByFingers(40, 2) == 40);
+    CHECK_NEAR(ZoomByFingers(40, 0.5), 20, 1e-9);
+    // Fingers of which nothing is known change nothing.
+    CHECK(ZoomByFingers(1.5, 0) == 1.5);
+    CHECK(ZoomByFingers(1.5, -1) == 1.5);
+}
+
 TEST(ZoomByPixelsChangesLongerSide) {
     const double zoom = ZoomByPixels(0.5, 1000, 400, 100);
     CHECK_NEAR(static_cast<float>(1000 * zoom), 600.0f, 0.01f);
