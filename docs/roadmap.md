@@ -118,9 +118,10 @@ item here.
   Windows 11 and on Windows 10. NVDA by words and letters, with a braille display, and on Windows
   11: on Windows 10 it reads the parts of the page, and the whole page in one go, which nobody has
   listened to yet.
-- **[The help without a browser](tried.md#the-help-without-a-browser).** Not tried: a touchpad,
-  a touch screen and a pen, and Windows
-  set to scroll a page with every notch of the wheel. A reader of Japanese, Chinese or Korean,
+- **[The help without a browser](tried.md#the-help-without-a-browser).** Not tried: a touchpad
+  and a pen, and Windows
+  set to scroll a page with every notch of the wheel. On [a touch screen](tried.md#a-touch-screen)
+  the owner scrolled the page with one finger and with two. A reader of Japanese, Chinese or Korean,
   on whose pages a block or two has
   other lines than the browser gave it. A slow computer: the page is drawn in software,
   a pane of 2200 by 1300 pixels in 9 to 10 ms on the computer that it was written on. Memory
@@ -285,6 +286,17 @@ item here.
   Sandbox. Not tried: a window of another program that cannot be minimized and lies behind the
   raised desktop, which should come back over the photos within 150 ms after another window is
   activated.
+
+### Touch screens
+
+- **[A touch screen](tried.md#a-touch-screen).** The owner tried version 0.6.1 on one, and what
+  has changed since then was tried only with touches that a program injected in Windows Sandbox.
+  Not tried: a real touch screen with those changes. Two fingers on a photo that lies under
+  another one, at the edge of the screen, or one finger on each of two photos. A photo dragged
+  with two fingers to another monitor. Fingers that go on moving the picture of the Crop Board
+  after they have left the screen. A pen, a touchpad, and a mouse and fingers in turn. The
+  Photo Manager, the properties of a photo and the color chooser under fingers, beyond what the
+  owner did with them.
 
 ### Releases
 

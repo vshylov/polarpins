@@ -28,6 +28,10 @@ constexpr float kWheelReach = 16;
 // A change of the angle in degrees, or of the side in logical pixels, that cannot be seen.
 constexpr float kUnseenChange = 1e-4f;
 
+core::PointF ToPointF(POINT point) {
+    return {static_cast<float>(point.x), static_cast<float>(point.y)};
+}
+
 }  // namespace
 
 PhotoWindow::PhotoWindow(core::PhotoRecord& record, std::unique_ptr<render::Picture> picture,
@@ -313,8 +317,20 @@ LRESULT PhotoWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         case WM_ERASEBKGND:
             return 1;
         case WM_LBUTTONDOWN:
-            OnLeftButtonDown(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), wParam);
+            OnLeftButtonDown(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), wParam, finger);
             return 0;
+        case WM_GESTURENOTIFY:
+            // By itself, Windows turns the wheel with Ctrl held for two fingers that spread,
+            // and that turns the photo. The photo follows its fingers itself.
+            win::TakeNoGestures(hwnd());
+            return Window::OnMessage(message, wParam, lParam);
+        case WM_POINTERDOWN:
+        case WM_POINTERUPDATE:
+        case WM_POINTERUP:
+        case WM_POINTERCAPTURECHANGED:
+            OnFinger(message, wParam, lParam);
+            // Windows makes the mouse of the first finger from these.
+            return Window::OnMessage(message, wParam, lParam);
         case WM_LBUTTONUP:
             OnLeftButtonUp(wParam, finger);
             return 0;
@@ -385,8 +401,12 @@ LRESULT PhotoWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
     }
 }
 
-void PhotoWindow::OnLeftButtonDown(int x, int y, WPARAM keys) {
+void PhotoWindow::OnLeftButtonDown(int x, int y, WPARAM keys, bool finger) {
     if (keys & MK_RBUTTON) {
+        return;
+    }
+    // The finger that is left of two that held the photo.
+    if (finger && fingersHeld_) {
         return;
     }
     POINT cursor{};
@@ -509,6 +529,77 @@ void PhotoWindow::ContinueRotateResize() {
         UpdateLayout();  // the pixels are on their way, keep the geometry current
     }
     delegate_.OnPhotoGeometryChanged(*this);
+}
+
+void PhotoWindow::OnFinger(UINT message, WPARAM wParam, LPARAM lParam) {
+    const UINT32 id = GET_POINTERID_WPARAM(wParam);
+    const auto known = std::ranges::find(fingers_, id, &win::Finger::id);
+    if (message == WM_POINTERUP || message == WM_POINTERCAPTURECHANGED) {
+        if (known != fingers_.end()) {
+            fingers_.erase(known);
+            EndTwoFingers();
+            fingersHeld_ = fingersHeld_ && !fingers_.empty();
+        }
+        return;
+    }
+    const std::optional<win::Finger> finger = win::FingerOf(wParam, lParam);
+    if (!finger) {
+        return;
+    }
+    if (known != fingers_.end()) {
+        known->at = finger->at;
+        ContinueTwoFingers();
+    } else if (message == WM_POINTERDOWN && fingers_.size() < 2) {
+        fingers_.push_back(*finger);
+        BeginTwoFingers();
+    }
+}
+
+void PhotoWindow::BeginTwoFingers() {
+    // A locked photo is not changed by fingers either.
+    if (fingers_.size() < 2 || !draggingEnabled_) {
+        return;
+    }
+    // The first finger may have begun to move the photo, as the mouse that Windows makes of it.
+    EndDrag(true);
+    if (GetCapture() == hwnd()) {
+        ReleaseCapture();
+    }
+    fingersHeld_ = true;
+    twoFingers_ = core::BeginTwoFingerDrag(record_.placement, ToPointF(fingers_[0].at),
+                                           ToPointF(fingers_[1].at));
+    delegate_.OnPhotoTouched(*this);
+    delegate_.OnPhotoDragBegan(*this);
+}
+
+void PhotoWindow::ContinueTwoFingers() {
+    if (!twoFingers_ || fingers_.size() < 2) {
+        return;
+    }
+    const core::PointF first = ToPointF(fingers_[0].at);
+    const core::PointF second = ToPointF(fingers_[1].at);
+    record_.placement = core::ContinueTwoFingerDrag(*twoFingers_, first, second,
+                                                    core::MaxSideLengthFor(record_.monitor));
+    const core::MonitorBounds previous = record_.monitor;
+    FollowMonitor();
+    if (record_.monitor != previous) {
+        // On another monitor the photo may have another size: the fingers go on from there.
+        twoFingers_ = core::BeginTwoFingerDrag(record_.placement, first, second);
+    }
+    if (!Refresh()) {
+        UpdateLayout();  // the pixels are on their way, keep the geometry current
+        MoveToLayout();
+    }
+    delegate_.OnPhotoGeometryChanged(*this);
+}
+
+void PhotoWindow::EndTwoFingers() {
+    if (!twoFingers_) {
+        return;
+    }
+    twoFingers_.reset();
+    delegate_.OnPhotoDragEnded(*this);
+    delegate_.OnPhotoCommitted(*this);
 }
 
 void PhotoWindow::EndDrag(bool byFinger) {

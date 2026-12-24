@@ -7,6 +7,13 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- On a touch screen, two fingers on a photo change it as they would a photo on a table: it gets
+  larger or smaller as they spread or pinch, turns as they turn, and goes where they go, all at
+  once. A locked photo stays as it is. Before, two fingers that spread turned the photo, in
+  steps.
+
 ### Changed
 
 - The mouse wheel of the Crop Board always zooms. The setting "Mouse wheel action", which could

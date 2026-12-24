@@ -363,10 +363,21 @@ injected, and by the owner on a touch screen with version 0.6.1.
   two fingers that turn give no `GID_ZOOM`, and two that spread no `GID_ROTATE`, until they leave
   the screen. With every gesture blocked, each finger still comes as `WM_POINTERDOWN`,
   `WM_POINTERUPDATE` and `WM_POINTERUP`, and the first one as the mouse as well.
+- **The first finger is a mouse as well, and late.** With every gesture blocked, Windows sends
+  the left button down for the first finger when it begins to move, not when it touches: after
+  the second finger has come, if two come together, and before it, if one has moved first. A
+  photo that follows two fingers ends what the mouse of the first has begun, and does not let
+  the mouse of the finger that stays move it afterwards (`PhotoWindow::BeginTwoFingers`).
+  `GetPointerType` tells a finger from a pen, which comes with the same messages.
+- **The list of the photos has the size of a photo with its shadow.** A probe that reads
+  `photos.ini` finds `SideLength` larger by the width of the shadow than the limit that the code
+  names: 392 for the 384 of a third of the screen.
 - **Windows sends no `WM_GESTURE` that it has not made.** `SendMessage` with anything else in
   `lParam` fails with `ERROR_INVALID_HANDLE`, and the window hears nothing. A test calls the
   procedure of the window instead (`CallWindowProc`), and stands in for `GetGestureInfo` and
-  `CloseGestureInfoHandle` through the import table: `Gestures` in `test_crop_board.cpp`.
+  `CloseGestureInfoHandle` through the import table: `Gestures` in `test_crop_board.cpp`. The
+  messages of the pointers are told the same way, with a stand-in for `GetPointerType`:
+  `Fingers` in `test_photo_window.cpp`.
 - **A test has no touch screen, and marks its messages itself.** `SetMessageExtraInfo` sets what
   `GetMessageExtraInfo` gives the window procedure for a message that the thread sends to its
   own window: `AsAFinger` in `screen_checks.hpp`. The trace of a finger belongs to the thread, so

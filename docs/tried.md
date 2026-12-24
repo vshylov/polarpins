@@ -2461,6 +2461,61 @@ four runs of the same steps as it grew, the last one with the program as it is n
   The build that notes them, and a script that notes the order of the windows without touching
   anything, are what that would need.
 
+## Touch screens
+
+### A touch screen
+
+On 2026-12-24 the owner tried version 0.6.1 on a computer with a touch screen. Which computer,
+which Windows and which display scale was not written down.
+
+- **What worked:** the grip of a photo, which followed the finger smoothly. Photos reordered in
+  the Photo Manager, and dragged out of it and into it. Natural shuffling. Files dropped from
+  Explorer on a photo. A part of the picture selected on the Crop Board, as it is right after it
+  opens. The page of the help scrolled with one finger and with two.
+- **What did not:** a finger held on the toolbar of the Crop Board opened a menu, and a right
+  click of the mouse did too. What a finger had been held on stayed marked as under the pointer.
+  Two fingers that spread on a photo turned it. On the Crop Board they zoomed only while the
+  wheel was set to zoom, and once the picture had a scroll bar, one finger scrolled it and
+  selected nothing. The page of the help, scrolled fast, waited a moment before each picture that
+  it showed for the first time. And the program was light though Windows was set to dark, which
+  is as it was decided ([decision 0007](decisions/0007-own-chrome-and-controls.md)).
+
+On the same day a probe outside the repository tried touches in Windows Sandbox, build
+26100.10251 at 125%, in a session that nobody saw. It injects them with `InjectTouchInput`: a tap,
+a finger held for 1.6 s, one finger and two that move, two that spread, pinch or turn. It notes
+what windows of its own get of them, and what the real program does with them on the desktop of
+the sandbox: the lines of `photos.ini`, the scroll bars of the Crop Board, the button that a
+toolbar calls hot, and pictures of the screen. No finger of a person was there.
+[Lessons](lessons.md#touch-screens) has what Windows makes of the touches.
+
+- **Version 0.6.1 did there what the owner had seen.** Two fingers that spread turned a photo
+  from 358 to 318 degrees and left its size. Two that turned did nothing. A finger held on the
+  toolbar, the status bar or the title bar of the Crop Board opened its "Edit" menu. One finger
+  on a picture with scroll bars moved the picture by 149 pixels. With the wheel set to scroll,
+  two fingers that spread zoomed nothing. A second after a finger had left it, the arrow of a
+  section of the Settings window, a check box there, a tile of the Photo Manager and a button of
+  a toolbar were still marked. A finger moved a photo, a held finger opened its menu, and the
+  help scrolled, as for the owner.
+- **The menu of the Crop Board,** with the change: a held finger opened none on the toolbar and
+  on the status bar, and the menu of the window on the title bar.
+- **What a finger had touched,** with the change: none of the five was marked a second later,
+  and the tile was selected. The title of a menu still was, after a tap had opened its menu and
+  a second one had closed it. A bare window with a menu bar showed the same, also with two ways
+  around it.
+- **The Crop Board,** with the change: two fingers that spread from 100 to 400 pixels apart
+  zoomed from 50% to 142%, and back to 54% when they pinched to 150. Windows tells of two fingers
+  once they have moved a little, so the first of the way is lost. One finger on a picture with
+  scroll bars moved the selection, as the mouse does. Two fingers that moved by 150 pixels
+  scrolled by 146.
+- **A photo,** with the change: two fingers that spread to three times the distance made it as
+  large as a photo may be on that screen, 384 from 250, and left its angle. Its list has the
+  size with the shadow, 392 from 258. Two that turned by 45 degrees turned it from 358 to 43 and
+  left its size. Two that pinched from 120 to 80 pixels, turned by 30 degrees the other way and
+  moved by 150 and 100 made it 258 long, turned it to 13 degrees and moved it by 150 and 100.
+  One finger then moved it as before, and a held finger opened its menu.
+- **One of about 250 injected gestures failed** in the windows of the probe: `InjectTouchInput`
+  answered with a timeout (1460).
+
 ## Releases
 
 ### The files of a release, which are not signed

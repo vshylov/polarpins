@@ -62,6 +62,20 @@ void TakeTwoFingers(HWND window) {
                      sizeof(GESTURECONFIG));
 }
 
+void TakeNoGestures(HWND window) {
+    GESTURECONFIG none{0, 0, GC_ALLGESTURES};
+    SetGestureConfig(window, 0, 1, &none, sizeof(GESTURECONFIG));
+}
+
+std::optional<Finger> FingerOf(WPARAM wParam, LPARAM lParam) {
+    const UINT32 id = GET_POINTERID_WPARAM(wParam);
+    POINTER_INPUT_TYPE type = PT_POINTER;
+    if (!GetPointerType(id, &type) || type != PT_TOUCH) {
+        return std::nullopt;
+    }
+    return Finger{id, {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)}};
+}
+
 std::optional<TwoFingers> TwoFingersOf(LPARAM lParam) {
     const auto handle = reinterpret_cast<HGESTUREINFO>(lParam);
     GESTUREINFO info{};
