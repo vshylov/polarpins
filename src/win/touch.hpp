@@ -9,6 +9,8 @@
 #include <optional>
 #include <vector>
 
+#include "core/geometry.hpp"
+
 namespace polarpins::win {
 
 // Whether the message is one of the mouse that is the trace of a finger on a touch screen: made
@@ -46,11 +48,11 @@ std::optional<TwoFingers> TwoFingersOf(LPARAM lParam);
 void TakeNoGestures(HWND window);
 
 // The finger that a message WM_POINTERDOWN or WM_POINTERUPDATE tells of: the number that
-// Windows gives it while it is on the screen, and where it is there. Nothing for a pen or a
-// mouse.
+// Windows gives it while it is on the screen, and where it is there, in pixels. Nothing for a
+// pen or a mouse.
 struct Finger {
     UINT32 id = 0;
-    POINT at{};
+    core::PointF at{};
 };
 std::optional<Finger> FingerOf(WPARAM wParam, LPARAM lParam);
 
@@ -60,6 +62,9 @@ std::optional<Finger> FingerOf(WPARAM wParam, LPARAM lParam);
 // gets only the last place of each. So one finger alone would be where it is while the other is
 // still where it was, and what follows two of them would jump with every message. Empty for a
 // pen or a mouse.
+//
+// The places are as exact as the touch screen tells them, with parts of a pixel: see
+// core::ExactPlace. A screen that tells of one finger only gives the pixel of that one.
 std::vector<Finger> FingersOf(WPARAM wParam, LPARAM lParam);
 
 // What GetMessageExtraInfo has for a message of the mouse that Windows made from a finger. The

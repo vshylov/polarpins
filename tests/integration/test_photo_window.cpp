@@ -110,6 +110,8 @@ public:
         down_.clear();
         kindBefore_ = test::ExchangeImport("GetPointerType", reinterpret_cast<void*>(&Kind));
         frameBefore_ = test::ExchangeImport("GetPointerFrameInfo", reinterpret_cast<void*>(&Frame));
+        screenBefore_ =
+            test::ExchangeImport("GetPointerDeviceRects", reinterpret_cast<void*>(&Screen));
     }
     ~Fingers() {
         if (kindBefore_) {
@@ -120,12 +122,18 @@ public:
             test::ExchangeImport("GetPointerFrameInfo", frameBefore_);
             frameBefore_ = nullptr;
         }
+        if (screenBefore_) {
+            test::ExchangeImport("GetPointerDeviceRects", screenBefore_);
+            screenBefore_ = nullptr;
+        }
     }
     Fingers(const Fingers&) = delete;
     Fingers& operator=(const Fingers&) = delete;
 
     // False if the test program has no place for the functions.
-    bool placed() const { return kindBefore_ != nullptr && frameBefore_ != nullptr; }
+    bool placed() const {
+        return kindBefore_ != nullptr && frameBefore_ != nullptr && screenBefore_ != nullptr;
+    }
 
     // Puts a finger at a place of the screen and tells the window of it.
     void Tell(HWND window, UINT message, UINT32 finger, POINT at) const {
@@ -135,12 +143,18 @@ public:
 
     // Puts a finger at a place of the screen. No window is told yet: fingers that move at the
     // same moment are all where they are before the message of the first of them comes.
-    void Put(UINT32 finger, POINT at) const {
+    void Put(UINT32 finger, POINT at) const { PutAtTenths(finger, {at.x * 10, at.y * 10}); }
+
+    // The same at a place between pixels, in tenths of a pixel: a touch screen tells more
+    // exactly where a finger is than the pixel that Windows names.
+    void PutAtTenths(UINT32 finger, POINT tenths) const {
+        const POINT at{(tenths.x + 5) / 10, (tenths.y + 5) / 10};
         const auto known = std::ranges::find(down_, finger, &Down::finger);
         if (known != down_.end()) {
             known->at = at;
+            known->tenths = tenths;
         } else {
-            down_.push_back({finger, at});
+            down_.push_back({finger, at, tenths});
         }
     }
 
@@ -166,8 +180,20 @@ private:
     struct Down {
         UINT32 finger = 0;
         POINT at{};
+        POINT tenths{};
         bool lifted = false;
     };
+
+    // The screen of the test, for Windows a device with a handle: ten of its units are a pixel.
+    static inline const HANDLE kScreen = reinterpret_cast<HANDLE>(static_cast<INT_PTR>(0x70C4));
+    static BOOL WINAPI Screen(HANDLE device, RECT* units, RECT* pixels) {
+        if (device != kScreen) {
+            return FALSE;
+        }
+        *pixels = {0, 0, 4000, 3000};
+        *units = {0, 0, 40000, 30000};
+        return TRUE;
+    }
 
     static BOOL WINAPI Kind(UINT32, POINTER_INPUT_TYPE* type) {
         *type = kind_;
@@ -186,6 +212,8 @@ private:
             fingers->pointerType = kind_;
             fingers->pointerId = down.finger;
             fingers->ptPixelLocation = down.at;
+            fingers->ptHimetricLocation = down.tenths;
+            fingers->sourceDevice = kScreen;
             fingers->pointerFlags =
                 down.lifted ? POINTER_FLAG_UP : POINTER_FLAG_INRANGE | POINTER_FLAG_INCONTACT;
             ++fingers;
@@ -198,6 +226,7 @@ private:
     static inline bool oneOnly_ = false;
     static inline void* kindBefore_ = nullptr;
     static inline void* frameBefore_ = nullptr;
+    static inline void* screenBefore_ = nullptr;
 };
 
 // A turned photo on the hidden desktop, owned by a window of the test as the
@@ -610,6 +639,30 @@ TEST(PhotoFollowsBothFingersWithTheMessageOfEitherOne) {
             fingers.Tell(photo, WM_POINTERUPDATE, 1);
             CHECK_NEAR(placement().centerX, 440, 0.01);
             CHECK(shown.delegate.changed == changed + 1);
+
+            // A touch screen tells where a finger is between two pixels, and the photo takes
+            // that: a pixel and a half farther apart is that, and not one pixel or two.
+            fingers.PutAtTenths(1, {3500, 3000});
+            fingers.PutAtTenths(2, {5315, 3000});
+            fingers.Tell(photo, WM_POINTERUPDATE, 1);
+            CHECK_NEAR(placement().sideLength, 200 * 181.5 / 120, 0.01);
+            CHECK_NEAR(placement().centerX, 440.75, 0.01);
+            // Fingers that rest tremble by less than anyone sees: the photo stays as it is,
+            // and is not drawn.
+            changed = shown.delegate.changed;
+            const int drawnAtRest = shown.delegate.drawn;
+            fingers.PutAtTenths(1, {3501, 3001});
+            fingers.PutAtTenths(2, {5315, 3001});
+            fingers.Tell(photo, WM_POINTERUPDATE, 1);
+            fingers.Tell(photo, WM_POINTERUPDATE, 2);
+            CHECK_NEAR(placement().sideLength, 200 * 181.5 / 120, 0.01);
+            CHECK_NEAR(placement().centerX, 440.75, 0.01);
+            CHECK(shown.delegate.changed == changed && shown.delegate.drawn == drawnAtRest);
+            fingers.Put(1, {350, 300});
+            fingers.Put(2, {530, 300});
+            fingers.Tell(photo, WM_POINTERUPDATE, 2);
+            CHECK_NEAR(placement().sideLength, 300, 0.01);
+            CHECK_NEAR(placement().centerX, 440, 0.01);
 
             // The second finger comes down while the first one moves: they begin where both
             // are then.

@@ -28,10 +28,6 @@ constexpr float kWheelReach = 16;
 // A change of the angle in degrees, or of the side in logical pixels, that cannot be seen.
 constexpr float kUnseenChange = 1e-4f;
 
-core::PointF ToPointF(POINT point) {
-    return {static_cast<float>(point.x), static_cast<float>(point.y)};
-}
-
 }  // namespace
 
 PhotoWindow::PhotoWindow(core::PhotoRecord& record, std::unique_ptr<render::Picture> picture,
@@ -589,8 +585,7 @@ void PhotoWindow::BeginTwoFingers() {
         ReleaseCapture();
     }
     fingersHeld_ = true;
-    twoFingers_ = core::BeginTwoFingerDrag(record_.placement, ToPointF(fingers_[0].at),
-                                           ToPointF(fingers_[1].at));
+    twoFingers_ = core::BeginTwoFingerDrag(record_.placement, fingers_[0].at, fingers_[1].at);
     delegate_.OnPhotoTouched(*this);
     delegate_.OnPhotoDragBegan(*this);
     // The photo is drawn anew with every move of the fingers, and one that has lain still keeps
@@ -602,10 +597,19 @@ void PhotoWindow::ContinueTwoFingers() {
     if (!twoFingers_ || fingers_.size() < 2) {
         return;
     }
-    const core::PointF first = ToPointF(fingers_[0].at);
-    const core::PointF second = ToPointF(fingers_[1].at);
-    record_.placement = core::ContinueTwoFingerDrag(*twoFingers_, first, second,
-                                                    core::MaxSideLengthFor(record_.monitor));
+    const core::PointF first = fingers_[0].at;
+    const core::PointF second = fingers_[1].at;
+    const core::PhotoPlacement before = record_.placement;
+    record_.placement =
+        core::SteadyPlacement(before,
+                              core::ContinueTwoFingerDrag(*twoFingers_, first, second,
+                                                          core::MaxSideLengthFor(record_.monitor)),
+                              record_.monitor.scale);
+    if (record_.placement.sideLength == before.sideLength &&
+        record_.placement.angle == before.angle && record_.placement.centerX == before.centerX &&
+        record_.placement.centerY == before.centerY) {
+        return;  // fingers that rest, and tremble
+    }
     const core::MonitorBounds previous = record_.monitor;
     FollowMonitor();
     if (record_.monitor != previous) {

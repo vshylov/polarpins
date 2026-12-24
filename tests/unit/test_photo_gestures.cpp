@@ -158,6 +158,50 @@ TEST(TwoFingersAtOnePlaceOnlyMoveAPhoto) {
     CHECK_NEAR(together.angle, 30, 0.01);
 }
 
+// A photo of 200 logical pixels at 150% is 300 pixels long, and its corners are no farther than
+// 212 pixels from its middle: half a pixel there is a turn by 0.135 degrees.
+TEST(PhotoStaysAsItIsForWhatWouldChangeItByLessThanHalfAPixel) {
+    const PhotoPlacement current = Placement(200, 30);
+    PhotoPlacement asked = current;
+    asked.sideLength = 200.3f;  // 0.45 pixels at 150%
+    asked.angle = 30.12f;
+    asked.centerX += 0.4;
+    asked.centerY -= 0.4;
+    const PhotoPlacement steady = SteadyPlacement(current, asked, 1.5f);
+    CHECK(steady.sideLength == current.sideLength);
+    CHECK(steady.angle == current.angle);
+    CHECK(steady.centerX == current.centerX && steady.centerY == current.centerY);
+}
+
+TEST(PhotoTakesWhatChangesItByHalfAPixelOrMore) {
+    const PhotoPlacement current = Placement(200, 30);
+    PhotoPlacement asked = current;
+    asked.sideLength = 200.4f;  // 0.6 pixels at 150%, 0.4 at 100%
+    CHECK(SteadyPlacement(current, asked, 1.5f).sideLength == asked.sideLength);
+    CHECK(SteadyPlacement(current, asked, 1.0f).sideLength == current.sideLength);
+
+    asked = current;
+    asked.angle = 30.15f;
+    CHECK(SteadyPlacement(current, asked, 1.5f).angle == asked.angle);
+    // Around the full circle too.
+    PhotoPlacement nearZero = current;
+    nearZero.angle = 359.95f;
+    asked = nearZero;
+    asked.angle = 0.02f;
+    CHECK(SteadyPlacement(nearZero, asked, 1.5f).angle == nearZero.angle);
+    asked.angle = 0.2f;
+    CHECK(SteadyPlacement(nearZero, asked, 1.5f).angle == asked.angle);
+
+    // One of the two directions is enough for the place, and each of the three stands for
+    // itself.
+    asked = current;
+    asked.centerY += 0.5;
+    asked.centerX += 0.1;
+    const PhotoPlacement moved = SteadyPlacement(current, asked, 1.5f);
+    CHECK(moved.centerY == asked.centerY && moved.centerX == asked.centerX);
+    CHECK(moved.sideLength == current.sideLength && moved.angle == current.angle);
+}
+
 TEST(WheelTurnsThePhotoInSteps) {
     const PhotoPlacement placement = Placement(250, 5);
     CHECK_NEAR(RollWheel(placement, WheelGesture::Turn, 120, 0).angle, 355, 1e-3);

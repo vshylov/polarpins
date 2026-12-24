@@ -2537,6 +2537,41 @@ toolbar calls hot, and pictures of the screen. No finger of a person was there.
 - **One of about 250 injected gestures failed** in the windows of the probe: `InjectTouchInput`
   answered with a timeout (1460).
 
+Later on 2026-12-24 the owner tried a program file with all these changes on a touch screen,
+again without a note of the computer. What had not worked did now. Two things were new: a photo
+shook while two fingers resized or turned it, and a handle of the selection on the Crop Board was
+hard to hit, so that the finger moved the selection more often than not.
+
+- **A photo under two fingers, steadier.** The probe now writes down every place and size that
+  the window of a photo has while two fingers change it for 0.8 s: they spread from 120 to 170
+  pixels apart or pinch back, turn by 40 degrees at 160 apart, or move together by 240 and 140.
+  It counts how often the middle of the window, across and down, and its width and height went
+  back against the way that they went as a whole:
+
+  | | As it was | With the change |
+  | --- | --- | --- |
+  | Pinch, a touch every 16 ms: the middle went back | 37 and 7 times | 9 and 15 |
+  | Turn, every 16 ms: the middle | 30 and 50 | 11 and 28 |
+  | Turn, every 4 ms: the middle | 70 and 87 | 17 and 47 |
+  | Turn, every 4 ms: the width and the height | 34 and 34 | 30 and 34 |
+  | Move: the width and the height changed | not seen | never |
+  | The menu of the photo opened afterwards | each time | never |
+
+  As it was, the menu opened after every one of these gestures, which last a second, and lay
+  where the next one began, so that two fingers that only moved did nothing at all. The fingers
+  of the probe go by a pixel or less with every touch, so nothing was ever off by more than two
+  pixels, before or after: the numbers say that a photo went back and forth, not how far it
+  does under fingers that are fast, which is by half of what a finger went.
+
+  What is left with the change is of the probe. It puts its fingers at whole pixels, and a photo
+  that follows such fingers exactly gets larger and smaller with them: a sum of what whole pixels
+  alone do gave the width and the height of the turn at 4 ms going back 30 and 32 times. The
+  middle of a window can only be told to half a pixel, and goes back by that where the size
+  changes. Windows has a screen for the fingers of the probe, of 54186 by 30480 units over 2560
+  by 1440 pixels, but nothing between the pixels to tell. Not tried: whether a real touch screen
+  tells where its fingers are more exactly, as the program now asks it, and how a photo looks
+  under real fingers.
+
 ## Releases
 
 ### The files of a release, which are not signed
