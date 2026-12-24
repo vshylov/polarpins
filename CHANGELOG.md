@@ -7,6 +7,13 @@ release.
 
 ## [Unreleased]
 
+### Fixed
+
+- A right click on the toolbar or the status bar of the Crop Board no longer opens the "Edit"
+  menu, which is that of the picture, and neither does a finger held there on a touch screen. A
+  right click on the title bar of the Crop Board opens the menu of the window, as on any other
+  window. It opened the "Edit" menu, too.
+
 ## [0.6.1] - 2026-12-24
 
 Mostly fixes, and the texts of all fourteen languages read through again. The installer updates

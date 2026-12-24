@@ -1052,6 +1052,11 @@ LRESULT CropBoardWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             }
             break;
         case WM_CONTEXTMENU: {
+            // The menu is that of the picture. The toolbar and the status bar pass the
+            // question on to this window, and the title bar has the menu of Windows.
+            if (!canvas_ || reinterpret_cast<HWND>(wParam) != canvas_->hwnd()) {
+                break;
+            }
             POINT point{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
             if (point.x == -1 && point.y == -1) {
                 point = {0, 0};
