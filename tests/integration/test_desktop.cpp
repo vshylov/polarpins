@@ -9,6 +9,8 @@
 #include <cstdio>
 
 #include "core/placement.hpp"
+#include "screen_checks.hpp"
+#include "stand_in_desktop.hpp"
 #include "test_framework.hpp"
 #include "win/desktop.hpp"
 
@@ -132,4 +134,58 @@ TEST(DesktopRootIsATopLevelWindow) {
         CHECK(IsWindow(root));
         CHECK(GetAncestor(root, GA_ROOT) == root);
     }
+}
+
+// Explorer of Windows 10 raises the window that has the icons now over the photos, so waiting for
+// a timer to look would leave them behind it meanwhile.
+TEST(WatchTellsAtOnceWhenTheIconsOfTheDesktopGoIntoAnotherWindow) {
+    const bool ran = test::OnHiddenDesktop([] {
+        constexpr UINT kMoved = WM_APP + 1;
+        test::StandInDesktop desktop;
+        const HWND window = CreateWindowExW(0, L"STATIC", L"", 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr,
+                                            GetModuleHandleW(nullptr), nullptr);
+        REQUIRE(window != nullptr);
+        // Taken here, before the window gets it.
+        const auto told = [window] {
+            MSG message{};
+            const ULONGLONG end = GetTickCount64() + 1000;
+            do {
+                if (PeekMessageW(&message, window, kMoved, kMoved, PM_REMOVE)) {
+                    return true;
+                }
+                MsgWaitForMultipleObjects(0, nullptr, FALSE, 10, QS_ALLINPUT);
+            } while (GetTickCount64() < end);
+            return false;
+        };
+        {
+            win::DesktopWatch watch;
+            REQUIRE(watch.Start(window, kMoved));
+            desktop.Raise();
+            CHECK(told());
+            CHECK(win::FindDesktopRoot() == desktop.root());
+            desktop.Lower();
+            CHECK(told());
+            CHECK(win::FindDesktopRoot() == desktop.root());
+
+            // A window that is not the view with the icons.
+            const HWND other =
+                CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 5, 5, desktop.root(), nullptr,
+                                GetModuleHandleW(nullptr), nullptr);
+            REQUIRE(other != nullptr);
+            SetParent(other, HWND_MESSAGE);
+            CHECK(!told());
+            DestroyWindow(other);
+
+            watch.Stop();
+            desktop.Raise();
+            CHECK(!told());
+            desktop.Lower();
+            REQUIRE(watch.Start(window, kMoved));
+        }
+        // Nor after it has gone.
+        desktop.Raise();
+        CHECK(!told());
+        DestroyWindow(window);
+    });
+    CHECK(ran);
 }

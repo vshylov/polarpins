@@ -13,8 +13,13 @@ item here.
   1703 to 21H2, among them 1809 and 21H2, which live on as LTSC 2019 and LTSC 2021, and the other
   items below that name Windows 10, such as a Remote Desktop session.
 - **[Windows 10 22H2 with two monitors](tried.md#windows-10-22h2-with-two-monitors).** Not tried: a
-  second start from the Start menu and from a button pinned to the taskbar, files dragged from
-  Explorer onto a photo, and Win+D twice in a row.
+  second start from the Start menu and from a button pinned to the taskbar, and files dragged from
+  Explorer onto a photo.
+- **[Win+D on Windows 10](tried.md#wind-on-windows-10).** Not tried: a computer that is not a
+  virtual machine, whose screen may show in between what no picture had there. Explorer started again
+  with this change, on a real desktop. Programs that put a moving wallpaper behind the icons, which
+  move them into another window as well. Windows 11, where the icons stay where they are and nothing
+  should be different.
 - **[The protections of the program file](tried.md#the-protections-of-the-program-file)** on other
   computers than two. Not tried: whether Windows 10 turns shadow stacks on, on a processor that has
   them.
@@ -279,8 +284,7 @@ item here.
   that Win+D has raised, and whether the desktop goes down without them as it does in Windows
   Sandbox. Not tried: a window of another program that cannot be minimized and lies behind the
   raised desktop, which should come back over the photos within 150 ms after another window is
-  activated. Win+D pressed twice in a row. On Windows 10 the photos are
-  [drawn again](#known-limits) after Win+D in any case.
+  activated. Win+D pressed twice in a row on Windows 11.
 
 ### Releases
 
@@ -338,11 +342,6 @@ item here.
 
 ## Known limits
 
-- On Windows 10 all the photos are drawn again after Win+D has shown the desktop, and again when a
-  window is opened after it. Seven photos are gone for 0.2 to 0.4 seconds, and a heap of 177 for
-  several seconds ([tried.md](tried.md#windows-10-22h2-with-two-monitors)). That Windows moves the
-  icons of the desktop into another window and back, and the program takes that for an Explorer
-  that has started again.
 - NVDA, asked to read the help to its end, stops after the first lines
   ([tried.md](tried.md#the-help-for-screen-readers)).
 - A picture is reduced before it is cropped, so the outermost pixels of a crop can be slightly mixed

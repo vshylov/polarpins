@@ -12,6 +12,7 @@
 #include "core/welcome.hpp"
 #include "render/gdiplus_session.hpp"
 #include "render/welcome_pictures.hpp"
+#include "screen_checks.hpp"
 #include "smoke_helpers.hpp"
 #include "stand_in_desktop.hpp"
 #include "win/ui_languages.hpp"
@@ -62,13 +63,19 @@ private:
 // What the program writes when another copy was started and it shows its Photo Manager for it.
 constexpr wchar_t kSecondStartLine[] = L"Started again: the Photo Manager is asked for";
 
-int PhotoWindowsShown() {
-    int shown = 0;
+// From the top one down.
+std::vector<HWND> PhotoWindows() {
+    std::vector<HWND> photos;
     for (HWND photo = nullptr;
          (photo = FindWindowExW(nullptr, photo, L"PolarPins.Photo", nullptr)) != nullptr;) {
-        shown += IsWindowVisible(photo) ? 1 : 0;
+        photos.push_back(photo);
     }
-    return shown;
+    return photos;
+}
+
+int PhotoWindowsShown() {
+    return static_cast<int>(std::ranges::count_if(
+        PhotoWindows(), [](HWND photo) { return IsWindowVisible(photo) != FALSE; }));
 }
 
 }  // namespace
@@ -489,6 +496,44 @@ TEST(ProgramShowsAWindowAndTakesItAwayBeforeAllOthers) {
         CHECK(WaitUntil([&] { return !shown.Windows().empty(); }, kExitMs));
         const std::vector<HWND>& windows = shown.Windows();
         CHECK(!windows.empty() && !IsWindow(windows.front()));
+        Quit(program, running);
+    });
+}
+
+// Explorer of Windows 10 moves the icons into another window for each Win+D and back, and raises
+// that window over the photos. The program follows when Windows tells it: the timer that looks for
+// a new Explorer comes every two seconds, and six changes would take it more than ten.
+TEST(PhotosFollowTheIconsOfTheDesktopAtOnce) {
+    const ScratchFolder folder;
+    const HiddenDesktop desktop;
+    const ProgramCopy program(folder, desktop);
+    const auto profile = folder / L"profile";
+    MakeProfile(profile, 3);
+    test::OnDesktop(desktop, [&] {
+        test::StandInDesktop explorer;
+        const Process running = program.Start(ProfileArgument(profile));
+        CHECK(WaitUntil([] { return PhotoWindowsShown() == 3; }, kStartMs));
+        const std::vector<HWND> before = PhotoWindows();
+        const auto followed = [&explorer] {
+            const std::vector<HWND> photos = PhotoWindows();
+            return std::ranges::all_of(photos, [&explorer](HWND photo) {
+                return GetWindow(photo, GW_OWNER) == explorer.root() &&
+                       test::LiesOver(photo, explorer.root());
+            });
+        };
+        CHECK(followed());
+        const ULONGLONG started = GetTickCount64();
+        for (int round = 0; round < 3; ++round) {
+            explorer.Raise();
+            CHECK(WaitUntil(followed, kStartMs));
+            explorer.Lower();
+            CHECK(WaitUntil(followed, kStartMs));
+        }
+        const ULONGLONG took = GetTickCount64() - started;
+        CHECK_FOR(took < 5000, std::to_wstring(took) + L" ms");
+        // The same windows, and not new ones.
+        CHECK(PhotoWindows() == before);
+        CHECK(PhotoWindowsShown() == 3);
         Quit(program, running);
     });
 }

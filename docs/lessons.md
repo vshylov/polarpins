@@ -90,7 +90,7 @@ holds.
   have the same parent. 154 windows put right over the desktop that way took 3 to 17 ms, and
   50 to 65 ms one after another. From the lowest window up, each under the window that lies over the
   desktop, no photo lies over one that it belongs under at any moment
-  (`PhotoDesk::SinkToDesktop`).
+  (`PhotoDesk::LieOnDesktop`).
 - **In a program that Explorer has started, each window that is shown gives the pointer the ring
   of a starting program,** until any thread of the program looks at its messages next. It does not
   end after some seconds: it was the same 20 seconds after the start. With 153 photos the pointer
@@ -106,10 +106,30 @@ holds.
 - **On Windows 10 the desktop has two windows in turn.** While Win+D shows the desktop,
   `SHELLDLL_DefView` is in a `WorkerW`, and in `Progman` again once a window is opened: seen on
   build 19045 in 2026-12, every time. `Progman` stays there all the while, so another desktop
-  window does not mean that the old one is gone. Whoever makes something anew for another owner
-  does so twice for each Win+D ([tried.md](tried.md#windows-10-22h2-with-two-monitors)). To see it
-  on Windows 10, look at the owner of the photos (`GetWindow` with `GW_OWNER`) before and after
-  Win+D, or for `Attached` in the log.
+  window does not mean that the old one is gone, and what it owns is left behind the `WorkerW` that
+  Win+D raises. The photos follow
+  ([decision 0108](decisions/0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md)).
+  To see it on Windows 10, look at the owner of the photos (`GetWindow` with `GW_OWNER`) before and
+  after Win+D, or for `Moved` in the log. `Attached` there means that the windows were made anew.
+- **Another owner does not move a window.** After `SetWindowLongPtrW` with `GWLP_HWNDPARENT` it lies
+  where it lay, also under its new owner, until something moves it. If the owner is being raised at
+  that moment, Windows has its list of what goes along already, and the window stays behind for good:
+  look again a moment later.
+- **`HWND_TOP` does not put a window over all others from a program in the background.** In tests
+  with nothing above the desktop that had been raised, photos stayed under it: on Windows 10 those of
+  the program itself, and on Windows Server 2025, which CI runs, also those of the test program.
+  Name the window that they are to go under. On a real desktop there always is one, the taskbar if
+  nothing else, and `StandInDesktop` has one too.
+- **`SetWindowPos` can leave a window where it is and return no error.** On a hidden desktop a photo
+  that was to go right under the top photo, over a window that had just been raised between the two,
+  stayed behind that window each time it was asked. Right under the window above the top photo it
+  went. Look at the order afterwards, as `PhotoDesk::LieOnDesktop` does.
+- **Ask for the order of the windows once, with `EnumWindows`.** `GetWindow`, one window after
+  another, takes hundreds of calls, and while Win+D is at work each can wait for it. What the first
+  of them said need not be true at the last.
+- **Which photo goes first depends on the way.** Down to the desktop it is the lowest one, and up
+  from behind it the top one. The other way round each photo passes over those that it belongs under,
+  and the screen can show it.
 - **`UpdateLayeredWindow` on another monitor can deliver `WM_DPICHANGED` from inside the call.**
   `PhotoWindow` guards against that with `refreshing_`.
 - **A window without the focus does not hear that a key was released.** Make every step complete in
@@ -1155,7 +1175,8 @@ a window before.
   that is destroyed on the thread of the windows that it owns takes them with it, and each is
   told. From another thread they only lose their owner and hear nothing, which is what Explorer
   leaves behind when it ends, and what `PhotoDesk::EnsureAttached` and the dimming layer have to
-  cope with (`StandInForExplorerIsWhatTheProgramTakesForTheDesktop`).
+  cope with (`StandInForExplorerIsWhatTheProgramTakesForTheDesktop`). `Raise` and `Lower` move the
+  view into a second `WorkerW` and back, as Explorer of Windows 10 does with Win+D.
 - **A dragged photo follows `GetCursorPos`,** not the place in the messages of the mouse. A test
   sends the messages and names the place of the pointer with `PointerPlace`.
 - **Windows tells a hidden desktop when a program there changes the shape of the pointer:**

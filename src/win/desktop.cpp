@@ -73,6 +73,32 @@ HWND FindDesktopRoot() {
     return defView ? GetAncestor(defView, GA_ROOT) : nullptr;
 }
 
+bool DesktopWatch::Start(HWND window, UINT message) {
+    Stop();
+    window_ = window;
+    message_ = message;
+    // Of all processes: Explorer may be another one tomorrow. A window seldom gets another parent.
+    hook_ = SetWinEventHook(EVENT_OBJECT_PARENTCHANGE, EVENT_OBJECT_PARENTCHANGE, nullptr, &OnEvent,
+                            0, 0, WINEVENT_OUTOFCONTEXT);
+    return hook_ != nullptr;
+}
+
+void DesktopWatch::Stop() {
+    if (hook_) {
+        UnhookWinEvent(hook_);
+        hook_ = nullptr;
+    }
+}
+
+void CALLBACK DesktopWatch::OnEvent(HWINEVENTHOOK, DWORD, HWND window, LONG object, LONG, DWORD,
+                                    DWORD) noexcept {
+    wchar_t className[32]{};
+    if (object == OBJID_WINDOW && GetClassNameW(window, className, 32) &&
+        std::wcscmp(className, kDefViewClass) == 0) {
+        PostMessageW(window_, message_, 0, 0);
+    }
+}
+
 std::vector<core::MonitorBounds> EnumerateMonitors() {
     std::vector<core::MonitorBounds> monitors;
     EnumDisplayMonitors(nullptr, nullptr, CollectMonitor, reinterpret_cast<LPARAM>(&monitors));

@@ -3,6 +3,8 @@
 Accepted, 2026-12. Made on 2026-12-15, after the owner had seen all the photos of a large heap
 flash when a window of the program opened or closed. He tried it on his desktop the same day,
 and the flash was gone.
+[Decision 0108](0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md) adds a
+desktop that lies over its photos: they go up to it from the top one down, and sooner.
 
 ## Context
 

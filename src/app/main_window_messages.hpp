@@ -30,6 +30,8 @@ inline constexpr UINT kOpenProfileMessage = WM_APP + 10;
 inline constexpr UINT kPhotoMenuMessage = WM_APP + 11;
 // Photos that have changed together wait to be drawn.
 inline constexpr UINT kDrawingMessage = WM_APP + 12;
+// The icons of the desktop have gone into another window: see win::DesktopWatch.
+inline constexpr UINT kDesktopMovedMessage = WM_APP + 13;
 
 // What a second start of the program posts to the copy that runs, which then shows its Photo
 // Manager. Windows gives it its number by this name: the copy may be of another version, where a

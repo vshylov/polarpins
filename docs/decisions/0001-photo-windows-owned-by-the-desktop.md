@@ -1,6 +1,8 @@
 # 0001. Photo windows are owned by the desktop's top-level window
 
 Accepted, 2026-11.
+[Decision 0108](0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md) adds what
+happens when the desktop gets another window while Explorer runs on, as on Windows 10.
 
 ## Context
 

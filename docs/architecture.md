@@ -95,9 +95,9 @@ Other targets in `CMakeLists.txt`:
 | Files | What they do |
 | --- | --- |
 | `com_object` | `ComObject`: the counting of references and `QueryInterface` of a COM object of the program with the interfaces given, which the parts of the help for screen readers are. It takes the place of WRL's `RuntimeClass`, whose depth analyzers count against a class |
-| `window` | `Window` owns an `HWND` and routes its messages to `OnMessage`. `Destroy` first cuts the object off from its messages. `ShowFramed` shows a window that has a frame, so that Windows 11 does not draw the frame in the corner of the screen first ([decision 0077](decisions/0077-a-window-has-no-frame-while-it-is-shown.md)). `EndStartFeedback`: the pointer does not get the ring of a starting program with every window that is shown |
+| `window` | `Window` owns an `HWND` and routes its messages to `OnMessage`. `Destroy` first cuts the object off from its messages. `ShowFramed` shows a window that has a frame, so that Windows 11 does not draw the frame in the corner of the screen first ([decision 0077](decisions/0077-a-window-has-no-frame-while-it-is-shown.md)). `ChangeOwner` gives it another owner and leaves it as it is. `EndStartFeedback`: the pointer does not get the ring of a starting program with every window that is shown |
 | `failure` | `FailWithException`: for an exception that has come to the end of a window procedure or of a thread. It writes what was thrown to the log and ends the program, see section 7. `StartThread` starts every thread of the program |
-| `desktop` | `FindDesktopRoot`: the window that owns the photos. Monitors, the primary one, and work areas |
+| `desktop` | `FindDesktopRoot`: the window that owns the photos. `DesktopWatch`: tells when the icons have gone into another one ([decision 0108](decisions/0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md)). Monitors, the primary one, and work areas |
 | `layer_bitmap` | `LayerBitmap`: the 32-bit bitmap for `UpdateLayeredWindow` |
 | `wheel_grab` | `WheelGrab`: keeps the wheel with a photo, see [decision 0006](decisions/0006-wheel-grab-window.md) |
 | `async_file_writer` | `AsyncFileWriter`: writes and removes the files of the profile on a thread of its own |
@@ -302,8 +302,8 @@ removal is not checked.
 ## 8. Photo windows on the desktop
 
 - A photo is a layered top-level window without a frame and without a taskbar button. It is
-  **owned** by the top-level window that holds `SHELLDLL_DefView`. That is `Progman`, or a `WorkerW`
-  on some versions of Windows. `win::FindDesktopRoot` finds it.
+  **owned** by the top-level window that holds `SHELLDLL_DefView`. That is `Progman`, or a `WorkerW`:
+  on Windows 10 while Win+D shows the desktop. `win::FindDesktopRoot` finds it.
 - An owned window stays above its owner, so `HWND_BOTTOM` puts a photo right above the desktop.
   All photos together lie there, under the windows of other programs. They do not take the focus.
 - The photo is drawn into a `LayerBitmap` and given to the system with `UpdateLayeredWindow`. The
@@ -339,9 +339,10 @@ removal is not checked.
   them over a visible window of another program, as Win+D does (`PhotoDesk::HoldPlace`). A
   window that has another place after all tells the desk (`WM_WINDOWPOSCHANGED`), and the desk
   the application (`PhotoDeskListener::OnDeskDisturbed`). 30 ms after the last such news,
-  however many windows have told, the desk applies its order (`PhotoDesk::KeepOrder`). After
-  150 ms it looks whether it still lies right over the desktop, and goes down to it from its
-  lowest window up if not (`PhotoDesk::Settle`).
+  however many windows have told, the desk applies its order (`PhotoDesk::KeepOrder`), and comes
+  up from its top window down if the desktop lies over it. After 150 ms it looks whether it still
+  lies right over the desktop, and goes down to it from its lowest window up if not
+  (`PhotoDesk::Settle`).
   [Decision 0067](decisions/0067-photos-stay-where-they-are-when-windows-moves-them-without-lifting-them.md)
   says why.
 - **Natural shuffling.** A photo that is pulled out from under another and pushed back ends up on
@@ -363,8 +364,13 @@ removal is not checked.
 - **When Explorer restarts,** the old owner is gone. Photos get no `WM_DESTROY`, and
   `TaskbarCreated` may come many seconds late. So a timer calls `PhotoDesk::EnsureAttached` every
   2 seconds, which compares the owner of every window with the current desktop window and makes
-  the lost windows again. On Windows 10 it does so for every Win+D as well, where the owner is not
-  gone: see [the known limits](roadmap.md#known-limits).
+  the lost windows again.
+- **When the icons go into another window** while Explorer runs on, as on Windows 10 with every
+  Win+D and back, the old owner is still there. Windows tells `win::DesktopWatch`, which posts
+  `kDesktopMovedMessage`, and `PhotoDesk::EnsureAttached` puts the photos over the new desktop window
+  (`PhotoDesk::LieOnDesktop`) and gives it to them and to the layer for their owner
+  (`win::Window::ChangeOwner`). They keep their windows, and nothing is drawn
+  ([decision 0108](decisions/0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md)).
 - **Monitors.** `WM_DISPLAYCHANGE` and `WM_DPICHANGED` lead to `PhotoDesk::OnDisplayChanged`. A
   photo belongs to the monitor of its center. When the monitors change, it finds its own by the
   name that Windows gives it, then by its origin (`core::ChooseMonitor`,

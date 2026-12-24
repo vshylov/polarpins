@@ -124,9 +124,11 @@ public:
     bool locked() const { return locked_; }
     void SetLocked(bool locked);
 
-    // Recreates photo windows after Explorer has restarted.
+    // Gives the windows the owner that the desktop has now: new windows after Explorer has
+    // restarted, and the same ones, as they are, if only the icons have gone into another window.
     void EnsureAttached();
-    // Puts the windows back into their order, if somebody else has changed it.
+    // Puts the windows back into their order, if somebody else has changed it, and over a desktop
+    // that has been raised past them.
     void KeepOrder();
     // And right over the desktop as well, if Windows has left them over the window of another
     // program, or behind the desktop. Not while Windows is still moving them: the desktop that
@@ -166,8 +168,13 @@ private:
     void HoldPlace(HWND window, WINDOWPOS& position);
     // Somebody else has given a window another place in the Z-order.
     void OrderDisturbed();
-    // Puts the windows right over the desktop if a window of another kind lies under them.
-    void SinkToDesktop();
+    // The desktop window that the lowest window of the desk has for its owner, if it is there.
+    HWND CurrentOwner();
+    // Puts the windows right over this desktop window if it lies over one of the photos, where
+    // nobody sees it, and unless they are only to go up, also if a window of another kind lies
+    // between.
+    enum class Way { Up, UpOrDown };
+    void LieOnDesktop(HWND owner, Way way);
     std::vector<core::PhotoId> BrightPhotos() const;
     bool IsDimmed(core::PhotoId id) const;
     void RefreshShading();

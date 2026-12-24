@@ -29,6 +29,7 @@
 #include "ui/photo_desk.hpp"
 #include "ui/photo_editors.hpp"
 #include "ui/photo_manager.hpp"
+#include "win/desktop.hpp"
 #include "win/failure.hpp"
 #include "win/handles.hpp"
 #include "win/logger.hpp"
@@ -219,6 +220,7 @@ private:
     int pictureChanges_ = 0;         // asked of the loader and not handled yet
     std::mt19937 random_{std::random_device{}()};
     ProgramTrayIcon trayIcon_{log_};
+    win::DesktopWatch desktopWatch_;
     ULONGLONG openingSince_ = 0;
     std::string openingProblem_;  // the last one in the log
     bool started_ = false;        // the profile is open
