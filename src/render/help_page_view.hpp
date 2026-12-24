@@ -49,6 +49,12 @@ using HelpMark = core::HelpMark;
 // One thread makes and uses a view, after COM has been initialized there. Laying a page out
 // takes some milliseconds, and a picture is decoded when it is first drawn, so this is not for
 // the thread of the photo windows.
+// How far from what a pane shows the pictures of a page are decoded ahead, in heights of the
+// pane, above it and below. The pictures farther away are decoded when the reader comes near
+// them, so the help does not hold a whole page of pictures that nobody has scrolled to. Whether
+// it should is to be decided with the pictures for a dark theme: see the roadmap.
+inline constexpr float kHelpReadyReach = 2;
+
 class HelpPageView {
 public:
     HelpPageView(core::HelpPage page, HelpFiles files);
@@ -102,6 +108,15 @@ public:
     // The place in the text of a block before the letter at a point of the page, or after it
     // for its right half. Nothing for a point beside the lines of the block.
     std::optional<size_t> PlaceAt(size_t block, float x, float y) const;
+    // Decodes one picture that the page would have to decode when it first shows it, or the
+    // wallpaper at the size in which it lies under one: of the picture nearest to what a pane
+    // shows of the page from `top` on, and no farther from it than kHelpReadyReach heights of
+    // the pane. False if there is nothing left to decode there at the sizes of now, and before
+    // the page has been drawn, as the height of its pane is not known then. A picture takes up
+    // to some tens of milliseconds and the wallpaper a hundred, and a page that is scrolled
+    // fast stood still for each. A pane calls this while its page rests.
+    bool ReadyAPicture(float top);
+
     // How many decoded pictures the view holds: at most one for each picture of the page,
     // however often the pane has changed its width.
     size_t picturesHeld() const { return pictures_.size(); }
@@ -164,8 +179,21 @@ private:
     void UseColors();
 
     Microsoft::WRL::ComPtr<ID2D1Bitmap> BitmapOf(const core::PixelBuffer& pixels) const;
+    int WallpaperStep(float pixels);
     ID2D1Bitmap* WallpaperFor(float pixels);
     ID2D1Bitmap* PictureOf(size_t block, int width, int height);
+
+    // The part of the wallpaper that lies under a picture, as Wallpaper is asked for it.
+    struct Ground {
+        D2D1_RECT_F area;
+        D2D1_RECT_F view;
+        bool cover;
+        float atX;
+        float atY;
+    };
+    std::optional<Ground> GroundOf(size_t index) const;
+    float WallpaperWidth(const D2D1_RECT_F& area, bool cover) const;
+    float WallpaperPixels(const Ground& ground) const;
 
     float Snap(float value) const;
     D2D1_RECT_F Snapped(const core::RectF& box) const;

@@ -18,6 +18,10 @@ namespace {
 constexpr wchar_t kClassName[] = L"PolarPins.HelpPane";
 
 constexpr UINT_PTR kScrollTimer = 1;
+// Decodes the pictures that the page has not shown yet, one at a time, while the page rests.
+constexpr UINT_PTR kReadyTimer = 2;
+// As long after the page was last drawn. A page that scrolls is drawn more often than that.
+constexpr UINT kReadyDelayMs = 40;
 constexpr UINT kScrollStepMs = 10;
 // Of the way that is left, in every step: the page slows down as it arrives.
 constexpr float kScrollEase = 0.3f;
@@ -606,6 +610,9 @@ LRESULT HelpPane::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             PAINTSTRUCT paint{};
             PaintInto(BeginPaint(hwnd(), &paint));
             EndPaint(hwnd(), &paint);
+            // The page waits for a picture that it shows for the first time. Once it rests,
+            // it gets the others ready, those nearest to what it shows first.
+            SetTimer(hwnd(), kReadyTimer, kReadyDelayMs, nullptr);
             return 0;
         }
         case WM_PRINTCLIENT:
@@ -622,6 +629,12 @@ LRESULT HelpPane::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         case WM_TIMER:
             if (wParam == kScrollTimer) {
                 StepScroll();
+                return 0;
+            }
+            if (wParam == kReadyTimer) {
+                if (!view_ || !view_->ReadyAPicture(top_)) {
+                    KillTimer(hwnd(), kReadyTimer);
+                }
                 return 0;
             }
             break;

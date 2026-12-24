@@ -129,7 +129,9 @@ item here.
   opened in a window of 938 by 700 pixels, and 95 MB in a maximized one of 2578 by 1398.
 - **[The help on the desktop](tried.md#the-help-on-the-desktop).** Not tried: a screen reader,
   as in the item above. A contrast theme, a change of the language while a topic is open, and
-  the scales of 100% and 200% were tried by the owner with the help that has no browser.
+  the scales of 100% and 200% were tried by the owner with the help that has no browser. Not
+  tried: whether the owner still sees the page wait before a picture when he scrolls it fast
+  with a finger, now that [the pictures near it are ready before they show](tried.md#a-touch-screen).
 - **[The pictures of the help as WebP files](tried.md#the-pictures-of-the-help-as-webp-files).** Not
   tried: a person's look at the pictures of the site, which Zola packs once more.
 - **[The pictures of the help as PNG and JPEG XR files](tried.md#the-pictures-of-the-help-as-png-and-jpeg-xr-files).**
@@ -524,6 +526,13 @@ terms do not measure
 
 ## Ideas
 
+- A dark theme. The program and its help are light unless a contrast theme is on
+  ([decision 0007](decisions/0007-own-chrome-and-controls.md)), and on 2026-12-24 the owner missed
+  the dark one on a computer that was set to it. Not decided. The pictures of the help would
+  need dark ones beside them, and that is when to decide how many pictures the help gets ready
+  ahead: those up to two heights of its window away, as now (`kHelpReadyReach`), or all of a
+  page, with which a page scrolled from end to end never waited
+  ([tried.md](tried.md#a-touch-screen)).
 - Someone who speaks each of the twelve languages that an AI model translated, the ten of
   decision 0031, Polish and Czech, reads its file, its help page and its text for the Store. Until then the README and
   the site say that nobody has.

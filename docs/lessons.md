@@ -861,6 +861,18 @@ injected, and by the owner on a touch screen with version 0.6.1.
   lines of text, how many have each tenth of the ink, and how many shades there are at all. The
   letters of the browser had a smooth row of tenths, and the page had nothing in six of the ten
   at 200%.
+- **A picture of the help costs its decoding when it is first shown, and a JPEG XR file costs
+  much more than a PNG file.** On the computer that it was measured on in 2026-12, the six PNG
+  pictures of a page took 0.4 to 2.7 ms each, the seven JPEG XR ones 8 to 41 ms, and the
+  wallpaper 100 ms at any size. A page that scrolls draws a picture every 10 ms, so each of them
+  was a picture that came late, and the owner saw that with a finger on a touch screen. The view
+  decodes those ahead that are near what the pane shows, while the page rests
+  (`HelpPageView::ReadyAPicture`, by a timer of the pane), one for each turn of the timer and
+  the nearest first, and the wallpaper at the size in which it lies under a picture too: that
+  one was still 115 ms in the middle of a scroll when only the pictures were ready. It never
+  decodes while the page moves: that would be the same wait, only for a picture that is not in
+  view yet. To see what a frame costs, draw the page from end to end in steps of 60 pixels and
+  time each drawing, with and without a rest now and then.
 - **Draw the page before the window is shown.** The first drawing of a page takes 120 ms, 100
   of them for the wallpaper of 3200 by 2000 pixels, whatever size it is decoded to. Left to the
   first paint, that was while Windows let the window appear: the owner saw the frame, the
