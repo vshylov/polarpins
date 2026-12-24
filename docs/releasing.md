@@ -61,8 +61,8 @@ The version of the profile format is another number, in `src/core/profile_format
    - Add a photo by hand, quit and start the program again. The photo is still there.
    - Open the help in English and in another language, in the installed program and in the
      portable copy.
-   - Install it over the version before while that one runs, once there is one. Setup closes it,
-     and the photos and settings stay. The script installs the files only over themselves.
+   - Install it over the version before while that one runs. Setup closes it, and the photos and
+     settings stay. The script installs the files only over themselves.
 5. The owner publishes the draft.
 6. Set `release` in `site/zola.toml` to the version. This shows the download buttons on the site, so
    it comes **after** publishing. The links work only if the repository is public, too.

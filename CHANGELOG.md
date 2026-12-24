@@ -7,6 +7,14 @@ release.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-24
+
+Mostly fixes, and the texts of all fourteen languages read through again. The installer updates
+version 0.6.0 and keeps its photos and settings. The files are not signed yet, so Windows warns
+about them when they are first started: in "Windows protected your PC", click "More info", and then
+"Run anyway". Microsoft Edge may also hold the installer back after downloading it, as a file that
+"isn't commonly downloaded": keep it in the list of downloads.
+
 ### Added
 
 - Polar Pins can run from a package of the Microsoft Store. That copy keeps its photos and settings
