@@ -2590,7 +2590,12 @@ still missed the grip of a photo now and then, and he asked for the same there.
   mouse. A finger that came down in the middle of the photo moved it. A window of the probe saw
   where Windows puts the button of a finger that moves: the message names the place where the
   finger came down, though it comes when the finger has gone 13 pixels, and the pointer is
-  already there. Not tried: a real finger, and one that comes down beyond the edge of the photo.
+  already there.
+
+The owner then tried this change on the touch screen as well: his finger did not miss the grip
+once. With that he has tried there all that changed because of his first trial. Not looked at on
+its own: a finger that comes down beyond the edge of the photo, where only the rim of the grip
+can be hit.
 
 ## Releases
 
