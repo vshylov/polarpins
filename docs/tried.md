@@ -2711,6 +2711,28 @@ On 2026-12-24 the owner released 0.6.1, the first version with one before it: th
 - Not tried: Smart App Control. Not known to be tried: the pages of Setup in this update, with a
   person at the mouse, and the files downloaded in browsers.
 
+On 2026-12-25 the owner released 0.7.0, the version with two fingers on a touch screen: the tag
+`v0.7.0` on `main` at `e74bedd`. `release.yml` took 7 minutes, and made a draft with the notes of
+`[0.7.0]`.
+
+- Before the tag, the installer and the portable copy that were made from the branch passed the
+  35 checks of `tools/release_in_sandbox.ps1`, and an update from the published 0.6.1 passed too.
+- The SHA-256 of the files of the draft were those of `sha256sums.txt` and of GitHub. All three
+  were attested, with `release.yml` at the tag and the commit `e74bedd`, and a copy of the
+  installer with one more byte failed.
+- `tools/release_in_sandbox.ps1 -Tag v0.7.0` passed all its 35 checks, on Windows build
+  26100.10251.
+- **An update from 0.6.1** passed there with the files of the draft, all 40 checks of a copy of
+  the script that installs the published 0.6.1 first: Setup closed 0.6.1 and started 0.7.0,
+  silently and while the program ran. `photos.ini` and `options.ini` were the same to the letter,
+  and the startup entry stayed. The options still had the line `MouseWheelAction` of 0.6.1, which
+  0.7.0 does not read. The profile had only the five photos of a first start.
+- Once the owner had published the release, the two links of the site, built with
+  `release = "0.7.0"`, were opened without signing in to GitHub. Each one led to its file, with
+  the same SHA-256.
+- Not tried: Smart App Control. Not known to be tried: the pages of Setup with a person at the
+  mouse, and the files downloaded in browsers.
+
 ### A package for the Microsoft Store
 
 On 2026-12-22 the program of 0.6.0, unchanged, was packed as an MSIX package with `makeappx`, signed
