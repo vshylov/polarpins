@@ -23,6 +23,7 @@
 #include "test_pictures.hpp"
 #include "ui/crop_board.hpp"
 #include "ui/strings.hpp"
+#include "win/desktop.hpp"
 
 using namespace polarpins;
 using test::OnHiddenDesktop;
@@ -149,10 +150,16 @@ bool WithBoard(const core::CropRatio& selected, const std::function<void(const B
         Delegate delegate;
         ui::CropBoardWindow window(1, selected, {false, core::CropWheelAction::Zoom, grid},
                                    delegate);
-        // As large as it may be, but not larger than a small screen.
-        const core::ScreenRect area{0, 0, std::min(GetSystemMetrics(SM_CXSCREEN), 1200),
-                                    std::min(GetSystemMetrics(SM_CYSCREEN), 900)};
-        CHECK(window.Open({100, 100, 300, 300}, area, true));
+        // As large as it may be, but not larger than a small screen. The limit grows with the
+        // scale, as all that the window has around its canvas does: at 225%, 900 pixels left the
+        // canvas so low that the handles of a selection covered its edges.
+        constexpr core::ScreenRect kAnchor{100, 100, 300, 300};
+        const float scale = win::MonitorBoundsAt(kAnchor.left, kAnchor.top).scale;
+        const int widest = static_cast<int>(1200 * scale);
+        const int highest = static_cast<int>(900 * scale);
+        const core::ScreenRect area{0, 0, std::min(GetSystemMetrics(SM_CXSCREEN), widest),
+                                    std::min(GetSystemMetrics(SM_CYSCREEN), highest)};
+        CHECK(window.Open(kAnchor, area, true));
         CHECK(delegate.needed != 0);
         window.DeliverPicture(delegate.needed,
                               test::SolidPicture(picture.cx, picture.cy, test::kGreen), picture.cx,

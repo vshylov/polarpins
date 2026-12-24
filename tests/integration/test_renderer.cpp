@@ -467,16 +467,25 @@ TEST(CaptionOfSpacesDrawsNothing) {
 }
 
 // A red heart and the selector that asks for its color picture. GDI+ drew a
-// black heart in the color of the text, and a box for the selector.
+// heart in the color of the text, and a box for the selector. The text is green
+// here, as nothing in the heart is: the one of Windows 10 has a black outline.
 TEST(EmojiInACaptionHasItsOwnColorsAndNoBox) {
+    const auto picture = test::SolidPicture(100, 100, test::kBlue);
+    const auto isGreen = [](int r, int g, int b) { return g - std::max(r, b) > 40; };
     core::PhotoStyle style;
+    style.textColor = {255, 0, 160, 0};
     style.text = Text({0x2764, 0xFE0F});
-    const Rendered photo = Render(style, test::SolidPicture(100, 100, test::kBlue));
+    const Rendered photo = Render(style, picture);
     const core::RectF& area = photo.layout.textRect;
     const int red = CountPixelsIn(
         photo, area, [](int r, int g, int b) { return r > 180 && g < 110 && b < 130; });
     CHECK(red > 40);
-    CHECK(CountDarkPixels(photo, area) == 0);
+    CHECK(CountPixelsIn(photo, area, isGreen) == 0);
+
+    // A letter beside it is seen by its color.
+    style.text += L"l";
+    const Rendered withLetter = Render(style, picture);
+    CHECK(CountPixelsIn(withLetter, withLetter.layout.textRect, isGreen) > 10);
 }
 
 // Most emoji lie beyond the first 65536 code points and take two UTF-16 units.
