@@ -2513,6 +2513,21 @@ toolbar calls hot, and pictures of the screen. No finger of a person was there.
   left its size. Two that pinched from 120 to 80 pixels, turned by 30 degrees the other way and
   moved by 150 and 100 made it 258 long, turned it to 13 degrees and moved it by 150 and 100.
   One finger then moved it as before, and a held finger opened its menu.
+- **The pictures of the help, ready before they show.** No finger was needed for this one. A
+  test that was not kept drew the English page from its beginning to its end in 260 steps of 60
+  pixels, in a pane of 983 by 700, and timed every drawing, on Windows 11 build 26300:
+
+  | | Drawings over 16.7 ms | over 33.3 ms | The longest | The mean |
+  | --- | --- | --- | --- | --- |
+  | At 125%, as it was | 5 | 3 | 156 ms | 6.3 ms |
+  | At 125%, with the pictures readied | 0 | 0 | 7.1 ms | 5.1 ms |
+  | At 200%, as it was | 9 | 5 | 127 ms | 11.3 ms |
+  | At 200%, with the pictures readied | 0 | 0 | 12.1 ms | 9.8 ms |
+
+  Getting them ready took 274 ms in all, for thirteen pictures and the wallpaper at one more
+  size, which alone took 103 ms. The pane does one of them every 40 ms while the page rests, so
+  a page is ready about a second after it has opened. Not measured: the memory, which is that
+  of a page that has been read to its end, earlier, and a slower computer.
 - **One of about 250 injected gestures failed** in the windows of the probe: `InjectTouchInput`
   answered with a timeout (1460).
 

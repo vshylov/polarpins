@@ -335,6 +335,37 @@ TEST(HelpPaneScrollsWithTheKeysTheWheelAndItsBar) {
     CHECK(ran);
 }
 
+// A page that is scrolled fast stood still for every picture that it had not shown before.
+// Once the page rests, the pane gets them ready, and asks no more when all are.
+TEST(HelpPaneReadiesItsPicturesWhileThePageRests) {
+    const bool ran = OnHiddenDesktop([] {
+        Shown shown;
+        const render::HelpPageView& view = *shown.pane.view();
+        const auto figures = static_cast<size_t>(
+            std::ranges::count_if(view.page().blocks, [](const core::HelpBlock& block) {
+                return block.kind == core::HelpBlockKind::Picture;
+            }));
+        REQUIRE(figures > 5);
+        // Drawn once, at its beginning, the page has decoded what it shows there.
+        CHECK(view.picturesHeld() < figures);
+        // A slow computer takes its time for a dozen pictures.
+        const ULONGLONG end = GetTickCount64() + 20000;
+        while (view.picturesHeld() < figures && GetTickCount64() < end) {
+            PaintPending();
+            MsgWaitForMultipleObjects(0, nullptr, FALSE, 10, QS_ALLINPUT);
+        }
+        CHECK(view.picturesHeld() == figures);
+        // The pane has stopped asking: its timer is gone once the view has nothing left.
+        const ULONGLONG rest = GetTickCount64() + 300;
+        while (GetTickCount64() < rest) {
+            PaintPending();
+            Sleep(10);
+        }
+        CHECK(KillTimer(shown.pane.hwnd(), 2) == FALSE);
+    });
+    CHECK(ran);
+}
+
 TEST(HelpPaneFollowsALinkThatIsClicked) {
     const bool ran = OnHiddenDesktop([] {
         Shown shown;

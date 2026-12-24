@@ -66,10 +66,13 @@ std::vector<std::wstring> PageNames() {
 // program have every color, and so say nothing of what the view drew.
 class Pictures {
 public:
-    explicit Pictures(const core::HelpPage& page) {
+    // The wallpaper is small unless a test asks for one that is decoded at several sizes, as
+    // that of the program is.
+    explicit Pictures(const core::HelpPage& page, SIZE wallpaper = {160, 100}) {
         render::ImageCodec codec;
-        files_.emplace(render::kHelpWallpaperFile,
-                       Packed(codec, test::SolidPicture(160, 100, Pixel(kWallpaper))));
+        files_.emplace(
+            render::kHelpWallpaperFile,
+            Packed(codec, test::SolidPicture(wallpaper.cx, wallpaper.cy, Pixel(kWallpaper))));
         files_.emplace(render::kHelpLogoFile,
                        Packed(codec, test::SolidPicture(88, 88, Pixel(kLogo))));
         for (const core::HelpBlock& block : page.blocks) {
@@ -782,6 +785,83 @@ TEST(HelpPageViewKeepsOnePictureOfABlockHoweverOftenThePaneChanges) {
     const Pane drawn(view, 1000 - kBar, picture.height, picture.y);
     CHECK(drawn.Has(picture, kPicture, 2));
     CHECK(view.picturesHeld() == 1);
+}
+
+// A page that is scrolled fast stood still for every picture that it showed for the first time,
+// and for the wallpaper under one. A pane that rests has the view decode them, one at a time
+// and the nearest first.
+TEST(HelpPageViewReadiesWhatItsPicturesNeedTheNearestFirst) {
+    const core::HelpPage page = PageOf(core::kHelpPageName);
+    Pictures pictures(page, {1600, 1000});
+    std::vector<std::wstring> asked;
+    render::HelpPageView view(
+        page, [&asked, given = pictures.files()](std::wstring_view name) -> std::string_view {
+            asked.emplace_back(name);
+            return given(name);
+        });
+    REQUIRE(view.ok());
+    const float pane = 1000;
+    const float height = 500;
+    const float top = 0;
+    view.Layout(pane, kBar);
+    std::vector<size_t> figures;
+    for (size_t i = 0; i < page.blocks.size(); ++i) {
+        if (page.blocks[i].kind == core::HelpBlockKind::Picture) {
+            figures.push_back(i);
+        }
+    }
+    REQUIRE(figures.size() > 5);
+    // Also before anything is drawn.
+    CHECK(view.ReadyAPicture(top));
+    CHECK(view.picturesHeld() == 1);
+
+    // A pane at the beginning of the page has decoded what it shows there.
+    { const Pane drawn(view, pane - kBar, height, top); }
+    const size_t shown = view.picturesHeld();
+    CHECK(shown >= 1 && shown < figures.size());
+    const auto away = [&view, top, height](size_t block) {
+        const core::RectF box = view.BoxOf(block);
+        return std::max({top - box.bottom(), box.y - (top + height), 0.0f});
+    };
+
+    // The rest, one for each call. No picture is nearer to the pane than the one before.
+    float last = 0;
+    size_t calls = 0;
+    size_t wallpapers = 0;
+    asked.clear();
+    while (view.ReadyAPicture(top)) {
+        REQUIRE(++calls <= 3 * figures.size());
+        REQUIRE(!asked.empty());
+        const auto block = std::ranges::find_if(
+            figures, [&](size_t figure) { return page.blocks[figure].picture == asked.back(); });
+        if (block != figures.end()) {
+            CHECK_FOR(away(*block) >= last, asked.back());
+            last = away(*block);
+        } else {
+            CHECK_FOR(asked.back() == render::kHelpWallpaperFile, asked.back());
+            ++wallpapers;
+        }
+    }
+    CHECK(view.picturesHeld() == figures.size());
+    CHECK(calls >= figures.size() - shown);
+    // The wallpaper lies under pictures at other sizes than behind the page.
+    CHECK(wallpapers >= 1);
+    CHECK(!view.ReadyAPicture(top));
+
+    // From then on the page asks for no file when it is drawn, and each picture is where it
+    // belongs.
+    asked.clear();
+    for (const size_t figure : figures) {
+        const core::RectF box = view.PictureBoxOf(figure);
+        const Pane drawn(view, pane - kBar, box.height + 40, box.y - 20);
+        CHECK_FOR(drawn.Has(box, kPicture, 2), Where(core::kHelpPageName, pane, figure));
+    }
+    CHECK(asked.empty());
+
+    // Another scale has other sizes, and everything is decoded anew.
+    view.SetScale(2);
+    view.Layout(pane, kBar);
+    CHECK(view.ReadyAPicture(top));
 }
 
 // A screen reader reads a page line by line, as the pane shows it.

@@ -657,16 +657,18 @@ ComPtr<ID2D1Bitmap> HelpPageView::BitmapOf(const core::PixelBuffer& pixels) cons
 // The wallpaper in the smallest of its sizes that is at least `pixels` wide. Each size is 1.41
 // times narrower than the one before, so the drawing is never made much smaller while it is
 // drawn, which would make its stars flicker.
-ID2D1Bitmap* HelpPageView::WallpaperFor(float pixels) {
-    const std::string_view bytes = files_ ? files_(kHelpWallpaperFile) : std::string_view{};
+// How wide the wallpaper is decoded for a drawing that is this many pixels wide: one of a row
+// of widths, each 1.41 times the one before. 0 if Windows cannot read it.
+int HelpPageView::WallpaperStep(float pixels) {
     if (wallpaperSize_.cx == 0) {
+        const std::string_view bytes = files_ ? files_(kHelpWallpaperFile) : std::string_view{};
         int width = 0;
         int height = 0;
         wallpaperSize_ =
             codec_.SizeOfBytes(bytes, width, height) ? SIZE{width, height} : SIZE{-1, -1};
     }
     if (wallpaperSize_.cx <= 0) {
-        return nullptr;
+        return 0;
     }
     constexpr float kStep = std::numbers::sqrt2_v<float>;
     constexpr float kNarrowest = 400;
@@ -674,11 +676,20 @@ ID2D1Bitmap* HelpPageView::WallpaperFor(float pixels) {
     while (width / kStep >= std::max(pixels, kNarrowest)) {
         width /= kStep;
     }
-    const int made = static_cast<int>(std::lround(width));
+    return static_cast<int>(std::lround(width));
+}
+
+ID2D1Bitmap* HelpPageView::WallpaperFor(float pixels) {
+    const int made = WallpaperStep(pixels);
+    if (made <= 0) {
+        return nullptr;
+    }
     ComPtr<ID2D1Bitmap>& bitmap = wallpapers_[made];
     if (!bitmap) {
-        const int rows = static_cast<int>(std::lround(
-            width * static_cast<float>(wallpaperSize_.cy) / static_cast<float>(wallpaperSize_.cx)));
+        const std::string_view bytes = files_ ? files_(kHelpWallpaperFile) : std::string_view{};
+        const int rows = static_cast<int>(
+            std::lround(static_cast<float>(made) * static_cast<float>(wallpaperSize_.cy) /
+                        static_cast<float>(wallpaperSize_.cx)));
         bitmap = BitmapOf(codec_.DecodeBytes(bytes, made, std::max(rows, 1)));
     }
     return bitmap.Get();
@@ -698,6 +709,63 @@ ID2D1Bitmap* HelpPageView::PictureOf(size_t block, int width, int height) {
     return kept.bitmap.Get();
 }
 
+bool HelpPageView::ReadyAPicture(float top) {
+    if (!ok()) {
+        return false;
+    }
+    // What a block still lacks: its picture at this size, or the wallpaper under it at that
+    // one. Nothing of either if the picture has no size, as on a page that is not laid out.
+    struct Lack {
+        size_t block = 0;
+        SIZE picture{};
+        float wallpaper = 0;
+    };
+    std::optional<Lack> nearest;
+    float least = 0;
+    for (size_t i = 0; i < placed_.size(); ++i) {
+        if (page_.blocks[i].kind != core::HelpBlockKind::Picture) {
+            continue;
+        }
+        // The size that DrawFigure asks for.
+        const core::RectF& at = placed_[i].picture;
+        const int width = static_cast<int>(std::lround(at.width * scale_));
+        const int height = static_cast<int>(std::lround(at.height * scale_));
+        if (width <= 0 || height <= 0) {
+            continue;
+        }
+        Lack lack{i};
+        const auto kept = pictures_.find(i);
+        if (kept == pictures_.end() || kept->second.width != width) {
+            lack.picture = {width, height};
+        } else if (const std::optional<Ground> ground = GroundOf(i)) {
+            const float pixels = WallpaperPixels(*ground);
+            const int step = WallpaperStep(pixels);
+            if (step <= 0 || wallpapers_.contains(step)) {
+                continue;
+            }
+            lack.wallpaper = pixels;
+        } else {
+            continue;
+        }
+        // How far the block is from what the pane shows, and not at all if it is there.
+        const core::RectF& box = placed_[i].box;
+        const float away = std::max({top - box.bottom(), box.y - (top + viewHeight_), 0.0f});
+        if (!nearest || away < least) {
+            nearest = lack;
+            least = away;
+        }
+    }
+    if (!nearest) {
+        return false;
+    }
+    if (nearest->wallpaper > 0) {
+        WallpaperFor(nearest->wallpaper);
+    } else {
+        PictureOf(nearest->block, nearest->picture.cx, nearest->picture.cy);
+    }
+    return true;
+}
+
 // --- Drawing
 
 float HelpPageView::Snap(float value) const {
@@ -715,6 +783,40 @@ ID2D1SolidColorBrush* HelpPageView::Brush(const D2D1_COLOR_F& color, float alpha
     return paint_.Get();
 }
 
+// How wide the part of the drawing is that lies on `area`: it covers the area, or is 1.6 times
+// as wide.
+float HelpPageView::WallpaperWidth(const D2D1_RECT_F& area, bool cover) const {
+    const float areaWidth = area.right - area.left;
+    const float areaHeight = area.bottom - area.top;
+    return cover ? kWallpaperWidth *
+                       std::max(areaWidth / kWallpaperWidth, areaHeight / kWallpaperHeight)
+                 : areaWidth * 1.6f;
+}
+
+// How many pixels of the screen the whole drawing would be wide under a picture.
+float HelpPageView::WallpaperPixels(const Ground& ground) const {
+    return WallpaperWidth(ground.area, ground.cover) * kWallpaperWidth /
+           (ground.view.right - ground.view.left) * scale_;
+}
+
+// What lies under the picture of a block: nothing in a contrast theme, and nothing for a piece
+// of a window, which lies on the color of the taskbar.
+std::optional<HelpPageView::Ground> HelpPageView::GroundOf(size_t index) const {
+    const core::HelpBlock& block = page_.blocks[index];
+    if (contrast_ || block.ground == core::HelpGround::Plain) {
+        return std::nullopt;
+    }
+    const D2D1_RECT_F box = Snapped(placed_[index].box);
+    if (block.ground == core::HelpGround::Desktop) {
+        // Photos lie on the desktop, so theirs has the mountains.
+        return Ground{Inset(box, 1), kWholeWallpaper, false, 0.7f, 1.0f};
+    }
+    if (block.ground == core::HelpGround::Taskbar && !look_.tiny) {
+        return Ground{box, kNightSky, true, 0.5f, 0.5f};
+    }
+    return Ground{Inset(box, 1), kNightSky, true, 0.5f, 0.5f};
+}
+
 // The wallpaper as the ground of `area`. `view` is the part of the drawing that is shown, as
 // large as the whole drawing would be. It either covers the area or is 1.6 times as wide, and
 // `atX` and `atY` say where it lies, as `background-position` did.
@@ -722,11 +824,7 @@ void HelpPageView::Wallpaper(const D2D1_RECT_F& area, const D2D1_RECT_F& view, b
                              float atX, float atY) {
     const float areaWidth = area.right - area.left;
     const float areaHeight = area.bottom - area.top;
-    float width = areaWidth * 1.6f;
-    if (cover) {
-        width =
-            kWallpaperWidth * std::max(areaWidth / kWallpaperWidth, areaHeight / kWallpaperHeight);
-    }
+    const float width = WallpaperWidth(area, cover);
     const float height = width * kWallpaperHeight / kWallpaperWidth;
     const float x = area.left + (areaWidth - width) * atX;
     const float y = area.top + (areaHeight - height) * atY;
@@ -892,16 +990,13 @@ void HelpPageView::DrawFigure(size_t index) {
     } else {
         PushRounded(box, 10);
         target_->FillRectangle(box, Brush(Rgb(kSky)));
-        if (block.ground == core::HelpGround::Desktop) {
-            // Photos lie on the desktop, so theirs has the mountains.
-            Wallpaper(Inset(box, 1), kWholeWallpaper, false, 0.7f, 1.0f);
-        } else if (onTaskbar) {
-            Wallpaper(box, kNightSky, true, 0.5f, 0.5f);
+        if (const std::optional<Ground> ground = GroundOf(index)) {
+            Wallpaper(ground->area, ground->view, ground->cover, ground->atX, ground->atY);
+        }
+        if (onTaskbar) {
             // The picture ends with a piece of the taskbar, which goes on at both sides of it.
             target_->FillRectangle({box.left, box.bottom - kTaskbarHeight, box.right, box.bottom},
                                    Brush(Rgb(kTaskbar)));
-        } else {
-            Wallpaper(Inset(box, 1), kNightSky, true, 0.5f, 0.5f);
         }
         target_->PopLayer();
     }

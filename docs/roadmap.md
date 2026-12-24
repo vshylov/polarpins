@@ -129,7 +129,11 @@ item here.
   opened in a window of 938 by 700 pixels, and 95 MB in a maximized one of 2578 by 1398.
 - **[The help on the desktop](tried.md#the-help-on-the-desktop).** Not tried: a screen reader,
   as in the item above. A contrast theme, a change of the language while a topic is open, and
-  the scales of 100% and 200% were tried by the owner with the help that has no browser.
+  the scales of 100% and 200% were tried by the owner with the help that has no browser. Not
+  tried: whether the owner still sees the page wait before a picture when he scrolls it fast
+  with a finger, now that [the pictures are ready before they show](tried.md#a-touch-screen).
+  How much memory the help takes right after it has opened, with every picture of the page
+  decoded.
 - **[The pictures of the help as WebP files](tried.md#the-pictures-of-the-help-as-webp-files).** Not
   tried: a person's look at the pictures of the site, which Zola packs once more.
 - **[The pictures of the help as PNG and JPEG XR files](tried.md#the-pictures-of-the-help-as-png-and-jpeg-xr-files).**

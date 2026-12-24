@@ -102,6 +102,13 @@ public:
     // The place in the text of a block before the letter at a point of the page, or after it
     // for its right half. Nothing for a point beside the lines of the block.
     std::optional<size_t> PlaceAt(size_t block, float x, float y) const;
+    // Decodes one picture that the page would have to decode when it first shows it, or the
+    // wallpaper at the size in which it lies under one: of the picture nearest to what a pane
+    // shows of the page from `top` on. False if there is nothing left to decode at the sizes of
+    // now. A picture takes up to some tens of milliseconds and the wallpaper a hundred, and a
+    // page that is scrolled fast stood still for each. A pane calls this while its page rests.
+    bool ReadyAPicture(float top);
+
     // How many decoded pictures the view holds: at most one for each picture of the page,
     // however often the pane has changed its width.
     size_t picturesHeld() const { return pictures_.size(); }
@@ -164,8 +171,21 @@ private:
     void UseColors();
 
     Microsoft::WRL::ComPtr<ID2D1Bitmap> BitmapOf(const core::PixelBuffer& pixels) const;
+    int WallpaperStep(float pixels);
     ID2D1Bitmap* WallpaperFor(float pixels);
     ID2D1Bitmap* PictureOf(size_t block, int width, int height);
+
+    // The part of the wallpaper that lies under a picture, as Wallpaper is asked for it.
+    struct Ground {
+        D2D1_RECT_F area;
+        D2D1_RECT_F view;
+        bool cover;
+        float atX;
+        float atY;
+    };
+    std::optional<Ground> GroundOf(size_t index) const;
+    float WallpaperWidth(const D2D1_RECT_F& area, bool cover) const;
+    float WallpaperPixels(const Ground& ground) const;
 
     float Snap(float value) const;
     D2D1_RECT_F Snapped(const core::RectF& box) const;
