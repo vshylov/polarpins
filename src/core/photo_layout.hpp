@@ -67,4 +67,11 @@ inline ScreenRect WindowRectOf(const PhotoLayout& layout) {
 bool HitGrip(const PhotoLayout& layout, float angle, PointF point);
 bool HitPhoto(const PhotoLayout& layout, PointF point);
 
+// Whether a finger that comes down at the point means the grip. A finger is far less exact than
+// a pointer, and hides what it is on: the grip is its within 22 logical pixels of the middle of
+// the disc, where a pointer has the 9 of the disc itself. That is the target of 44 across which
+// the handles of the Crop Board have for a finger. It is never more than a quarter of the
+// shorter side of the photo, so that a finger can still move a small one.
+bool GripIsUnderFinger(const PhotoLayout& layout, float angle, PointF point);
+
 }  // namespace polarpins::core

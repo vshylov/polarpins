@@ -438,6 +438,62 @@ TEST(PhotoGripShowsNoPointerWhereAFingerLeftIt) {
     CHECK(ran);
 }
 
+// A finger comes down beside the grip more often than on it. A pointer there moves the photo,
+// and so did the finger. It takes the grip, and the photo does not jump: the grip keeps the
+// distance that it has to the finger.
+TEST(PhotoGripIsTakenByAFingerThatComesDownBesideIt) {
+    const bool ran = WithPhoto([](const Shown& shown) {
+        shown.photo.SetResizeAndRotate(true);
+        // 15 from the middle of the grip toward the middle of the photo: beyond the disc of 9,
+        // and within the 22 of a finger.
+        const POINT knob = shown.Knob();
+        const POINT middle = shown.Middle();
+        const double away = std::hypot(middle.x - knob.x, middle.y - knob.y);
+        const POINT beside{
+            knob.x + static_cast<LONG>(std::lround((middle.x - knob.x) * 15 / away)),
+            knob.y + static_cast<LONG>(std::lround((middle.y - knob.y) * 15 / away))};
+        const core::PhotoPlacement before = shown.photo.record().placement;
+
+        // The mouse there begins to move the photo.
+        shown.Mouse(WM_MOUSEMOVE, beside);
+        shown.Mouse(WM_LBUTTONDOWN, beside, MK_LBUTTON);
+        CHECK(shown.Grip() != kDragged);
+        CHECK(shown.delegate.dragsBegun == 1);
+        shown.Mouse(WM_LBUTTONUP, beside);
+
+        {
+            const test::AsAFinger finger;
+            shown.Mouse(WM_MOUSEMOVE, beside);
+            shown.Mouse(WM_LBUTTONDOWN, beside, MK_LBUTTON);
+            CHECK(shown.Grip() == kDragged);
+            CHECK(shown.delegate.dragsBegun == 1);
+            CHECK(GetCapture() == shown.photo.hwnd());
+            // Held, and as it was.
+            const core::PhotoPlacement& held = shown.photo.record().placement;
+            CHECK(held.sideLength == before.sideLength && held.angle == before.angle);
+            shown.Mouse(WM_LBUTTONUP, beside);
+            CHECK(shown.Grip() == kIdle);
+
+            // Farther from the grip, a finger moves the photo as the mouse does.
+            shown.Mouse(WM_MOUSEMOVE, middle);
+            shown.Mouse(WM_LBUTTONDOWN, middle, MK_LBUTTON);
+            CHECK(shown.Grip() != kDragged);
+            CHECK(shown.delegate.dragsBegun == 2);
+            shown.Mouse(WM_LBUTTONUP, middle);
+
+            // And a photo that shows no grip has none to take.
+            shown.photo.SetResizeAndRotate(false);
+            shown.Mouse(WM_LBUTTONDOWN, beside, MK_LBUTTON);
+            CHECK(shown.delegate.dragsBegun == 3);
+            shown.Mouse(WM_LBUTTONUP, beside);
+        }
+        POINT elsewhere = middle;
+        elsewhere.x += 3;
+        shown.Mouse(WM_MOUSEMOVE, elsewhere);
+    });
+    CHECK(ran);
+}
+
 TEST(PhotoGripShowsThatItIsHeld) {
     const bool ran = WithPhoto([](const Shown& shown) {
         shown.photo.SetResizeAndRotate(true);

@@ -19,6 +19,8 @@ constexpr float kMaxPictureAspect = 1.5f;
 // frame, the grips of two photos would differ, and a grip would change while
 // it resizes its photo.
 constexpr float kGripRadius = 9.0f;
+// How far from the middle of the grip a finger still takes it, in logical pixels.
+constexpr float kGripFingerReach = 22.0f;
 constexpr float kBottomFactor = 1.9f;
 constexpr float kTextHeightFactor = 2.0f;
 
@@ -194,6 +196,14 @@ PhotoLayout ComputePhotoLayout(const PhotoPlacement& placement, const PhotoStyle
 bool HitGrip(const PhotoLayout& layout, float angle, PointF point) {
     const PointF grip = RotatePoint(angle, layout.gripPoint, layout.center);
     return PolarRadius(grip.x, grip.y, point.x, point.y) <= layout.gripRadius;
+}
+
+bool GripIsUnderFinger(const PhotoLayout& layout, float angle, PointF point) {
+    const float quarter = std::min(layout.backgroundRect.width, layout.backgroundRect.height) / 4;
+    const float reach =
+        std::max(layout.gripRadius, std::min(kGripFingerReach * layout.scale, quarter));
+    const PointF grip = RotatePoint(angle, layout.gripPoint, layout.center);
+    return PolarRadius(grip.x, grip.y, point.x, point.y) <= reach;
 }
 
 bool HitPhoto(const PhotoLayout& layout, PointF point) {

@@ -61,7 +61,7 @@ Other targets in `CMakeLists.txt`:
 | Files | What they do |
 | --- | --- |
 | `photo.hpp` | `PhotoId`, `PhotoStyle`, `PhotoPlacement`, `CropRatio` and the limits of a photo's size and shape |
-| `photo_layout` | `ComputePhotoSize`: a photo without its shadow, from its side length. `ComputePhotoLayout`: every rectangle of a photo and of its window, in physical pixels. `HitPhoto`, `HitGrip` |
+| `photo_layout` | `ComputePhotoSize`: a photo without its shadow, from its side length. `ComputePhotoLayout`: every rectangle of a photo and of its window, in physical pixels. `HitPhoto`, `HitGrip`, and `GripIsUnderFinger` for the larger target that the grip has for a finger |
 | `photo_gestures` | Turning and resizing by the grip and with the mouse wheel, and what two fingers of a touch screen do with a photo: `ContinueTwoFingerDrag` resizes, turns and moves it at once ([decision 0111](decisions/0111-a-photo-follows-two-fingers-itself.md)), and `SteadyPlacement` keeps it as it is for what would change it by less than half a pixel |
 | `photo_stack` | `PhotoStack`: the order on the desktop and "natural shuffling". The list of the photos has one |
 | `photo_list` | `PhotoList`: the photos of the profile. The record of every photo, with a window or without one, the order and the tiles of the Photo Manager (`Tiles`), the order on the desktop, and the list for `photos.ini` ([decision 0064](decisions/0064-every-photo-has-its-record-in-the-list-and-its-window-writes-to-it.md)). Besides: photos lost off the screen, "make same size" |

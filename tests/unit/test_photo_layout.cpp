@@ -335,6 +335,58 @@ TEST(GripFollowsRotation) {
     CHECK(!HitGrip(layout, angle, layout.gripPoint));
 }
 
+// A finger comes down beside the grip more often than on its disc of 9. Within 22 of its middle
+// the finger means the grip, on the photo and beyond its edge, at any scale.
+TEST(FingerTakesTheGripFromBesideIt) {
+    for (const float scale : {1.0f, 2.0f}) {
+        const float angle = 30;
+        const PhotoLayout layout =
+            ComputePhotoLayout(Placement(312, angle), PhotoStyle{}, 1.5f, scale);
+        const PointF grip = RotatePoint(angle, layout.gripPoint, layout.center);
+        // Along the line from the middle of the photo through the grip.
+        const auto length =
+            static_cast<float>(PolarRadius(layout.center.x, layout.center.y, grip.x, grip.y));
+        const auto at = [&](float fromGrip) {
+            const float part = (length + fromGrip * scale) / length;
+            return PointF{layout.center.x + (grip.x - layout.center.x) * part,
+                          layout.center.y + (grip.y - layout.center.y) * part};
+        };
+        CHECK(HitGrip(layout, angle, at(-8)));
+        CHECK(!HitGrip(layout, angle, at(-10)));
+        CHECK(GripIsUnderFinger(layout, angle, at(-10)));
+        CHECK(GripIsUnderFinger(layout, angle, at(-21)));
+        CHECK(!GripIsUnderFinger(layout, angle, at(-23)));
+        CHECK(GripIsUnderFinger(layout, angle, at(21)));
+        CHECK(!GripIsUnderFinger(layout, angle, at(23)));
+        CHECK(!GripIsUnderFinger(layout, angle, layout.center));
+        // And along the edge of the photo.
+        const PointF up = RotatePoint(angle, {layout.gripPoint.x, layout.gripPoint.y - 20 * scale},
+                                      layout.center);
+        CHECK(!HitGrip(layout, angle, up));
+        CHECK(GripIsUnderFinger(layout, angle, up));
+    }
+}
+
+// The smallest photo is 72 long, and may be half as wide: a finger must find room on it that
+// moves it. The grip is its within a quarter of the shorter side then, and never within less
+// than the disc that a pointer has.
+TEST(FingerLeavesRoomToMoveASmallPhoto) {
+    PhotoStyle style;
+    style.frameWidth = 0;
+    const PhotoLayout layout = ComputePhotoLayout(Placement(72, 0), style, 1.0f, 1.0f);
+    CHECK_NEAR(layout.backgroundRect.width, 72, 0.5);
+    const PointF grip = layout.gripPoint;
+    CHECK(GripIsUnderFinger(layout, 0, {grip.x - 17, grip.y}));
+    CHECK(!GripIsUnderFinger(layout, 0, {grip.x - 19, grip.y}));
+    CHECK(!GripIsUnderFinger(layout, 0, layout.center));
+
+    // A photo that is narrower still: a quarter of it is less than the disc.
+    const PhotoLayout narrow = ComputePhotoLayout(Placement(72, 0), style, 0.5f, 1.0f);
+    CHECK(narrow.backgroundRect.width < 40);
+    CHECK(GripIsUnderFinger(narrow, 0, {narrow.gripPoint.x - 8, narrow.gripPoint.y}));
+    CHECK(!GripIsUnderFinger(narrow, 0, {narrow.gripPoint.x - 10, narrow.gripPoint.y}));
+}
+
 // The grip's rim and its shadow reach beyond its disc, and the window must
 // hold them wherever the photo's edge puts the grip, even with no shadow of
 // the photo's own around it.

@@ -39,6 +39,8 @@ release.
   comes down beside it, and the edge then goes with the finger without jumping under it. Before,
   a finger had to hit a handle as exactly as the pointer of a mouse, and more often moved the
   whole selection, or began a new one.
+- On a touch screen, a finger takes the grip of a photo also when it comes down beside it.
+  Before, a finger that missed the small disc of the grip moved the photo.
 - On a touch screen, what a finger has touched no longer stays marked as if the pointer of the
   mouse were over it: buttons and check boxes, the buttons of the toolbars, the tiles of the
   Photo Manager, sliders, the handles of the Crop Board, the grip of a photo and the links of the

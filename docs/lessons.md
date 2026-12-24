@@ -365,7 +365,10 @@ injected, and by the owner on a touch screen with version 0.6.1.
   `WM_POINTERUPDATE` and `WM_POINTERUP`, and the first one as the mouse as well.
 - **The first finger is a mouse as well, and late.** With every gesture blocked, Windows sends
   the left button down for the first finger when it begins to move, not when it touches: after
-  the second finger has come, if two come together, and before it, if one has moved first. A
+  the second finger has come, if two come together, and before it, if one has moved first. The
+  message names the place where the finger came down, so that is what a press hits, but the
+  finger has gone 13 pixels by then, at 125%, and the pointer that `GetCursorPos` tells of is
+  with it: a photo that a finger moves follows that far behind. A
   photo that follows two fingers ends what the mouse of the first has begun, and does not let
   the mouse of the finger that stays move it afterwards (`PhotoWindow::BeginTwoFingers`).
   `GetPointerType` tells a finger from a pen, which comes with the same messages.
@@ -404,7 +407,12 @@ injected, and by the owner on a touch screen with version 0.6.1.
   its place, inside the selection no deeper than a quarter of its shorter side, so that a small
   selection keeps a middle to move it by (`core::CropHandleUnderFinger`). The edge then keeps the
   distance that it had to the finger: it would jump by up to those 22 otherwise, with the first
-  move. The pointer of a mouse has its targets as before.
+  move. The pointer of a mouse has its targets as before. The grip of a photo, a disc of 18 for
+  the pointer, has the same 44 for a finger (`core::GripIsUnderFinger`), and what is dragged by
+  the grip has always kept its distance to the pointer. Beyond the edge of the photo a finger
+  finds the grip only as far as its window is not transparent, which is the rim and the shadow
+  of the disc, about 13 logical pixels from its middle: farther out, a touch goes to what lies
+  under the photo.
 - **The list of the photos has the size of a photo with its shadow.** A probe that reads
   `photos.ini` finds `SideLength` larger by the width of the shadow than the limit that the code
   names: 392 for the 384 of a third of the screen.
