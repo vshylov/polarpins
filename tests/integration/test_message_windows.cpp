@@ -388,16 +388,21 @@ TEST(MessageWindowLaysTheTextBesideTheIcon) {
             CHECK(shown.TextHeight() <= text.bottom - text.top);
             CHECK(!shown.Scrolls());
 
-            // The buttons stand in the corner of their strip, the main one first.
-            const RECT yes = shown.RectOf(IDOK);
-            const RECT no = shown.RectOf(IDCANCEL);
-            CHECK(yes.top == no.top && yes.bottom == no.bottom);
-            // Their edges are scaled, not their widths, so these may differ by a pixel.
-            CHECK(std::abs((yes.right - yes.left) - (no.right - no.left)) <= 1);
-            CHECK(yes.right < no.left);
-            CHECK(std::abs((client.right - no.right) - shown.Px(kBarMargin)) <= 1);
-            CHECK(std::abs((client.bottom - no.bottom) - shown.Px(kBarMargin)) <= 1);
-            CHECK(std::abs((yes.top - barTop) - shown.Px(kBarMargin)) <= 1);
+            // The buttons stand in the corner of their strip, the main one first. Each edge is
+            // scaled by itself, and not the widths and the gaps, so these may differ by a pixel.
+            const auto checkButtons = [&shown] {
+                const RECT inside = shown.Client();
+                const RECT yes = shown.RectOf(IDOK);
+                const RECT no = shown.RectOf(IDCANCEL);
+                CHECK(yes.top == no.top && yes.bottom == no.bottom);
+                CHECK(std::abs((yes.right - yes.left) - (no.right - no.left)) <= 1);
+                CHECK(yes.right < no.left);
+                CHECK(std::abs((inside.right - no.right) - shown.Px(kBarMargin)) <= 1);
+                CHECK(std::abs((inside.bottom - no.bottom) - shown.Px(kBarMargin)) <= 1);
+                const int stripTop = inside.bottom - shown.Px(kBarHeight);
+                CHECK(std::abs((yes.top - stripTop) - shown.Px(kBarMargin)) <= 1);
+            };
+            checkButtons();
             CHECK(text.bottom <= barTop && icon.bottom <= barTop);
 
             // The icon is painted in its place and nowhere else above the strip.
@@ -430,8 +435,7 @@ TEST(MessageWindowLaysTheTextBesideTheIcon) {
             CHECK(shown.TextOf(kMessage).find(L"First\r\nNext") == 0);
             CHECK(shown.TextHeight() <= text.bottom - text.top);
             CHECK(shown.Client().bottom > oneLine);
-            CHECK(shown.RectOf(IDOK).top - (shown.Client().bottom - shown.Px(kBarHeight)) ==
-                  yes.top - barTop);
+            checkButtons();
             CHECK(text.bottom <= shown.Client().bottom - shown.Px(kBarHeight));
         });
     CHECK(ran);

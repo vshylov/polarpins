@@ -522,38 +522,49 @@ TEST(SegmentsShareOneOutlineRoundedAtItsEnds) {
     const chrome::Palette palette = chrome::CurrentPalette();
     Host host(palette.base);
     CHECK(host.Create());
-    const HWND button = host.AddChild(WC_BUTTONW, L"Left", BS_CHECKBOX | BS_PUSHLIKE, 40, 30);
-    Canvas canvas(40, 30);
+    const int dpi = static_cast<int>(GetDpiForWindow(host.hwnd()));
+    const auto px = [dpi](int logical) { return MulDiv(logical, dpi, 96); };
+    const int width = px(40);
+    const int height = px(30);
+    const HWND button =
+        host.AddChild(WC_BUTTONW, L"Left", BS_CHECKBOX | BS_PUSHLIKE, width, height);
+    Canvas canvas(width, height);
+    // The last column and row, and the middle ones.
+    const int right = width - 1;
+    const int bottom = height - 1;
+    const int middleX = width / 2;
+    const int middleY = height / 2;
     const auto draw = [&](ui::SegmentPlace place, UINT state) {
         CHECK(ui::DrawSegmentButton(PrePaint(button, canvas, state), ui::ToolIcon::AlignLeft, place,
                                     palette) == CDRF_SKIPDEFAULT);
     };
-    // The face, away from the icon in the middle and from the edges.
-    const auto face = [&] { return canvas.At(4, 4); };
+    // The face, away from the icon in the middle and from the edges: the middle of the circle
+    // that rounds a corner (kSegmentRadius in tool_button.cpp), which its line does not reach.
+    const auto face = [&] { return canvas.At(px(4), px(4)); };
 
     // Only the outer corners of the control are rounded.
     draw(ui::SegmentPlace::First, 0);
     const COLORREF resting = face();
     CHECK(canvas.At(0, 0) == palette.base);
-    CHECK(canvas.At(0, 29) == palette.base);
-    CHECK(canvas.At(39, 0) != palette.base);
+    CHECK(canvas.At(0, bottom) == palette.base);
+    CHECK(canvas.At(right, 0) != palette.base);
     // The first button draws the left edge, the others leave it to a neighbor.
-    CHECK(canvas.At(0, 15) != resting);
-    CHECK(canvas.At(39, 15) != resting);
+    CHECK(canvas.At(0, middleY) != resting);
+    CHECK(canvas.At(right, middleY) != resting);
     draw(ui::SegmentPlace::Middle, 0);
     CHECK(canvas.At(0, 0) != palette.base);
-    CHECK(canvas.At(39, 29) != palette.base);
-    CHECK(canvas.At(0, 15) == resting);
-    CHECK(canvas.At(39, 15) != resting);
+    CHECK(canvas.At(right, bottom) != palette.base);
+    CHECK(canvas.At(0, middleY) == resting);
+    CHECK(canvas.At(right, middleY) != resting);
     draw(ui::SegmentPlace::Last, 0);
     CHECK(canvas.At(0, 0) != palette.base);
-    CHECK(canvas.At(39, 0) == palette.base);
-    CHECK(canvas.At(39, 29) == palette.base);
-    CHECK(canvas.At(0, 15) == resting);
+    CHECK(canvas.At(right, 0) == palette.base);
+    CHECK(canvas.At(right, bottom) == palette.base);
+    CHECK(canvas.At(0, middleY) == resting);
     // The icon stands in the middle.
     bool iconFound = false;
-    for (int x = 12; x < 28 && !iconFound; ++x) {
-        for (int y = 8; y < 22 && !iconFound; ++y) {
+    for (int x = px(12); x < px(28) && !iconFound; ++x) {
+        for (int y = px(8); y < px(22) && !iconFound; ++y) {
             iconFound = Apart(canvas.At(x, y), resting) > 100;
         }
     }
@@ -582,10 +593,10 @@ TEST(SegmentsShareOneOutlineRoundedAtItsEnds) {
     // The focus is marked by the ring of the other controls.
     host.ShowKeyboardCues(true);
     draw(ui::SegmentPlace::Middle, CDIS_FOCUS);
-    CHECK(canvas.At(20, 0) == palette.text && canvas.At(0, 15) == palette.text);
+    CHECK(canvas.At(middleX, 0) == palette.text && canvas.At(0, middleY) == palette.text);
     host.ShowKeyboardCues(false);
     draw(ui::SegmentPlace::Middle, CDIS_FOCUS);
-    CHECK(canvas.At(20, 0) != palette.text);
+    CHECK(canvas.At(middleX, 0) != palette.text);
 
     NMCUSTOMDRAW later = PrePaint(button, canvas, 0);
     later.dwDrawStage = CDDS_POSTPAINT;

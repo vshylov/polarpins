@@ -223,8 +223,8 @@ item here.
   signs in at the same screen; the lock screen alone; Windows 10.
 - **Other display scales.** The integration tests have passed on real screens at 125% and 200%, and
   CI runs them on a small one at 100%. On
-  [Windows 10](tried.md#windows-10-22h2-with-two-monitors) they passed at 150% and 175%, but for one
-  that wants the emoji of Windows 11. Not known: why six more fail there at 225%.
+  [Windows 10](tried.md#windows-10-22h2-with-two-monitors) they passed at every scale from 100% to
+  225%. Not tried: a scale above 225%, and on Windows 11 any but 125% and 200%.
 - **[An icon that the notification area refused at first](tried.md#an-icon-that-the-notification-area-refused-at-first).**
   Not tried: Explorer itself. Whether it refuses the icon of a program that starts with Windows on
   a slow or busy computer, how long it then takes, and whether the icon comes afterwards, only a

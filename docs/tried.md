@@ -109,14 +109,29 @@ What worked:
 
 **The tests** ran there on hidden desktops, in a session at the computer itself. The 516 unit tests
 passed, and at 100% the 79 smoke tests, none of them skipped. Of the 687 integration tests, one
-fails on this Windows at every scale: `EmojiInACaptionHasItsOwnColorsAndNoBox` wants no dark pixel
-in the caption, and the emoji of Windows 10 have black outlines. The heart itself is red, as on the
-desktop. All the others passed at 100%, 150% and 175%, once
-`ErrorsShareOneWindowUntilItIsClosed` was not started hidden ([lessons](lessons.md#testing)). At
-225% six more failed, and nobody has looked into why, or whether they pass at that scale on Windows
-11: `CropBoardHandleShowsThatItIsHeld`, `CropBoardWheelZoomsOrScrollsAsTheMenuSays`,
-`SegmentsShareOneOutlineRoundedAtItsEnds`, `HelpPaneTellsScreenReadersWhereItsPartsAre`,
-`HelpPaneFindsThePartUnderAPointOfTheScreen` and `MessageWindowLaysTheTextBesideTheIcon`.
+failed on this Windows at every scale, and six more at 225%. All the others passed at 100%, 150%
+and 175%, once `ErrorsShareOneWindowUntilItIsClosed` was not started hidden
+([lessons](lessons.md#testing)). On the same day a model looked into the seven. The program was
+right in all of them, and the tests were changed:
+
+- `EmojiInACaptionHasItsOwnColorsAndNoBox` wanted no dark pixel in the caption, and the emoji of
+  Windows 10 have black outlines. The heart itself is red, as on the desktop. The text of the test
+  is green now, and nothing green may be seen.
+- `CropBoardHandleShowsThatItIsHeld` and `CropBoardWheelZoomsOrScrollsAsTheMenuSays` had a window of
+  900 pixels at most, whose canvas was 343 pixels high at 225%. The handles covered the edges of the
+  small selection, and the selection was not in view after the picture had been scrolled.
+- `HelpPaneTellsScreenReadersWhereItsPartsAre` and `HelpPaneFindsThePartUnderAPointOfTheScreen` had
+  a pane 700 pixels high, which is 311 logical ones at 225%. The first paragraph with a link begins
+  328 logical pixels down the page, and the first picture did not fit with the room around it.
+- `SegmentsShareOneOutlineRoundedAtItsEnds` took the color of the face from a pixel that the rounded
+  corner reaches at 225%.
+- `MessageWindowLaysTheTextBesideTheIcon` wanted the buttons at the same pixel of their strip in a
+  window of any height. Each edge is rounded for the scale by itself, so at 225% they were 26 or 27
+  pixels below its top.
+
+With that all the 695 integration tests that there were by then passed at 100%, 125%, 150%, 175%,
+200% and 225% on the monitor of 2560 x 1440, and each of the seven failed when the code that it is
+about was broken on purpose.
 
 Not tried there: the Start menu and a button pinned to the taskbar, a drag from Explorer, Remote
 Desktop, a package for the Microsoft Store, which needs an administrator to

@@ -395,12 +395,16 @@ like any other list of Windows, if you know this:
 
 ## Scale
 
-- **Tests depend on the scale of the monitor,** since a hidden desktop takes it over. They pass at
-  125% and 200%. At 200% four tests once failed for reasons of their own: one mistook a shadow for a
-  grid line, one looked at a pixel only two pixels from an edge, and two needed a window taller than
-  the screen. Later a test that was written at 125% counted the pixels of a frame by its exact
-  color. A frame is shaded even without its texture, and at 200% hardly a pixel had that color.
-  Derive distances from the same constants as the code, count colors with a tolerance, and check
+- **Tests depend on the scale of the monitor,** since a hidden desktop takes it over. The
+  [roadmap](roadmap.md#not-tried-yet) says at which scales they have passed. At 200% four tests once
+  failed for reasons of their own: one mistook a shadow for a grid line, one looked at a pixel only
+  two pixels from an edge, and two needed a window taller than the screen. Later a test that was
+  written at 125% counted the pixels of a frame by its exact color. A frame is shaded even without
+  its texture, and at 200% hardly a pixel had that color. At 225% six more failed, five of them
+  because their window or bitmap had the same number of pixels at every scale: what was in it grew,
+  and left no room for what the test looked at. The sixth compared two distances exactly, and each
+  edge is rounded for the scale by itself. Give a window of a test its size in logical pixels,
+  derive distances from the same constants as the code, count colors with a tolerance, and check
   in the test that its assumption holds.
 - **A tree keeps the indent of the largest pictures it ever had.** It makes its indent as wide
   as its pictures when it gets wider ones, and leaves it when it gets narrower ones: after a

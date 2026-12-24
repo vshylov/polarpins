@@ -67,15 +67,21 @@ struct Told final : ui::HelpPaneHost {
 };
 
 // A pane with the English page of the program in a window of the test, wide enough for the
-// desktop beside the sheet.
+// desktop beside the sheet, and high enough for the first paragraphs and for a picture. Both
+// take more pixels at a larger scale, and so does the pane, also beyond the edge of the screen:
+// what it tells a screen reader does not depend on that.
 class Shown {
 public:
     Shown()
-        : frame_(CreateWindowExW(0, L"STATIC", L"", WS_POPUP | WS_VISIBLE, 0, 0, 1100, 700, nullptr,
+        : frame_(CreateWindowExW(0, L"STATIC", L"", WS_POPUP | WS_VISIBLE, 0, 0, 0, 0, nullptr,
                                  nullptr, GetModuleHandleW(nullptr), nullptr)) {
         REQUIRE(frame_ != nullptr && pane.Create(frame_));
         pane.SetPage(PageOf(core::kHelpPageName));
-        MoveWindow(pane.hwnd(), 0, 0, 1100, 700, TRUE);
+        const int dpi = static_cast<int>(GetDpiForWindow(frame_));
+        const int width = MulDiv(1100, dpi, 96);
+        const int height = MulDiv(700, dpi, 96);
+        MoveWindow(frame_, 0, 0, width, height, TRUE);
+        MoveWindow(pane.hwnd(), 0, 0, width, height, TRUE);
         PaintPending();
         REQUIRE(pane.view() != nullptr && pane.view()->ok());
     }
