@@ -292,15 +292,12 @@ item here.
 ### Touch screens
 
 - **[A touch screen](tried.md#a-touch-screen).** The owner tried version 0.6.1 on one, and then
-  what had changed up to the handles of the Crop Board that a finger takes from beside them.
-  The grip of a photo under a finger was tried only with touches that a program injected in
-  Windows Sandbox. Not tried: a real finger beside the grip, also beyond the edge of the photo,
-  where only the rim of the grip can be hit. Two fingers on a photo that lies under another one,
-  at the edge of the screen, or one finger on each of two photos. A photo dragged with two
-  fingers to another monitor. Fingers that go on moving the picture of the Crop Board after they
-  have left the screen. A pen, a touchpad, and a mouse and fingers in turn. The Photo Manager,
-  the properties of a photo and the color chooser under fingers, beyond what the owner did with
-  them.
+  every change that came of it, up to the grip of a photo that a finger takes from beside it.
+  Not tried: two fingers on a photo that lies under another one, at the edge of the screen, or
+  one finger on each of two photos. A photo dragged with two fingers to another monitor. Fingers
+  that go on moving the picture of the Crop Board after they have left the screen. A pen, a
+  touchpad, and a mouse and fingers in turn. The Photo Manager, the properties of a photo and
+  the color chooser under fingers, beyond what the owner did with them.
 
 ### Releases
 

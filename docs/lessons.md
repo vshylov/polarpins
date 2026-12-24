@@ -326,7 +326,8 @@ like any other list of Windows, if you know this:
 ## Touch screens
 
 Seen on Windows 11 build 26100 in Windows Sandbox in 2026-12, with touches that a program
-injected, and by the owner on a touch screen with version 0.6.1.
+injected, and by the owner on a touch screen, with version 0.6.1 and with the changes that came
+of it.
 
 - **Windows makes messages of the mouse from a finger, and leaves its pointer where the finger
   was.** A tap is a move, a button down and a button up, all when the finger goes. A finger that
