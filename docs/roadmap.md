@@ -15,11 +15,10 @@ item here.
 - **[Windows 10 22H2 with two monitors](tried.md#windows-10-22h2-with-two-monitors).** Not tried: a
   second start from the Start menu and from a button pinned to the taskbar, and files dragged from
   Explorer onto a photo.
-- **[Win+D on Windows 10](tried.md#wind-on-windows-10).** Not tried: a computer that is not a
+- **[Win+D on Windows 10](tried.md#wind-on-windows-10).** Not tried: a Windows 10 that is not in a
   virtual machine, whose screen may show in between what no picture had there. Explorer started again
   with this change, on a real desktop. Programs that put a moving wallpaper behind the icons, which
-  move them into another window as well. Windows 11, where the icons stay where they are and nothing
-  should be different.
+  move them into another window as well.
 - **[The protections of the program file](tried.md#the-protections-of-the-program-file)** on other
   computers than two. Not tried: whether Windows 10 turns shadow stacks on, on a processor that has
   them.
@@ -284,7 +283,7 @@ item here.
   that Win+D has raised, and whether the desktop goes down without them as it does in Windows
   Sandbox. Not tried: a window of another program that cannot be minimized and lies behind the
   raised desktop, which should come back over the photos within 150 ms after another window is
-  activated. Win+D pressed twice in a row on Windows 11.
+  activated.
 
 ### Releases
 

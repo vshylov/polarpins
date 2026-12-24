@@ -160,6 +160,12 @@ not kept in the repository.
 Explorer was not ended there: that the photos get new windows for a new one is what the tests say
 (`DeskMakesItsWindowsAgainWhenExplorerHasStartedAgain`).
 
+**On Windows 11**, where the icons stay in `Progman`, the code that puts the photos in order and over
+the desktop has changed with it. On 2026-12-24 the owner was asked to press Win+D there and to open a
+window from the taskbar after it. He tried the change and said that it worked well. He also pressed
+Win+D twice in a row, and everything was good. Not noted: the build of Windows, the monitors and
+their scale, and how many photos there were.
+
 ### The protections of the program file
 
 [Decision 0040](decisions/0040-the-program-file-asks-windows-for-its-protections.md). On 2026-12-08
