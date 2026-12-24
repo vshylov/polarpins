@@ -2578,6 +2578,20 @@ hard to hit, so that the finger moved the selection more often than not.
   the middle moved the selection. As it was, the first would have moved the selection and the
   second begun a new one: a test shows that with the mouse. Not tried: a real finger.
 
+The owner then tried these two changes on the touch screen. A photo no longer shook under two
+fingers, and no finger missed a handle of the Crop Board. Which part of the change steadied the
+photo is not known: both fingers taken at once, or their places taken more exactly. His finger
+still missed the grip of a photo now and then, and he asked for the same there.
+
+- **The grip of a photo under a finger,** with the change, at 125%: two taps showed the grip of
+  a photo of 250 at 358 degrees. A finger that came down 19 pixels from the middle of the grip,
+  on the photo, and went by 30 and 60 turned the photo to 15 degrees and made it 310 long,
+  around the same middle. As it was, it would have moved the photo: a test shows that with the
+  mouse. A finger that came down in the middle of the photo moved it. A window of the probe saw
+  where Windows puts the button of a finger that moves: the message names the place where the
+  finger came down, though it comes when the finger has gone 13 pixels, and the pointer is
+  already there. Not tried: a real finger, and one that comes down beyond the edge of the photo.
+
 ## Releases
 
 ### The files of a release, which are not signed

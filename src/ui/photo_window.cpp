@@ -419,7 +419,10 @@ void PhotoWindow::OnLeftButtonDown(int x, int y, WPARAM keys, bool finger) {
 
     const core::PhotoPlacement& placement = record_.placement;
     const core::PointF point{static_cast<float>(x), static_cast<float>(y)};
-    if (resizeAndRotate_ && core::HitGrip(layout_, placement.angle, point)) {
+    // A finger takes the grip from beside it as well.
+    const bool onGrip = finger ? core::GripIsUnderFinger(layout_, placement.angle, point)
+                               : core::HitGrip(layout_, placement.angle, point);
+    if (resizeAndRotate_ && onGrip) {
         dragMode_ = DragMode::RotateResize;
         grip_ = core::BeginGripDrag(placement, layout_, cursor.x, cursor.y);
         SetCapture(hwnd());
