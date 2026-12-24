@@ -36,7 +36,6 @@ enum : int {
     kIdDropping,
     kIdManagerBringForward,
     kIdAutoClose,
-    kIdWheelAction,
     kIdGrid,
     kIdSystemAccent,  // added later than the others, so their numbers stay
 };
@@ -364,19 +363,14 @@ void OptionsWindow::BuildControls() {
     Section& cropBoard =
         AddSection(OptionsSection::CropBoard, strings::kSectionCropBoard, collapsed_.cropBoard);
     autoClose_ = AddSwitch(cropBoard, kIdAutoClose, strings::kOptionAutoClose);
-    wheelAction_ =
-        AddSelect(cropBoard, kIdWheelAction, strings::kOptionWheelAction,
-                  {strings::kWheelZooming, strings::kWheelUpDown, strings::kWheelLeftRight});
     grid_ = AddSelect(cropBoard, kIdGrid, strings::kOptionGrid,
                       {strings::kGridOff, strings::kGridThirds, strings::kGridGoldenRatio});
     check(autoClose_, settings_.cropBoard.autoClose);
-    SendMessageW(wheelAction_, CB_SETCURSEL, static_cast<WPARAM>(settings_.cropBoard.wheelAction),
-                 0);
     SendMessageW(grid_, CB_SETCURSEL, static_cast<WPARAM>(settings_.cropBoard.grid), 0);
 
     // The sizes of the thumbnails are numbers in every language, and their
     // list stays as narrow as they are.
-    MakeAsWideAsEachOther({language_, wheelAction_, grid_});
+    MakeAsWideAsEachOther({language_, grid_});
 
     okButton_ = AddButton(IDOK, strings::kOk, {0, 0, kButtonWidth, kButtonHeight}, true);
     cancelButton_ = AddButton(IDCANCEL, strings::kCancel, {0, 0, kButtonWidth, kButtonHeight});
@@ -626,8 +620,6 @@ void OptionsWindow::Apply() {
     values.photoManager.dropping = checked(dropping_);
     values.photoManager.bringForward = checked(managerBringForward_);
     values.cropBoard.autoClose = checked(autoClose_);
-    values.cropBoard.wheelAction =
-        core::CropWheelActionFrom(static_cast<int>(SendMessageW(wheelAction_, CB_GETCURSEL, 0, 0)));
     values.cropBoard.grid =
         core::CropGridFrom(static_cast<int>(SendMessageW(grid_, CB_GETCURSEL, 0, 0)));
     if (onApply_) {
@@ -647,8 +639,7 @@ void OptionsWindow::OnCommand(int id, int code, HWND control) {
     }
     // The keyboard may have moved to a control out of view. A list and a button
     // report the focus with different codes.
-    const bool isList =
-        id == kIdLanguage || id == kIdThumbSize || id == kIdWheelAction || id == kIdGrid;
+    const bool isList = id == kIdLanguage || id == kIdThumbSize || id == kIdGrid;
     const bool isPanelControl = id >= kIdChevronBase && id <= kIdSystemAccent;
     if (control && isPanelControl && code == (isList ? CBN_SETFOCUS : BN_SETFOCUS)) {
         EnsureVisible(control);

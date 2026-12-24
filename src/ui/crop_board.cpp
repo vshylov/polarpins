@@ -170,10 +170,6 @@ void CropBoardWindow::BuildMenu() {
     const HMENU options = AddSubmenu(bar, strings::kCropMenuOptions);
     AddItem(options, kCmdAutoClose, strings::kCropMenuAutoClose);
     AddSeparator(options);
-    const HMENU wheel = AddSubmenu(options, strings::kCropMenuWheel);
-    AddItem(wheel, kCmdWheelBase, strings::kCropMenuWheelZoom);
-    AddItem(wheel, kCmdWheelBase + 1, strings::kCropMenuWheelUpDown);
-    AddItem(wheel, kCmdWheelBase + 2, strings::kCropMenuWheelLeftRight);
     const HMENU grid = AddSubmenu(options, strings::kCropMenuGrid);
     AddItem(grid, kCmdGridBase, strings::kCropMenuGridOff);
     AddItem(grid, kCmdGridBase + 1, strings::kCropMenuGridThirds);
@@ -290,8 +286,6 @@ void CropBoardWindow::UpdateCommands() {
     }
     CheckCommand(kCmdZoomFit, fit_);
     CheckCommand(kCmdAutoClose, options_.autoClose);
-    CheckMenuRadioItem(GetMenu(hwnd()), kCmdWheelBase, kCmdWheelBase + 2,
-                       kCmdWheelBase + static_cast<int>(options_.wheelAction), MF_BYCOMMAND);
     CheckMenuRadioItem(GetMenu(hwnd()), kCmdGridBase, kCmdGridBase + 2,
                        kCmdGridBase + static_cast<int>(options_.grid), MF_BYCOMMAND);
 }
@@ -888,30 +882,14 @@ void CropBoardWindow::OnWheel(int delta) {
     if (!hasPicture() || delta == 0) {
         return;
     }
-    const int direction = delta > 0 ? 1 : -1;
-    switch (options_.wheelAction) {
-        case core::CropWheelAction::ScrollVertical:
-            ScrollBy(0, -ZoomedHeight() / 16 * direction);
-            break;
-        case core::CropWheelAction::ScrollHorizontal:
-            ScrollBy(-ZoomedWidth() / 16 * direction, 0);
-            break;
-        default:
-            fit_ = false;
-            UpdateCommands();
-            SetZoom(core::ZoomByPixels(zoom_, selection_.imageWidth(), selection_.imageHeight(),
-                                       Px(kZoomStepPixels) * direction));
-            break;
-    }
+    // The wheel zooms, always: see decision 0110. The scroll bars move the picture.
+    fit_ = false;
+    UpdateCommands();
+    SetZoom(core::ZoomByPixels(zoom_, selection_.imageWidth(), selection_.imageHeight(),
+                               Px(kZoomStepPixels) * (delta > 0 ? 1 : -1)));
 }
 
 void CropBoardWindow::OnCommand(int id, int, HWND) {
-    if (id >= kCmdWheelBase && id < kCmdWheelBase + 3) {
-        CropBoardOptions changed = options_;
-        changed.wheelAction = core::CropWheelActionFrom(id - kCmdWheelBase);
-        ChangeOptions(changed);
-        return;
-    }
     if (id >= kCmdGridBase && id < kCmdGridBase + 3) {
         CropBoardOptions changed = options_;
         changed.grid = core::CropGridFrom(id - kCmdGridBase);

@@ -126,7 +126,6 @@ private:
     HWND dropping_ = nullptr;
     HWND managerBringForward_ = nullptr;
     HWND autoClose_ = nullptr;
-    HWND wheelAction_ = nullptr;
     HWND grid_ = nullptr;
 };
 

@@ -77,7 +77,6 @@ AppOptions OptionsWithEveryValueChanged() {
     options.settings.photoManager.dropping = true;
     options.settings.photoManager.bringForward = true;
     options.settings.cropBoard.autoClose = false;
-    options.settings.cropBoard.wheelAction = CropWheelAction::ScrollHorizontal;
     options.settings.cropBoard.grid = CropGrid::GoldenRatio;
     options.help.width = 1024;
     options.help.height = 768;
@@ -220,7 +219,6 @@ TEST(OptionsRoundTrip) {
     options.photosLocked = true;
     options.settings.naturalShuffling = false;
     options.photoManager.width = 991;
-    options.settings.cropBoard.wheelAction = CropWheelAction::ScrollHorizontal;
     options.settings.cropBoard.grid = CropGrid::GoldenRatio;
     options.settings.systemAccentColor = true;
     options.recentColors = {{255, 43, 108, 196}, {255, 0, 0, 0}};
@@ -232,7 +230,6 @@ TEST(OptionsRoundTrip) {
     CHECK(parsed.photosLocked);
     CHECK(!parsed.settings.naturalShuffling);
     CHECK(parsed.photoManager.width == 991);
-    CHECK(parsed.settings.cropBoard.wheelAction == CropWheelAction::ScrollHorizontal);
     CHECK(parsed.settings.cropBoard.grid == CropGrid::GoldenRatio);
     CHECK(parsed.settings.systemAccentColor);
     CHECK(parsed.settings.confirmDelete);
@@ -260,17 +257,25 @@ TEST(CropBoardGridIsOffUnlessTheProfileKnowsIt) {
     CHECK(gridOf(L"[CropBoard]\r\nGrid=9\r\n") == CropGrid::Off);
 }
 
-TEST(AutoStartAndWheelActionFallBackToDefaultsForUnknownValues) {
+TEST(AutoStartFallsBackToItsDefaultForUnknownValues) {
     CHECK(AutoStartModeFrom(0) == AutoStartMode::Off);
     CHECK(AutoStartModeFrom(1) == AutoStartMode::Always);
     CHECK(AutoStartModeFrom(2) == AutoStartMode::Smart);
     CHECK(AutoStartModeFrom(9) == AutoStartMode::Off);
     CHECK(AutoStartModeFrom(-1) == AutoStartMode::Off);
-    const AppOptions parsed =
-        ReadOptions(IniDocument::Parse(L"[Program]\r\nAutoStart=7\r\n"
-                                       L"[CropBoard]\r\nMouseWheelAction=9\r\n"));
+    const AppOptions parsed = ReadOptions(IniDocument::Parse(L"[Program]\r\nAutoStart=7\r\n"));
     CHECK(parsed.settings.autoStart == AutoStartMode::Off);
-    CHECK(parsed.settings.cropBoard.wheelAction == CropWheelAction::Zoom);
+}
+
+// Up to version 0.6.1 the wheel of the Crop Board could be set to scroll, see decision 0110. A
+// profile of then says so in a line that is no longer read, and that is gone once the
+// options are saved again.
+TEST(OptionsOfAnOlderVersionMayNameWhatTheWheelDoes) {
+    const AppOptions parsed = ReadOptions(
+        IniDocument::Parse(L"[CropBoard]\r\nAutoClose=0\r\nMouseWheelAction=2\r\nGrid=1\r\n"));
+    CHECK(!parsed.settings.cropBoard.autoClose);
+    CHECK(parsed.settings.cropBoard.grid == CropGrid::Thirds);
+    CHECK(WriteOptions(parsed).Serialize().find(L"MouseWheelAction") == std::wstring::npos);
 }
 
 TEST(OptionsThatAFileLacksKeepTheirDefaults) {
@@ -349,7 +354,6 @@ TEST(OptionsAreWrittenToTheKeysThatProfilesHave) {
                                          L"PhotoManager/Dropping",
                                          L"PhotoManager/BringForward",
                                          L"CropBoard/AutoClose",
-                                         L"CropBoard/MouseWheelAction",
                                          L"CropBoard/Grid",
                                          L"HelpBrowser/Width",
                                          L"HelpBrowser/Height",

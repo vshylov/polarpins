@@ -130,17 +130,6 @@ CropHandle CropHandleAt(const CropView& view, const ScreenRect& selection, Scree
     return found;
 }
 
-CropWheelAction CropWheelActionFrom(int value) {
-    switch (value) {
-        case static_cast<int>(CropWheelAction::ScrollVertical):
-            return CropWheelAction::ScrollVertical;
-        case static_cast<int>(CropWheelAction::ScrollHorizontal):
-            return CropWheelAction::ScrollHorizontal;
-        default:
-            return CropWheelAction::Zoom;
-    }
-}
-
 CropGrid CropGridFrom(int value) {
     switch (value) {
         case static_cast<int>(CropGrid::Thirds):

@@ -52,12 +52,6 @@ ScreenRect CropHandleRect(const CropView& view, const ScreenRect& selection, Cro
 CropHandle CropHandleAt(const CropView& view, const ScreenRect& selection, ScreenPoint point,
                         int size, int slack);
 
-// What the mouse wheel does on the Crop Board. The values are those of the profile.
-enum class CropWheelAction { Zoom = 0, ScrollVertical = 1, ScrollHorizontal = 2 };
-
-// A value from the profile, with one it does not know read as Zoom.
-CropWheelAction CropWheelActionFrom(int value);
-
 // Lines over the picture on the Crop Board that help to compose it, as in a
 // camera's viewfinder. The values are those of the profile.
 enum class CropGrid { Off = 0, Thirds = 1, GoldenRatio = 2 };

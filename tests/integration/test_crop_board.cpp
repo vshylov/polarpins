@@ -150,8 +150,7 @@ bool WithBoard(const core::CropRatio& selected, const std::function<void(const B
                core::CropGrid grid = core::CropGrid::Off, SIZE picture = {300, 400}) {
     return OnHiddenDesktop([&] {
         Delegate delegate;
-        ui::CropBoardWindow window(1, selected, {false, core::CropWheelAction::Zoom, grid},
-                                   delegate);
+        ui::CropBoardWindow window(1, selected, {false, grid}, delegate);
         // As large as it may be, but not larger than a small screen. The limit grows with the
         // scale, as all that the window has around its canvas does: at 225%, 900 pixels left the
         // canvas so low that the handles of a selection covered its edges.
@@ -221,8 +220,7 @@ TEST(CropBoardIsShownWithoutItsFrame) {
     const bool ran = OnHiddenDesktop([] {
         const test::FrameDrawing drawing;
         Delegate delegate;
-        ui::CropBoardWindow window(
-            1, kMiddle, {false, core::CropWheelAction::Zoom, core::CropGrid::Off}, delegate);
+        ui::CropBoardWindow window(1, kMiddle, {false, core::CropGrid::Off}, delegate);
         CHECK(window.Open({100, 100, 300, 300}, {0, 0, 1000, 700}, true));
         // It shows when it has its picture.
         CHECK(!IsWindowVisible(window.hwnd()));
@@ -566,7 +564,7 @@ TEST(CropBoardMenuChoosesTheGrid) {
         if (!board.delegate.changed.empty()) {
             const ui::CropBoardOptions& reported = board.delegate.changed.back();
             CHECK(reported.grid == core::CropGrid::Thirds);
-            CHECK(!reported.autoClose && reported.wheelAction == core::CropWheelAction::Zoom);
+            CHECK(!reported.autoClose);
         }
         CHECK(!checked(0) && checked(1) && !checked(2));
         CHECK(board.StaleAfterPainting() == 0);
@@ -580,7 +578,7 @@ TEST(CropBoardMenuChoosesTheGrid) {
         CheckGrid(board, golden, golden.Selection(), 0.381966);
 
         // A setting chosen elsewhere is not reported back.
-        board.window.SetOptions({false, core::CropWheelAction::Zoom, core::CropGrid::Off});
+        board.window.SetOptions({false, core::CropGrid::Off});
         CHECK(board.delegate.changed.size() == 2);
         CHECK(checked(0) && !checked(2));
         CHECK(board.StaleAfterPainting() == 0);
@@ -657,7 +655,7 @@ TEST(CropBoardDoesNotApplyASelectionTooLongAndNarrowForAPhoto) {
     // 300 by 40 pixels of the picture.
     const bool ran = WithBoard({0, 0.25f, 1, 0.1f}, [](const Board& board) {
         // Even a board that closes after applying stays, so that the selection can be changed.
-        board.window.SetOptions({true, core::CropWheelAction::Zoom, core::CropGrid::Off});
+        board.window.SetOptions({true, core::CropGrid::Off});
         Apply(board);
         CHECK(board.delegate.tooNarrow == 1 && board.delegate.applied.empty());
         CHECK(!board.window.closed() && IsWindowVisible(board.window.hwnd()));
@@ -719,15 +717,6 @@ void Wheel(const Board& board, int notches) {
     SendMessageW(board.canvas, WM_MOUSEWHEEL, MAKEWPARAM(0, notches * WHEEL_DELTA), 0);
 }
 
-// What the wheel does, as Options > Wheel chooses it.
-void ChooseWheel(const Board& board, int index) {
-    const HMENU options = GetSubMenu(GetMenu(board.window.hwnd()), 4);
-    const HMENU wheel = GetSubMenu(options, GetMenuItemCount(options) - 2);
-    CHECK(wheel != nullptr && GetMenuItemCount(wheel) == 3);
-    SendMessageW(board.window.hwnd(), WM_COMMAND, MAKEWPARAM(GetMenuItemID(wheel, index), 0), 0);
-    CHECK((GetMenuState(wheel, static_cast<UINT>(index), MF_BYPOSITION) & MF_CHECKED) != 0);
-}
-
 // Drops a file on the window, as Explorer does.
 void DropFile(HWND window, const std::wstring& name) {
     // The memory is zeroed, and an empty name ends the list.
@@ -745,7 +734,9 @@ void DropFile(HWND window, const std::wstring& name) {
 
 }  // namespace
 
-TEST(CropBoardWheelZoomsOrScrollsAsTheMenuSays) {
+// The wheel zooms and the scroll bars move the picture. Up to version 0.6.1 the wheel could be
+// set to scroll instead: see decision 0110.
+TEST(CropBoardWheelZoomsAndTheScrollBarsMoveThePicture) {
     const bool ran = WithBoard(kMiddle, [](const Board& board) {
         // The picture fits the canvas at first, and the wheel zooms into it.
         CHECK(!Scrolls(board.canvas, SB_HORZ) && !Scrolls(board.canvas, SB_VERT));
@@ -775,25 +766,15 @@ TEST(CropBoardWheelZoomsOrScrollsAsTheMenuSays) {
         CHECK(ScrollPosition(board.canvas, SB_VERT) == 0);
         CHECK(ScrollPosition(board.canvas, SB_HORZ) == 0);
 
-        // Up and down, the wheel scrolls through the picture instead.
-        ChooseWheel(board, 1);
-        REQUIRE(board.delegate.changed.size() == 1);
-        CHECK(board.delegate.changed.back().wheelAction == core::CropWheelAction::ScrollVertical);
+        // Toward the user, the wheel zooms out again, and scrolls nothing.
         Wheel(board, -1);
-        CHECK(ScrollPosition(board.canvas, SB_VERT) > 0);
+        CHECK(WidthOf(board.Paint().Selection()) < zoomed);
+        CHECK(ScrollPosition(board.canvas, SB_VERT) == 0);
         CHECK(ScrollPosition(board.canvas, SB_HORZ) == 0);
-        CHECK(WidthOf(board.Paint().Selection()) == zoomed);
-
-        // And left and right.
-        ChooseWheel(board, 2);
-        CHECK(board.delegate.changed.back().wheelAction == core::CropWheelAction::ScrollHorizontal);
-        Wheel(board, -1);
-        CHECK(ScrollPosition(board.canvas, SB_HORZ) > 0);
-        CHECK(WidthOf(board.Paint().Selection()) == zoomed);
-
-        ChooseWheel(board, 0);
-        CHECK(board.delegate.changed.back().wheelAction == core::CropWheelAction::Zoom);
-        CHECK(board.delegate.changed.size() == 3);
+        // The menu of the options has nothing for the wheel: closing by itself, and the grid.
+        const HMENU options = GetSubMenu(GetMenu(board.window.hwnd()), 4);
+        CHECK_EQ(GetMenuItemCount(options), 3);
+        CHECK(board.delegate.changed.empty());
     });
     CHECK(ran);
 }

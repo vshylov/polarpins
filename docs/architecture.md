@@ -71,7 +71,7 @@ Other targets in `CMakeLists.txt`:
 | `window_order` | Which windows of a row can stay where they are while it gets into another order, so that as few as it takes are moved |
 | `geometry`, `window_placement`, `scaling.hpp` | Points, polygons, rectangles, rounding like `MulDiv` |
 | `pixel_buffer` | `PixelBuffer` (premultiplied BGRA, top-down), EXIF orientation, cropping, the one table of picture formats |
-| `crop_model`, `crop_view` | The Crop Board: the selection and the transforms; zoom, scrolling, handles, `CropWheelAction` and `CropGrid` |
+| `crop_model`, `crop_view` | The Crop Board: the selection and the transforms; zoom, scrolling, handles and `CropGrid` |
 | `profile_format` | `PhotoRecord`, and `AppOptions`: the `Settings` that the Settings window shows, and what the program remembers by itself (`PhotoManagerState`, `HelpGeometry`, `OptionsCollapsed`, the recent colors, the default style). `AutoStartMode`. How they are read and written: `DescribeOptions` and `DescribeStyle` name each key once, for both directions ([decision 0061](decisions/0061-the-keys-of-the-options-are-named-once-and-the-settings-are-one-part.md)). The names inside a profile, and the numbers that new photos can have |
 | `profile_backup` | What a backup has in it, finding the profile in an archive, `PlanRestore` |
 | `ini_document` | `IniDocument`: an INI file in memory that keeps the order of sections and keys, and finds a section by its name, and a key of a section with more than 32 of them, without a search |

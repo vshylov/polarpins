@@ -45,7 +45,6 @@ enum : int {
     kDropping,
     kManagerBringForward,
     kAutoClose,
-    kWheelAction,
     kGrid,
     kSystemAccent,
 };
@@ -181,7 +180,6 @@ TEST(OptionsWindowShowsTheSettingsAndReturnsThemOnOk) {
     options.settings.naturalShuffling = false;
     options.settings.photoManager.thumbSizeIndex = 5;
     options.settings.photoManager.dropping = true;
-    options.settings.cropBoard.wheelAction = core::CropWheelAction::ScrollHorizontal;
     options.settings.cropBoard.grid = core::CropGrid::GoldenRatio;
     Reports reports;
     const bool ran = WithOptions(options, reports, [](const Opened& opened) {
@@ -197,7 +195,6 @@ TEST(OptionsWindowShowsTheSettingsAndReturnsThemOnOk) {
         CHECK(opened.Check(kAdaptToResolution) == BST_CHECKED);
         CHECK(opened.Chosen(kThumbSize) == 5);
         CHECK(opened.Check(kDropping) == BST_CHECKED);
-        CHECK(opened.Chosen(kWheelAction) == 2);
         CHECK(opened.Chosen(kGrid) == 2);
         CHECK(GetFocus() == opened.Control(IDOK));
 
@@ -226,7 +223,6 @@ TEST(OptionsWindowShowsTheSettingsAndReturnsThemOnOk) {
         CHECK(values.photoManager.reordering && values.photoManager.dropping);
         CHECK(!values.photoManager.bringForward);
         CHECK(!values.cropBoard.autoClose);
-        CHECK(values.cropBoard.wheelAction == core::CropWheelAction::ScrollHorizontal);
         CHECK(values.cropBoard.grid == core::CropGrid::Thirds);
     }
 
@@ -254,7 +250,6 @@ TEST(OptionsWindowGivesBackEveryRowThatWasChanged) {
                          0);
         }
         SendMessageW(opened.Control(kThumbSize), CB_SETCURSEL, 0, 0);
-        SendMessageW(opened.Control(kWheelAction), CB_SETCURSEL, 1, 0);
         SendMessageW(opened.Control(kGrid), CB_SETCURSEL, 2, 0);
         opened.Click(IDOK);
     }));
@@ -271,7 +266,6 @@ TEST(OptionsWindowGivesBackEveryRowThatWasChanged) {
     changed.photoManager.dropping = true;
     changed.photoManager.bringForward = true;
     changed.cropBoard.autoClose = false;
-    changed.cropBoard.wheelAction = core::CropWheelAction::ScrollVertical;
     changed.cropBoard.grid = core::CropGrid::GoldenRatio;
     REQUIRE(reports.applied.size() == 1);
     const core::Settings& given = reports.applied.front();
@@ -298,7 +292,6 @@ TEST(OptionsWindowGivesBackEveryRowThatWasChanged) {
                       std::to_wstring(box));
         }
         CHECK(opened.Chosen(kThumbSize) == 0);
-        CHECK(opened.Chosen(kWheelAction) == 1);
         CHECK(opened.Chosen(kGrid) == 2);
         opened.Click(IDOK);
     }));
@@ -403,7 +396,7 @@ TEST(OptionsWindowLaysItsRowsOnCards) {
             kChevron,     kAutoStart,  kLanguage,          kSystemAccent,        kChevron + 1,
             kNaturalShuffling, kAdaptToResolution, kBringForward, kConfirmDelete, kChevron + 2,
             kThumbSize,   kReordering, kDropping,   kManagerBringForward, kChevron + 3,
-            kAutoClose,   kWheelAction, kGrid,      IDOK,                 IDCANCEL};
+            kAutoClose,   kGrid,       IDOK,        IDCANCEL};
         // clang-format on
         CHECK(order == expected);
 
@@ -411,7 +404,7 @@ TEST(OptionsWindowLaysItsRowsOnCards) {
         // titles and the buttons that of the dialog.
         const HWND languageLabel = GetWindow(opened.Control(kLanguage), GW_HWNDPREV);
         for (const HWND control : {opened.Control(kAutoStart), opened.Control(kLanguage),
-                                   languageLabel, opened.Control(kWheelAction)}) {
+                                   languageLabel, opened.Control(kGrid)}) {
             CHECK(opened.BackgroundOf(control) == palette.card);
         }
         if (!palette.highContrast) {  // there a card is an outline, not a color
@@ -428,7 +421,6 @@ TEST(OptionsWindowLaysItsRowsOnCards) {
         CHECK(opened.RectOf(kNaturalShuffling).left == autoStart.left);
         CHECK(opened.RectOf(kSystemAccent).left == autoStart.left);
         CHECK(opened.RectOf(kThumbSize).right == language.right);
-        CHECK(opened.RectOf(kWheelAction).right == language.right);
         CHECK(opened.RectOf(kGrid).right == language.right);
         CHECK(opened.RectOf(kChevron).right == opened.RectOf(kChevron + 3).right);
         CHECK(label.right <= language.left);
@@ -775,7 +767,7 @@ TEST(OptionsWindowListsOfWordsAreAsWideAsEachOther) {
         const bool ran = WithOptions({}, reports, [&](const Opened& opened) {
             const int left = opened.RectOf(kLanguage).left;
             int widestLine = 0;
-            for (const int id : {kLanguage, kWheelAction, kGrid}) {
+            for (const int id : {kLanguage, kGrid}) {
                 const HWND list = opened.Control(id);
                 CHECK_FOR(opened.RectOf(id).left == left,
                           language.name + L", list " + std::to_wstring(id));

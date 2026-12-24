@@ -285,8 +285,6 @@ void DescribeOptions(File& file, Options& o) {
     file.Flag(L"PhotoManager", L"Dropping", o.settings.photoManager.dropping);
     file.Flag(L"PhotoManager", L"BringForward", o.settings.photoManager.bringForward);
     file.Flag(L"CropBoard", L"AutoClose", o.settings.cropBoard.autoClose);
-    file.OneOf(L"CropBoard", L"MouseWheelAction", o.settings.cropBoard.wheelAction,
-               &CropWheelActionFrom);
     file.OneOf(L"CropBoard", L"Grid", o.settings.cropBoard.grid, &CropGridFrom);
     file.Number(L"HelpBrowser", L"Width", o.help.width);
     file.Number(L"HelpBrowser", L"Height", o.help.height);
