@@ -1197,6 +1197,12 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   `ErrorsShareOneWindowUntilItIsClosed` failed so in every whole run and passed when it was started
   from a console. Redirect the output instead, and let the window be.
 
+- **How large a photo may be depends on the screen that the tests run on.** A photo is no longer
+  than a third of the short side of its monitor: 256 logical pixels on the screens of CI, which
+  are 768 pixels high, and 384 or more elsewhere. Two tests of 2026-12 had fingers make a photo of
+  200 half as large again. They passed here and in Windows Sandbox, and failed on CI, where the
+  photo stopped at 256. A test that resizes a photo of a real window makes it smaller.
+
 ### Real windows on a hidden desktop
 
 `OnHiddenDesktop` (`tests/integration/screen_checks.hpp`) runs the body of a test on a thread that
