@@ -273,7 +273,7 @@ void PhotoWindow::SetPixels(core::PixelBuffer pixels) {
 }
 
 void PhotoWindow::ReleaseIdleMemory() {
-    if (dragMode_ == DragMode::None && picture_->hasPixels() &&
+    if (dragMode_ == DragMode::None && !twoFingers_ && picture_->hasPixels() &&
         GetTickCount64() - lastRender_ >= kIdleBeforeReleaseMs) {
         ReleasePixels();
     }
@@ -339,10 +339,18 @@ LRESULT PhotoWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             delegate_.OnPhotoGripToggleRequested(*this);
             return 0;
         case WM_RBUTTONDOWN:
-            OnRightButtonDown();
-            return 0;
         case WM_RBUTTONUP:
-            OnRightButtonUp(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
+            // Windows makes a right click of a finger that was on the screen for a second
+            // without going far, when it leaves. One of two that held the photo asks for no
+            // menu that way.
+            if (finger && fingersHeld_) {
+                return 0;
+            }
+            if (message == WM_RBUTTONDOWN) {
+                OnRightButtonDown();
+            } else {
+                OnRightButtonUp(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
+            }
             return 0;
         case WM_MOUSEMOVE:
             OnMouseMove(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), wParam, finger);
@@ -405,7 +413,8 @@ void PhotoWindow::OnLeftButtonDown(int x, int y, WPARAM keys, bool finger) {
     if (keys & MK_RBUTTON) {
         return;
     }
-    // The finger that is left of two that held the photo.
+    // One of two fingers that held the photo: the one that is left, or the first of them, of
+    // which Windows tells late.
     if (finger && fingersHeld_) {
         return;
     }
@@ -538,19 +547,33 @@ void PhotoWindow::OnFinger(UINT message, WPARAM wParam, LPARAM lParam) {
         if (known != fingers_.end()) {
             fingers_.erase(known);
             EndTwoFingers();
-            fingersHeld_ = fingersHeld_ && !fingers_.empty();
         }
         return;
     }
-    const std::optional<win::Finger> finger = win::FingerOf(wParam, lParam);
-    if (!finger) {
+    // Every message tells where both fingers are: see win::FingersOf. So the photo follows both
+    // with the first message of a moment, and the message of the other finger has nothing new.
+    const std::vector<win::Finger> now = win::FingersOf(wParam, lParam);
+    if (now.empty()) {
         return;
     }
-    if (known != fingers_.end()) {
-        known->at = finger->at;
+    bool moved = false;
+    for (const win::Finger& finger : now) {
+        const auto held = std::ranges::find(fingers_, finger.id, &win::Finger::id);
+        if (held != fingers_.end() && (held->at.x != finger.at.x || held->at.y != finger.at.y)) {
+            held->at = finger.at;
+            moved = true;
+        }
+    }
+    if (moved) {
         ContinueTwoFingers();
-    } else if (message == WM_POINTERDOWN && fingers_.size() < 2) {
-        fingers_.push_back(*finger);
+    }
+    if (known == fingers_.end() && message == WM_POINTERDOWN && fingers_.size() < 2) {
+        if (fingers_.empty()) {
+            // A new touch. What Windows makes of the fingers that have gone has come by now:
+            // it comes after the messages of the fingers themselves.
+            fingersHeld_ = false;
+        }
+        fingers_.push_back(now.front());
         BeginTwoFingers();
     }
 }
@@ -570,6 +593,9 @@ void PhotoWindow::BeginTwoFingers() {
                                            ToPointF(fingers_[1].at));
     delegate_.OnPhotoTouched(*this);
     delegate_.OnPhotoDragBegan(*this);
+    // The photo is drawn anew with every move of the fingers, and one that has lain still keeps
+    // no pixels: this asks for them before the fingers move.
+    Refresh();
 }
 
 void PhotoWindow::ContinueTwoFingers() {
@@ -587,8 +613,17 @@ void PhotoWindow::ContinueTwoFingers() {
         twoFingers_ = core::BeginTwoFingerDrag(record_.placement, first, second);
     }
     if (!Refresh()) {
-        UpdateLayout();  // the pixels are on their way, keep the geometry current
-        MoveToLayout();
+        // The pixels are on their way. Until they come, the window shows the photo as it was,
+        // in a box of the size that it had then: its middle goes where the middle of the new
+        // box is, so that the photo goes with the fingers and does not jump when it is drawn.
+        UpdateLayout();
+        RECT shown{};
+        if (GetWindowRect(hwnd(), &shown)) {
+            SetWindowPos(hwnd(), nullptr,
+                         layout_.originX + (layout_.width - (shown.right - shown.left)) / 2,
+                         layout_.originY + (layout_.height - (shown.bottom - shown.top)) / 2, 0, 0,
+                         SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+        }
     }
     delegate_.OnPhotoGeometryChanged(*this);
 }

@@ -4,6 +4,7 @@
 
 #include <windows.h>
 
+#include <algorithm>
 #include <cmath>
 #include <functional>
 #include <memory>
@@ -100,41 +101,103 @@ constexpr int kDragged = static_cast<int>(render::HandleState::Dragged);
 
 // The fingers of a touch screen come with WM_POINTERDOWN and its kin, under a number that
 // Windows gives each while it is on the screen. While this lives, the code of the program is
-// told what kind of pointer a number is by the test and not by Windows, which knows none of
-// them. Only one at a time.
+// told by the test and not by Windows what kind of pointer a number is and where the fingers
+// are: Windows knows none of them. Only one at a time.
 class Fingers {
 public:
     explicit Fingers(POINTER_INPUT_TYPE kind = PT_TOUCH) {
         kind_ = kind;
-        original_ = test::ExchangeImport("GetPointerType", reinterpret_cast<void*>(&Kind));
+        down_.clear();
+        kindBefore_ = test::ExchangeImport("GetPointerType", reinterpret_cast<void*>(&Kind));
+        frameBefore_ = test::ExchangeImport("GetPointerFrameInfo", reinterpret_cast<void*>(&Frame));
     }
     ~Fingers() {
-        if (original_) {
-            test::ExchangeImport("GetPointerType", original_);
-            original_ = nullptr;
+        if (kindBefore_) {
+            test::ExchangeImport("GetPointerType", kindBefore_);
+            kindBefore_ = nullptr;
+        }
+        if (frameBefore_) {
+            test::ExchangeImport("GetPointerFrameInfo", frameBefore_);
+            frameBefore_ = nullptr;
         }
     }
     Fingers(const Fingers&) = delete;
     Fingers& operator=(const Fingers&) = delete;
 
-    // False if the test program has no place for the function.
-    bool placed() const { return original_ != nullptr; }
+    // False if the test program has no place for the functions.
+    bool placed() const { return kindBefore_ != nullptr && frameBefore_ != nullptr; }
 
-    // Tells the window of a finger at a place of the screen, as Windows does: by calling its
-    // procedure.
+    // Puts a finger at a place of the screen and tells the window of it.
     void Tell(HWND window, UINT message, UINT32 finger, POINT at) const {
-        const auto procedure = reinterpret_cast<WNDPROC>(GetWindowLongPtrW(window, GWLP_WNDPROC));
-        CallWindowProcW(procedure, window, message, MAKEWPARAM(finger, 0), MAKELPARAM(at.x, at.y));
+        Put(finger, at);
+        Tell(window, message, finger);
     }
 
+    // Puts a finger at a place of the screen. No window is told yet: fingers that move at the
+    // same moment are all where they are before the message of the first of them comes.
+    void Put(UINT32 finger, POINT at) const {
+        const auto known = std::ranges::find(down_, finger, &Down::finger);
+        if (known != down_.end()) {
+            known->at = at;
+        } else {
+            down_.push_back({finger, at});
+        }
+    }
+
+    // Tells the window of a finger where it is, as Windows does: by calling its procedure.
+    void Tell(HWND window, UINT message, UINT32 finger) const {
+        const auto known = std::ranges::find(down_, finger, &Down::finger);
+        if (known == down_.end()) {
+            return;
+        }
+        known->lifted = message == WM_POINTERUP;
+        const POINT at = known->at;
+        const auto procedure = reinterpret_cast<WNDPROC>(GetWindowLongPtrW(window, GWLP_WNDPROC));
+        CallWindowProcW(procedure, window, message, MAKEWPARAM(finger, 0), MAKELPARAM(at.x, at.y));
+        if (message == WM_POINTERUP) {
+            std::erase_if(down_, [finger](const Down& down) { return down.finger == finger; });
+        }
+    }
+
+    // As a screen that cannot tell where the other fingers are.
+    void TellOfOneOnly(bool only) const { oneOnly_ = only; }
+
 private:
+    struct Down {
+        UINT32 finger = 0;
+        POINT at{};
+        bool lifted = false;
+    };
+
     static BOOL WINAPI Kind(UINT32, POINTER_INPUT_TYPE* type) {
         *type = kind_;
         return TRUE;
     }
 
+    // All the fingers on the screen, as GetPointerFrameInfo has them for the message of one.
+    static BOOL WINAPI Frame(UINT32 finger, UINT32* count, POINTER_INFO* fingers) {
+        if (oneOnly_ || *count < down_.size() ||
+            std::ranges::find(down_, finger, &Down::finger) == down_.end()) {
+            return FALSE;
+        }
+        *count = static_cast<UINT32>(down_.size());
+        for (const Down& down : down_) {
+            *fingers = {};
+            fingers->pointerType = kind_;
+            fingers->pointerId = down.finger;
+            fingers->ptPixelLocation = down.at;
+            fingers->pointerFlags =
+                down.lifted ? POINTER_FLAG_UP : POINTER_FLAG_INRANGE | POINTER_FLAG_INCONTACT;
+            ++fingers;
+        }
+        return TRUE;
+    }
+
     static inline POINTER_INPUT_TYPE kind_ = PT_TOUCH;
-    static inline void* original_ = nullptr;
+    static inline std::vector<Down> down_;
+    static inline bool oneOnly_ = false;
+    static inline void* kindBefore_ = nullptr;
+    static inline void* frameBefore_ = nullptr;
 };
 
 // A turned photo on the hidden desktop, owned by a window of the test as the
@@ -441,13 +504,202 @@ TEST(PhotoFollowsTwoFingers) {
             CHECK(shown.delegate.dragsBegun == 2);
             shown.Mouse(WM_LBUTTONUP, beside);
             fingers.Tell(photo, WM_POINTERUP, 2, {600, 500});
+            fingers.Tell(photo, WM_POINTERDOWN, 3, {430, 310});
             {
                 const test::AsAFinger finger;
                 shown.Mouse(WM_LBUTTONDOWN, shown.Middle(), MK_LBUTTON);
                 CHECK(shown.delegate.dragsBegun == 3);
                 shown.Mouse(WM_LBUTTONUP, shown.Middle());
             }
+            fingers.Tell(photo, WM_POINTERUP, 3);
             shown.Mouse(WM_MOUSEMOVE, beside);
+        },
+        true);
+    CHECK(ran);
+}
+
+// Windows makes a right click of a finger that was on the screen for a second without going
+// far, when it leaves: that is how a finger opens the menu of a photo. It does so for the first
+// of two fingers as well, after both have gone, and that opened the menu under a photo that two
+// fingers had just held for a while.
+TEST(PhotoOpensNoMenuForOneOfTwoFingersThatHeldIt) {
+    const bool ran = WithPhoto(
+        [](const Shown& shown) {
+            const Fingers fingers;
+            REQUIRE(fingers.placed());
+            const HWND photo = shown.photo.hwnd();
+            const auto rightClick = [&shown] {
+                shown.Mouse(WM_RBUTTONDOWN, shown.Middle(), MK_RBUTTON);
+                shown.Mouse(WM_RBUTTONUP, shown.Middle());
+            };
+
+            fingers.Tell(photo, WM_POINTERDOWN, 1, {340, 300});
+            fingers.Tell(photo, WM_POINTERDOWN, 2, {460, 300});
+            fingers.Tell(photo, WM_POINTERUPDATE, 2, {470, 300});
+            // The first one goes, and Windows tells of its right click while the other stays.
+            fingers.Tell(photo, WM_POINTERUP, 1);
+            {
+                const test::AsAFinger finger;
+                rightClick();
+            }
+            CHECK(shown.delegate.menus == 0);
+            // Or once both have gone.
+            fingers.Tell(photo, WM_POINTERUP, 2);
+            {
+                const test::AsAFinger finger;
+                rightClick();
+            }
+            CHECK(shown.delegate.menus == 0);
+
+            // A mouse opens the menu all the same, and so does the next finger that is held.
+            POINT beside = shown.Middle();
+            beside.x += 3;
+            shown.Mouse(WM_MOUSEMOVE, beside);
+            rightClick();
+            CHECK(shown.delegate.menus == 1);
+            fingers.Tell(photo, WM_POINTERDOWN, 3, {400, 300});
+            fingers.Tell(photo, WM_POINTERUP, 3);
+            {
+                const test::AsAFinger finger;
+                rightClick();
+            }
+            CHECK(shown.delegate.menus == 2);
+            shown.Mouse(WM_MOUSEMOVE, beside);
+        },
+        true);
+    CHECK(ran);
+}
+
+// Two fingers that move at the same moment come with a message each. The photo is where both
+// put it with the first of them, and never where one finger alone would: that would shake it
+// with every move, by half of what a finger went.
+TEST(PhotoFollowsBothFingersWithTheMessageOfEitherOne) {
+    const bool ran = WithPhoto(
+        [](const Shown& shown) {
+            const Fingers fingers;
+            REQUIRE(fingers.placed());
+            const HWND photo = shown.photo.hwnd();
+            const auto placement = [&shown] { return shown.photo.record().placement; };
+            fingers.Tell(photo, WM_POINTERDOWN, 1, {340, 300});
+            fingers.Tell(photo, WM_POINTERDOWN, 2, {460, 300});
+
+            // Both go to the right by 40: the photo does too, as large and turned as it was.
+            int changed = shown.delegate.changed;
+            fingers.Put(1, {380, 300});
+            fingers.Put(2, {500, 300});
+            fingers.Tell(photo, WM_POINTERUPDATE, 1);
+            CHECK_NEAR(placement().centerX, 440, 0.01);
+            CHECK_NEAR(placement().sideLength, 200, 0.01);
+            CHECK_NEAR(placement().angle, 30, 0.01);
+            CHECK(shown.delegate.changed == changed + 1);
+            // The message of the other finger has nothing new, and nothing is drawn for it.
+            const int drawn = shown.delegate.drawn;
+            fingers.Tell(photo, WM_POINTERUPDATE, 2);
+            CHECK_NEAR(placement().centerX, 440, 0.01);
+            CHECK(shown.delegate.changed == changed + 1);
+            CHECK(shown.delegate.drawn == drawn);
+
+            // They spread around their middle, the second one first this time: the photo
+            // stays where it is, and is half as large again.
+            changed = shown.delegate.changed;
+            fingers.Put(1, {350, 300});
+            fingers.Put(2, {530, 300});
+            fingers.Tell(photo, WM_POINTERUPDATE, 2);
+            CHECK_NEAR(placement().centerX, 440, 0.01);
+            CHECK_NEAR(placement().sideLength, 300, 0.01);
+            fingers.Tell(photo, WM_POINTERUPDATE, 1);
+            CHECK_NEAR(placement().centerX, 440, 0.01);
+            CHECK(shown.delegate.changed == changed + 1);
+
+            // The second finger comes down while the first one moves: they begin where both
+            // are then.
+            fingers.Tell(photo, WM_POINTERUP, 2);
+            fingers.Tell(photo, WM_POINTERUP, 1);
+            fingers.Tell(photo, WM_POINTERDOWN, 1, {350, 300});
+            fingers.Put(1, {370, 300});
+            fingers.Tell(photo, WM_POINTERDOWN, 2, {530, 300});
+            fingers.Tell(photo, WM_POINTERUPDATE, 1);
+            CHECK_NEAR(placement().centerX, 440, 0.01);
+            CHECK_NEAR(placement().sideLength, 300, 0.01);
+
+            // One is lifted while the other moves: the photo keeps what both made of it.
+            fingers.Put(1, {410, 300});
+            fingers.Put(2, {570, 300});
+            fingers.Tell(photo, WM_POINTERUPDATE, 1);
+            CHECK_NEAR(placement().centerX, 480, 0.01);
+            fingers.Put(1, {300, 100});
+            fingers.Tell(photo, WM_POINTERUP, 2);
+            fingers.Tell(photo, WM_POINTERUPDATE, 1);
+            CHECK_NEAR(placement().centerX, 480, 0.01);
+            CHECK_NEAR(placement().sideLength, 300, 0.01);
+            fingers.Tell(photo, WM_POINTERUP, 1);
+
+            // A screen that tells of one finger with a message: each moves the photo.
+            fingers.TellOfOneOnly(true);
+            fingers.Tell(photo, WM_POINTERDOWN, 1, {410, 300});
+            fingers.Tell(photo, WM_POINTERDOWN, 2, {570, 300});
+            changed = shown.delegate.changed;
+            fingers.Put(1, {430, 300});
+            fingers.Put(2, {590, 300});
+            fingers.Tell(photo, WM_POINTERUPDATE, 1);
+            fingers.Tell(photo, WM_POINTERUPDATE, 2);
+            CHECK_NEAR(placement().centerX, 500, 0.01);
+            CHECK(shown.delegate.changed == changed + 2);
+            fingers.Tell(photo, WM_POINTERUP, 1);
+            fingers.Tell(photo, WM_POINTERUP, 2);
+            fingers.TellOfOneOnly(false);
+        },
+        true);
+    CHECK(ran);
+}
+
+// A photo that has lain still keeps no pixels. It asks for them when the second finger comes,
+// and until they are there it goes with the fingers as it is: its middle is where the fingers
+// have it, though the window shows it as large as it was.
+TEST(PhotoGoesWithTwoFingersWhileItsPixelsAreOnTheirWay) {
+    const bool ran = WithPhoto(
+        [](const Shown& shown) {
+            const Fingers fingers;
+            REQUIRE(fingers.placed());
+            ui::PhotoWindow& photo = shown.photo;
+            photo.KeepNoPixelsOnceDrawn();
+            photo.SetPixels(test::SolidPicture(1000, 1000, test::kRed));
+            CHECK(!photo.Refresh());
+            const auto middle = [&photo] {
+                RECT window{};
+                GetWindowRect(photo.hwnd(), &window);
+                return POINT{(window.left + window.right) / 2, (window.top + window.bottom) / 2};
+            };
+            RECT before{};
+            GetWindowRect(photo.hwnd(), &before);
+            const POINT was = middle();
+
+            fingers.Tell(photo.hwnd(), WM_POINTERDOWN, 1, {340, 300});
+            int asked = shown.delegate.drawn;
+            fingers.Tell(photo.hwnd(), WM_POINTERDOWN, 2, {460, 300});
+            CHECK(shown.delegate.drawn == asked + 1);
+
+            // To the right by 50 and down by 20, and half as far apart again.
+            fingers.Put(1, {360, 320});
+            fingers.Put(2, {540, 320});
+            fingers.Tell(photo.hwnd(), WM_POINTERUPDATE, 1);
+            CHECK_NEAR(photo.record().placement.sideLength, 300, 0.01);
+            RECT now{};
+            GetWindowRect(photo.hwnd(), &now);
+            CHECK(now.right - now.left == before.right - before.left);
+            CHECK(photo.layout().width > now.right - now.left + 100);
+            CHECK(std::abs(middle().x - (was.x + 50)) <= 1);
+            CHECK(std::abs(middle().y - (was.y + 20)) <= 1);
+
+            // The pixels come: the photo is as large as the fingers made it, around the same
+            // middle.
+            photo.SetPixels(test::SolidPicture(1000, 1000, test::kRed));
+            GetWindowRect(photo.hwnd(), &now);
+            CHECK(now.right - now.left == photo.layout().width);
+            CHECK(std::abs(middle().x - (was.x + 50)) <= 1);
+            CHECK(std::abs(middle().y - (was.y + 20)) <= 1);
+            fingers.Tell(photo.hwnd(), WM_POINTERUP, 1);
+            fingers.Tell(photo.hwnd(), WM_POINTERUP, 2);
         },
         true);
     CHECK(ran);

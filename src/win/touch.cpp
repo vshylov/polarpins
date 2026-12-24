@@ -6,6 +6,7 @@
 
 #include <windowsx.h>
 
+#include <algorithm>
 #include <iterator>
 
 #include "core/touch.hpp"
@@ -18,6 +19,9 @@ namespace {
 // bit that tells a finger from a pen. The low bits number the contacts. A pen is left alone: it
 // has a pointer while it is near the screen, and takes it along when it goes.
 constexpr ULONG_PTR kMarkMask = 0xFFFFFF80;
+
+// More fingers than a window is told of at a time: no screen feels as many.
+constexpr UINT32 kMostFingers = 32;
 
 enum class Place { None, InWindow, OnScreen };
 
@@ -74,6 +78,28 @@ std::optional<Finger> FingerOf(WPARAM wParam, LPARAM lParam) {
         return std::nullopt;
     }
     return Finger{id, {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)}};
+}
+
+std::vector<Finger> FingersOf(WPARAM wParam, LPARAM lParam) {
+    const std::optional<Finger> own = FingerOf(wParam, lParam);
+    if (!own) {
+        return {};
+    }
+    std::vector<Finger> fingers{*own};
+    POINTER_INFO frame[kMostFingers]{};
+    UINT32 count = kMostFingers;
+    if (!GetPointerFrameInfo(own->id, &count, frame)) {
+        return fingers;
+    }
+    for (UINT32 i = 0; i < std::min(count, kMostFingers); ++i) {
+        const POINTER_INFO& other = frame[i];
+        // One that is lifted with this message stays where it was last.
+        if (other.pointerType == PT_TOUCH && other.pointerId != own->id &&
+            (other.pointerFlags & POINTER_FLAG_INCONTACT)) {
+            fingers.push_back({other.pointerId, other.ptPixelLocation});
+        }
+    }
+    return fingers;
 }
 
 std::optional<TwoFingers> TwoFingersOf(LPARAM lParam) {

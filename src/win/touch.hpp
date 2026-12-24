@@ -7,6 +7,7 @@
 #include <windows.h>
 
 #include <optional>
+#include <vector>
 
 namespace polarpins::win {
 
@@ -52,6 +53,14 @@ struct Finger {
     POINT at{};
 };
 std::optional<Finger> FingerOf(WPARAM wParam, LPARAM lParam);
+
+// The fingers that touch the window of a message WM_POINTERDOWN or WM_POINTERUPDATE at the
+// moment that it tells of: the finger of the message first, then the others. Windows sends a
+// message for each finger, also when they moved at the same moment, and a window that is slow
+// gets only the last place of each. So one finger alone would be where it is while the other is
+// still where it was, and what follows two of them would jump with every message. Empty for a
+// pen or a mouse.
+std::vector<Finger> FingersOf(WPARAM wParam, LPARAM lParam);
 
 // What GetMessageExtraInfo has for a message of the mouse that Windows made from a finger. The
 // tests mark their messages with it.
