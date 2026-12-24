@@ -6,6 +6,8 @@
 
 #include <windowsx.h>
 
+#include <iterator>
+
 #include "core/touch.hpp"
 
 namespace polarpins::win {
@@ -44,6 +46,37 @@ bool MouseIsAFinger(HWND window, UINT message, LPARAM lParam) {
     }
     const bool marked = (static_cast<ULONG_PTR>(GetMessageExtraInfo()) & kMarkMask) == kFingerMark;
     return trace.Has(marked, {at.x, at.y});
+}
+
+void TakeTwoFingers(HWND window) {
+    GESTURECONFIG wanted[] = {
+        {GID_ZOOM, GC_ZOOM, 0},
+        {GID_PAN, GC_PAN | GC_PAN_WITH_INERTIA,
+         GC_PAN_WITH_SINGLE_FINGER_VERTICALLY | GC_PAN_WITH_SINGLE_FINGER_HORIZONTALLY |
+             GC_PAN_WITH_GUTTER},
+        {GID_ROTATE, 0, GC_ROTATE},
+        {GID_TWOFINGERTAP, 0, GC_TWOFINGERTAP},
+        {GID_PRESSANDTAP, 0, GC_PRESSANDTAP},
+    };
+    SetGestureConfig(window, 0, static_cast<UINT>(std::size(wanted)), wanted,
+                     sizeof(GESTURECONFIG));
+}
+
+std::optional<TwoFingers> TwoFingersOf(LPARAM lParam) {
+    const auto handle = reinterpret_cast<HGESTUREINFO>(lParam);
+    GESTUREINFO info{};
+    info.cbSize = sizeof(info);
+    if (!GetGestureInfo(handle, &info) || (info.dwID != GID_ZOOM && info.dwID != GID_PAN)) {
+        return std::nullopt;
+    }
+    TwoFingers fingers;
+    fingers.middle = {info.ptsLocation.x, info.ptsLocation.y};
+    // The distance is in the lower half of the arguments.
+    fingers.apart =
+        info.dwID == GID_ZOOM ? static_cast<double>(info.ullArguments & 0xFFFFFFFF) : 0.0;
+    fingers.first = (info.dwFlags & GF_BEGIN) != 0;
+    CloseGestureInfoHandle(handle);
+    return fingers;
 }
 
 }  // namespace polarpins::win

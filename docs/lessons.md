@@ -349,6 +349,24 @@ injected, and by the owner on a touch screen with version 0.6.1.
   window with a menu bar of Windows: a bare one showed it too. Two ways around it changed
   nothing there: keeping `WM_NCMOUSEMOVE` of a finger from `DefWindowProc`, and sending it
   `WM_NCMOUSELEAVE` when the menu had closed. The mark goes with the next touch elsewhere.
+- **By itself, Windows makes the wheel and the scroll bars of two fingers.** A window that does
+  not ask otherwise gets `WM_GESTURE`, and `DefWindowProc` turns two fingers that spread into
+  `WM_MOUSEWHEEL` with `MK_CONTROL`, and one finger that moves in a window with scroll bars into
+  `WM_HSCROLL` and `WM_VSCROLL`: no message of the mouse comes then, so nothing can be selected
+  there with a finger. `SetGestureConfig`, called at each `WM_GESTURENOTIFY`, says what the
+  window wants (`win::TakeTwoFingers`): with the pan of one finger blocked, one finger is a mouse
+  again, and two fingers still come as `GID_PAN` and `GID_ZOOM`. The distance of the fingers is
+  in the lower half of `ullArguments`, and `ptsLocation` is their middle on the screen. A window
+  that handles such a message frees it with `CloseGestureInfoHandle` and returns 0, and leaves
+  every other one to `DefWindowProc`.
+- **A gesture is either a zoom or a turn.** `GID_ROTATE` comes only if it is asked for, and then
+  two fingers that turn give no `GID_ZOOM`, and two that spread no `GID_ROTATE`, until they leave
+  the screen. With every gesture blocked, each finger still comes as `WM_POINTERDOWN`,
+  `WM_POINTERUPDATE` and `WM_POINTERUP`, and the first one as the mouse as well.
+- **Windows sends no `WM_GESTURE` that it has not made.** `SendMessage` with anything else in
+  `lParam` fails with `ERROR_INVALID_HANDLE`, and the window hears nothing. A test calls the
+  procedure of the window instead (`CallWindowProc`), and stands in for `GetGestureInfo` and
+  `CloseGestureInfoHandle` through the import table: `Gestures` in `test_crop_board.cpp`.
 - **A test has no touch screen, and marks its messages itself.** `SetMessageExtraInfo` sets what
   `GetMessageExtraInfo` gives the window procedure for a message that the thread sends to its
   own window: `AsAFinger` in `screen_checks.hpp`. The trace of a finger belongs to the thread, so

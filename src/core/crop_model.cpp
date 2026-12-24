@@ -225,6 +225,13 @@ double ZoomByPixels(double zoom, int imageWidth, int imageHeight, int pixels) {
     return std::max(zoom * (side + pixels) / side, kMinCropZoom);
 }
 
+double ZoomByFingers(double zoom, double spread) {
+    if (!(spread > 0)) {
+        return zoom;
+    }
+    return std::clamp(zoom * spread, kMinCropZoom, std::max(zoom, kMaxFingerZoom));
+}
+
 int CoordinateToKeepInView(int pointerBefore, int pointerNow, int selectionStart, int selectionEnd,
                            int viewLength) {
     if (selectionEnd - selectionStart >= viewLength) {

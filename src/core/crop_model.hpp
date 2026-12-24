@@ -77,6 +77,13 @@ double FitZoom(int imageWidth, int imageHeight, int boardWidth, int boardHeight,
 // The zoom after the longer side of the zoomed picture changes by the given pixels.
 double ZoomByPixels(double zoom, int imageWidth, int imageHeight, int pixels);
 
+// As far as two fingers zoom in. The keys and the wheel go on from there, by 100 pixels a step.
+inline constexpr double kMaxFingerZoom = 32;
+
+// The zoom after two fingers on the picture have come this much farther apart: twice as far is
+// twice the zoom. Fingers do not take the zoom beyond kMaxFingerZoom, nor back to it.
+double ZoomByFingers(double zoom, double spread);
+
 // The zoom in tenths of a percent. The status bar shows them as two whole numbers, for what
 // stands between the two depends on the language.
 int TenthsOfPercent(double zoom);

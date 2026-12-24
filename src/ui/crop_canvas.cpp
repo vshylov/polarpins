@@ -7,6 +7,7 @@
 #include <windowsx.h>
 
 #include <algorithm>
+#include <optional>
 
 #include "win/handles.hpp"
 #include "win/touch.hpp"
@@ -106,6 +107,23 @@ LRESULT CropCanvas::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         case WM_MOUSEWHEEL:
             host_.OnCanvasWheel(GET_WHEEL_DELTA_WPARAM(wParam));
             return 0;
+        case WM_GESTURENOTIFY:
+            win::TakeTwoFingers(hwnd());
+            break;
+        case WM_GESTURE:
+            if (const std::optional<win::TwoFingers> fingers = win::TwoFingersOf(lParam)) {
+                POINT at = fingers->middle;
+                ScreenToClient(hwnd(), &at);
+                if (!fingers->first) {
+                    const bool spreads = fingers->apart > 0 && fingersApart_ > 0;
+                    host_.OnCanvasTwoFingers(fingersAt_, at,
+                                             spreads ? fingers->apart / fingersApart_ : 1.0);
+                }
+                fingersAt_ = at;
+                fingersApart_ = fingers->apart;
+                return 0;
+            }
+            break;
         case WM_CONTEXTMENU:
             return SendMessageW(GetParent(hwnd()), message, wParam, lParam);
         default:

@@ -6,6 +6,8 @@
 
 #include <windows.h>
 
+#include <optional>
+
 namespace polarpins::win {
 
 // Whether the message is one of the mouse that is the trace of a finger on a touch screen: made
@@ -18,6 +20,23 @@ namespace polarpins::win {
 // with. Window does that for the windows of the program, and a procedure that is put before
 // one of a control has to do it itself.
 bool MouseIsAFinger(HWND window, UINT message, LPARAM lParam);
+
+// Has Windows tell the window in WM_GESTURE of two fingers that move together, or that spread
+// and pinch, and leave one finger to the messages of the mouse. By itself, Windows scrolls a
+// window that has scroll bars with one finger, and turns the wheel with Ctrl held for two that
+// spread. Call it when WM_GESTURENOTIFY comes.
+void TakeTwoFingers(HWND window);
+
+// Two fingers on a touch screen, as one WM_GESTURE tells of them.
+struct TwoFingers {
+    POINT middle{};      // between them, on the screen
+    double apart = 0;    // how far from each other, or 0 if they move together
+    bool first = false;  // what they do begins with this message
+};
+
+// What lParam of WM_GESTURE names, if it is of two fingers as TakeTwoFingers asks for them. It is
+// freed then. Anything else is left to DefWindowProc, which frees it too.
+std::optional<TwoFingers> TwoFingersOf(LPARAM lParam);
 
 // What GetMessageExtraInfo has for a message of the mouse that Windows made from a finger. The
 // tests mark their messages with it.

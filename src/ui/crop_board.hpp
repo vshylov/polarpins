@@ -112,6 +112,7 @@ public:
     bool OnCanvasSetCursor() override;
     void OnCanvasScroll(int bar, int code) override;
     void OnCanvasWheel(int delta) override;
+    void OnCanvasTwoFingers(POINT from, POINT to, double spread) override;
 
 protected:
     void OnCommand(int id, int code, HWND control) override;
@@ -153,6 +154,7 @@ private:
     bool IsOverSelection() const;
     core::PointF ToImage(POINT point) const;
     void SetZoom(double zoom);
+    void ShowView(const core::CropView& view);
     void ApplyFitZoom();
     void UpdateScrollBars();
     void ScrollBy(int dx, int dy);

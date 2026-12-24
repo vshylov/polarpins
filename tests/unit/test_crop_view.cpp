@@ -89,6 +89,51 @@ TEST(ZoomKeepsTheMiddleOfTheView) {
 
 TEST(ZoomStopsAtTheSmallestZoom) {
     CHECK(ZoomAroundCenter(MakeView(1000, 1000, 1, 400, 400), 0).zoom == kMinCropZoom);
+    CHECK(ZoomAround(MakeView(1000, 1000, 1, 400, 400), 0, {10, 10}, {10, 10}).zoom ==
+          kMinCropZoom);
+}
+
+// Two fingers on the picture: what is under them stays under them.
+TEST(ZoomAroundKeepsThePointOfThePictureUnderTheFingers) {
+    const CropView before = MakeView(1000, 800, 1, 400, 300, 200, 100);
+    const ScreenPoint fingers{100, 50};
+    const PointF under = before.ToImage(fingers);
+
+    // They spread and stay where they are.
+    const CropView twice = ZoomAround(before, 2, fingers, fingers);
+    CHECK(twice.zoom == 2);
+    CHECK((twice.scrollX == 500 && twice.scrollY == 250));
+    CHECK_NEAR(twice.ToImage(fingers).x, under.x, 0.5);
+    CHECK_NEAR(twice.ToImage(fingers).y, under.y, 0.5);
+
+    // They move together, and the picture goes along.
+    const ScreenPoint moved{130, 30};
+    const CropView dragged = ZoomAround(before, 1, fingers, moved);
+    CHECK(dragged.zoom == 1);
+    CHECK((dragged.scrollX == 170 && dragged.scrollY == 120));
+    CHECK_NEAR(dragged.ToImage(moved).x, under.x, 0.5);
+    CHECK_NEAR(dragged.ToImage(moved).y, under.y, 0.5);
+
+    // Both at once, as fingers do.
+    const CropView both = ZoomAround(before, 0.5, fingers, moved);
+    CHECK_NEAR(both.ToImage(moved).x, under.x, 1.0);
+    CHECK_NEAR(both.ToImage(moved).y, under.y, 1.0);
+}
+
+// A picture smaller than the view lies in its middle, and does so no longer once it is zoomed
+// beyond the view.
+TEST(ZoomAroundTakesAPictureOutOfTheMiddleOfTheView) {
+    const CropView small = MakeView(200, 100, 1, 400, 300);
+    const ScreenPoint fingers{150, 120};
+    const PointF under = small.ToImage(fingers);
+    CHECK_NEAR(under.x, 50, 0.001);
+    CHECK_NEAR(under.y, 20, 0.001);
+    const CropView zoomed = ZoomAround(small, 4, fingers, fingers);
+    CHECK_NEAR(zoomed.ToImage(fingers).x, under.x, 0.5);
+    CHECK_NEAR(zoomed.ToImage(fingers).y, under.y, 0.5);
+    // Still smaller than the view one way: the scroll position there is clamped by the caller.
+    const CropView wide = ZoomAround(small, 2.5, fingers, fingers);
+    CHECK_NEAR(wide.ToImage(fingers).x, under.x, 0.5);
 }
 
 TEST(ScrollRevealsOnlyPointsOutsideTheView) {

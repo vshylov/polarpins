@@ -74,6 +74,18 @@ CropView ZoomAroundCenter(const CropView& view, double zoom) {
     return result;
 }
 
+CropView ZoomAround(const CropView& view, double zoom, ScreenPoint from, ScreenPoint to) {
+    const PointF picture = view.ToImage(from);
+    CropView result = view;
+    result.zoom = std::max(zoom, kMinCropZoom);
+    // Where the picture begins while it is smaller than the view, which then centers it.
+    const int left = std::max((view.viewWidth - result.ZoomedWidth()) / 2, 0);
+    const int top = std::max((view.viewHeight - result.ZoomedHeight()) / 2, 0);
+    result.scrollX = static_cast<int>(std::lround(picture.x * result.zoom)) + left - to.x;
+    result.scrollY = static_cast<int>(std::lround(picture.y * result.zoom)) + top - to.y;
+    return result;
+}
+
 ScreenPoint ScrollToReveal(const CropView& view, ScreenPoint point) {
     ScreenPoint scroll;
     if (point.x < 0) {

@@ -206,6 +206,74 @@ private:
     static inline void* original_ = nullptr;
 };
 
+// What two fingers do on a touch screen comes with WM_GESTURE, in something that only Windows
+// can make. While this lives, the code of the program reads what the test says in its place.
+// Only one at a time.
+class Gestures {
+public:
+    Gestures() {
+        closed_ = 0;
+        read_ = test::ExchangeImport("GetGestureInfo", reinterpret_cast<void*>(&Read));
+        close_ = test::ExchangeImport("CloseGestureInfoHandle", reinterpret_cast<void*>(&Close));
+    }
+    ~Gestures() {
+        if (read_) {
+            test::ExchangeImport("GetGestureInfo", read_);
+            read_ = nullptr;
+        }
+        if (close_) {
+            test::ExchangeImport("CloseGestureInfoHandle", close_);
+            close_ = nullptr;
+        }
+    }
+    Gestures(const Gestures&) = delete;
+    Gestures& operator=(const Gestures&) = delete;
+
+    // False if the test program has no place for the functions.
+    bool placed() const { return read_ != nullptr && close_ != nullptr; }
+    // How many messages the code has read to their end.
+    int closed() const { return closed_; }
+
+    // Sends the window one message of a gesture, with the middle of the fingers at a place in
+    // the window, and how far apart they are if they spread.
+    void Tell(HWND window, DWORD gesture, DWORD flags, POINT middle, int apart = 0) const {
+        ClientToScreen(window, &middle);
+        told_ = {};
+        told_.cbSize = sizeof(told_);
+        told_.dwID = gesture;
+        told_.dwFlags = flags;
+        told_.hwndTarget = window;
+        told_.ptsLocation = {static_cast<SHORT>(middle.x), static_cast<SHORT>(middle.y)};
+        told_.ullArguments = static_cast<ULONGLONG>(apart);
+        // Windows sends no WM_GESTURE with something that it has not made itself: SendMessage
+        // fails with "invalid handle", and the window hears nothing. So the procedure of the
+        // window is called, as Windows calls it.
+        const auto procedure = reinterpret_cast<WNDPROC>(GetWindowLongPtrW(window, GWLP_WNDPROC));
+        CallWindowProcW(procedure, window, WM_GESTURE, 0, kHandle);
+    }
+
+private:
+    static constexpr LPARAM kHandle = 0x7E57;
+
+    static BOOL WINAPI Read(HGESTUREINFO handle, GESTUREINFO* info) {
+        if (reinterpret_cast<LPARAM>(handle) != kHandle || !info ||
+            info->cbSize != sizeof(GESTUREINFO)) {
+            return FALSE;
+        }
+        *info = told_;
+        return TRUE;
+    }
+    static BOOL WINAPI Close(HGESTUREINFO) {
+        ++closed_;
+        return TRUE;
+    }
+
+    static inline GESTUREINFO told_{};
+    static inline int closed_ = 0;
+    static inline void* read_ = nullptr;
+    static inline void* close_ = nullptr;
+};
+
 // How far left of a handle's middle a pixel lies wholly outside a handle at
 // rest and wholly inside one under the pointer. The middle is between two
 // pixels, so at 100% this pixel reaches from 5 to 6, and the radii are 5 and 7.
@@ -887,6 +955,92 @@ TEST(CropBoardOpensItsMenuOnlyOverThePicture) {
         SendMessageW(board.canvas, WM_CONTEXTMENU, reinterpret_cast<WPARAM>(board.canvas),
                      MAKELPARAM(-1, -1));
         CHECK_EQ(menus.count(), 2);
+    });
+    CHECK(ran);
+}
+
+// How wide and how high the zoomed picture is, by the scroll bars of a canvas that scrolls.
+SIZE Zoomed(HWND canvas) {
+    SCROLLINFO across{sizeof(across), SIF_RANGE};
+    SCROLLINFO down{sizeof(down), SIF_RANGE};
+    GetScrollInfo(canvas, SB_HORZ, &across);
+    GetScrollInfo(canvas, SB_VERT, &down);
+    return {across.nMax + 1, down.nMax + 1};
+}
+
+// Two fingers that spread zoom the picture, and what was under them stays there. Two fingers
+// that move take the picture along.
+TEST(CropBoardIsZoomedAndMovedByTwoFingers) {
+    const bool ran = WithBoard(kMiddle, [](const Board& board) {
+        const Gestures gestures;
+        REQUIRE(gestures.placed());
+        RECT client{};
+        GetClientRect(board.canvas, &client);
+        POINT middle{client.right / 2, client.bottom / 2};
+        CHECK(!Scrolls(board.canvas, SB_HORZ) && !Scrolls(board.canvas, SB_VERT));
+        const LONG fitted = WidthOf(board.Paint().Selection());
+
+        // The first message says where the fingers are, and changes nothing.
+        gestures.Tell(board.canvas, GID_ZOOM, GF_BEGIN, middle, 100);
+        CHECK(WidthOf(board.Paint().Selection()) == fitted);
+        CHECK(!Scrolls(board.canvas, SB_HORZ) && !Scrolls(board.canvas, SB_VERT));
+        // Four times as far apart: the picture no longer fits, either way.
+        gestures.Tell(board.canvas, GID_ZOOM, 0, middle, 400);
+        REQUIRE(Scrolls(board.canvas, SB_HORZ) && Scrolls(board.canvas, SB_VERT));
+        const SIZE large = Zoomed(board.canvas);
+        gestures.Tell(board.canvas, GID_ZOOM, GF_END, middle, 400);
+
+        // Half as far again, around a place beside the middle.
+        GetClientRect(board.canvas, &client);
+        const POINT aside{client.right / 3, client.bottom / 4};
+        const auto under = [&board](POINT at, SIZE picture) {
+            return std::pair{
+                static_cast<double>(ScrollPosition(board.canvas, SB_HORZ) + at.x) / picture.cx,
+                static_cast<double>(ScrollPosition(board.canvas, SB_VERT) + at.y) / picture.cy};
+        };
+        const auto before = under(aside, large);
+        gestures.Tell(board.canvas, GID_ZOOM, GF_BEGIN, aside, 200);
+        gestures.Tell(board.canvas, GID_ZOOM, 0, aside, 300);
+        const SIZE larger = Zoomed(board.canvas);
+        CHECK(std::abs(larger.cx - large.cx * 3 / 2) <= 2);
+        CHECK(std::abs(larger.cy - large.cy * 3 / 2) <= 2);
+        const auto after = under(aside, larger);
+        CHECK_NEAR(after.first, before.first, 0.01);
+        CHECK_NEAR(after.second, before.second, 0.01);
+        // And they pinch again.
+        gestures.Tell(board.canvas, GID_ZOOM, GF_END, aside, 200);
+        CHECK(std::abs(Zoomed(board.canvas).cx - large.cx) <= 2);
+
+        // Two fingers that move up and to the left by 40 and 30 take the picture there.
+        const int x = ScrollPosition(board.canvas, SB_HORZ);
+        const int y = ScrollPosition(board.canvas, SB_VERT);
+        gestures.Tell(board.canvas, GID_PAN, GF_BEGIN, aside);
+        gestures.Tell(board.canvas, GID_PAN, 0, {aside.x - 40, aside.y - 30});
+        CHECK_EQ(ScrollPosition(board.canvas, SB_HORZ), x + 40);
+        CHECK_EQ(ScrollPosition(board.canvas, SB_VERT), y + 30);
+        CHECK(std::abs(Zoomed(board.canvas).cx - large.cx) <= 2);
+        CHECK_EQ(gestures.closed(), 8);
+        CHECK(board.StaleAfterPainting() == 0);
+    });
+    CHECK(ran);
+}
+
+// Windows scrolls a window that has scroll bars with one finger, unless the window says
+// otherwise each time that fingers come. On the canvas one finger selects, as the mouse does.
+TEST(CropBoardLeavesOneFingerToTheMouse) {
+    const bool ran = WithBoard(kMiddle, [](const Board& board) {
+        GESTURENOTIFYSTRUCT coming{sizeof(coming), 0, board.canvas, {}, 0};
+        SendMessageW(board.canvas, WM_GESTURENOTIFY, 0, reinterpret_cast<LPARAM>(&coming));
+        GESTURECONFIG asked[] = {{GID_ZOOM, 0, 0}, {GID_PAN, 0, 0}, {GID_ROTATE, 0, 0}};
+        UINT count = 3;
+        REQUIRE(GetGestureConfig(board.canvas, 0, 0, &count, asked, sizeof(GESTURECONFIG)) != 0);
+        CHECK((asked[0].dwWant & GC_ZOOM) != 0);
+        CHECK((asked[1].dwWant & GC_PAN) != 0);
+        const DWORD oneFinger =
+            GC_PAN_WITH_SINGLE_FINGER_VERTICALLY | GC_PAN_WITH_SINGLE_FINGER_HORIZONTALLY;
+        CHECK((asked[1].dwBlock & oneFinger) == oneFinger);
+        CHECK((asked[1].dwWant & oneFinger) == 0);
+        CHECK((asked[2].dwWant & GC_ROTATE) == 0);
     });
     CHECK(ran);
 }

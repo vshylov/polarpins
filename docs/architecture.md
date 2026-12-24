@@ -101,7 +101,7 @@ Other targets in `CMakeLists.txt`:
 | `desktop` | `FindDesktopRoot`: the window that owns the photos. `DesktopWatch`: tells when the icons have gone into another one ([decision 0108](decisions/0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md)). Monitors, the primary one, and work areas |
 | `layer_bitmap` | `LayerBitmap`: the 32-bit bitmap for `UpdateLayeredWindow` |
 | `wheel_grab` | `WheelGrab`: keeps the wheel with a photo, see [decision 0006](decisions/0006-wheel-grab-window.md) |
-| `touch` | `MouseIsAFinger`: asks `core::FingerTrace` about a message of the mouse, by the mark that Windows gives those that it makes from a touch. `Window` asks about every message of its windows, so that the trace of the thread is whole |
+| `touch` | `MouseIsAFinger`: asks `core::FingerTrace` about a message of the mouse, by the mark that Windows gives those that it makes from a touch. `Window` asks about every message of its windows, so that the trace of the thread is whole. `TakeTwoFingers` has Windows tell a window of two fingers in `WM_GESTURE` and leave one finger to the mouse, and `TwoFingersOf` reads such a message |
 | `async_file_writer` | `AsyncFileWriter`: writes and removes the files of the profile on a thread of its own |
 | `background_task` | `BackgroundTask`: one long job on a thread, with progress and canceling. It keeps what the job threw (`failure`) |
 | `file_io` | Reading text, `WriteTextFileAtomic`, `MoveFileOnceOnDisk` for a file that someone else has written, `ExecutablePath`, the standard folders |
@@ -145,7 +145,7 @@ A new file goes into the toolkit if several windows are made of it and it knows 
 | `shade_wall` | `ShadeWall`: the translucent layer that dims photos |
 | `photo_editors` | `PhotoEditors`: the open properties, Crop Board and delete windows, one for each set of photos, and the one window of the default style |
 | `photo_manager`, `photo_drag_window` | `PhotoManagerWindow`: the list with thumbnails (`ComposeThumbnailCell`, and `ComposePlaceholderCell` until one is there, 9.10), dragging (`PhotoDragWindow`), operations on several photos. `LeadId` is the photo that the others follow, and its tile is marked while two or more are selected |
-| `crop_board`, `crop_canvas` | `CropBoardWindow`, and `CropCanvas` (talking back through `CropCanvasHost`) for the picture inside it |
+| `crop_board`, `crop_canvas` | `CropBoardWindow`, and `CropCanvas` (talking back through `CropCanvasHost`) for the picture inside it. The canvas also tells what two fingers do on a touch screen: they zoom and move the picture |
 | `properties_window`, `color_chooser` | The look of a photo or of the default style, which has a sample photo beside its rows, the list of fonts and that of font weights, each line in its own font, the color chooser |
 | `options_window` | The Settings window, `OptionsWindow`: the settings (`core::Settings`), in sections that can be collapsed. OK gives them back as a whole. In English the window and its item in the menu of the notification icon are called "Settings", and the names in the code keep the older word ([decision 0062](decisions/0062-the-window-of-the-settings-is-called-settings-in-english.md)) |
 | `message_window`, `confirm_delete_window`, `progress_window` | Messages, the question before deleting, progress |
