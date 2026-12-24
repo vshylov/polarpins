@@ -11,14 +11,14 @@ item here.
 
 - **[Windows 10 before version 22H2](tried.md#windows-10-before-version-22h2).** Not tried: versions
   1703 to 21H2, among them 1809 and 21H2, which live on as LTSC 2019 and LTSC 2021, and the other
-  items below that name Windows 10, such as Setup.
+  items below that name Windows 10, such as Setup in each language.
 - **[The protections of the program file](tried.md#the-protections-of-the-program-file)** on other
   computers than one. Not tried: a processor without shadow stacks, and whether Windows 10 turned
   them on.
 - **[The frame of a window in the corner of the screen](tried.md#the-frame-of-a-window-in-the-corner-of-the-screen).**
   Not tried: other versions of Windows 11 than builds 26100 and 26300. Windows 10, where the windows
-  are shown as before: whether anything flashes there has not been looked at, and the changed
-  program has not been started there.
+  are shown as before: the changed program has run there since, as 0.6.0-rc1, but whether anything
+  flashes has not been looked at.
 - **[A second start of the program](tried.md#a-second-start-of-the-program).** The owner tried it
   on his desktop on 2026-12-22, on Windows 11. Not known to be tried: each way of starting it again,
   from the Start menu, a shortcut and a button pinned to the taskbar, and the Photo Manager behind
@@ -181,8 +181,10 @@ item here.
   looked at.
 - **[Setup in the twelve languages](tried.md#setup-in-the-twelve-languages).** Not tried: reading by
   anyone who speaks one of the ten languages. A Windows in any of them, where Setup offers its
-  language by itself and where the message boxes have their buttons in it. Setup on Windows 10, an
-  update in each language, and the dark theme at 100% or 125%.
+  language by itself and where the message boxes have their buttons in it. Setup on Windows 10
+  in each language: the owner
+  [installed 0.6.0-rc1 there](tried.md#the-files-of-a-release-which-are-not-signed), in a language
+  that is not written down. An update in each language, and the dark theme at 100% or 125%.
 - **[Polish](tried.md#polish).** Not tried: reading by anyone who speaks Polish. A Windows in
   Polish, where the program and Setup have to find the language by themselves. Setup in Polish at
   125%, in the dark theme, and an update. Not known to be tried: the keyboard letters of the menus
@@ -231,8 +233,14 @@ item here.
 - **[The mark of the photo that leads a selection in the Photo Manager](tried.md#the-mark-of-the-photo-that-leads-a-selection-in-the-photo-manager).**
   Not known to be tried: the ring in a contrast theme while another window has the focus. Not tried:
   another accent color or display scale.
+- **[The buttons of the Photo Manager for the selected photos](tried.md#the-buttons-of-the-photo-manager-for-the-selected-photos).**
+  Not tried: Windows 10.
 - **[Disabled labels in smooth letters](tried.md#disabled-labels-in-smooth-letters).** Not tried:
   Windows 10.
+- **[A photo added on top of another one](tried.md#a-photo-added-on-top-of-another-one).** Not tried:
+  Windows 10.
+- **[Many photos added on top of another one](tried.md#many-photos-added-on-top-of-another-one).**
+  Not tried: Windows 10.
 - **[Randomize in the Photo Manager](tried.md#randomize-in-the-photo-manager).** Not read by
   anyone who speaks the languages.
 - **[The size of a photo without its shadow, and upright photos on whole pixels](tried.md#the-size-of-a-photo-without-its-shadow-and-upright-photos-on-whole-pixels).**
