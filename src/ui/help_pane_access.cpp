@@ -437,7 +437,14 @@ void HelpPaneAccess::PageChanged() {
     if (!pane_) {
         return;
     }
+    // The page of another language has the same blocks, and the reader stays at theirs.
+    const size_t last = reading_.BlockAt(reading_.size());
+    const size_t block = reading_.BlockAt(reader_.value_or(0));
     ReadPage();
+    if (reader_.has_value()) {
+        const bool alike = reading_.BlockAt(reading_.size()) == last;
+        reader_ = alike ? std::optional(reading_.StartOf(block)) : std::nullopt;
+    }
     if (UiaClientsAreListening()) {
         UiaRaiseStructureChangedEvent(this, StructureChangeType_ChildrenInvalidated, nullptr, 0);
         UiaRaiseAutomationEvent(this, UIA_Text_TextChangedEventId);
@@ -456,6 +463,19 @@ void HelpPaneAccess::FocusChanged() {
     if (node.has_value() && SUCCEEDED(FragmentOf(*node).As(&simple))) {
         UiaRaiseAutomationEvent(simple.Get(), UIA_AutomationFocusChangedEventId);
     }
+}
+
+void HelpPaneAccess::ReaderMoved() {
+    reader_.reset();
+}
+
+void HelpPaneAccess::PutReaderAt(size_t place) {
+    if (!pane_) {
+        return;
+    }
+    reader_ = place;
+    const size_t block = reading_.BlockAt(place);
+    pane_->ShowPlace(block, place - reading_.StartOf(block));
 }
 
 void HelpPaneAccess::Disconnect() {
@@ -719,11 +739,11 @@ IFACEMETHODIMP HelpPaneAccess::GetSelection(SAFEARRAY** ranges) {
     if (!pane_) {
         return UIA_E_ELEMENTNOTAVAILABLE;
     }
-    // The page has no selection and no caret. A screen reader that asks where to begin is
-    // given the beginning of what the pane shows.
-    const size_t start = reading_.StartOf(ShownBlocks().first);
-    const std::pair<size_t, size_t> caret[] = {{start, start}};
-    return GiveRanges(caret, ranges);
+    // The page has no selection, only the place where a screen reader has put the reader. Where
+    // none has, or the reader has moved on by hand, reading begins with what the pane shows.
+    const size_t place = reader_.value_or(reading_.StartOf(ShownBlocks().first));
+    const std::pair<size_t, size_t> here[] = {{place, place}};
+    return GiveRanges(here, ranges);
 }
 
 IFACEMETHODIMP HelpPaneAccess::GetVisibleRanges(SAFEARRAY** ranges) {
@@ -817,7 +837,7 @@ IFACEMETHODIMP HelpPaneAccess::get_SupportedTextSelection(SupportedTextSelection
     if (!selection) {
         return E_INVALIDARG;
     }
-    *selection = SupportedTextSelection_None;
+    *selection = SupportedTextSelection_None;  // GetSelection gives a place, never a text
     return S_OK;
 }
 

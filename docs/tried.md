@@ -46,8 +46,9 @@ all on the second monitor. Two faults were found:
   for each. With 177 photos the heap began to go 1.7 seconds after Win+D, was gone from the screen
   after 4 seconds and all there again after 8.4, and another time after 9.8. With seven photos they
   were gone or incomplete for 0.2 to 0.4 seconds. On Windows 11 the icons stay in `Progman`.
-- **NVDA stops reading the help after its first lines.** The cause is in the page, and not in this
-  Windows: see [the help for screen readers](#the-help-for-screen-readers).
+- **NVDA stopped reading the help after its first lines.** It has been fixed since. The cause was in
+  the page, and not in this Windows: see
+  [the help for screen readers](#the-help-for-screen-readers).
 
 What worked:
 
@@ -1032,7 +1033,34 @@ wrote down what it said:
 - **Narrator** had its frame around the page, and at Tab around the link that got the keyboard, also
   after the page had scrolled to it. What it said was not heard.
 
-Not tried: what Narrator reads part by part and of the text, by lines, words and letters and in
+Since the same day the page takes the place where a screen reader puts the reader
+([decision 0109](decisions/0109-a-screen-reader-puts-the-reader-at-a-place-of-the-help.md)). Tried
+then on the same Windows 10 22H2 at 100%, with the same NVDA and the English page in a pane of 446
+by 436 pixels:
+
+- **NVDA read the whole page in one go.** Its log had all the 20,084 letters of the page in their
+  order, from "Help" to "menu of the Crop Board." and the end of the reading, after one press of
+  the key and without an error. The voice was eSpeak at its fastest and at volume 0, and it was
+  through in less than half a minute. The page followed to its end.
+- **Stopped with Ctrl** three times, NVDA said with its key for the current line the one that its
+  voice had reached, and asked to read on again, twice, it went on with that line. After Home it
+  began with the first line of the page, and after the wheel with what the pane showed. In one trial
+  it broke off by itself after two seconds to announce the taskbar ("Running applications"), and
+  went on from there when it was asked. That did not come again in two more trials, and why it came
+  is not known.
+- **Narrator** had its frame in the same places with the program from before the change: around the
+  page, around three links that Tab went to, and at eight moments while it read on, with the page
+  scrolled as far.
+- 516 unit tests and 80 smoke tests, none failed and none skipped. Of the 695 integration tests one
+  failed, `EmojiInACaptionHasItsOwnColorsAndNoBox`, as
+  [before on this Windows](#windows-10-22h2-with-two-monitors). The 29 tests of the pane ran at
+  125% and at 150%, too, and none failed. There is no Windows Sandbox on that computer.
+- With the code broken on purpose in nine places, in two builds, five tests failed, at least one for
+  every break.
+
+Not tried: a person who listens to NVDA reading to the end, at a usual speed. A braille display,
+which NVDA moves when a program tells it that its cursor has moved: the page tells nothing. What
+Narrator reads part by part and of the text, by lines, words and letters and in
 its scan mode, and its keys for headings and links, on Windows 11 and on Windows 10. NVDA on
 Windows 11. That screen readers are told when Tab takes the keyboard to another link, when the
 page changes its language and when its text changes: no test listens for these events.

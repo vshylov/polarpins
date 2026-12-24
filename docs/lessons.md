@@ -829,6 +829,18 @@ like any other list of Windows, if you know this:
   where it is. It stays where it was when the page scrolls or its window is maximized, in
   Microsoft Edge too, and with every event that the help tried. In Windows Sandbox, Narrator starts and
   frames what it reads, but it does not read on from there.
+- **NVDA reads on only if it can put its cursor at each line.** It calls
+  `ITextRangeProvider::Select` when its voice reaches a line, and asks for the next line after that.
+  An error there ends the reading without a word, a few lines after the start, and only the log of
+  NVDA has it. A text without a selection has to take the call all the same.
+- **NVDA can be tried without hearing it.** A portable copy (`--create-portable-silent
+  --portable-path=DIR --minimal`), with `synth = espeak` and `volume = 0` in its `nvda.ini` and
+  started with `--log-level=12 --log-file=FILE`, writes a line `Speaking [...]` for all that it
+  says. The texts of those lines, without the names of the parts such as `link` or
+  `heading level 2`, can be compared with the page letter by letter. It needs a real desktop.
+- **Narrator takes nothing from an ordinary program.** It shows a message about its keys when it
+  starts, and a click that a script sends there does nothing. Its process cannot be stopped either.
+  Bring another window to the front: then Ctrl+Windows+Enter ends Narrator.
 - **A list of one item has the same text as its item.** UI Automation wants the innermost part
   that holds a range, and of two parts as long the tree has the outer one first: the later one
   wins.

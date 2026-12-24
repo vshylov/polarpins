@@ -12,6 +12,7 @@
 #include <UIAutomation.h>
 #include <wrl/client.h>
 
+#include <optional>
 #include <span>
 #include <utility>
 #include <vector>
@@ -47,6 +48,8 @@ public:
     void LayoutChanged();
     // The keyboard of the pane has gone to a link, or off it.
     void FocusChanged();
+    // The reader has moved about the page by hand, and reads on from what the pane shows.
+    void ReaderMoved();
     // The pane is going. Nothing of it answers any more.
     void Disconnect();
 
@@ -65,6 +68,9 @@ public:
     const core::HelpReading& reading();
     std::pair<size_t, size_t> TextOf(size_t node) const;
     size_t NodeHolding(size_t start, size_t end) const;
+    // A screen reader puts the reader at a place of the text, which comes into the pane. It is
+    // the place that a screen reader is given when it asks where to read on.
+    void PutReaderAt(size_t place);
 
     // IRawElementProviderSimple
     IFACEMETHODIMP get_ProviderOptions(ProviderOptions* options) override;
@@ -104,7 +110,8 @@ private:
     HelpPane* pane_;
     std::vector<core::HelpAccessNode> nodes_;
     core::HelpReading reading_{core::HelpPage{}};
-    bool linesOld_ = false;  // the pane has laid its page out since reading_ got its lines
+    bool linesOld_ = false;         // the pane has laid its page out since reading_ got its lines
+    std::optional<size_t> reader_;  // where a screen reader has put the reader in the text
     unsigned generation_ = 0;
 };
 

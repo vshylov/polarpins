@@ -115,8 +115,9 @@ item here.
 - **[The help for screen readers](tried.md#the-help-for-screen-readers).** Not tried: whether
   Narrator reads the text of the page from its first word to its last, line by line and word by
   word, goes from heading to heading, reads a picture by what it shows and follows a link, on
-  Windows 11 and on Windows 10. NVDA by words and letters, and on Windows 11: on Windows 10 it
-  reads the parts of the page, but [not on to the end](#known-limits).
+  Windows 11 and on Windows 10. NVDA by words and letters, with a braille display, and on Windows
+  11: on Windows 10 it reads the parts of the page, and the whole page in one go, which nobody has
+  listened to yet.
 - **[The help without a browser](tried.md#the-help-without-a-browser).** Not tried: a touchpad,
   a touch screen and a pen, and Windows
   set to scroll a page with every notch of the wheel. A reader of Japanese, Chinese or Korean,
@@ -341,8 +342,6 @@ item here.
 
 ## Known limits
 
-- NVDA, asked to read the help to its end, stops after the first lines
-  ([tried.md](tried.md#the-help-for-screen-readers)).
 - A picture is reduced before it is cropped, so the outermost pixels of a crop can be slightly mixed
   with what was cut off.
 - While the other photos are dimmed, a photo without a frame has a thin dark line around it on a

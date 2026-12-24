@@ -386,8 +386,16 @@ public:
         return S_OK;
     }
 
-    // The page has no selection.
-    IFACEMETHODIMP Select() override { return UIA_E_INVALIDOPERATION; }
+    // The page has no selection, and only where the range begins counts: a screen reader puts the
+    // reader there. NVDA does it at each line that it reads aloud, and stops reading where it is
+    // refused.
+    IFACEMETHODIMP Select() override {
+        if (Gone()) {
+            return UIA_E_ELEMENTNOTAVAILABLE;
+        }
+        root_->PutReaderAt(start_);
+        return S_OK;
+    }
     IFACEMETHODIMP AddToSelection() override { return UIA_E_INVALIDOPERATION; }
     IFACEMETHODIMP RemoveFromSelection() override { return UIA_E_INVALIDOPERATION; }
 
