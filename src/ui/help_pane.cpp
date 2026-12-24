@@ -206,6 +206,19 @@ void HelpPane::ScrollTo(float position, bool smooth) {
     PointAgain();
 }
 
+// As the reader moves about the page with the keys, the wheel, the scroll bar or its topics. A
+// screen reader reads on from there then, also when the page is there already.
+void HelpPane::ScrollByHand(float position, bool smooth) {
+    ScrollTo(position, smooth);
+    ForgetReader();
+}
+
+void HelpPane::ForgetReader() {
+    if (access_) {
+        access_->ReaderMoved();
+    }
+}
+
 void HelpPane::StepScroll() {
     const float left = wanted_ - top_;
     if (std::abs(left) < kArrived) {
@@ -246,7 +259,7 @@ void HelpPane::Jump(std::wstring_view anchor, bool remember) {
         history_.Leave(Here());
     }
     topic_ = std::move(next);
-    ScrollTo(*opened, false);
+    ScrollByHand(*opened, false);
     host_.OnHelpWaysChanged();
 }
 
@@ -261,7 +274,7 @@ void HelpPane::StartAt(std::wstring_view anchor) {
 void HelpPane::GoToStop(const core::HelpStop& stop) {
     topic_ = stop.topic;
     const std::optional<float> opened = stop.atTopic ? view_->TopOf(topic_) : std::nullopt;
-    ScrollTo(opened.value_or(core::HelpTopOf(blocks_, stop.place)), false);
+    ScrollByHand(opened.value_or(core::HelpTopOf(blocks_, stop.place)), false);
     host_.OnHelpTopicShown(topic_);
     host_.OnHelpWaysChanged();
 }
@@ -298,6 +311,7 @@ void HelpPane::FindNext(bool backward) {
     if (currentMark_.has_value()) {
         const core::HelpMark& mark = marks_[*currentMark_];
         ShowPart(mark.block, mark.range, true, false);
+        ForgetReader();
     }
 }
 
@@ -394,6 +408,7 @@ void HelpPane::MoveFocus(bool backward) {
     if (const core::HelpLink* link = next ? view_->Link(*next) : nullptr) {
         Focus(next);
         ShowPart(next->block, link->range, false, true);
+        ForgetReader();
     }
 }
 
@@ -480,6 +495,13 @@ void HelpPane::ShowBlock(size_t block) {
     }
 }
 
+void HelpPane::ShowPlace(size_t block, size_t letter) {
+    // A block that is higher than the pane shows its beginning, and the line of the letter may
+    // be further down.
+    ShowBlock(block);
+    ShowPart(block, {letter, 1}, false, false);
+}
+
 void HelpPane::PaintInto(HDC dc) {
     RECT client{};
     GetClientRect(hwnd(), &client);
@@ -500,26 +522,26 @@ void HelpPane::OnScrollBar(int code) {
             info.cbSize = sizeof(info);
             info.fMask = SIF_TRACKPOS;
             GetScrollInfo(hwnd(), SB_VERT, &info);
-            ScrollTo(static_cast<float>(info.nTrackPos) / Scale(), false);
+            ScrollByHand(static_cast<float>(info.nTrackPos) / Scale(), false);
             break;
         }
         case SB_LINEUP:
-            ScrollTo(wanted_ - kLineStep, true);
+            ScrollByHand(wanted_ - kLineStep, true);
             break;
         case SB_LINEDOWN:
-            ScrollTo(wanted_ + kLineStep, true);
+            ScrollByHand(wanted_ + kLineStep, true);
             break;
         case SB_PAGEUP:
-            ScrollTo(wanted_ - page, true);
+            ScrollByHand(wanted_ - page, true);
             break;
         case SB_PAGEDOWN:
-            ScrollTo(wanted_ + page, true);
+            ScrollByHand(wanted_ + page, true);
             break;
         case SB_TOP:
-            ScrollTo(0, false);
+            ScrollByHand(0, false);
             break;
         case SB_BOTTOM:
-            ScrollTo(LastTop(), false);
+            ScrollByHand(LastTop(), false);
             break;
         default:
             break;
@@ -532,7 +554,8 @@ void HelpPane::OnWheel(int delta) {
     const float notch = lines == WHEEL_PAGESCROLL ? ViewHeight() * kPageStep
                                                   : kNotchStep * static_cast<float>(lines) /
                                                         static_cast<float>(kUsualWheelLines);
-    ScrollTo(wanted_ - static_cast<float>(delta) / static_cast<float>(WHEEL_DELTA) * notch, true);
+    ScrollByHand(wanted_ - static_cast<float>(delta) / static_cast<float>(WHEEL_DELTA) * notch,
+                 true);
 }
 
 bool HelpPane::OnKey(WPARAM key) {
@@ -540,25 +563,25 @@ bool HelpPane::OnKey(WPARAM key) {
     const float page = ViewHeight() * kPageStep;
     switch (key) {
         case VK_DOWN:
-            ScrollTo(wanted_ + kLineStep, true);
+            ScrollByHand(wanted_ + kLineStep, true);
             return true;
         case VK_UP:
-            ScrollTo(wanted_ - kLineStep, true);
+            ScrollByHand(wanted_ - kLineStep, true);
             return true;
         case VK_NEXT:
-            ScrollTo(wanted_ + page, true);
+            ScrollByHand(wanted_ + page, true);
             return true;
         case VK_PRIOR:
-            ScrollTo(wanted_ - page, true);
+            ScrollByHand(wanted_ - page, true);
             return true;
         case VK_SPACE:
-            ScrollTo(wanted_ + (shift ? -page : page), true);
+            ScrollByHand(wanted_ + (shift ? -page : page), true);
             return true;
         case VK_HOME:
-            ScrollTo(0, false);
+            ScrollByHand(0, false);
             return true;
         case VK_END:
-            ScrollTo(LastTop(), false);
+            ScrollByHand(LastTop(), false);
             return true;
         case VK_TAB:
             MoveFocus(shift);

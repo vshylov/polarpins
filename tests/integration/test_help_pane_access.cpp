@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <optional>
 #include <set>
 #include <string>
@@ -597,6 +598,29 @@ ComPtr<ITextRangeProvider> AtBlock(Shown& shown, size_t block) {
     return range;
 }
 
+// Where a range begins in the text of the page.
+size_t BeginningOf(Shown& shown, ITextRangeProvider* range) {
+    const ComPtr<ITextRangeProvider> before = DocumentOf(shown);
+    REQUIRE(SUCCEEDED(before->MoveEndpointByRange(TextPatternRangeEndpoint_End, range,
+                                                  TextPatternRangeEndpoint_Start)));
+    return Read(before.Get()).size();
+}
+
+// Where a screen reader is told that the reader is: one empty range.
+size_t PlaceOfReading(Shown& shown) {
+    SAFEARRAY* ranges = nullptr;
+    REQUIRE(SUCCEEDED(TextOf(shown)->GetSelection(&ranges)) && ranges);
+    LONG at = 0;
+    LONG last = -1;
+    ComPtr<ITextRangeProvider> place;
+    SafeArrayGetUBound(ranges, 1, &last);
+    SafeArrayGetElement(ranges, &at, place.GetAddressOf());
+    SafeArrayDestroy(ranges);
+    REQUIRE(last == 0 && place);
+    CHECK(Read(place.Get()).empty());
+    return BeginningOf(shown, place.Get());
+}
+
 long AttributeOf(ITextRangeProvider* range, TEXTATTRIBUTEID attribute) {
     Answer answer;
     if (FAILED(range->GetAttributeValue(attribute, &answer.value))) {
@@ -750,7 +774,7 @@ TEST(HelpPaneTellsScreenReadersWhereItsTextIs) {
         const std::vector<Fragment> parts = PartsOf(shown, nodes);
         const ComPtr<ITextProvider> text = TextOf(shown);
 
-        // What the pane shows begins with the page, and the page has no caret but there.
+        // What the pane shows begins with the page, and so does the place of reading.
         SAFEARRAY* ranges = nullptr;
         REQUIRE(SUCCEEDED(text->GetVisibleRanges(&ranges)) && ranges);
         LONG at = 0;
@@ -760,12 +784,7 @@ TEST(HelpPaneTellsScreenReadersWhereItsTextIs) {
         REQUIRE(shownRange);
         CHECK(Read(shownRange.Get()).starts_with(L"Help\nPolar Pins"));
         CHECK(Read(shownRange.Get()).size() < Read(DocumentOf(shown).Get()).size());
-        REQUIRE(SUCCEEDED(text->GetSelection(&ranges)) && ranges);
-        ComPtr<ITextRangeProvider> caret;
-        SafeArrayGetElement(ranges, &at, caret.GetAddressOf());
-        SafeArrayDestroy(ranges);
-        REQUIRE(caret);
-        CHECK(Read(caret.Get()).empty());
+        CHECK(PlaceOfReading(shown) == 0);
 
         // The letter under a point of the screen.
         const size_t paragraph = 3;
@@ -828,7 +847,156 @@ TEST(HelpPaneTellsScreenReadersWhereItsTextIs) {
             DocumentOf(shown)->FindAttribute(UIA_StyleIdAttributeId, level, FALSE, &found)));
         REQUIRE(found);
         CHECK(Read(found.Get()) == page.blocks[2].text + L"\n");
-        CHECK(DocumentOf(shown)->Select() == static_cast<HRESULT>(UIA_E_INVALIDOPERATION));
+        // The page has no selection to add to or to take from.
+        CHECK(DocumentOf(shown)->AddToSelection() == static_cast<HRESULT>(UIA_E_INVALIDOPERATION));
+        CHECK(DocumentOf(shown)->RemoveFromSelection() ==
+              static_cast<HRESULT>(UIA_E_INVALIDOPERATION));
+    });
+    CHECK(ran);
+}
+
+// NVDA reads on to the end line by line: it puts the cursor at each line that it reaches, and asks
+// for the next one only if that has worked.
+void ReadLineByLine(double height) {
+    const bool ran = OnHiddenDesktop([height] {
+        Shown shown;
+        const double scale = GetDpiForWindow(shown.pane.hwnd()) / 96.0;
+        MoveWindow(shown.pane.hwnd(), 0, 0, 1100, static_cast<int>(height * scale), TRUE);
+        PaintPending();
+        const std::wstring all = Read(DocumentOf(shown).Get());
+        const ComPtr<ITextRangeProvider> line = AtBlock(shown, 0);
+        std::wstring read;
+        int moved = 0;
+        for (size_t lines = 0; lines < all.size(); ++lines) {
+            REQUIRE(SUCCEEDED(
+                line->MoveEndpointByUnit(TextPatternRangeEndpoint_End, TextUnit_Line, 1, &moved)));
+            if (moved == 0) {
+                break;
+            }
+            const std::wstring words = Read(line.Get());
+            const ComPtr<ITextRangeProvider> cursor = CloneOf(line.Get());
+            cursor->MoveEndpointByRange(TextPatternRangeEndpoint_End, cursor.Get(),
+                                        TextPatternRangeEndpoint_Start);
+            if (cursor->Select() != S_OK) {
+                break;
+            }
+            // The line is in the pane, for whoever looks on, and reading would go on from it.
+            CHECK_FOR(!RectanglesOf(line.Get()).empty(), words);
+            CHECK_FOR(PlaceOfReading(shown) == read.size(), words);
+            read += words;
+            line->MoveEndpointByRange(TextPatternRangeEndpoint_Start, line.Get(),
+                                      TextPatternRangeEndpoint_End);
+        }
+        CHECK(read == all);
+        CHECK(shown.pane.top() > 1000);
+    });
+    CHECK(ran);
+}
+
+TEST(HelpPaneIsReadLineByLineToItsLastWords) {
+    ReadLineByLine(300);
+}
+
+// A paragraph does not fit into this one.
+TEST(HelpPaneIsReadLineByLineWhereItShowsTwoLines) {
+    ReadLineByLine(60);
+}
+
+TEST(HelpPaneKeepsThePlaceOfReadingUntilTheReaderGoesOn) {
+    const bool ran = OnHiddenDesktop([] {
+        Shown shown;
+        ui::HelpPane& pane = shown.pane;
+        const core::HelpReading reading(pane.view()->page());
+        const size_t block = 30;
+        // In the middle of a text: the place is where the range begins, not all that it holds.
+        const auto read = [&](size_t from) {
+            const ComPtr<ITextRangeProvider> range = AtBlock(shown, from);
+            int moved = 0;
+            range->MoveEndpointByUnit(TextPatternRangeEndpoint_End, TextUnit_Paragraph, 2, &moved);
+            range->MoveEndpointByUnit(TextPatternRangeEndpoint_Start, TextUnit_Character, 3,
+                                      &moved);
+            CHECK(range->Select() == S_OK);
+            return reading.StartOf(from) + 3;
+        };
+        const auto beginningOfThePane = [&] {
+            size_t first = 0;
+            while (!pane.Shows(pane.view()->BoxOf(first))) {
+                ++first;
+            }
+            return reading.StartOf(first);
+        };
+        const size_t place = read(block);
+        CHECK(PlaceOfReading(shown) == place);
+        CHECK(pane.Shows(pane.view()->BoxOf(block)));
+        REQUIRE(beginningOfThePane() != place);
+
+        // It stays when the pane gets other lines, and when a screen reader looks elsewhere.
+        MoveWindow(pane.hwnd(), 0, 0, 500, 700, TRUE);
+        PaintPending();
+        CHECK(PlaceOfReading(shown) == place);
+        CHECK(SUCCEEDED(AtBlock(shown, block + 40)->ScrollIntoView(TRUE)));
+        CHECK(PlaceOfReading(shown) == place);
+
+        // Whoever moves about the page by hand goes on from what the pane shows then, also when
+        // the page does not move for it, as with Home at its top.
+        struct Way {
+            const wchar_t* name;
+            std::function<void()> go;
+        };
+        const Way ways[] = {
+            {L"key down", [&] { shown.Press(VK_DOWN); }},
+            {L"key end", [&] { shown.Press(VK_END); }},
+            {L"key home", [&] { shown.Press(VK_HOME); }},
+            {L"key tab", [&] { shown.Press(VK_TAB); }},
+            {L"wheel",
+             [&] { SendMessageW(pane.hwnd(), WM_MOUSEWHEEL, MAKEWPARAM(0, WHEEL_DELTA), 0); }},
+            {L"scroll bar", [&] { SendMessageW(pane.hwnd(), WM_VSCROLL, SB_LINEDOWN, 0); }},
+            {L"topic", [&] { pane.OpenTopic(core::kHelpPhotoManager); }},
+            {L"back", [&] { pane.GoBack(); }},
+            {L"forward", [&] { pane.GoForward(); }},
+            {L"search",
+             [&] {
+                 CHECK(pane.Search(L"Photo Manager") > 0);
+                 pane.FindNext(false);
+             }},
+        };
+        for (const size_t from : {size_t{4}, block}) {
+            for (const Way& way : ways) {
+                const size_t before = read(from);
+                CHECK_FOR(PlaceOfReading(shown) == before, way.name);
+                way.go();
+                CHECK_FOR(PlaceOfReading(shown) == beginningOfThePane(), way.name);
+            }
+        }
+        // A key that does nothing on the page leaves the place, as the one that stops the voice.
+        const size_t stopped = read(block);
+        shown.Press(VK_CONTROL);
+        CHECK(PlaceOfReading(shown) == stopped);
+    });
+    CHECK(ran);
+}
+
+TEST(HelpPaneKeepsThePlaceOfReadingInAnotherLanguage) {
+    const bool ran = OnHiddenDesktop([] {
+        Shown shown;
+        const size_t block = 30;
+        const ComPtr<ITextRangeProvider> old = AtBlock(shown, block);
+        int moved = 0;
+        CHECK(SUCCEEDED(old->Move(TextUnit_Character, 3, &moved)) && old->Select() == S_OK);
+
+        // The same block of the other page, from its beginning.
+        shown.pane.SetPage(PageOf(L"help_de.htm"));
+        const core::HelpReading german(shown.pane.view()->page());
+        CHECK(PlaceOfReading(shown) == german.StartOf(block));
+        // What a screen reader had of the page before puts no place on this one.
+        CHECK(old->Select() == kGone);
+        CHECK(PlaceOfReading(shown) == german.StartOf(block));
+
+        // A page that is not alike has no such block.
+        core::HelpPage other = PageOf(L"help_de.htm");
+        other.blocks.resize(10);
+        shown.pane.SetPage(other);
+        CHECK(PlaceOfReading(shown) == 0);
     });
     CHECK(ran);
 }
@@ -903,6 +1071,7 @@ TEST(HelpPaneThatIsGoneAnswersScreenReadersNothing) {
         CHECK(Read(words.Get()) == L"(nothing)");
         int moved = 0;
         CHECK(words->Move(TextUnit_Word, 1, &moved) == kGone);
+        CHECK(words->Select() == kGone);
         CHECK(Ask(root, UIA_NamePropertyId, answer) == kGone);
         Fragment next;
         CHECK(root->Navigate(NavigateDirection_FirstChild, &next) == kGone);

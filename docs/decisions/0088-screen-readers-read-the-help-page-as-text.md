@@ -1,7 +1,9 @@
 # 0088. Screen readers read the page of the help as text
 
 Accepted, 2026-12. The owner chose it on 2026-12-19, as the second of the two steps of
-[decision 0087](0087-screen-readers-get-the-help-page-as-a-tree-of-ui-automation.md).
+[decision 0087](0087-screen-readers-get-the-help-page-as-a-tree-of-ui-automation.md). That the page
+has no caret is replaced by
+[decision 0109](0109-a-screen-reader-puts-the-reader-at-a-place-of-the-help.md).
 
 ## Context
 
@@ -37,8 +39,10 @@ first step for that reason.
   pane shows, the innermost part of the page that holds it, and the links and pictures in it,
   and brings itself into the pane. A screen reader can ask for the text of a part of the tree, and for the
   place under a point of the screen. The text can be searched, in either case.
-- **The page has no selection and no caret.** A screen reader that asks where the reader is gets
-  the beginning of what the pane shows, and what the pane shows is the visible text.
+- **The page has no selection and no caret** (it has a place of reading since
+  [decision 0109](0109-a-screen-reader-puts-the-reader-at-a-place-of-the-help.md)). A screen reader
+  that asks where the reader is gets the beginning of what the pane shows, and what the pane shows
+  is the visible text.
 - **No text of the program is added**, and no dependency: the text pattern is a part of UI
   Automation.
 

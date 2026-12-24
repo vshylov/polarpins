@@ -112,10 +112,11 @@ public:
     bool Shows(const core::RectF& box) const;
     bool HasKeyboard() const;
     // What a screen reader does on the page: it follows a link, gives the keyboard to one, and
-    // brings a block into the pane, at once.
+    // brings a block into the pane, or the line of a letter of its text, at once.
     void FollowLink(core::HelpLinkPlace link);
     void FocusLink(core::HelpLinkPlace link);
     void ShowBlock(size_t block);
+    void ShowPlace(size_t block, size_t letter);
 
 protected:
     LRESULT OnMessage(UINT message, WPARAM wParam, LPARAM lParam) override;
@@ -135,6 +136,7 @@ private:
     bool Draw(int width, int height, float top);
     void UpdateScrollBar();
     void ScrollTo(float position, bool smooth);
+    void ScrollByHand(float position, bool smooth);
     void StepScroll();
     void Redraw();
 
@@ -157,6 +159,7 @@ private:
     void OnWheel(int delta);
     void OnMouse(UINT message, LPARAM lParam);
     bool OnKey(WPARAM key);
+    void ForgetReader();
     void ForgetAccess();
 
     HelpPaneHost& host_;

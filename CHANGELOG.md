@@ -34,6 +34,8 @@ release.
 - On Windows 10 the photos stay on the screen when Win+D shows the desktop, and when a window is
   opened after it. They all disappeared and were drawn again, which took several seconds with many
   photos.
+- The screen reader NVDA, asked to read the help from the cursor to the end, reads it to the end,
+  and goes on from where it was stopped. It fell silent after the first four or five lines.
 - The other photos are dimmed also when a window that works on a photo, such as the Crop Board,
   opened behind the window that was in use and is brought forward later. They stayed bright then.
 - Some English texts read as they should: the question before a photo is deleted, the status bar
