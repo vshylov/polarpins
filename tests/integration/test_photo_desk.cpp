@@ -444,6 +444,96 @@ TEST(DeskKeepsNoPixelsOfThePhotosThatItDrawsAgainForANewExplorer) {
     CHECK(ran);
 }
 
+// Explorer of Windows 10 moves the icons into another window whenever Win+D shows the desktop, and
+// back when a window is opened, and the window that had them stays. Windows raises the one with the
+// icons and leaves the photos behind it. The desk used to make every photo anew for the other
+// window, as for a new Explorer: they were gone from the screen for seconds, twice for each Win+D.
+TEST(DeskKeepsItsWindowsWhenTheIconsGoIntoAnotherWindowAndBack) {
+    const bool ran = OnHiddenDesktop([] {
+        test::StandInDesktop desktop;
+        Bench bench;
+        // Without pixels, so that a photo that is drawn again asks for them.
+        for (core::PhotoId id = 1; id <= 3; ++id) {
+            bench.Add(id, 50 * id, 10 * id, 400, 400, ui::PixelsAfterDrawing::Dropped);
+        }
+        bench.desk.SetAttended({2});
+        REQUIRE(bench.Shown() == (Order{2, kWall, 3, 1}));
+        const std::vector<HWND> windows = WindowsOfTheDesk();
+        const HWND first = desktop.root();
+        const test::Bystander other;
+        const auto allOwnedBy = [&windows](HWND owner) {
+            return std::ranges::all_of(
+                windows, [owner](HWND window) { return GetWindow(window, GW_OWNER) == owner; });
+        };
+
+        for (int round = 0; round < 2; ++round) {
+            desktop.Raise();
+            const HWND raised = desktop.root();
+            REQUIRE(raised != first && IsWindow(first));
+            REQUIRE(win::FindDesktopRoot() == raised);
+            REQUIRE(test::LiesOver(raised, windows.front()));
+            const int disturbed = bench.listener.disturbed;
+            bench.desk.EnsureAttached();
+            // The same windows in the same order, over the desktop that covers all programs.
+            CHECK(WindowsOfTheDesk() == windows);
+            CHECK(allOwnedBy(raised));
+            CHECK(test::LiesOver(windows.back(), raised));
+            CHECK(test::LiesOver(raised, other.hwnd()));
+            // Windows may still be raising it: the desk asks to be looked at again.
+            CHECK(bench.listener.disturbed > disturbed);
+
+            desktop.Lower();
+            bench.desk.EnsureAttached();
+            CHECK(WindowsOfTheDesk() == windows);
+            CHECK(allOwnedBy(first));
+            CHECK(test::LiesOver(other.hwnd(), windows.front()));
+            CHECK(test::LiesOver(windows.back(), first));
+        }
+        CHECK(bench.listener.asked.empty());
+        CHECK(bench.listener.changes == 0);
+        const std::string logged = bench.Logged();
+        CHECK(Count(logged, "Attached") == 0);
+        CHECK(Count(logged, "Moved 3 photo(s) to desktop") == 4);
+        // Nothing to move, nothing said.
+        bench.desk.EnsureAttached();
+        CHECK(Count(bench.Logged(), "Moved") == 4);
+    });
+    CHECK(ran);
+}
+
+// The layer keeps its window while nothing is dimmed, and it is asked for again by a window that
+// comes forward, which may be before the desk has heard where the icons are now.
+TEST(LayerGoesWithTheIconsIntoAnotherWindowToo) {
+    const bool ran = OnHiddenDesktop([] {
+        test::StandInDesktop desktop;
+        Bench bench;
+        bench.AddThree();
+        bench.desk.SetAttended({2});
+        const HWND layer = bench.WindowOf(kWall);
+        bench.desk.SetAttended({});
+
+        // Hidden.
+        desktop.Raise();
+        bench.desk.EnsureAttached();
+        CHECK(IsWindow(layer) && GetWindow(layer, GW_OWNER) == desktop.root());
+        CHECK(bench.Shown() == (Order{3, 2, 1}));
+        bench.desk.SetAttended({1});
+        CHECK(bench.Shown() == (Order{1, kWall, 3, 2}));
+        CHECK(bench.WindowOf(kWall) == layer);
+        CHECK(test::LiesOver(bench.WindowOf(2), desktop.root()));
+
+        // Before the photos.
+        desktop.Lower();
+        bench.desk.SetAttended({2});
+        CHECK(IsWindow(layer) && GetWindow(layer, GW_OWNER) == desktop.root());
+        bench.desk.EnsureAttached();
+        CHECK(bench.Shown() == (Order{2, kWall, 3, 1}));
+        CHECK(bench.WindowOf(kWall) == layer);
+        CHECK(test::LiesOver(bench.WindowOf(1), desktop.root()));
+    });
+    CHECK(ran);
+}
+
 TEST(DeskBringsAPhotoToTheFrontAndSendsItToTheBack) {
     const bool ran = OnHiddenDesktop([] {
         const test::StandInDesktop desktop;
@@ -729,6 +819,35 @@ TEST(DeskGoesDownToTheDesktopFromItsLowestWindowUp) {
         REQUIRE(moves.placed());
         bench.desk.Settle();
         CHECK(moves.Take() == 0);
+        CHECK(bench.listener.changes == 0);
+    });
+    CHECK(ran);
+}
+
+// The desk follows the icons while Windows is raising the window that they went into. Photos that
+// become its own after Windows has looked for those to take along stay behind it. They are seen
+// again as soon as the desk puts its order right, and not only when it settles.
+TEST(DeskComesOverADesktopThatWasRaisedWithoutItsWindows) {
+    const bool ran = OnHiddenDesktop([] {
+        test::StandInDesktop desktop;
+        Bench bench;
+        bench.AddThree();
+        const std::vector<HWND> windows = WindowsOfTheDesk();
+        const test::Bystander other;
+        desktop.Raise();
+        for (const HWND window : windows) {
+            SetWindowLongPtrW(window, GWLP_HWNDPARENT, reinterpret_cast<LONG_PTR>(desktop.root()));
+        }
+        REQUIRE(test::LiesOver(desktop.root(), windows.front()));
+
+        WatchedPhotos::Begin(windows);
+        bench.desk.KeepOrder();
+        WatchedPhotos::End(windows);
+        CHECK(WindowsOfTheDesk() == windows);
+        // From the top one down: at no moment does a photo lie over one that it belongs under.
+        CHECK(WatchedPhotos::moved == windows);
+        CHECK(test::LiesOver(windows.back(), desktop.root()));
+        CHECK(test::LiesOver(desktop.root(), other.hwnd()));
         CHECK(bench.listener.changes == 0);
     });
     CHECK(ran);

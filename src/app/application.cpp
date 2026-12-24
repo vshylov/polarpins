@@ -250,6 +250,9 @@ void Application::Start(const ProfileContents& profile) {
     } else if (profile.isNew && !commandLine_.noWelcome) {
         ShowWelcome();
     }
+    if (!desktopWatch_.Start(hwnd(), kDesktopMovedMessage)) {
+        log_.Write("Windows will not tell when the desktop has another window");  // the timer does
+    }
     SetTimer(hwnd(), kDesktopWatchTimer, kDesktopWatchIntervalMs, nullptr);
     SetTimer(hwnd(), kMemoryTimer, kMemoryIntervalMs, nullptr);
 }
@@ -421,6 +424,7 @@ void Application::Shutdown(bool mayAsk) {
     if (!started_) {
         return;  // nothing has changed, and nothing of the profile is known to save
     }
+    desktopWatch_.Stop();
     KillTimer(hwnd(), kDesktopWatchTimer);
     KillTimer(hwnd(), kOrderTimer);
     KillTimer(hwnd(), kSettleTimer);
@@ -537,6 +541,11 @@ LRESULT Application::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             return 0;
         case kOpenProfileMessage:
             OpenProfile();
+            return 0;
+        case kDesktopMovedMessage:
+            if (!shutDown_) {
+                desk_.EnsureAttached();
+            }
             return 0;
         case kPhotoMenuMessage:
             ShowMenuOfPhoto(static_cast<core::PhotoId>(wParam),

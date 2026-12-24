@@ -38,9 +38,10 @@ had shown at first, 9 to 18 times a second. They were not kept in the repository
 program was that of `main` at `601e917`, with a profile of seven photos, and with 170 more, 22 of
 all on the second monitor. Two faults were found:
 
-- **Every Win+D draws all the photos again.** This Windows moves the icons of the desktop from
+- **Every Win+D drew all the photos again.** It has been fixed since, see
+  [Win+D on Windows 10](#wind-on-windows-10). This Windows moves the icons of the desktop from
   `Progman` into a `WorkerW` when Win+D shows the desktop, and back when a window is opened again.
-  Each time `PhotoDesk::EnsureAttached` finds another owner within two seconds and gives every photo
+  Each time `PhotoDesk::EnsureAttached` found another owner within two seconds and gave every photo
   a new window, as when Explorer has started again: the log had `Attached 177 photo(s) to desktop`
   for each. With 177 photos the heap began to go 1.7 seconds after Win+D, was gone from the screen
   after 4 seconds and all there again after 8.4, and another time after 9.8. With seven photos they
@@ -116,9 +117,48 @@ desktop. All the others passed at 100%, 150% and 175%, once
 `SegmentsShareOneOutlineRoundedAtItsEnds`, `HelpPaneTellsScreenReadersWhereItsPartsAre`,
 `HelpPaneFindsThePartUnderAPointOfTheScreen` and `MessageWindowLaysTheTextBesideTheIcon`.
 
-Not tried there: the Start menu and a button pinned to the taskbar, a drag from Explorer, Win+D
-twice in a row, Remote Desktop, a package for the Microsoft Store, which needs an administrator to
+Not tried there: the Start menu and a button pinned to the taskbar, a drag from Explorer, Remote
+Desktop, a package for the Microsoft Store, which needs an administrator to
 trust its certificate, and a Windows in another language.
+
+### Win+D on Windows 10
+
+[Decision 0108](decisions/0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md).
+On 2026-12-24 a model tried the change on the computer of the part before this one, at 100% on both
+monitors, with the same seven photos and with the 170 photos of a folder besides, 22 of all on the
+second monitor. Win+D and the clicks on the taskbar were real input. A program noted the order of
+the windows some 60 times a second, kept the pictures that Windows gives the screen (Desktop
+Duplication), and counted in them the pixels of the photos that showed the bare wallpaper. It was
+not kept in the repository.
+
+| | Before (`601e917`) | Now |
+| --- | --- | --- |
+| 7 photos, Win+D pressed six times: photos gone for | 1.8 s together | 0 |
+| 177 photos, Win+D pressed once: photos gone for | 6.6 s | 0 |
+| Windows made anew for each Win+D and each return | one for every photo, unless it was over before the timer came | none |
+| The photos were over the raised desktop after the key | when the timer had come, up to 2 s | after 0.02 to 0.28 s |
+
+- **No picture lacked a photo** with the change as it is now, in 7 trials with Win+D pressed 48
+  times: with the window of another program open, with no window at all, with the animation of
+  minimized windows turned off, and with 0.4 seconds between two of them. Windows put up to 62
+  pictures of a trial together with the next one, and those were not seen.
+- **The properties of a photo from the bottom of the heap**, opened, then Win+D and a click on their
+  button on the taskbar, with 7 and with 177 photos: during Win+D no photo was dimmed, and after the
+  click the photo lay over the others, and those of both monitors were dimmed. After a click on the
+  button of another program the photo was back at the bottom. When the shade went, one picture had
+  the photo still over the others.
+- **The order of the photos** was the same after every Win+D and every return, and they lay under the
+  windows of all programs after each return. None became a topmost window.
+- **Photos in a wrong order for one picture** were seen three times with builds on the way to this
+  one: once when they came up from the lowest one, once when Windows seems to have brought them up
+  itself, and once for a reason that was not settled, with a third of the area of the 177 photos. The
+  48 times with the last build did not show it.
+- **The desktop lay over the photos** for 12 to 114 ms after 18 of 26 times that it was raised, and
+  once for 258 ms, before they were up. The programs that measured made Windows slower. No picture of
+  the screen showed it.
+
+Explorer was not ended there: that the photos get new windows for a new one is what the tests say
+(`DeskMakesItsWindowsAgainWhenExplorerHasStartedAgain`).
 
 ### The protections of the program file
 

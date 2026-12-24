@@ -74,7 +74,7 @@ bool ShadeWall::Prepare(HWND owner, std::span<const ShadeShape> shapes) {
         Hide();
         return false;
     }
-    if (hwnd() && GetWindow(hwnd(), GW_OWNER) != owner) {
+    if (hwnd() && GetWindow(hwnd(), GW_OWNER) != owner && !ChangeOwner(owner)) {
         Destroy();  // Explorer has restarted
         visible_ = false;
         prepared_ = false;

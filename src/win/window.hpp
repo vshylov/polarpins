@@ -24,6 +24,12 @@ public:
     // false if the window could not be moved there.
     bool PlaceUnder(HWND above);
 
+    // Gives the window another owner in place of the one that it has, and changes nothing else:
+    // it stays as it is drawn and shown, and where it lies in the Z-order, which may be under its
+    // new owner. False if it has no owner anymore, as when Explorer has ended, or keeps the old
+    // one.
+    bool ChangeOwner(HWND owner);
+
 protected:
     Window() = default;
 

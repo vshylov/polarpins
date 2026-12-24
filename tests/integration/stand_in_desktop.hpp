@@ -22,6 +22,8 @@ namespace polarpins::test {
 // its messages all the time. When they go, the windows that they owned stay without an owner
 // and are told nothing, as when Explorer ends.
 //
+// Explorer of Windows 10 has two such top-level windows in turn (Raise, Lower), and so has this.
+//
 // It is not Explorer. A test with it shows what the program does with its own windows, and
 // not that they stay when Win+D shows the desktop, or that they lie under the windows of
 // other programs. A person has to see that.
@@ -32,8 +34,26 @@ public:
     StandInDesktop(const StandInDesktop&) = delete;
     StandInDesktop& operator=(const StandInDesktop&) = delete;
 
-    // The top-level window, or nothing while there is none.
+    // The top-level window that has the icons, or nothing while there is none.
     HWND root() const { return root_; }
+
+    // As when Win+D shows the desktop of Windows 10: the icons go into another top-level window,
+    // which is then put over the windows of all programs with all that it owns. The window that
+    // had them stays where it is, and so do those that it owns.
+    void Raise() {
+        SetParent(view_, raised_);
+        root_ = raised_;
+        SetWindowPos(raised_, HWND_TOP, 0, 0, 0, 0,
+                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    }
+    // As when a window is opened after that: the raised one goes down, and the icons go back.
+    void Lower() {
+        SetWindowPos(raised_, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        SetParent(view_, first_);
+        root_ = first_;
+        SetWindowPos(raised_, nullptr, 0, 0, 0, 0,
+                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER | SWP_HIDEWINDOW);
+    }
 
     // As when Explorer ends.
     void Leave() {
@@ -49,7 +69,7 @@ public:
             PeekMessageW(&message, nullptr, 0, 0, PM_NOREMOVE);  // answers what was sent
         }
         thread_.join();
-        root_ = nullptr;
+        root_ = first_ = raised_ = view_ = nullptr;
     }
 
     // As when Explorer has started again: the desktop has another window now.
@@ -64,7 +84,9 @@ public:
 
 private:
     void Serve(HDESK desktop) {
-        HWND root = nullptr;
+        HWND first = nullptr;
+        HWND raised = nullptr;
+        HWND view = nullptr;
         if (SetThreadDesktop(desktop)) {
             const HINSTANCE instance = GetModuleHandleW(nullptr);
             for (const wchar_t* name : {L"WorkerW", L"SHELLDLL_DefView"}) {
@@ -74,11 +96,13 @@ private:
                 windowClass.lpszClassName = name;
                 RegisterClassW(&windowClass);  // the test program has it from the second time on
             }
-            root = CreateWindowExW(WS_EX_TOOLWINDOW, L"WorkerW", L"", WS_POPUP, 0, 0, 10, 10,
-                                   nullptr, nullptr, instance, nullptr);
-            if (root) {
-                CreateWindowExW(0, L"SHELLDLL_DefView", L"", WS_CHILD, 0, 0, 10, 10, root, nullptr,
-                                instance, nullptr);
+            for (HWND* const window : {&first, &raised}) {
+                *window = CreateWindowExW(WS_EX_TOOLWINDOW, L"WorkerW", L"", WS_POPUP, 0, 0, 10, 10,
+                                          nullptr, nullptr, instance, nullptr);
+            }
+            if (first) {
+                view = CreateWindowExW(0, L"SHELLDLL_DefView", L"", WS_CHILD, 0, 0, 10, 10, first,
+                                       nullptr, instance, nullptr);
             }
         }
         // Before the first message is asked for, so that the thread has a queue for WM_QUIT.
@@ -86,15 +110,19 @@ private:
         PeekMessageW(&message, nullptr, 0, 0, PM_NOREMOVE);
         {
             const std::lock_guard lock(mutex_);
-            root_ = root;
+            root_ = first_ = first;
+            raised_ = raised;
+            view_ = view;
             made_ = true;
         }
         ready_.notify_one();
         while (GetMessageW(&message, nullptr, 0, 0) > 0) {
             DispatchMessageW(&message);
         }
-        if (root) {
-            DestroyWindow(root);
+        for (const HWND window : {first, raised}) {
+            if (window) {
+                DestroyWindow(window);
+            }
         }
     }
 
@@ -102,6 +130,9 @@ private:
     std::condition_variable ready_;
     bool made_ = false;  // the thread has made its windows, or could not
     HWND root_ = nullptr;
+    HWND first_ = nullptr;   // has the icons, but while the other one is raised
+    HWND raised_ = nullptr;  // has them then, and is hidden and empty otherwise
+    HWND view_ = nullptr;
     std::thread thread_;
 };
 

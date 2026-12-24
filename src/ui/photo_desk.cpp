@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <format>
+#include <iterator>
 
 #include "core/photo_layout.hpp"
 #include "core/photo_list.hpp"
@@ -66,7 +67,42 @@ ZOrder ZOrderOf(std::span<win::Window* const> windows) {
     return search.found;
 }
 
+// All the top-level windows from the highest one down, as they lie at one moment.
+std::vector<HWND> TopLevelWindows() {
+    std::vector<HWND> windows;
+    EnumWindows(
+        [](HWND window, LPARAM found) -> BOOL {
+            reinterpret_cast<std::vector<HWND>*>(found)->push_back(window);
+            return TRUE;
+        },
+        reinterpret_cast<LPARAM>(&windows));
+    return windows;
+}
+
 constexpr UINT kOrderOnly = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER;
+
+// What the windows of one request go under: each under the same window, so that the last one lies
+// highest, or each under the one before it, and only the first under that window.
+enum class Under { TheSame, TheOneBefore };
+
+// All in one request, which Windows carries out in one go: 3 to 17 ms for the 153 photos of a
+// heap, where one window after another took 50 to 65 ms.
+void PlaceTogether(const std::vector<HWND>& windows, HWND over, Under under) {
+    const auto place = [&windows, over, under](size_t at) {
+        return under == Under::TheOneBefore && at > 0 ? windows[at - 1] : over;
+    };
+    HDWP together = BeginDeferWindowPos(static_cast<int>(windows.size()));
+    for (size_t at = 0; together && at < windows.size(); ++at) {
+        together = DeferWindowPos(together, windows[at], place(at), 0, 0, 0, 0, kOrderOnly);
+    }
+    if (together && EndDeferWindowPos(together)) {
+        return;
+    }
+    // Windows has dropped the request: one window after another, then.
+    for (size_t at = 0; at < windows.size(); ++at) {
+        SetWindowPos(windows[at], place(at), 0, 0, 0, 0, kOrderOnly);
+    }
+}
 
 // For how long an answer about one window holds for the window that Windows puts under it.
 // Windows asks them one after another before it moves any, from another thread when Explorer
@@ -529,9 +565,24 @@ void PhotoDesk::EnsureAttached() {
     desktopMissing_ = false;
 
     const Arranging arranging(arranging_);
+    if (std::ranges::any_of(windows_, [owner](const auto& window) {
+            const HWND before = GetWindow(window->hwnd(), GW_OWNER);
+            return before && before != owner;
+        })) {
+        // If Win+D has raised the desktop already, it lies over the photos, whose owner has stayed
+        // below. Then first they go over it, and get it for their owner afterwards: while Windows
+        // is busy with Win+D, that took up to 130 ms for 177 photos.
+        LieOnDesktop(owner, Way::Up);
+    }
     std::vector<PhotoWindow*> attached;
+    size_t moved = 0;
     for (const auto& window : windows_) {
-        if (!window->IsAttachedTo(owner)) {
+        if (window->IsAttachedTo(owner)) {
+            continue;
+        }
+        if (window->ChangeOwner(owner)) {
+            ++moved;  // drawn and shown as it was
+        } else {
             // When Explorer has started again, every photo is drawn again, as when a profile is
             // opened, and nobody works with any of them yet.
             window->KeepNoPixelsOnceDrawn();
@@ -550,6 +601,20 @@ void PhotoDesk::EnsureAttached() {
         for (PhotoWindow* window : attached) {
             window->Reveal();
         }
+    }
+    // The layer has its window also while it is hidden. One whose owner is gone gets another when
+    // it is needed.
+    if (wall_.hwnd() && GetWindow(wall_.hwnd(), GW_OWNER) != owner) {
+        wall_.ChangeOwner(owner);
+    }
+    if (moved > 0) {
+        log_.Write(std::format("Moved {} photo(s) to desktop 0x{:X}", moved,
+                               reinterpret_cast<std::uintptr_t>(owner)));
+        // Windows may have raised the desktop meanwhile. Or it is about to, or in the middle of it:
+        // then they have to be looked at once more.
+        ApplyOrder();
+        LieOnDesktop(owner, Way::UpOrDown);
+        listener_.OnDeskDisturbed();
     }
 }
 
@@ -717,7 +782,13 @@ void PhotoDesk::OrderDisturbed() {
 }
 
 void PhotoDesk::KeepOrder() {
+    const Arranging arranging(arranging_);
     ApplyOrder();
+    if (const HWND owner = CurrentOwner()) {
+        // Up only: a desktop that lies over them is there. One that lies far below may have yet to
+        // follow them, and Settle waits for that.
+        LieOnDesktop(owner, Way::Up);
+    }
 }
 
 void PhotoDesk::Settle() {
@@ -726,61 +797,68 @@ void PhotoDesk::Settle() {
         return now - answer.second.when >= kMovedTogetherMs;
     });
     ApplyOrder();
-    SinkToDesktop();
+    if (const HWND owner = CurrentOwner()) {
+        LieOnDesktop(owner, Way::UpOrDown);
+    }
 }
 
-void PhotoDesk::SinkToDesktop() {
+HWND PhotoDesk::CurrentOwner() {
     const std::vector<win::Window*> ordered = WindowsInOrder();
-    if (ordered.empty()) {
+    return ordered.empty() ? nullptr : GetWindow(ordered.back()->hwnd(), GW_OWNER);
+}
+
+void PhotoDesk::LieOnDesktop(HWND owner, Way way) {
+    std::vector<HWND> moves;
+    for (const win::Window* window : WindowsInOrder()) {
+        moves.push_back(window->hwnd());
+    }
+    if (moves.empty()) {
         return;
     }
-    const HWND lowest = ordered.back()->hwnd();
-    const HWND owner = GetWindow(lowest, GW_OWNER);
-    if (!owner) {
+    // One look at the order decides everything here. Windows was asked for one window after another
+    // before, and when Win+D raised the desktop meanwhile, the photos went to a place on top in the
+    // way that is meant for going down.
+    const std::vector<HWND> all = TopLevelWindows();
+    const auto desktop = std::ranges::find(all, owner);
+    if (desktop == all.end()) {
         return;
     }
-    // A window that nobody sees may lie between the desk and the desktop.
-    bool strangerBetween = false;
-    HWND lower = GetWindow(lowest, GW_HWNDNEXT);
-    while (lower && lower != owner) {
-        strangerBetween = strangerBetween || (IsWindowVisible(lower) && !IsOfTheDesk(lower));
-        lower = GetWindow(lower, GW_HWNDNEXT);
-    }
-    if (lower == owner && !strangerBetween) {
-        return;  // the desktop is below, and nothing to see lies between
-    }
-    HWND over = GetWindow(owner, GW_HWNDPREV);
-    while (over && IsOfTheDesk(over)) {
-        over = GetWindow(over, GW_HWNDPREV);
-    }
-    if (!over) {
-        return;
-    }
-    // From the lowest window up, each right under the window that lies over the desktop. The
-    // windows that have gone down lie under those that have not, as they belong: at no moment
-    // does a photo lie over one that it belongs under. Windows does it from the top one down.
-    std::vector<HWND> upward;
-    upward.reserve(ordered.size() + 1);
-    for (auto window = ordered.rbegin(); window != ordered.rend(); ++window) {
-        upward.push_back((*window)->hwnd());
-    }
-    if (!wall_.prepared() && wall_.hwnd()) {
-        upward.push_back(wall_.hwnd());  // hidden, and with the photos when it is needed again
-    }
-    // All in one request, which Windows carries out in one go: 3 to 17 ms for the 153 photos
-    // of a heap, where one window after another took 50 to 65 ms.
-    HDWP together = BeginDeferWindowPos(static_cast<int>(upward.size()));
-    for (const HWND window : upward) {
-        if (!together) {
-            break;  // Windows has dropped the request: one window after another, then
+    const auto isShown = [&moves](HWND window) {
+        return std::ranges::find(moves, window) != moves.end();
+    };
+    const bool covered = std::any_of(desktop, all.end(), isShown);
+    if (!covered) {
+        // A window that nobody sees may lie between the desk and the desktop.
+        const bool strangerBetween = std::any_of(
+            std::ranges::find(all, moves.back()), desktop,
+            [this](HWND window) { return IsWindowVisible(window) && !IsOfTheDesk(window); });
+        if (way == Way::Up || !strangerBetween) {
+            return;
         }
-        together = DeferWindowPos(together, window, over, 0, 0, 0, 0, kOrderOnly);
     }
-    if (together && EndDeferWindowPos(together)) {
+    const auto higher = std::find_if(std::make_reverse_iterator(desktop), all.rend(),
+                                     [this](HWND window) { return !IsOfTheDesk(window); });
+    // Without one, nothing but photos lies over the desktop.
+    const HWND over = higher == all.rend() ? HWND_TOP : *higher;
+    if (!wall_.prepared() && wall_.hwnd()) {
+        moves.push_back(wall_.hwnd());  // hidden, and with the photos when it is needed again
+    }
+    // On the way down from the lowest window up, each right under the window that lies over the
+    // desktop: the windows that have gone down lie under those that have not, as they belong. On
+    // the way up, from under a desktop that has been raised, from the top one down, each under the
+    // one before it. So at no moment does a photo lie over one that it belongs under.
+    if (!covered) {
+        std::ranges::reverse(moves);
+        PlaceTogether(moves, over, Under::TheSame);
         return;
     }
-    for (const HWND window : upward) {
-        SetWindowPos(window, over, 0, 0, 0, 0, kOrderOnly);
+    PlaceTogether(moves, over, Under::TheOneBefore);
+    const std::vector<HWND> now = TopLevelWindows();
+    if (std::any_of(std::ranges::find(now, owner), now.end(), isShown)) {
+        // On a hidden desktop Windows has left all but the top one where they were, each time that
+        // it was asked, and said nothing of it. This way it takes them.
+        std::ranges::reverse(moves);
+        PlaceTogether(moves, over, Under::TheSame);
     }
 }
 

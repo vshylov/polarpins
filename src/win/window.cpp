@@ -58,6 +58,15 @@ bool Window::PlaceUnder(HWND above) {
                         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER) != FALSE;
 }
 
+bool Window::ChangeOwner(HWND owner) {
+    if (!hwnd_ || !GetWindow(hwnd_, GW_OWNER)) {
+        return false;
+    }
+    // For a top-level window this is the owner, whatever its name says.
+    SetWindowLongPtrW(hwnd_, GWLP_HWNDPARENT, reinterpret_cast<LONG_PTR>(owner));
+    return GetWindow(hwnd_, GW_OWNER) == owner;
+}
+
 bool Window::RegisterWindowClass(const wchar_t* className, UINT style, HCURSOR cursor,
                                  HBRUSH background) {
     WNDCLASSEXW windowClass{sizeof(windowClass)};
