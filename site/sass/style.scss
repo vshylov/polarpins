@@ -329,10 +329,13 @@ code {
   }
 }
 
+// Where the note needs two lines, they are about equally long. Left to itself, it had "11" alone
+// in the second line on a phone 412 px wide.
 .note {
   margin: 0;
   color: #b9c8e6;
   font-size: 0.95rem;
+  text-wrap: balance;
 }
 
 // --- A photo as the program draws it: the frame is 6% of the longer side, and the paper under
