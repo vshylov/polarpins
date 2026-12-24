@@ -105,7 +105,7 @@ public:
     // CropCanvasHost
     void OnCanvasPaint(HDC dc, const RECT& client) override;
     void OnCanvasResized() override;
-    void OnCanvasMouseDown(POINT point) override;
+    void OnCanvasMouseDown(POINT point, bool finger) override;
     void OnCanvasMouseMove(POINT point) override;
     void OnCanvasMouseLeave() override;
     void OnCanvasMouseUp() override;
@@ -150,6 +150,7 @@ private:
     RECT CropClientRect() const;
     RECT HandleRect(core::CropHandle handle) const;
     core::CropHandle HandleAt(POINT point) const;
+    core::CropHandle HandleUnderFinger(POINT point) const;
     core::CropHandle HoverHandle() const;
     bool IsOverSelection() const;
     core::PointF ToImage(POINT point) const;
@@ -194,6 +195,9 @@ private:
     bool changing_ = false;
     bool movingSelection_ = false;
     core::CropHandle activeHandle_ = core::CropHandle::None;
+    // From the place of the handle that a finger drags to the finger. A finger takes a handle
+    // from farther away than a pointer does, and the edge stays that far from it.
+    POINT handleHold_{};
     POINT dragPoint_{};
     // Where the pointer was last seen over the canvas. What lies under it is
     // worked out when asked for, because the picture moves under a pointer

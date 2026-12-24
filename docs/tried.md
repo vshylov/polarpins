@@ -2571,6 +2571,12 @@ hard to hit, so that the finger moved the selection more often than not.
   by 1440 pixels, but nothing between the pixels to tell. Not tried: whether a real touch screen
   tells where its fingers are more exactly, as the program now asks it, and how a photo looks
   under real fingers.
+- **The handles of the Crop Board under a finger,** with the change, at 125%: one finger
+  selected 240 by 180 pixels of the picture. A finger that came down 20 pixels inside the top
+  left corner and went by 60 and 40 took that corner along by 60 and 40, and the other corner
+  stayed. One that came down 20 pixels outside the bottom right corner took that one, and one in
+  the middle moved the selection. As it was, the first would have moved the selection and the
+  second begun a new one: a test shows that with the mouse. Not tried: a real finger.
 
 ## Releases
 

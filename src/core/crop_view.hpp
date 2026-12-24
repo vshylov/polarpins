@@ -45,6 +45,9 @@ CropView ZoomAround(const CropView& view, double zoom, ScreenPoint from, ScreenP
 // How far to scroll so that the point comes into the view.
 ScreenPoint ScrollToReveal(const CropView& view, ScreenPoint point);
 
+// The place of a handle on the edge of the selection: a corner, or the middle of a side.
+ScreenPoint CropHandlePlace(const ScreenRect& selection, CropHandle handle);
+
 // The box of a selection handle, of the given size: around its place on the
 // selection's edge, but kept inside the picture and the room that the view
 // shows around it, so that the edge of the view never cuts a handle.
@@ -56,6 +59,14 @@ ScreenRect CropHandleRect(const CropView& view, const ScreenRect& selection, Cro
 // CropHandle wins.
 CropHandle CropHandleAt(const CropView& view, const ScreenRect& selection, ScreenPoint point,
                         int size, int slack);
+
+// The handle that a finger means when it comes down at the point. A finger is far less exact
+// than a pointer, and hides what it is on. So the target of each handle is its box with `reach`
+// more on each side, and where targets overlap, the handle wins whose box has its middle
+// nearest to the point. Inside the selection a target ends a quarter of the shorter side from
+// the edge, however long the reach is: a finger can still move a small selection by its middle.
+CropHandle CropHandleUnderFinger(const CropView& view, const ScreenRect& selection,
+                                 ScreenPoint point, int size, int reach);
 
 // Lines over the picture on the Crop Board that help to compose it, as in a
 // camera's viewfinder. The values are those of the profile.

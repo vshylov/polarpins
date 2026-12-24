@@ -101,10 +101,8 @@ ScreenPoint ScrollToReveal(const CropView& view, ScreenPoint point) {
     return scroll;
 }
 
-ScreenRect CropHandleRect(const CropView& view, const ScreenRect& selection, CropHandle handle,
-                          int size) {
+ScreenPoint CropHandlePlace(const ScreenRect& selection, CropHandle handle) {
     using H = CropHandle;
-    const ScreenRect image = view.ImageRect();
     int x = selection.left;
     if (handle == H::TopCenter || handle == H::BottomCenter) {
         x = (selection.left + selection.right) / 2;
@@ -117,6 +115,15 @@ ScreenRect CropHandleRect(const CropView& view, const ScreenRect& selection, Cro
     } else if (handle == H::BottomLeft || handle == H::BottomCenter || handle == H::BottomRight) {
         y = selection.bottom;
     }
+    return {x, y};
+}
+
+ScreenRect CropHandleRect(const CropView& view, const ScreenRect& selection, CropHandle handle,
+                          int size) {
+    const ScreenRect image = view.ImageRect();
+    const ScreenPoint place = CropHandlePlace(selection, handle);
+    int x = place.x;
+    int y = place.y;
     // A picture smaller than the view has room around it, a larger one ends
     // where the view does or beyond.
     const ScreenRect room{std::min(image.left, 0), std::min(image.top, 0),
@@ -137,6 +144,35 @@ CropHandle CropHandleAt(const CropView& view, const ScreenRect& selection, Scree
         if (Contains({box.left - slack, box.top - slack, box.right + slack, box.bottom + slack},
                      point)) {
             found = handle;
+        }
+    }
+    return found;
+}
+
+CropHandle CropHandleUnderFinger(const CropView& view, const ScreenRect& selection,
+                                 ScreenPoint point, int size, int reach) {
+    if (Contains(selection, point)) {
+        const int quarter = std::min(selection.width(), selection.height()) / 4;
+        reach = std::clamp(quarter - size / 2, 0, reach);
+    }
+    CropHandle found = CropHandle::None;
+    long long nearest = 0;
+    for (int i = static_cast<int>(CropHandle::TopLeft);
+         i <= static_cast<int>(CropHandle::BottomRight); ++i) {
+        const auto handle = static_cast<CropHandle>(i);
+        const ScreenRect box = CropHandleRect(view, selection, handle, size);
+        if (!Contains({box.left - reach, box.top - reach, box.right + reach, box.bottom + reach},
+                      point)) {
+            continue;
+        }
+        // Twice as far as it is, so that the middle of a box needs no half.
+        const long long x = 2LL * point.x - box.left - box.right;
+        const long long y = 2LL * point.y - box.top - box.bottom;
+        const long long distance = x * x + y * y;
+        // As far from two of them, the later one wins, as under a pointer.
+        if (found == CropHandle::None || distance <= nearest) {
+            found = handle;
+            nearest = distance;
         }
     }
     return found;

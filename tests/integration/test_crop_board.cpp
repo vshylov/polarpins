@@ -876,6 +876,69 @@ TEST(CropBoardHandleStaysAsItIsWhereAFingerLeftIt) {
     CHECK(ran);
 }
 
+// A finger comes down near a handle more often than on it, and a pointer there would move the
+// selection or begin another one. The finger takes the handle, and the edge keeps the distance
+// that it has to the finger.
+TEST(CropBoardHandleIsTakenByAFingerThatComesDownNearIt) {
+    const bool ran = WithBoard(kMiddle, [](const Board& board) {
+        const RECT selection = board.Paint().Selection();
+        // Beyond the box of the handle, which reaches 7 from the corner, and within the 22 of
+        // a finger.
+        const int off = board.Px(16);
+        const POINT inside{selection.left + off, selection.top + off};
+        const POINT outside{selection.right + off, selection.bottom + off};
+        const auto drag = [&board](POINT from, POINT by) {
+            board.Mouse(WM_MOUSEMOVE, from);
+            board.Mouse(WM_LBUTTONDOWN, from, MK_LBUTTON);
+            board.Mouse(WM_MOUSEMOVE, {from.x + by.x, from.y + by.y}, MK_LBUTTON);
+            board.Mouse(WM_LBUTTONUP, {from.x + by.x, from.y + by.y});
+        };
+        const auto same = [](const RECT& one, const RECT& other) {
+            return std::abs(one.left - other.left) <= 1 && std::abs(one.top - other.top) <= 1 &&
+                   std::abs(one.right - other.right) <= 1 &&
+                   std::abs(one.bottom - other.bottom) <= 1;
+        };
+
+        // The mouse there moves the selection, and back.
+        drag(inside, {20, 10});
+        RECT moved = selection;
+        OffsetRect(&moved, 20, 10);
+        CHECK(same(board.Paint().Selection(), moved));
+        drag({inside.x + 20, inside.y + 10}, {-20, -10});
+        REQUIRE(same(board.Paint().Selection(), selection));
+
+        {
+            const test::AsAFinger finger;
+            // A finger there takes the corner. Nothing jumps when it comes down.
+            board.Mouse(WM_MOUSEMOVE, inside);
+            board.Mouse(WM_LBUTTONDOWN, inside, MK_LBUTTON);
+            CHECK(same(board.Paint().Selection(), selection));
+            CHECK(board.Paint().CountAccent() > 0);  // the handle is held
+            board.Mouse(WM_MOUSEMOVE, {inside.x + 20, inside.y + 10}, MK_LBUTTON);
+            board.Mouse(WM_LBUTTONUP, {inside.x + 20, inside.y + 10});
+            RECT resized = selection;
+            resized.left += 20;
+            resized.top += 10;
+            CHECK(same(board.Paint().Selection(), resized));
+
+            // And from outside the selection, where the mouse would begin another one.
+            drag(outside, {-20, -10});
+            resized.right -= 20;
+            resized.bottom -= 10;
+            CHECK(same(board.Paint().Selection(), resized));
+
+            // In its middle, a finger moves the selection as the mouse does.
+            const POINT middle{(resized.left + resized.right) / 2,
+                               (resized.top + resized.bottom) / 2};
+            drag(middle, {-10, 10});
+            OffsetRect(&resized, -10, 10);
+            CHECK(same(board.Paint().Selection(), resized));
+        }
+        board.Mouse(WM_MOUSEMOVE, {1, 1});
+    });
+    CHECK(ran);
+}
+
 // A toolbar of Windows marks the button under the pointer itself.
 TEST(CropBoardToolbarShowsNoPointerWhereAFingerLeftIt) {
     const bool ran = WithBoard(kMiddle, [](const Board& board) {

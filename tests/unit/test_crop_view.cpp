@@ -212,6 +212,69 @@ TEST(LastHandleWinsOnATinySelection) {
     CHECK(CropHandleAt(view, {100, 100, 102, 102}, {100, 100}, 6, 1) == CropHandle::BottomRight);
 }
 
+TEST(HandleHasItsPlaceOnTheEdgeOfTheSelection) {
+    const ScreenRect selection{100, 200, 300, 400};
+    CHECK((CropHandlePlace(selection, CropHandle::TopLeft) == ScreenPoint{100, 200}));
+    CHECK((CropHandlePlace(selection, CropHandle::TopCenter) == ScreenPoint{200, 200}));
+    CHECK((CropHandlePlace(selection, CropHandle::MiddleRight) == ScreenPoint{300, 300}));
+    CHECK((CropHandlePlace(selection, CropHandle::BottomLeft) == ScreenPoint{100, 400}));
+    CHECK((CropHandlePlace(selection, CropHandle::BottomRight) == ScreenPoint{300, 400}));
+}
+
+// A finger comes down near a handle more often than on it. Its target is the box of 14 with
+// 15 more on each side: 22 from the place of the handle, where a pointer has 7.
+TEST(FingerTakesAHandleFromFartherAwayThanAPointer) {
+    const CropView view = MakeView(1000, 1000, 1, 1000, 1000);
+    const ScreenRect selection{100, 200, 300, 400};
+    // Inside the selection, where a pointer would move it.
+    CHECK(CropHandleAt(view, selection, {118, 218}, 14, 0) == CropHandle::None);
+    CHECK(CropHandleUnderFinger(view, selection, {118, 218}, 14, 15) == CropHandle::TopLeft);
+    CHECK(CropHandleUnderFinger(view, selection, {121, 221}, 14, 15) == CropHandle::TopLeft);
+    CHECK(CropHandleUnderFinger(view, selection, {122, 222}, 14, 15) == CropHandle::None);
+    // Outside it, where a pointer would begin another selection.
+    CHECK(CropHandleUnderFinger(view, selection, {80, 180}, 14, 15) == CropHandle::TopLeft);
+    CHECK(CropHandleUnderFinger(view, selection, {78, 178}, 14, 15) == CropHandle::TopLeft);
+    CHECK(CropHandleUnderFinger(view, selection, {77, 178}, 14, 15) == CropHandle::None);
+    CHECK(CropHandleUnderFinger(view, selection, {320, 300}, 14, 15) == CropHandle::MiddleRight);
+    CHECK(CropHandleUnderFinger(view, selection, {200, 385}, 14, 15) == CropHandle::BottomCenter);
+    // Far from every handle.
+    CHECK(CropHandleUnderFinger(view, selection, {200, 300}, 14, 15) == CropHandle::None);
+    CHECK(CropHandleUnderFinger(view, selection, {150, 205}, 14, 15) == CropHandle::None);
+    CHECK(CropHandleUnderFinger(view, selection, {500, 500}, 14, 15) == CropHandle::None);
+}
+
+// Where the targets of two handles overlap, the finger means the one that it is nearer to.
+TEST(FingerTakesTheNearerOfTwoHandles) {
+    const CropView view = MakeView(1000, 1000, 1, 1000, 1000);
+    // The corners are 60 apart, and the middles of the sides lie 30 from them.
+    const ScreenRect selection{100, 100, 160, 160};
+    CHECK(CropHandleUnderFinger(view, selection, {112, 90}, 14, 15) == CropHandle::TopLeft);
+    CHECK(CropHandleUnderFinger(view, selection, {118, 90}, 14, 15) == CropHandle::TopCenter);
+    CHECK(CropHandleUnderFinger(view, selection, {148, 90}, 14, 15) == CropHandle::TopRight);
+    CHECK(CropHandleUnderFinger(view, selection, {170, 128}, 14, 15) == CropHandle::MiddleRight);
+    // As far from two of them, it is the later one, as under a pointer.
+    CHECK(CropHandleUnderFinger(view, selection, {115, 90}, 14, 15) == CropHandle::TopCenter);
+}
+
+// With the whole reach, the targets would cover a small selection, and a finger could not move
+// it. Inside the selection they end a quarter of its shorter side from the edge.
+TEST(FingerCanStillMoveASmallSelection) {
+    const CropView view = MakeView(1000, 1000, 1, 1000, 1000);
+    const ScreenRect selection{100, 100, 180, 160};  // 80 by 60: the targets reach 15 into it
+    CHECK(CropHandleUnderFinger(view, selection, {114, 114}, 14, 15) == CropHandle::TopLeft);
+    CHECK(CropHandleUnderFinger(view, selection, {115, 115}, 14, 15) == CropHandle::None);
+    CHECK(CropHandleUnderFinger(view, selection, {140, 130}, 14, 15) == CropHandle::None);
+    CHECK(CropHandleUnderFinger(view, selection, {140, 114}, 14, 15) == CropHandle::TopCenter);
+    CHECK(CropHandleUnderFinger(view, selection, {165, 145}, 14, 15) == CropHandle::BottomRight);
+    // Outside it the reach is whole.
+    CHECK(CropHandleUnderFinger(view, selection, {80, 80}, 14, 15) == CropHandle::TopLeft);
+    // A selection too small for that keeps the boxes that a pointer has.
+    const ScreenRect tiny{100, 100, 120, 120};
+    CHECK(CropHandleUnderFinger(view, tiny, {102, 102}, 14, 15) == CropHandle::TopLeft);
+    CHECK(CropHandleUnderFinger(view, tiny, {110, 110}, 14, 15) == CropHandle::None);
+    CHECK(CropHandleUnderFinger(view, tiny, {90, 90}, 14, 15) == CropHandle::TopLeft);
+}
+
 TEST(CropBoardHeightFollowsThePicture) {
     CHECK(CropBoardClientHeight(4.0 / 3, 640, 800) == 480);
     CHECK(CropBoardClientHeight(4, 640, 800) == 320);    // at least half the width
