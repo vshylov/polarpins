@@ -88,19 +88,22 @@ enum class Under { TheSame, TheOneBefore };
 // All in one request, which Windows carries out in one go: 3 to 17 ms for the 153 photos of a
 // heap, where one window after another took 50 to 65 ms.
 void PlaceTogether(const std::vector<HWND>& windows, HWND over, Under under) {
-    const auto place = [&windows, over, under](size_t at) {
-        return under == Under::TheOneBefore && at > 0 ? windows[at - 1] : over;
-    };
     HDWP together = BeginDeferWindowPos(static_cast<int>(windows.size()));
-    for (size_t at = 0; together && at < windows.size(); ++at) {
-        together = DeferWindowPos(together, windows[at], place(at), 0, 0, 0, 0, kOrderOnly);
+    HWND above = over;
+    for (const HWND window : windows) {
+        if (!together) {
+            break;  // Windows has dropped the request: one window after another, then
+        }
+        together = DeferWindowPos(together, window, above, 0, 0, 0, 0, kOrderOnly);
+        above = under == Under::TheOneBefore ? window : over;
     }
     if (together && EndDeferWindowPos(together)) {
         return;
     }
-    // Windows has dropped the request: one window after another, then.
-    for (size_t at = 0; at < windows.size(); ++at) {
-        SetWindowPos(windows[at], place(at), 0, 0, 0, 0, kOrderOnly);
+    above = over;
+    for (const HWND window : windows) {
+        SetWindowPos(window, above, 0, 0, 0, 0, kOrderOnly);
+        above = under == Under::TheOneBefore ? window : over;
     }
 }
 
@@ -566,8 +569,7 @@ void PhotoDesk::EnsureAttached() {
 
     const Arranging arranging(arranging_);
     if (std::ranges::any_of(windows_, [owner](const auto& window) {
-            const HWND before = GetWindow(window->hwnd(), GW_OWNER);
-            return before && before != owner;
+            return !window->IsAttachedTo(owner) && GetWindow(window->hwnd(), GW_OWNER) != nullptr;
         })) {
         // If Win+D has raised the desktop already, it lies over the photos, whose owner has stayed
         // below. Then first they go over it, and get it for their owner afterwards: while Windows
