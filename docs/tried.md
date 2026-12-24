@@ -2515,19 +2515,25 @@ toolbar calls hot, and pictures of the screen. No finger of a person was there.
   One finger then moved it as before, and a held finger opened its menu.
 - **The pictures of the help, ready before they show.** No finger was needed for this one. A
   test that was not kept drew the English page from its beginning to its end in 260 steps of 60
-  pixels, in a pane of 983 by 700, and timed every drawing, on Windows 11 build 26300:
+  pixels, in a pane of 983 by 700, and timed every drawing, on Windows 11 build 26300. The help
+  gets the pictures ready that are up to two heights of the pane away, while the page rests:
 
   | | Drawings over 16.7 ms | over 33.3 ms | The longest | The mean |
   | --- | --- | --- | --- | --- |
-  | At 125%, as it was | 5 | 3 | 156 ms | 6.3 ms |
-  | At 125%, with the pictures readied | 0 | 0 | 7.1 ms | 5.1 ms |
-  | At 200%, as it was | 9 | 5 | 127 ms | 11.3 ms |
-  | At 200%, with the pictures readied | 0 | 0 | 12.1 ms | 9.8 ms |
+  | At 125%, as it was | 4 to 5 | 2 to 3 | 157 ms | 6.3 ms |
+  | At 125%, to the end in one go | 5 | 2 | 157 ms | 6.2 ms |
+  | At 125%, with a rest after every two heights of the pane | 0 | 0 | 6.6 ms | 5.2 ms |
+  | At 200%, as it was | 9 | 5 | 122 ms | 11.1 ms |
+  | At 200%, to the end in one go | 8 | 4 | 61 ms | 10.9 ms |
+  | At 200%, with a rest after every two heights of the pane | 0 | 0 | 16.0 ms | 10.1 ms |
 
-  Getting them ready took 274 ms in all, for thirteen pictures and the wallpaper at one more
-  size, which alone took 103 ms. The pane does one of them every 40 ms while the page rests, so
-  a page is ready about a second after it has opened. Not measured: the memory, which is that
-  of a page that has been read to its end, earlier, and a slower computer.
+  So a page that rests now and then no longer waits, and one that is scrolled from its
+  beginning to its end without a rest waits as before. With every picture of the page readied
+  at once, which was tried first, that one had no long drawing either: the longest took 7 ms at
+  125% and 12 ms at 200%. It would hold the thirteen pictures of a page from the start, about
+  13 MB at 125% and 33 MB at 200% by their sizes, and the owner chose the nearer ones for now
+  ([roadmap](roadmap.md#ideas)). Getting all of them ready took 274 ms, the wallpaper at one
+  more size alone 103 ms. Not measured: the memory of the program, and a slower computer.
 - **One of about 250 injected gestures failed** in the windows of the probe: `InjectTouchInput`
   answered with a timeout (1460).
 

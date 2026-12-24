@@ -30,9 +30,11 @@ release.
   pinch, around the place between them, and move it when they move. One finger selects, as the
   mouse does. Before, two fingers zoomed only while the wheel was set to zoom, and one finger
   scrolled a picture that was larger than the window, so that nothing could be selected there.
-- The page of the help no longer stands still for a moment before each picture that it shows for
-  the first time, which showed when the page was scrolled fast, as with a finger. While the page
-  rests, the help now gets its pictures ready, those nearest to what it shows first.
+- The page of the help stands still less often before a picture that it shows for the first
+  time, which showed when the page was scrolled fast, as with a finger. While the page rests,
+  the help now gets the pictures ready that are near what it shows, up to two heights of its
+  window above and below. A page that is scrolled farther than that in one go still waits for
+  the pictures beyond.
 - On a touch screen, what a finger has touched no longer stays marked as if the pointer of the
   mouse were over it: buttons and check boxes, the buttons of the toolbars, the tiles of the
   Photo Manager, sliders, the handles of the Crop Board, the grip of a photo and the links of the

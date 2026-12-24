@@ -710,7 +710,7 @@ ID2D1Bitmap* HelpPageView::PictureOf(size_t block, int width, int height) {
 }
 
 bool HelpPageView::ReadyAPicture(float top) {
-    if (!ok()) {
+    if (!ok() || viewHeight_ <= 0) {
         return false;
     }
     // What a block still lacks: its picture at this size, or the wallpaper under it at that
@@ -750,6 +750,9 @@ bool HelpPageView::ReadyAPicture(float top) {
         // How far the block is from what the pane shows, and not at all if it is there.
         const core::RectF& box = placed_[i].box;
         const float away = std::max({top - box.bottom(), box.y - (top + viewHeight_), 0.0f});
+        if (away > kHelpReadyReach * viewHeight_) {
+            continue;
+        }
         if (!nearest || away < least) {
             nearest = lack;
             least = away;

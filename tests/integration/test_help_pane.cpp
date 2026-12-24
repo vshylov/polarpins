@@ -336,32 +336,57 @@ TEST(HelpPaneScrollsWithTheKeysTheWheelAndItsBar) {
 }
 
 // A page that is scrolled fast stood still for every picture that it had not shown before.
-// Once the page rests, the pane gets them ready, and asks no more when all are.
-TEST(HelpPaneReadiesItsPicturesWhileThePageRests) {
+// Once the page rests, the pane gets those ready that are near, and asks no more when they are.
+TEST(HelpPaneReadiesThePicturesNearItWhileThePageRests) {
     const bool ran = OnHiddenDesktop([] {
         Shown shown;
-        const render::HelpPageView& view = *shown.pane.view();
-        const auto figures = static_cast<size_t>(
-            std::ranges::count_if(view.page().blocks, [](const core::HelpBlock& block) {
-                return block.kind == core::HelpBlockKind::Picture;
-            }));
-        REQUIRE(figures > 5);
+        ui::HelpPane& pane = shown.pane;
+        const render::HelpPageView& view = *pane.view();
+        // The pictures that are no farther from the pane than the view looks ahead.
+        const auto nearby = [&] {
+            const float reach = render::kHelpReadyReach * pane.ViewHeight();
+            size_t count = 0;
+            for (size_t i = 0; i < view.page().blocks.size(); ++i) {
+                if (view.page().blocks[i].kind != core::HelpBlockKind::Picture) {
+                    continue;
+                }
+                const core::RectF box = view.BoxOf(i);
+                count += box.bottom() >= pane.top() - reach &&
+                                 box.y <= pane.top() + pane.ViewHeight() + reach
+                             ? 1
+                             : 0;
+            }
+            return count;
+        };
+        // A slow computer takes its time for some pictures.
+        const auto rests = [&](size_t pictures) {
+            const ULONGLONG end = GetTickCount64() + 20000;
+            while (view.picturesHeld() < pictures && GetTickCount64() < end) {
+                PaintPending();
+                MsgWaitForMultipleObjects(0, nullptr, FALSE, 10, QS_ALLINPUT);
+            }
+            // Longer than the pane waits between two pictures: it gets no more than these.
+            const ULONGLONG more = GetTickCount64() + 300;
+            while (GetTickCount64() < more) {
+                PaintPending();
+                Sleep(10);
+            }
+            return view.picturesHeld();
+        };
+
         // Drawn once, at its beginning, the page has decoded what it shows there.
-        CHECK(view.picturesHeld() < figures);
-        // A slow computer takes its time for a dozen pictures.
-        const ULONGLONG end = GetTickCount64() + 20000;
-        while (view.picturesHeld() < figures && GetTickCount64() < end) {
-            PaintPending();
-            MsgWaitForMultipleObjects(0, nullptr, FALSE, 10, QS_ALLINPUT);
-        }
-        CHECK(view.picturesHeld() == figures);
+        const size_t atFirst = nearby();
+        REQUIRE(view.picturesHeld() < atFirst);
+        CHECK_EQ(rests(atFirst), atFirst);
         // The pane has stopped asking: its timer is gone once the view has nothing left.
-        const ULONGLONG rest = GetTickCount64() + 300;
-        while (GetTickCount64() < rest) {
-            PaintPending();
-            Sleep(10);
-        }
-        CHECK(KillTimer(shown.pane.hwnd(), 2) == FALSE);
+        CHECK(KillTimer(pane.hwnd(), 2) == FALSE);
+
+        // Farther down the page it goes on with the pictures there.
+        SendMessageW(pane.hwnd(), WM_VSCROLL, SB_BOTTOM, 0);
+        shown.Settle();
+        const size_t atTheEnd = nearby();
+        REQUIRE(atTheEnd >= 1);
+        CHECK_EQ(rests(atFirst + atTheEnd), atFirst + atTheEnd);
     });
     CHECK(ran);
 }
