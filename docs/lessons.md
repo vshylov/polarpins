@@ -103,6 +103,13 @@ holds.
   `GetMessage` ends the ring.
 - **The owner of a photo can vanish without a message.** See
   [decision 0001](decisions/0001-photo-windows-owned-by-the-desktop.md).
+- **On Windows 10 the desktop has two windows in turn.** While Win+D shows the desktop,
+  `SHELLDLL_DefView` is in a `WorkerW`, and in `Progman` again once a window is opened: seen on
+  build 19045 in 2026-12, every time. `Progman` stays there all the while, so another desktop
+  window does not mean that the old one is gone. Whoever makes something anew for another owner
+  does so twice for each Win+D ([tried.md](tried.md#windows-10-22h2-with-two-monitors)). To see it
+  on Windows 10, look at the owner of the photos (`GetWindow` with `GW_OWNER`) before and after
+  Win+D, or for `Attached` in the log.
 - **`UpdateLayeredWindow` on another monitor can deliver `WM_DPICHANGED` from inside the call.**
   `PhotoWindow` guards against that with `refreshing_`.
 - **A window without the focus does not hear that a key was released.** Make every step complete in
@@ -1041,6 +1048,12 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   leaves about 1,200 connections waiting, far from that limit.
 
 ## Testing
+
+- **A test program that is started hidden fails the first test that shows a window.** `Start-Process
+  -WindowStyle Hidden` gives the process a wish for how to show its first window, and Windows
+  follows it at the first `ShowWindow` with `SW_SHOWNORMAL`, whatever the code says. In 2026-12
+  `ErrorsShareOneWindowUntilItIsClosed` failed so in every whole run and passed when it was started
+  from a console. Redirect the output instead, and let the window be.
 
 ### Real windows on a hidden desktop
 

@@ -11,20 +11,23 @@ item here.
 
 - **[Windows 10 before version 22H2](tried.md#windows-10-before-version-22h2).** Not tried: versions
   1703 to 21H2, among them 1809 and 21H2, which live on as LTSC 2019 and LTSC 2021, and the other
-  items below that name Windows 10, such as Setup in each language.
+  items below that name Windows 10, such as a Remote Desktop session.
+- **[Windows 10 22H2 with two monitors](tried.md#windows-10-22h2-with-two-monitors).** Not tried: a
+  second start from the Start menu and from a button pinned to the taskbar, files dragged from
+  Explorer onto a photo, and Win+D twice in a row.
 - **[The protections of the program file](tried.md#the-protections-of-the-program-file)** on other
-  computers than one. Not tried: a processor without shadow stacks, and whether Windows 10 turned
-  them on.
+  computers than two. Not tried: whether Windows 10 turns shadow stacks on, on a processor that has
+  them.
 - **[The frame of a window in the corner of the screen](tried.md#the-frame-of-a-window-in-the-corner-of-the-screen).**
-  Not tried: other versions of Windows 11 than builds 26100 and 26300. Windows 10, where the windows
-  are shown as before: the changed program has run there since, as 0.6.0-rc1, but whether anything
-  flashes has not been looked at.
+  Not tried: other versions of Windows 11 than builds 26100 and 26300. On Windows 10, where the
+  windows are shown as before, [nothing was seen](tried.md#windows-10-22h2-with-two-monitors), but
+  with nine pictures a second, which can miss a flash.
 - **[A second start of the program](tried.md#a-second-start-of-the-program).** The owner tried it
   on his desktop on 2026-12-22, on Windows 11. Not known to be tried: each way of starting it again,
   from the Start menu, a shortcut and a button pinned to the taskbar, and the Photo Manager behind
   another window or minimized then. Not tried: "Open" in the Microsoft Store. A copy of version
   0.6.0 that runs, which should do nothing. A second start while a dialog of Windows is open or the
-  profile cannot be read. Windows 10.
+  profile cannot be read.
 - **Another Explorer.** Photos are owned by a window of Explorer that is not documented. Each big
   update of Windows can change it. They were last tried on Windows 11 build 26300. The prototype
   that compared the ways of attaching them is in the history from before the repository was
@@ -53,8 +56,9 @@ item here.
   table of the sections. The keys are in a tree, which has no such names. A real desktop, where
   Explorer waits together with the program.
 - **[Names of devices in a list of photos, in the settings and in a backup](tried.md#names-of-devices-in-a-list-of-photos-in-the-settings-and-in-a-backup).**
-  Not tried: a Windows 10, where the other names are devices. What the program did there with
-  `Picture=COM1.jpg`, or with a backup that has `languages/COM1.ini`, is known from what Windows
+  Tried on [Windows 10](tried.md#windows-10-22h2-with-two-monitors), where the other names are
+  devices: a list with two of them. Not tried there: a backup that has `languages/COM1.ini`. What
+  the program did there before with such names is known from what Windows
   documents ("Naming Files, Paths, and Namespaces"), not from a run: whether reading a port that is
   there made a thread of the loader wait for ever, and whether the bytes of such a language file
   went out through the port. No test opens a port, a printer or the console, on purpose.
@@ -105,14 +109,14 @@ item here.
   opens in a few hundredths of a second and takes the keyboard, and nothing shows whether the second
   F1 was early enough. The speed of the program was not measured, as the change adds no work.
 - **[The help for screen readers](tried.md#the-help-for-screen-readers).** Not tried: whether
-  Narrator and NVDA read the text of the page from its first word to its last, line by line and
-  word by word, go from heading to heading, read a picture by what it shows, follow a link and
-  say where the keyboard is, on Windows 11 and on Windows 10. Narrator was tried on Windows 11
-  only as far as its frame staying on the page, before the page gave its text.
+  Narrator reads the text of the page from its first word to its last, line by line and word by
+  word, goes from heading to heading, reads a picture by what it shows and follows a link, on
+  Windows 11 and on Windows 10. NVDA by words and letters, and on Windows 11: on Windows 10 it
+  reads the parts of the page, but [not on to the end](#known-limits).
 - **[The help without a browser](tried.md#the-help-without-a-browser).** Not tried: a touchpad,
   a touch screen and a pen, and Windows
-  set to scroll a page with every notch of the wheel. A window that is moved between monitors
-  of two scales. A reader of Japanese, Chinese or Korean, on whose pages a block or two has
+  set to scroll a page with every notch of the wheel. A reader of Japanese, Chinese or Korean,
+  on whose pages a block or two has
   other lines than the browser gave it. A slow computer: the page is drawn in software,
   a pane of 2200 by 1300 pixels in 9 to 10 ms on the computer that it was written on. Memory
   was measured at 125% only: 21 MB with the help just opened, 67 MB after every topic was
@@ -181,20 +185,18 @@ item here.
   looked at.
 - **[Setup in the twelve languages](tried.md#setup-in-the-twelve-languages).** Not tried: reading by
   anyone who speaks one of the ten languages. A Windows in any of them, where Setup offers its
-  language by itself and where the message boxes have their buttons in it. Setup on Windows 10
-  in each language: the owner
-  [installed 0.6.0-rc1 there](tried.md#the-files-of-a-release-which-are-not-signed), in a language
-  that is not written down. An update in each language, and the dark theme at 100% or 125%.
+  language by itself and where the message boxes have their buttons in it. The dark theme at
+  100% or 125%, and on Windows 10.
 - **[Polish](tried.md#polish).** Not tried: reading by anyone who speaks Polish. A Windows in
   Polish, where the program and Setup have to find the language by themselves. Setup in Polish at
-  125%, in the dark theme, and an update. Not known to be tried: the keyboard letters of the menus
+  125% and in the dark theme. Not known to be tried: the keyboard letters of the menus
   on a keyboard, the search of the help with a Polish word, the message windows, the list of errors,
   the color chooser and the progress window in Polish, and the captions of the five photos of a new
   profile. Whether an open menu takes a letter that a Polish keyboard types with AltGr is not known
   either, which is why no item has such a letter.
 - **[Czech](tried.md#czech).** Not tried: reading by anyone who speaks Czech. A Windows in Czech,
   where the program and Setup have to find the language by themselves. Setup in Czech at 125%, in
-  the dark theme, and an update. Not known to be tried: the keyboard letters of the menus on a
+  the dark theme. Not known to be tried: the keyboard letters of the menus on a
   keyboard, the search of the help with a Czech word, the message windows, the list of errors, the
   color chooser and the progress window in Czech, and the captions of the five photos of a new
   profile. Whether an open menu takes a letter with a mark, which a Czech keyboard has in its row of
@@ -206,8 +208,8 @@ item here.
 ### Monitors and display scales
 
 - **[Several monitors with different display scales, and moving photos between them](tried.md#several-monitors-with-different-display-scales-and-moving-photos-between-them).**
-  Not tried: monitors above one another for the rest of what was tried, more than two monitors, and
-  a scale above 125% on one of them.
+  Not tried: more than two monitors, a scale above 175% on one of two, and a dropped photo at the
+  edge between monitors of 100% and 150%.
 - **[A Remote Desktop session that is closed and opened again](tried.md#a-remote-desktop-session-that-is-closed-and-opened-again).**
   Not tried with `tools/tests_in_sandbox.ps1 -Disconnected`: a session with two monitors, and another
   scale or size of the screen than 125% and 2560 x 1440. Not tried: which messages come while a
@@ -215,7 +217,9 @@ item here.
   session at the computer itself that Remote Desktop takes over and gives back; another user who
   signs in at the same screen; the lock screen alone; Windows 10.
 - **Other display scales.** The integration tests have passed on real screens at 125% and 200%, and
-  CI runs them on a small one at 100%. At 150%, 175% and 225% they have not been run.
+  CI runs them on a small one at 100%. On
+  [Windows 10](tried.md#windows-10-22h2-with-two-monitors) they passed at 150% and 175%, but for one
+  that wants the emoji of Windows 11. Not known: why six more fail there at 225%.
 - **[An icon that the notification area refused at first](tried.md#an-icon-that-the-notification-area-refused-at-first).**
   Not tried: Explorer itself. Whether it refuses the icon of a program that starts with Windows on
   a slow or busy computer, how long it then takes, and whether the icon comes afterwards, only a
@@ -223,24 +227,12 @@ item here.
 - **[The tray icon after a change of the display scale](tried.md#the-tray-icon-after-a-change-of-the-display-scale).**
   Not tried: a remote session that comes back at another scale. Which of the messages that
   `ProgramTrayIcon::Refresh` waits for came has not been seen.
-- **[The icons after a change of the display scale on Windows 10](tried.md#the-icons-after-a-change-of-the-display-scale-on-windows-10).**
-  Not tried: the taskbar of another monitor at a scale more than a third above that of the window,
-  such as 150% beside 100%, which would still stretch the big icon up to its button (reasoned from
-  the sizes).
 
 ### Photos and the Photo Manager
 
 - **[The mark of the photo that leads a selection in the Photo Manager](tried.md#the-mark-of-the-photo-that-leads-a-selection-in-the-photo-manager).**
   Not known to be tried: the ring in a contrast theme while another window has the focus. Not tried:
   another accent color or display scale.
-- **[The buttons of the Photo Manager for the selected photos](tried.md#the-buttons-of-the-photo-manager-for-the-selected-photos).**
-  Not tried: Windows 10.
-- **[Disabled labels in smooth letters](tried.md#disabled-labels-in-smooth-letters).** Not tried:
-  Windows 10.
-- **[A photo added on top of another one](tried.md#a-photo-added-on-top-of-another-one).** Not tried:
-  Windows 10.
-- **[Many photos added on top of another one](tried.md#many-photos-added-on-top-of-another-one).**
-  Not tried: Windows 10.
 - **[Randomize in the Photo Manager](tried.md#randomize-in-the-photo-manager).** Not read by
   anyone who speaks the languages.
 - **[The size of a photo without its shadow, and upright photos on whole pixels](tried.md#the-size-of-a-photo-without-its-shadow-and-upright-photos-on-whole-pixels).**
@@ -248,29 +240,28 @@ item here.
   this one has saved.
 - **[The first photos of a new profile](tried.md#the-first-photos-of-a-new-profile).** Not tried:
   the taskbar at another edge, and a screen too low for the usual sizes.
-- **[The pointer while the photos come](tried.md#the-pointer-while-the-photos-come).** Not tried:
-  Windows 10.
 - **[The memory while the photos come](tried.md#the-memory-while-the-photos-come).** The owner
   tried it on his desktop on 2026-12-20, also with Explorer started again and with the loader
   only 16 photos ahead, and with the pictures that the photo windows ask for counted too. Not
   noted: how long the wheel waited for a sharper picture then. Not tried: a profile with more
-  photos, other display scales and Windows 10. Why the start is much faster on his desktop and
-  not in Windows Sandbox.
+  photos than 177, other display scales, and on Windows 11 pictures as large as those that took
+  [234 MB on Windows 10](tried.md#windows-10-22h2-with-two-monitors). Why the start
+  is much faster on his desktop and not in Windows Sandbox.
 - **[The desk of the photos without Explorer](tried.md#the-desk-of-the-photos-without-explorer).**
   With Explorer itself the owner tried the photos on 2026-12-14, see
   [every record in the list of the photos](tried.md#every-record-in-the-list-of-the-photos). Not
-  tried: a display that really changes its resolution or its scale under the photos. The order
-  of the windows while it changes was looked at, not measured.
+  noted: the order of the windows while a display changes its resolution or its scale under the
+  photos. It was looked at, not measured.
   `PhotoDesk::OnPhotoGeometryChanged` for a dimmed photo that the wheel turns, and the two lines
   of the log for a window that Windows does not make.
 - **[The shade after a click on the desktop](tried.md#the-shade-after-a-click-on-the-desktop).**
   The owner tried it on his desktop on 2026-12-15: the shade went, and he found what the next
-  item is about. Not tried: a display scale besides 100% and 200%, a second monitor, and a click on
+  item is about. Not tried: a display scale besides 100%, 150% and 200%, and a click on
   an icon of the desktop while a window that works on photos is in the foreground. The question
   before a photo is deleted and a color chooser with a real desktop: only the tests asked the
-  editors about them. Windows 10.
+  editors about them.
 - **[An editor that opens in the background](tried.md#an-editor-that-opens-in-the-background).**
-  The owner tried it on a real desktop on 2026-12-23. Not tried: Windows 10, a second monitor, and
+  The owner tried it on a real desktop on 2026-12-23. Not tried: a second monitor, and
   a computer so busy that the desktop takes longer to take over after a click than the program
   waits, where the shade would show for a moment. The program waits 60 ms by the tick count of
   Windows, and by a precise clock such a timer came after as little as 37 ms
@@ -281,14 +272,15 @@ item here.
   when a Crop Board or the question before a deletion opened is gone: it was not caught as such.
   A screen without Remote Desktop, where the picture with two bright photos may or may not
   show. How long the moves of the windows take. A window of another program that lies between
-  the photos on a real desktop. Another display scale than 100%, a second monitor, Windows 10.
+  the photos on a real desktop. Another display scale than 100%.
 - **[All the photos of a large heap gone for a moment](tried.md#all-the-photos-of-a-large-heap-gone-for-a-moment).**
   The owner tried it on his desktop on 2026-12-15, with 153 photos on build 26300: the flash
   was gone. Not noted there: what Windows asks of the photos when Explorer leaves the desktop
   that Win+D has raised, and whether the desktop goes down without them as it does in Windows
   Sandbox. Not tried: a window of another program that cannot be minimized and lies behind the
   raised desktop, which should come back over the photos within 150 ms after another window is
-  activated. Win+D pressed twice in a row. A second monitor, Windows 10.
+  activated. Win+D pressed twice in a row. On Windows 10 the photos are
+  [drawn again](#known-limits) after Win+D in any case.
 
 ### Releases
 
@@ -346,6 +338,13 @@ item here.
 
 ## Known limits
 
+- On Windows 10 all the photos are drawn again after Win+D has shown the desktop, and again when a
+  window is opened after it. Seven photos are gone for 0.2 to 0.4 seconds, and a heap of 177 for
+  several seconds ([tried.md](tried.md#windows-10-22h2-with-two-monitors)). That Windows moves the
+  icons of the desktop into another window and back, and the program takes that for an Explorer
+  that has started again.
+- NVDA, asked to read the help to its end, stops after the first lines
+  ([tried.md](tried.md#the-help-for-screen-readers)).
 - A picture is reduced before it is cropped, so the outermost pixels of a crop can be slightly mixed
   with what was cut off.
 - While the other photos are dimmed, a photo without a frame has a thin dark line around it on a

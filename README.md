@@ -37,8 +37,9 @@ The help in the program describes all of this. Its text is in `resources/help`.
 Nothing has to be installed beside it: the program draws its help itself.
 
 So far the program has been tried on one computer with Windows 11, with one monitor and with two
-at display scales of 125% and 100%, and on a Windows 10 version 22H2 that had just been installed.
-Older versions of Windows 10 and more than two monitors have not been tried.
+at display scales of 125% and 100%, and on a Windows 10 version 22H2 in a virtual machine, with two
+monitors at display scales of up to 175%. Older versions of Windows 10 and more than two monitors
+have not been tried.
 
 ## Running it
 
