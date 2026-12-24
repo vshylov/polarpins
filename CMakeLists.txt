@@ -111,6 +111,8 @@ add_library(polarpins_core STATIC
     src/core/status_columns.hpp
     src/core/status_slider.cpp
     src/core/status_slider.hpp
+    src/core/touch.cpp
+    src/core/touch.hpp
     src/core/ui_text.cpp
     src/core/ui_text.hpp
     src/core/value_slider.cpp
@@ -163,6 +165,8 @@ add_library(polarpins_win STATIC
     src/win/startup_task.hpp
     src/win/taskbar_theme.cpp
     src/win/taskbar_theme.hpp
+    src/win/touch.cpp
+    src/win/touch.hpp
     src/win/tray_icon.cpp
     src/win/tray_icon.hpp
     src/win/ui_languages.cpp
@@ -420,6 +424,7 @@ add_executable(polarpins_tests
     tests/unit/test_shading.cpp
     tests/unit/test_status_columns.cpp
     tests/unit/test_status_slider.cpp
+    tests/unit/test_touch.cpp
     tests/unit/test_ui_text.cpp
     tests/unit/test_value_slider.cpp
     tests/unit/test_vector_path.cpp

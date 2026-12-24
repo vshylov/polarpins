@@ -8,6 +8,7 @@
 #include <dwmapi.h>
 
 #include "win/failure.hpp"
+#include "win/touch.hpp"
 
 namespace polarpins::win {
 namespace {
@@ -112,6 +113,10 @@ LRESULT CALLBACK Window::WindowProc(HWND window, UINT message, WPARAM wParam,
     if (!self) {
         return DefWindowProcW(window, message, wParam, lParam);
     }
+
+    // The thread follows the trace of a finger by the messages of the mouse that it is asked
+    // about, whatever the window does with them.
+    MouseIsAFinger(window, message, lParam);
 
     // ShowFramed has Windows stop drawing the frame and go on, and this news of the first comes
     // after the second. DefWindowProc would believe it and paint a frame itself, a blue one as in

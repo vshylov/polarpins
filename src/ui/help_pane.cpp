@@ -10,6 +10,8 @@
 #include <cmath>
 #include <utility>
 
+#include "win/touch.hpp"
+
 namespace polarpins::ui {
 namespace {
 
@@ -680,7 +682,9 @@ void HelpPane::OnMouse(UINT message, LPARAM lParam) {
                 TRACKMOUSEEVENT track{sizeof(track), TME_LEAVE, hwnd(), 0};
                 watchingLeave_ = TrackMouseEvent(&track) != FALSE;
             }
-            PointAt(LinkUnder(lParam));
+            // A finger is no pointer over a link: see core::FingerTrace.
+            PointAt(win::MouseIsAFinger(hwnd(), message, lParam) ? std::nullopt
+                                                                 : LinkUnder(lParam));
             break;
         case WM_MOUSELEAVE:
             watchingLeave_ = false;

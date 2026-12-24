@@ -265,6 +265,42 @@ TEST(PhotoGripShowsThePointerOverIt) {
     CHECK(ran);
 }
 
+// Windows moves its pointer to where a finger touches the screen and leaves it there, with
+// moves of its own for it. The grip would look as under a pointer until a mouse moves.
+TEST(PhotoGripShowsNoPointerWhereAFingerLeftIt) {
+    const bool ran = WithPhoto([](const Shown& shown) {
+        shown.photo.SetResizeAndRotate(true);
+        {
+            // A tap on the grip: Windows moves the pointer there, presses and lets go.
+            const test::AsAFinger finger;
+            shown.Mouse(WM_MOUSEMOVE, shown.Knob());
+            CHECK(shown.Grip() == kIdle);
+            shown.Mouse(WM_LBUTTONDOWN, shown.Knob(), MK_LBUTTON);
+            CHECK(shown.Grip() == kDragged);
+            shown.Mouse(WM_MOUSEMOVE, shown.Knob(), MK_LBUTTON);
+            CHECK(shown.Grip() == kDragged);
+            shown.Mouse(WM_LBUTTONUP, shown.Knob());
+            CHECK(shown.Grip() == kIdle);
+        }
+        // The pointer rests there, and the moves that Windows sends for it are not marked.
+        shown.Mouse(WM_MOUSEMOVE, shown.Knob());
+        CHECK(shown.Grip() == kIdle);
+        // A mouse that moves is a pointer again, also on the grip.
+        POINT beside = shown.Knob();
+        ++beside.x;
+        shown.Mouse(WM_MOUSEMOVE, beside);
+        CHECK(shown.Grip() == kHot);
+        // And a finger takes the mark of the mouse away.
+        {
+            const test::AsAFinger finger;
+            shown.Mouse(WM_MOUSEMOVE, shown.Knob());
+            CHECK(shown.Grip() == kIdle);
+        }
+        shown.Mouse(WM_MOUSEMOVE, shown.Middle());
+    });
+    CHECK(ran);
+}
+
 TEST(PhotoGripShowsThatItIsHeld) {
     const bool ran = WithPhoto([](const Shown& shown) {
         shown.photo.SetResizeAndRotate(true);

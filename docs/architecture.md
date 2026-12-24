@@ -88,6 +88,7 @@ Other targets in `CMakeLists.txt`:
 | `color`, `color_field`, `recent_colors` | Colors, their contrast, and the model of the color chooser |
 | `manager_tiles`, `status_slider`, `value_slider`, `icon_scaling` | The geometry of drawn controls, and resampling of icons |
 | `welcome` | The five photos of a new profile: their shapes, the order they lie in, and `MakeWelcomeLayout`, which puts them above the Photo Manager in the middle of a work area |
+| `touch` | `FingerTrace`: which messages of the mouse are of a finger on a touch screen, or of the pointer that Windows leaves where the finger was |
 | `vector_path`, `blur` | What their pictures are drawn with: `ParsePath` reads the path data of an SVG drawing, and `BlurPixels` blurs a `PixelBuffer` |
 
 ## 3. `win`: the layer over WinAPI
@@ -100,6 +101,7 @@ Other targets in `CMakeLists.txt`:
 | `desktop` | `FindDesktopRoot`: the window that owns the photos. `DesktopWatch`: tells when the icons have gone into another one ([decision 0108](decisions/0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md)). Monitors, the primary one, and work areas |
 | `layer_bitmap` | `LayerBitmap`: the 32-bit bitmap for `UpdateLayeredWindow` |
 | `wheel_grab` | `WheelGrab`: keeps the wheel with a photo, see [decision 0006](decisions/0006-wheel-grab-window.md) |
+| `touch` | `MouseIsAFinger`: asks `core::FingerTrace` about a message of the mouse, by the mark that Windows gives those that it makes from a touch. `Window` asks about every message of its windows, so that the trace of the thread is whole |
 | `async_file_writer` | `AsyncFileWriter`: writes and removes the files of the profile on a thread of its own |
 | `background_task` | `BackgroundTask`: one long job on a thread, with progress and canceling. It keeps what the job threw (`failure`) |
 | `file_io` | Reading text, `WriteTextFileAtomic`, `MoveFileOnceOnDisk` for a file that someone else has written, `ExecutablePath`, the standard folders |
@@ -165,7 +167,7 @@ A new file goes into the toolkit if several windows are made of it and it knows 
 | `dialog_window` | `DialogWindow`: the base of the dialogs. Controls are placed in logical pixels, and `TextWidth` and `ButtonWidth` measure the room for their texts |
 | `chrome` | `Palette`, the colors that windows and controls share, shared drawing (`FillSolidRect`, `PaintOffScreen`), and `InterfaceFont`: the font of Windows, or the one that the language asks for |
 | `menu_bar`, `status_strip` | The menu bar and the status bar of `SdiWindow` |
-| `push_button`, `check_box`, `combo_box`, `edit_box`, `label`, `slider`, `tool_button`, `hover` | The look of standard controls, see [decision 0007](decisions/0007-own-chrome-and-controls.md). `StyleLabel` writes the text of a disabled label, which the system embosses. Lists take the wheel only with the focus. `DrawComboBoxItem` draws the lines of an owner-drawn list, and writes those that are each in a font of their own letter after letter (`ItemText::Plain`, [decision 0053](decisions/0053-the-names-in-the-lists-of-fonts-are-written-letter-after-letter.md)) |
+| `push_button`, `check_box`, `combo_box`, `edit_box`, `label`, `slider`, `tool_button`, `hover` | The look of standard controls, see [decision 0007](decisions/0007-own-chrome-and-controls.md). `StyleLabel` writes the text of a disabled label, which the system embosses. Lists take the wheel only with the focus. `DrawComboBoxItem` draws the lines of an owner-drawn list, and writes those that are each in a font of their own letter after letter (`ItemText::Plain`, [decision 0053](decisions/0053-the-names-in-the-lists-of-fonts-are-written-letter-after-letter.md)). `TrackHover` marks a control as under the pointer, and `KeepFingersFromHover` stands before a control of Windows that marks itself: neither takes a finger on a touch screen for a pointer |
 | `fugue_icons` | Image lists with the toolbar icons |
 
 ## 6. `app`: the program

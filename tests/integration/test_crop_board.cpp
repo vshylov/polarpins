@@ -798,6 +798,75 @@ TEST(CropBoardWheelZoomsOrScrollsAsTheMenuSays) {
     CHECK(ran);
 }
 
+// The same handle under a finger, which leaves the pointer of Windows on it.
+TEST(CropBoardHandleStaysAsItIsWhereAFingerLeftIt) {
+    const bool ran = WithBoard(kMiddle, [](const Board& board) {
+        const RECT selection = board.Paint().Selection();
+        const POINT corner{selection.left, selection.top};
+        const POINT inside{(selection.left + selection.right) / 2,
+                           (selection.top + selection.bottom) / 2};
+        {
+            // A tap on the handle: the pointer goes there, and a button goes down and up.
+            const test::AsAFinger finger;
+            board.Mouse(WM_MOUSEMOVE, corner);
+            CHECK(board.Paint().CountAccent() == 0);
+            board.Mouse(WM_LBUTTONDOWN, corner, MK_LBUTTON);
+            CHECK(board.Paint().CountAccent() > 0);  // held
+            board.Mouse(WM_LBUTTONUP, corner);
+            CHECK(board.Paint().CountAccent() == 0);
+        }
+        // The moves that Windows sends for the pointer that rests there are not marked.
+        board.Mouse(WM_MOUSEMOVE, corner);
+        CHECK(board.StaleAfterPainting() == 0);
+        CHECK(board.Paint().CountAccent() == 0);
+        // A mouse that moves is a pointer again.
+        board.Mouse(WM_MOUSEMOVE, {corner.x + 1, corner.y});
+        CHECK(board.Paint().CountAccent() > 0);
+        board.Mouse(WM_MOUSEMOVE, inside);
+    });
+    CHECK(ran);
+}
+
+// A toolbar of Windows marks the button under the pointer itself.
+TEST(CropBoardToolbarShowsNoPointerWhereAFingerLeftIt) {
+    const bool ran = WithBoard(kMiddle, [](const Board& board) {
+        const CountedMenus menus;
+        REQUIRE(menus.placed());
+        const HWND toolbar =
+            FindWindowExW(board.window.hwnd(), nullptr, TOOLBARCLASSNAMEW, nullptr);
+        REQUIRE(toolbar != nullptr);
+        RECT button{};
+        REQUIRE(SendMessageW(toolbar, TB_GETITEMRECT, 0, reinterpret_cast<LPARAM>(&button)) != 0);
+        const LPARAM on = MAKELPARAM((button.left + button.right) / 2, button.bottom / 2);
+        const auto hot = [toolbar] {
+            return static_cast<int>(SendMessageW(toolbar, TB_GETHOTITEM, 0, 0));
+        };
+
+        // The mouse first: without this, the test would show nothing.
+        SendMessageW(toolbar, WM_MOUSEMOVE, 0, on);
+        REQUIRE(hot() == 0);
+        SendMessageW(toolbar, WM_MOUSELEAVE, 0, 0);
+        REQUIRE(hot() == -1);
+        {
+            // A finger that is held there is a right click when it goes.
+            const test::AsAFinger finger;
+            SendMessageW(toolbar, WM_MOUSEMOVE, 0, on);
+            CHECK_EQ(hot(), -1);
+            SendMessageW(toolbar, WM_RBUTTONDOWN, MK_RBUTTON, on);
+            SendMessageW(toolbar, WM_RBUTTONUP, 0, on);
+            CHECK_EQ(hot(), -1);
+        }
+        CHECK_EQ(menus.count(), 0);
+        SendMessageW(toolbar, WM_MOUSEMOVE, 0, on);
+        CHECK_EQ(hot(), -1);
+        // A mouse that moves is a pointer again.
+        SendMessageW(toolbar, WM_MOUSEMOVE, 0, on + 1);
+        CHECK_EQ(hot(), 0);
+        SendMessageW(toolbar, WM_MOUSELEAVE, 0, 0);
+    });
+    CHECK(ran);
+}
+
 // A right click, or a finger held on a touch screen, asks the window under it for a menu, and a
 // window that has none passes the question on to its parent. So the board hears it for its
 // toolbar and its status bar too, where it once opened the menu of the picture.

@@ -13,6 +13,10 @@ release.
   menu, which is that of the picture, and neither does a finger held there on a touch screen. A
   right click on the title bar of the Crop Board opens the menu of the window, as on any other
   window. It opened the "Edit" menu, too.
+- On a touch screen, what a finger has touched no longer stays marked as if the pointer of the
+  mouse were over it: buttons and check boxes, the buttons of the toolbars, the tiles of the
+  Photo Manager, sliders, the handles of the Crop Board, the grip of a photo and the links of the
+  help. It stayed marked until a mouse was moved.
 
 ## [0.6.1] - 2026-12-24
 

@@ -18,6 +18,8 @@
 #include <utility>
 #include <vector>
 
+#include "win/touch.hpp"
+
 namespace polarpins::test {
 
 // A bitmap that a control paints itself into.
@@ -270,6 +272,21 @@ public:
 
 private:
     HWND window_;
+};
+
+// While this lives, the messages of the mouse that the thread sends are marked as Windows marks
+// those that it makes from a finger on a touch screen. A window reads the mark with
+// GetMessageExtraInfo. A test that has sent such messages ends with one of a mouse at another
+// place, as a mouse that moves: the thread remembers where a finger was (core::FingerTrace).
+class AsAFinger {
+public:
+    AsAFinger() : before_(SetMessageExtraInfo(static_cast<LPARAM>(win::kFingerMark))) {}
+    ~AsAFinger() { SetMessageExtraInfo(before_); }
+    AsAFinger(const AsAFinger&) = delete;
+    AsAFinger& operator=(const AsAFinger&) = delete;
+
+private:
+    LPARAM before_;
 };
 
 // A visible window that is none of the program's, as the window of another program on the

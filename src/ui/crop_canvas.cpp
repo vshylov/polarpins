@@ -9,6 +9,7 @@
 #include <algorithm>
 
 #include "win/handles.hpp"
+#include "win/touch.hpp"
 
 namespace polarpins::ui {
 namespace {
@@ -64,6 +65,12 @@ LRESULT CropCanvas::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             host_.OnCanvasMouseDown(point);
             return 0;
         case WM_MOUSEMOVE:
+            // A finger that is not held down is no pointer over a handle: see
+            // core::FingerTrace.
+            if (win::MouseIsAFinger(hwnd(), message, lParam) && !(wParam & MK_LBUTTON)) {
+                host_.OnCanvasMouseLeave();
+                return 0;
+            }
             WatchForLeave();
             host_.OnCanvasMouseMove(point);
             return 0;
@@ -73,7 +80,11 @@ LRESULT CropCanvas::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             return 0;
         case WM_LBUTTONUP:
             host_.OnCanvasMouseUp();
-            WatchForLeave();
+            if (win::MouseIsAFinger(hwnd(), message, lParam)) {
+                host_.OnCanvasMouseLeave();
+            } else {
+                WatchForLeave();
+            }
             return 0;
         case WM_CAPTURECHANGED:
             if (reinterpret_cast<HWND>(lParam) != hwnd()) {

@@ -24,6 +24,7 @@
 #include "ui/toolkit/chrome.hpp"
 #include "ui/toolkit/combo_box.hpp"
 #include "ui/toolkit/edit_box.hpp"
+#include "ui/toolkit/hover.hpp"
 #include "ui/toolkit/label.hpp"
 #include "ui/toolkit/push_button.hpp"
 #include "ui/toolkit/slider.hpp"
@@ -272,6 +273,120 @@ TEST(SliderThumbGoesWhereThePointerPresses) {
     CHECK(slider.Value() == 0);
     CHECK(!host.SawScroll(TB_THUMBTRACK));
     SendMessageW(slider.hwnd, WM_MOUSELEAVE, 0, 0);
+}
+
+// Windows moves its pointer to where a finger touches the screen and leaves it there, with
+// moves of its own for it. The thumb would look as under a pointer until a mouse moves.
+TEST(SliderThumbShowsNoPointerWhereAFingerLeftIt) {
+    Host host;
+    CHECK(host.Create());
+    const TestSlider slider = MakeSlider(host);
+    const auto painted = [&slider] {
+        Canvas canvas(slider.width, slider.height);
+        SendMessageW(slider.hwnd, WM_PRINTCLIENT, reinterpret_cast<WPARAM>(canvas.dc()),
+                     PRF_CLIENT);
+        return canvas.Pixels();
+    };
+    const auto moveTo = [&slider](int x) {
+        SendMessageW(slider.hwnd, WM_MOUSEMOVE, 0, MAKELPARAM(x, slider.layout.centerY));
+    };
+    // A press gives the slider the keyboard, which it may show: it has it from the start here.
+    SetFocus(slider.hwnd);
+    const auto resting = painted();
+    // The mouse first: without this, the test would show nothing.
+    moveTo(slider.CenterOf(5));
+    REQUIRE(painted() != resting);
+    SendMessageW(slider.hwnd, WM_MOUSELEAVE, 0, 0);
+    REQUIRE(painted() == resting);
+
+    {
+        const test::AsAFinger finger;
+        moveTo(slider.CenterOf(5));
+        CHECK(painted() == resting);
+        slider.Mouse(WM_LBUTTONDOWN, slider.CenterOf(5));
+        CHECK(painted() != resting);  // held
+        slider.Mouse(WM_LBUTTONUP, slider.CenterOf(5));
+        CHECK(painted() == resting);
+    }
+    // The moves that Windows sends for the pointer that rests there are not marked.
+    moveTo(slider.CenterOf(5));
+    CHECK(painted() == resting);
+    // A mouse that moves is a pointer again.
+    moveTo(slider.CenterOf(5) + 1);
+    CHECK(painted() != resting);
+    SendMessageW(slider.hwnd, WM_MOUSELEAVE, 0, 0);
+}
+
+// A control that the program marks as under the pointer, as a list or a color.
+TEST(ControlIsNotMarkedWhereAFingerLeftIt) {
+    Host host;
+    CHECK(host.Create());
+    const HWND control = host.AddChild(WC_BUTTONW, L"", BS_OWNERDRAW, 60, 30);
+    REQUIRE(control != nullptr);
+    ui::TrackHover(control);
+    const LPARAM on = MAKELPARAM(20, 10);
+    // The mouse first: without this, the test would show nothing.
+    SendMessageW(control, WM_MOUSEMOVE, 0, on);
+    REQUIRE(ui::IsHovered(control));
+    SendMessageW(control, WM_MOUSELEAVE, 0, 0);
+    REQUIRE(!ui::IsHovered(control));
+
+    {
+        // A finger held on it, which is a right click when it goes.
+        const test::AsAFinger finger;
+        SendMessageW(control, WM_RBUTTONDOWN, MK_RBUTTON, on);
+        SendMessageW(control, WM_RBUTTONUP, 0, on);
+        CHECK(!ui::IsHovered(control));
+    }
+    SendMessageW(control, WM_MOUSEMOVE, 0, on);
+    CHECK(!ui::IsHovered(control));
+    // A mouse that moves is a pointer again, and a finger takes its mark away.
+    SendMessageW(control, WM_MOUSEMOVE, 0, on + 1);
+    CHECK(ui::IsHovered(control));
+    {
+        const test::AsAFinger finger;
+        SendMessageW(control, WM_MOUSEMOVE, 0, on);
+        CHECK(!ui::IsHovered(control));
+    }
+    SendMessageW(control, WM_MOUSEMOVE, 0, MAKELPARAM(40, 20));
+    SendMessageW(control, WM_MOUSELEAVE, 0, 0);
+}
+
+// A button of Windows marks itself as under the pointer, and is kept from doing so for a
+// finger.
+TEST(ButtonOfWindowsIsNotHotWhereAFingerLeftIt) {
+    Host host;
+    CHECK(host.Create());
+    const HWND button = host.AddChild(WC_BUTTONW, L"Button", BS_PUSHBUTTON, 90, 30);
+    REQUIRE(button != nullptr);
+    ui::KeepFingersFromHover(button);
+    const LPARAM on = MAKELPARAM(20, 10);
+    const auto state = [button] { return SendMessageW(button, BM_GETSTATE, 0, 0); };
+    // The mouse first: without this, the test would show nothing.
+    SendMessageW(button, WM_MOUSEMOVE, 0, on);
+    REQUIRE((state() & BST_HOT) != 0);
+    SendMessageW(button, WM_MOUSELEAVE, 0, 0);
+    REQUIRE((state() & BST_HOT) == 0);
+
+    {
+        // A tap: the pointer goes there, and a button of the mouse goes down and up.
+        const test::AsAFinger finger;
+        SendMessageW(button, WM_MOUSEMOVE, 0, on);
+        CHECK((state() & BST_HOT) == 0);
+        SendMessageW(button, WM_LBUTTONDOWN, MK_LBUTTON, on);
+        CHECK((state() & BST_PUSHED) != 0);
+        // The button has to hear where a finger is that presses it.
+        SendMessageW(button, WM_MOUSEMOVE, MK_LBUTTON, on);
+        CHECK((state() & BST_PUSHED) != 0);
+        SendMessageW(button, WM_LBUTTONUP, 0, on);
+        CHECK((state() & (BST_PUSHED | BST_HOT)) == 0);
+    }
+    SendMessageW(button, WM_MOUSEMOVE, 0, on);
+    CHECK((state() & BST_HOT) == 0);
+    // A mouse that moves is a pointer again.
+    SendMessageW(button, WM_MOUSEMOVE, 0, on + 1);
+    CHECK((state() & BST_HOT) != 0);
+    SendMessageW(button, WM_MOUSELEAVE, 0, 0);
 }
 
 TEST(SliderReportsOnlyChangesOfTheValue) {

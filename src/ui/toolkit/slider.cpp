@@ -12,6 +12,7 @@
 #include "core/value_slider.hpp"
 #include "ui/toolkit/chrome.hpp"
 #include "win/failure.hpp"
+#include "win/touch.hpp"
 
 namespace polarpins::ui {
 namespace {
@@ -144,6 +145,8 @@ bool ChangesLook(UINT message) {
 LRESULT CALLBACK SliderProc(HWND slider, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR,
                             DWORD_PTR data) noexcept try {
     auto& state = *reinterpret_cast<SliderState*>(data);
+    // A finger is no pointer over the thumb: see core::FingerTrace.
+    const bool finger = win::MouseIsAFinger(slider, message, lParam);
     switch (message) {
         case WM_ERASEBKGND:
             return 1;
@@ -186,8 +189,9 @@ LRESULT CALLBACK SliderProc(HWND slider, UINT message, WPARAM wParam, LPARAM lPa
             }
             const SliderValue at = ValueOf(slider);
             SetHot(slider, state,
-                   core::IsOverValueSliderThumb(LayoutOf(slider), at.minimum, at.maximum, at.value,
-                                                {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)}));
+                   !finger && core::IsOverValueSliderThumb(
+                                  LayoutOf(slider), at.minimum, at.maximum, at.value,
+                                  {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)}));
             if (!state.trackingLeave) {
                 TRACKMOUSEEVENT track{sizeof(track), TME_LEAVE, slider, 0};
                 state.trackingLeave = TrackMouseEvent(&track) != FALSE;

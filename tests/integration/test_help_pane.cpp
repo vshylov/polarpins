@@ -366,6 +366,19 @@ TEST(HelpPaneFollowsALinkThatIsClicked) {
         SendMessageW(pane.hwnd(), WM_MOUSELEAVE, 0, 0);
         CHECK(!pane.pointedLink().has_value());
 
+        // A finger is no pointer over the link, and neither is the pointer of Windows that
+        // rests where the finger left the screen, until a mouse moves.
+        {
+            const test::AsAFinger finger;
+            shown.MoveTo(shown.PointIn(box));
+            CHECK(!pane.pointedLink().has_value());
+        }
+        shown.MoveTo(shown.PointIn(box));
+        CHECK(!pane.pointedLink().has_value());
+        shown.MoveTo(shown.PointIn(box) + 1);
+        CHECK(pane.pointedLink() == link);
+        SendMessageW(pane.hwnd(), WM_MOUSELEAVE, 0, 0);
+
         // A button that goes down beside the link and up on it has clicked nothing.
         const float before = pane.top();
         SendMessageW(pane.hwnd(), WM_LBUTTONDOWN, MK_LBUTTON, beside);

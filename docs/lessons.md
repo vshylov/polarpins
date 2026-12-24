@@ -323,6 +323,37 @@ like any other list of Windows, if you know this:
   to the parent. `CBN_SELCHANGE` alone has no effect. `IFolderView::ItemCount` (from
   `SID_SFolderView`) says how many files are shown.
 
+## Touch screens
+
+Seen on Windows 11 build 26100 in Windows Sandbox in 2026-12, with touches that a program
+injected, and by the owner on a touch screen with version 0.6.1.
+
+- **Windows makes messages of the mouse from a finger, and leaves its pointer where the finger
+  was.** A tap is a move, a button down and a button up, all when the finger goes. A finger that
+  is held for about a second is a right click when it goes, with `WM_CONTEXTMENU` after it. A
+  finger that moves is a drag with the left button. Windows marks these messages:
+  `GetMessageExtraInfo` has `0xFF5157` in its upper bytes, and the bit `0x80` for a finger, which
+  a pen does not have. The pointer of the mouse, which cannot be seen then, stays where the
+  finger left the screen. No `WM_MOUSELEAVE` comes, and Windows goes on sending moves for the
+  pointer there that are **not** marked, as it does for any pointer when a window under it
+  changes. So whatever shows the pointer over it stayed that way until a mouse was moved, and a
+  tablet has none: buttons, tiles, the grip of a photo. `win::MouseIsAFinger` tells such a
+  message, by the mark or by the place where a finger was last, and a control asks it before it
+  marks itself.
+- **A control of Windows marks itself.** A button, a toolbar and a list view know the pointer
+  from `WM_MOUSEMOVE` and forget it with `WM_MOUSELEAVE`. `KeepFingersFromHover` stands before
+  them: it keeps the moves of a finger from them while no button is down, and sends them
+  `WM_MOUSELEAVE` when the finger goes. They need the moves while a button is down, or a press
+  that leaves the button would still be a click.
+- **The title of a menu stays marked after a finger has opened and closed its menu,** in any
+  window with a menu bar of Windows: a bare one showed it too. Two ways around it changed
+  nothing there: keeping `WM_NCMOUSEMOVE` of a finger from `DefWindowProc`, and sending it
+  `WM_NCMOUSELEAVE` when the menu had closed. The mark goes with the next touch elsewhere.
+- **A test has no touch screen, and marks its messages itself.** `SetMessageExtraInfo` sets what
+  `GetMessageExtraInfo` gives the window procedure for a message that the thread sends to its
+  own window: `AsAFinger` in `screen_checks.hpp`. The trace of a finger belongs to the thread, so
+  a test ends with a move of the mouse at another place.
+
 ## Painting
 
 - **A hidden window is never painted.** To see real painting, show it on a hidden desktop (below).
