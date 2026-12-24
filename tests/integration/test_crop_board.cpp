@@ -3,6 +3,7 @@
 // NOTICE.txt has the additional permission and terms under section 7.
 
 #include <windows.h>
+#include <commctrl.h>
 #include <shlobj.h>
 
 #include <algorithm>
@@ -16,6 +17,7 @@
 
 #include "core/ini_document.hpp"
 #include "frame_drawing.hpp"
+#include "import_table.hpp"
 #include "menu_letters.hpp"
 #include "render/handle.hpp"
 #include "screen_checks.hpp"
@@ -173,6 +175,37 @@ bool WithBoard(const core::CropRatio& selected, const std::function<void(const B
         }
     });
 }
+
+// Windows would wait in TrackPopupMenu until somebody chooses. While this lives, a menu that
+// the code of the program asks for is not shown but counted. Only one at a time.
+class CountedMenus {
+public:
+    CountedMenus() {
+        count_ = 0;
+        original_ = test::ExchangeImport("TrackPopupMenu", reinterpret_cast<void*>(&Counted));
+    }
+    ~CountedMenus() {
+        if (original_) {
+            test::ExchangeImport("TrackPopupMenu", original_);
+            original_ = nullptr;
+        }
+    }
+    CountedMenus(const CountedMenus&) = delete;
+    CountedMenus& operator=(const CountedMenus&) = delete;
+
+    // False if the test program has no place for the function. Then a menu would open.
+    bool placed() const { return original_ != nullptr; }
+    int count() const { return count_; }
+
+private:
+    static BOOL WINAPI Counted(HMENU, UINT, int, int, int, HWND, const RECT*) {
+        ++count_;
+        return TRUE;
+    }
+
+    static inline int count_ = 0;
+    static inline void* original_ = nullptr;
+};
 
 // How far left of a handle's middle a pixel lies wholly outside a handle at
 // rest and wholly inside one under the pointer. The middle is between two
@@ -761,6 +794,49 @@ TEST(CropBoardWheelZoomsOrScrollsAsTheMenuSays) {
         ChooseWheel(board, 0);
         CHECK(board.delegate.changed.back().wheelAction == core::CropWheelAction::Zoom);
         CHECK(board.delegate.changed.size() == 3);
+    });
+    CHECK(ran);
+}
+
+// A right click, or a finger held on a touch screen, asks the window under it for a menu, and a
+// window that has none passes the question on to its parent. So the board hears it for its
+// toolbar and its status bar too, where it once opened the menu of the picture.
+TEST(CropBoardOpensItsMenuOnlyOverThePicture) {
+    const bool ran = WithBoard(kMiddle, [](const Board& board) {
+        const CountedMenus menus;
+        REQUIRE(menus.placed());
+        const auto askedAt = [](HWND window) {
+            RECT rect{};
+            GetWindowRect(window, &rect);
+            SendMessageW(window, WM_CONTEXTMENU, reinterpret_cast<WPARAM>(window),
+                         MAKELPARAM(rect.left + 8, rect.top + 8));
+        };
+
+        const HWND toolbar =
+            FindWindowExW(board.window.hwnd(), nullptr, TOOLBARCLASSNAMEW, nullptr);
+        REQUIRE(toolbar != nullptr);
+        askedAt(toolbar);
+        CHECK_EQ(menus.count(), 0);
+        const HWND status =
+            FindWindowExW(board.window.hwnd(), nullptr, L"PolarPins.StatusStrip", nullptr);
+        REQUIRE(status != nullptr);
+        askedAt(status);
+        CHECK_EQ(menus.count(), 0);
+        // Windows asks the board itself for its title bar, and shows its own menu there. The
+        // place named here is in the window, so that no menu of Windows opens in the test.
+        RECT canvas{};
+        GetWindowRect(board.canvas, &canvas);
+        SendMessageW(board.window.hwnd(), WM_CONTEXTMENU,
+                     reinterpret_cast<WPARAM>(board.window.hwnd()),
+                     MAKELPARAM(canvas.left + 8, canvas.top + 8));
+        CHECK_EQ(menus.count(), 0);
+
+        // Over the picture, by the mouse and by the keyboard, which names no place.
+        askedAt(board.canvas);
+        CHECK_EQ(menus.count(), 1);
+        SendMessageW(board.canvas, WM_CONTEXTMENU, reinterpret_cast<WPARAM>(board.canvas),
+                     MAKELPARAM(-1, -1));
+        CHECK_EQ(menus.count(), 2);
     });
     CHECK(ran);
 }

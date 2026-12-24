@@ -227,6 +227,12 @@ A drag with a real mouse, Win+D and a restart of Explorer have to be checked by 
   label is disabled. A test that prints an enabled label must give it a background color with
   `SetBkColor`, as a dialog does: otherwise the text stands on a white cell of its own.
 - **Separators of a toolbar ignore `CDDS_ITEMPREPAINT`.** Paint over them in `CDDS_POSTPAINT`.
+- **A window hears `WM_CONTEXTMENU` for its children as well.** A child that shows no menu passes
+  the message on to its parent, and Windows asks a window itself for its title bar, where
+  `DefWindowProc` then shows the menu of the window. `wParam` names the window that was clicked.
+  The Crop Board opened the menu of its picture for all of them, also over its toolbar, its
+  status bar and its title bar. Look at `wParam` before a menu is shown, and leave the rest to
+  `DefWindowProc`. A finger held on a touch screen is a right click, so it showed there first.
 - **A list view repaints only its own rectangle of an item.** Whatever you draw has to fit in it.
   `LVS_NOLABELWRAP` would stretch the item over its neighbors, so the control gets a caption that
   is already cut, and a tooltip shows the whole one.
