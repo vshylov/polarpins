@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 # The version of the program, its file and its installer. A release tag has to match it.
-project(PolarPins VERSION 0.6.1 LANGUAGES CXX RC)
+project(PolarPins VERSION 0.7.0 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
