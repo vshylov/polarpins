@@ -23,6 +23,8 @@ namespace polarpins::test {
 // and are told nothing, as when Explorer ends.
 //
 // Explorer of Windows 10 has two such top-level windows in turn (Raise, Lower), and so has this.
+// Over all of them lies a window in place of the taskbar, which no desktop is raised over. The
+// program does not take it for one.
 //
 // It is not Explorer. A test with it shows what the program does with its own windows, and
 // not that they stay when Win+D shows the desktop, or that they lie under the windows of
@@ -87,9 +89,10 @@ private:
         HWND first = nullptr;
         HWND raised = nullptr;
         HWND view = nullptr;
+        HWND taskbar = nullptr;
         if (SetThreadDesktop(desktop)) {
             const HINSTANCE instance = GetModuleHandleW(nullptr);
-            for (const wchar_t* name : {L"WorkerW", L"SHELLDLL_DefView"}) {
+            for (const wchar_t* name : {L"WorkerW", L"SHELLDLL_DefView", L"StandInTaskbar"}) {
                 WNDCLASSW windowClass{};
                 windowClass.lpfnWndProc = DefWindowProcW;
                 windowClass.hInstance = instance;
@@ -100,6 +103,10 @@ private:
                 *window = CreateWindowExW(WS_EX_TOOLWINDOW, L"WorkerW", L"", WS_POPUP, 0, 0, 10, 10,
                                           nullptr, nullptr, instance, nullptr);
             }
+            taskbar = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST,
+                                      L"StandInTaskbar", L"", WS_POPUP, 0, 0, 10, 10, nullptr,
+                                      nullptr, instance, nullptr);
+            ShowWindow(taskbar, SW_SHOWNOACTIVATE);
             if (first) {
                 view = CreateWindowExW(0, L"SHELLDLL_DefView", L"", WS_CHILD, 0, 0, 10, 10, first,
                                        nullptr, instance, nullptr);
@@ -119,7 +126,7 @@ private:
         while (GetMessageW(&message, nullptr, 0, 0) > 0) {
             DispatchMessageW(&message);
         }
-        for (const HWND window : {first, raised}) {
+        for (const HWND window : {first, raised, taskbar}) {
             if (window) {
                 DestroyWindow(window);
             }

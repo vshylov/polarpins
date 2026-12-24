@@ -838,8 +838,12 @@ void PhotoDesk::LieOnDesktop(HWND owner, Way way) {
     }
     const auto higher = std::find_if(std::make_reverse_iterator(desktop), all.rend(),
                                      [this](HWND window) { return !IsOfTheDesk(window); });
-    // Without one, nothing but photos lies over the desktop.
-    const HWND over = higher == all.rend() ? HWND_TOP : *higher;
+    if (higher == all.rend()) {
+        // Over a real desktop there is the taskbar. HWND_TOP would not do instead: Windows can
+        // leave the windows of a program in the background under others all the same.
+        return;
+    }
+    const HWND over = *higher;
     if (!wall_.prepared() && wall_.hwnd()) {
         moves.push_back(wall_.hwnd());  // hidden, and with the photos when it is needed again
     }

@@ -511,10 +511,6 @@ TEST(PhotosFollowTheIconsOfTheDesktopAtOnce) {
     MakeProfile(profile, 3);
     test::OnDesktop(desktop, [&] {
         test::StandInDesktop explorer;
-        // As the taskbar, which no desktop is raised over.
-        const test::Bystander taskbar;
-        SetWindowPos(taskbar.hwnd(), HWND_TOPMOST, 0, 0, 0, 0,
-                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         const Process running = program.Start(ProfileArgument(profile));
         CHECK(WaitUntil([] { return PhotoWindowsShown() == 3; }, kStartMs));
         const std::vector<HWND> before = PhotoWindows();

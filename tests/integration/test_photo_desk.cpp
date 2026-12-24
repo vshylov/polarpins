@@ -9,7 +9,9 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
+#include <format>
 #include <optional>
 #include <random>
 #include <string>
@@ -85,6 +87,21 @@ std::vector<HWND> WindowsOfTheDesk() {
         },
         reinterpret_cast<LPARAM>(&found));
     return found;
+}
+
+// The top-level windows from the highest one down, by their classes and the ends of their handles:
+// for a test that finds them in another order.
+std::wstring Lying() {
+    std::wstring all;
+    EnumWindows(
+        [](HWND window, LPARAM result) -> BOOL {
+            *reinterpret_cast<std::wstring*>(result) +=
+                std::format(L"{}{} {:X}, ", IsWindowVisible(window) ? L"" : L"hidden ",
+                            ClassOf(window), reinterpret_cast<std::uintptr_t>(window) & 0xFFFF);
+            return TRUE;
+        },
+        reinterpret_cast<LPARAM>(&all));
+    return all;
 }
 
 int Count(std::string_view text, std::string_view part) {
@@ -477,7 +494,7 @@ TEST(DeskKeepsItsWindowsWhenTheIconsGoIntoAnotherWindowAndBack) {
             // The same windows in the same order, over the desktop that covers all programs.
             CHECK(WindowsOfTheDesk() == windows);
             CHECK(allOwnedBy(raised));
-            CHECK(test::LiesOver(windows.back(), raised));
+            CHECK_FOR(test::LiesOver(windows.back(), raised), Lying());
             CHECK(test::LiesOver(raised, other.hwnd()));
             // Windows may still be raising it: the desk asks to be looked at again.
             CHECK(bench.listener.disturbed > disturbed);
@@ -520,7 +537,7 @@ TEST(LayerGoesWithTheIconsIntoAnotherWindowToo) {
         bench.desk.SetAttended({1});
         CHECK(bench.Shown() == (Order{1, kWall, 3, 2}));
         CHECK(bench.WindowOf(kWall) == layer);
-        CHECK(test::LiesOver(bench.WindowOf(2), desktop.root()));
+        CHECK_FOR(test::LiesOver(bench.WindowOf(2), desktop.root()), Lying());
 
         // Before the photos.
         desktop.Lower();
@@ -840,13 +857,15 @@ TEST(DeskComesOverADesktopThatWasRaisedWithoutItsWindows) {
         }
         REQUIRE(test::LiesOver(desktop.root(), windows.front()));
 
-        WatchedPhotos::Begin(windows);
+        const test::OrderMoves moves;
+        REQUIRE(moves.placed());
         bench.desk.KeepOrder();
-        WatchedPhotos::End(windows);
         CHECK(WindowsOfTheDesk() == windows);
+        CHECK_FOR(test::LiesOver(windows.back(), desktop.root()), Lying());
         // From the top one down: at no moment does a photo lie over one that it belongs under.
-        CHECK(WatchedPhotos::moved == windows);
-        CHECK(test::LiesOver(windows.back(), desktop.root()));
+        const std::vector<HWND> asked = moves.Windows();
+        CHECK(asked.size() >= windows.size() &&
+              std::equal(windows.begin(), windows.end(), asked.begin()));
         CHECK(test::LiesOver(desktop.root(), other.hwnd()));
         CHECK(bench.listener.changes == 0);
     });

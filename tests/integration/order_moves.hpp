@@ -7,6 +7,8 @@
 #include <windows.h>
 
 #include <atomic>
+#include <mutex>
+#include <vector>
 
 #include "import_table.hpp"
 
@@ -21,6 +23,7 @@ class OrderMoves {
 public:
     OrderMoves() {
         count_ = 0;
+        windows_.clear();
         // Ready before the counting function is in place.
         if (void** const slot = ImportSlot("SetWindowPos")) {
             original_ = *slot;
@@ -49,15 +52,27 @@ public:
     bool placed() const { return original_ != nullptr; }
     // The moves since the last time that this was asked.
     int Take() const { return count_.exchange(0); }
+    // The windows of all the moves, in the order in which Windows was asked for them. What it makes
+    // of them can differ from one version of Windows to the next.
+    std::vector<HWND> Windows() const {
+        const std::lock_guard lock(mutex_);
+        return windows_;
+    }
 
 private:
+    static void Note(HWND window, UINT flags) {
+        if (!(flags & SWP_NOZORDER)) {
+            ++count_;
+            const std::lock_guard lock(mutex_);
+            windows_.push_back(window);
+        }
+    }
+
     using SetPos = BOOL WINAPI(HWND, HWND, int, int, int, int, UINT);
 
     static BOOL WINAPI Counted(HWND window, HWND after, int x, int y, int width, int height,
                                UINT flags) {
-        if (!(flags & SWP_NOZORDER)) {
-            ++count_;
-        }
+        Note(window, flags);
         return reinterpret_cast<SetPos*>(original_)(window, after, x, y, width, height, flags);
     }
 
@@ -65,14 +80,14 @@ private:
 
     static HDWP WINAPI CountedDeferred(HDWP together, HWND window, HWND after, int x, int y,
                                        int width, int height, UINT flags) {
-        if (!(flags & SWP_NOZORDER)) {
-            ++count_;
-        }
+        Note(window, flags);
         return reinterpret_cast<DeferPos*>(originalDeferred_)(together, window, after, x, y, width,
                                                               height, flags);
     }
 
     static inline std::atomic<int> count_{0};
+    static inline std::mutex mutex_;
+    static inline std::vector<HWND> windows_;
     static inline void* original_ = nullptr;
     static inline void* originalDeferred_ = nullptr;
 };

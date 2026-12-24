@@ -115,9 +115,11 @@ holds.
   where it lay, also under its new owner, until something moves it. If the owner is being raised at
   that moment, Windows has its list of what goes along already, and the window stays behind for good:
   look again a moment later.
-- **`HWND_TOP` does not put a window over all others from a program in the background.** In a test
-  with nothing above the desktop, the photos stayed under it. Name the window that they are to go
-  under. On a real desktop there always is one, the taskbar if nothing else.
+- **`HWND_TOP` does not put a window over all others from a program in the background.** In tests
+  with nothing above the desktop that had been raised, photos stayed under it: on Windows 10 those of
+  the program itself, and on Windows Server 2025, which CI runs, also those of the test program.
+  Name the window that they are to go under. On a real desktop there always is one, the taskbar if
+  nothing else, and `StandInDesktop` has one too.
 - **`SetWindowPos` can leave a window where it is and return no error.** On a hidden desktop a photo
   that was to go right under the top photo, over a window that had just been raised between the two,
   stayed behind that window each time it was asked. Right under the window above the top photo it
@@ -1174,8 +1176,7 @@ a window before.
   told. From another thread they only lose their owner and hear nothing, which is what Explorer
   leaves behind when it ends, and what `PhotoDesk::EnsureAttached` and the dimming layer have to
   cope with (`StandInForExplorerIsWhatTheProgramTakesForTheDesktop`). `Raise` and `Lower` move the
-  view into a second `WorkerW` and back, as Explorer of Windows 10 does with Win+D. Give such a
-  desktop a topmost window in place of the taskbar when the program itself runs there.
+  view into a second `WorkerW` and back, as Explorer of Windows 10 does with Win+D.
 - **A dragged photo follows `GetCursorPos`,** not the place in the messages of the mouse. A test
   sends the messages and names the place of the pointer with `PointerPlace`.
 - **Windows tells a hidden desktop when a program there changes the shape of the pointer:**
