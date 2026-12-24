@@ -317,6 +317,11 @@ item here.
   of the computer, in two lines, as that first language writes it. A tab that was in the
   background for hours, a computer that has slept, and midnight: the clock should be right within
   a minute.
+- **[The note under the buttons of the site](tried.md#the-note-under-the-buttons-of-the-site).**
+  Not tried: Firefox and Safari, where two lines of the note should be about equally long and
+  "64-bit" should stay whole. A narrower phone, and one that makes the letters larger. A screen
+  reader, which should read "64-bit" as it did before a word joiner stood in it. A browser that
+  does not know `text-wrap: balance`, which should show the note as it was.
 - **[The site in the fonts of other systems](tried.md#the-site-in-the-fonts-of-other-systems).** The
   fonts that Android, iOS and macOS really use were not tried, nor a Linux with other fonts.
 - **[The site with larger letters](tried.md#the-site-with-larger-letters).** Not tried: the same

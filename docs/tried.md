@@ -2577,6 +2577,44 @@ the Claude desktop app:
 - Both pages showed `12:37 AM` and `12/24/2026`, the time of the computer, and the console of the
   browser had nothing to say.
 
+### The note under the buttons of the site
+
+The note "Version 0.6.0, for 64-bit Windows 10 and 11" stands under the buttons at the top of the
+home page and in its last card. On 2026-12-24 the owner looked at the published site on a Galaxy
+S26 Ultra: the note of the last card had "11" alone in its second line. From the picture of that
+screen, the window was taken to be 412 px wide. A phone has no Segoe UI, and the font that stood
+in for it was a little wider.
+
+On the same day a model tried the change, on Windows 11 at 125%, with `zola serve` in the browser
+of the Claude desktop app, which is Chromium 156. This computer has no font of a phone, and at
+412 px the note has one line here. So the column of the note in the last card was made narrower
+instead, one pixel at a time from 340 to 90 px, and its lines were read back:
+
+- **Before the change**, in Segoe UI, the note had one line from 285 px on. "11" was alone in the
+  second line at 269 to 284 px, "and 11" at 240 to 268 px, and "10 and 11" at 222 to 239 px.
+- **After it**, the note has two lines from 156 to 284 px: "Version 0.6.0, for 64-bit" and
+  "Windows 10 and 11". From 112 to 155 px it has three, "Version 0.6.0, for", "64-bit Windows" and
+  "10 and 11", and below that four. No last line held one word, and the text was never wider than
+  its column.
+- **Other fonts.** With Arial, Times New Roman and Verdana in place of Segoe UI, two lines were
+  the same two: at 158 to 293 px, at 147 to 270 px, and from 185 to 420 px, the widest that was
+  tried. With Consolas, in which all letters are equally wide, they were "Version 0.6.0, for" and
+  "64-bit Windows 10 and 11".
+- **The other texts.** The note of the state before a release has the lines "For 64-bit" and
+  "Windows 10 and 11" from 126 to 195 px. With a version "1.10.0" the two lines end where they do
+  with "0.6.0", from 159 to 287 px.
+- **Without the word joiner** the lines were "Version 0.6.0, for 64-" and "bit Windows 10 and 11",
+  from 150 px, the narrowest that was tried, to 284 px.
+- **Windows.** In a window 360 px wide the note at the top had one line, in a column of 320 px,
+  and the note of the last card the two lines, in a column of 269 px.
+- **The checks.** `python tools/site_widths.py` passed in Edge 159 on the same computer, with
+  letters of 16 and 24 px, and on the runner of GitHub for the pull request. It does not look at
+  where a line ends.
+
+After the change was published, on the same day, the owner looked at the home page on the same
+phone: the note at the top fits into one line, and the note of the last card has two lines of
+about the same length. The browser was not written down.
+
 ### The site in the fonts of other systems
 
 The pages ask for Segoe UI and Sitka, which only Windows has. With Arial, Tahoma, Verdana, Georgia,
