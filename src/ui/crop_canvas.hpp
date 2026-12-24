@@ -14,7 +14,8 @@ class CropCanvasHost {
 public:
     virtual void OnCanvasPaint(HDC dc, const RECT& client) = 0;
     virtual void OnCanvasResized() = 0;
-    virtual void OnCanvasMouseDown(POINT point) = 0;
+    // finger: it is a finger on a touch screen that comes down, and not a button of the mouse.
+    virtual void OnCanvasMouseDown(POINT point, bool finger) = 0;
     virtual void OnCanvasMouseMove(POINT point) = 0;
     virtual void OnCanvasMouseLeave() = 0;
     virtual void OnCanvasMouseUp() = 0;

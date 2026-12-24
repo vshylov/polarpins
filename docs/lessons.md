@@ -397,6 +397,14 @@ injected, and by the owner on a touch screen with version 0.6.1.
   that only moved it. `core::SteadyPlacement` leaves the size, the angle and the place of a photo
   as they are while they would change by less than half a pixel on the screen, and the photo is
   not drawn for such a message.
+- **A finger does not hit what a pointer hits.** A handle of the selection on the Crop Board has
+  a target of 14 logical pixels for the pointer, which is 3 to 4 mm. The owner's finger came down
+  beside it more often than on it, and moved the selection. Windows asks for 40 logical pixels
+  for what fingers are to hit. A finger that comes down takes the nearest handle within 22 of
+  its place, inside the selection no deeper than a quarter of its shorter side, so that a small
+  selection keeps a middle to move it by (`core::CropHandleUnderFinger`). The edge then keeps the
+  distance that it had to the finger: it would jump by up to those 22 otherwise, with the first
+  move. The pointer of a mouse has its targets as before.
 - **The list of the photos has the size of a photo with its shadow.** A probe that reads
   `photos.ini` finds `SideLength` larger by the width of the shadow than the limit that the code
   names: 392 for the 384 of a third of the screen.

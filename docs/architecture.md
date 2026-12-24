@@ -71,7 +71,7 @@ Other targets in `CMakeLists.txt`:
 | `window_order` | Which windows of a row can stay where they are while it gets into another order, so that as few as it takes are moved |
 | `geometry`, `window_placement`, `scaling.hpp` | Points, polygons, rectangles, rounding like `MulDiv` |
 | `pixel_buffer` | `PixelBuffer` (premultiplied BGRA, top-down), EXIF orientation, cropping, the one table of picture formats |
-| `crop_model`, `crop_view` | The Crop Board: the selection and the transforms; zoom, scrolling, handles and `CropGrid` |
+| `crop_model`, `crop_view` | The Crop Board: the selection and the transforms; zoom, scrolling, handles, the larger targets that the handles have for a finger (`CropHandleUnderFinger`), and `CropGrid` |
 | `profile_format` | `PhotoRecord`, and `AppOptions`: the `Settings` that the Settings window shows, and what the program remembers by itself (`PhotoManagerState`, `HelpGeometry`, `OptionsCollapsed`, the recent colors, the default style). `AutoStartMode`. How they are read and written: `DescribeOptions` and `DescribeStyle` name each key once, for both directions ([decision 0061](decisions/0061-the-keys-of-the-options-are-named-once-and-the-settings-are-one-part.md)). The names inside a profile, and the numbers that new photos can have |
 | `profile_backup` | What a backup has in it, finding the profile in an archive, `PlanRestore` |
 | `ini_document` | `IniDocument`: an INI file in memory that keeps the order of sections and keys, and finds a section by its name, and a key of a section with more than 32 of them, without a search |
@@ -145,7 +145,7 @@ A new file goes into the toolkit if several windows are made of it and it knows 
 | `shade_wall` | `ShadeWall`: the translucent layer that dims photos |
 | `photo_editors` | `PhotoEditors`: the open properties, Crop Board and delete windows, one for each set of photos, and the one window of the default style |
 | `photo_manager`, `photo_drag_window` | `PhotoManagerWindow`: the list with thumbnails (`ComposeThumbnailCell`, and `ComposePlaceholderCell` until one is there, 9.10), dragging (`PhotoDragWindow`), operations on several photos. `LeadId` is the photo that the others follow, and its tile is marked while two or more are selected |
-| `crop_board`, `crop_canvas` | `CropBoardWindow`, and `CropCanvas` (talking back through `CropCanvasHost`) for the picture inside it. The canvas also tells what two fingers do on a touch screen: they zoom and move the picture |
+| `crop_board`, `crop_canvas` | `CropBoardWindow`, and `CropCanvas` (talking back through `CropCanvasHost`) for the picture inside it. The canvas also tells what two fingers do on a touch screen: they zoom and move the picture. And it tells the board whether a finger or the mouse has come down, for the handle that is meant |
 | `properties_window`, `color_chooser` | The look of a photo or of the default style, which has a sample photo beside its rows, the list of fonts and that of font weights, each line in its own font, the color chooser |
 | `options_window` | The Settings window, `OptionsWindow`: the settings (`core::Settings`), in sections that can be collapsed. OK gives them back as a whole. In English the window and its item in the menu of the notification icon are called "Settings", and the names in the code keep the older word ([decision 0062](decisions/0062-the-window-of-the-settings-is-called-settings-in-english.md)) |
 | `message_window`, `confirm_delete_window`, `progress_window` | Messages, the question before deleting, progress |

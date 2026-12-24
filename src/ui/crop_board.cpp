@@ -31,6 +31,9 @@ constexpr int kScrollLine = 16;
 // pointer and gets a dot there, a smaller one while it is dragged.
 constexpr int kHandleRadius = 5;
 constexpr int kHotHandleRadius = 7;
+// How far from the box of a handle a finger still takes it. That is a target of 44 by 44, a
+// little more than the 40 that Windows asks of what fingers are to hit.
+constexpr int kFingerReach = 15;
 constexpr float kHotHandleDot = 4.0f;
 constexpr float kDraggedHandleDot = 3.0f;
 constexpr BYTE kSelectionLineAlpha = 230;
@@ -452,6 +455,15 @@ core::CropHandle CropBoardWindow::HandleAt(POINT point) const {
                               Px(kHotHandleRadius) * 2, 0);
 }
 
+core::CropHandle CropBoardWindow::HandleUnderFinger(POINT point) const {
+    if (!selection_.IsCropped()) {
+        return core::CropHandle::None;
+    }
+    const core::CropView view = View();
+    return core::CropHandleUnderFinger(view, view.ToClient(selection_.Bounds()), ToPoint(point),
+                                       Px(kHotHandleRadius) * 2, Px(kFingerReach));
+}
+
 core::CropHandle CropBoardWindow::HoverHandle() const {
     return pointer_ ? HandleAt(*pointer_) : core::CropHandle::None;
 }
@@ -722,13 +734,20 @@ void CropBoardWindow::PaintGrid(gp::Graphics& graphics, const RECT& area) const 
     graphics.FillRegion(&lineBrush, &light);
 }
 
-void CropBoardWindow::OnCanvasMouseDown(POINT point) {
+void CropBoardWindow::OnCanvasMouseDown(POINT point, bool finger) {
     pointer_ = point;
     if (!hasPicture()) {
         return;
     }
-    activeHandle_ = HandleAt(point);
+    activeHandle_ = finger ? HandleUnderFinger(point) : HandleAt(point);
+    handleHold_ = {};
     if (activeHandle_ != core::CropHandle::None) {
+        if (finger) {
+            // The finger is seldom on the edge itself. The edge does not jump under it.
+            const core::ScreenPoint place =
+                core::CropHandlePlace(View().ToClient(selection_.Bounds()), activeHandle_);
+            handleHold_ = {point.x - place.x, point.y - place.y};
+        }
         selection_.BeginHandleDrag();
     } else if (selection_.IsCropped() && Contains(CropClientRect(), point)) {
         movingSelection_ = true;
@@ -756,7 +775,8 @@ void CropBoardWindow::OnCanvasMouseMove(POINT point) {
     }
     POINT visible = point;
     if (activeHandle_ != core::CropHandle::None) {
-        selection_.DragHandle(activeHandle_, ToImage(point));
+        selection_.DragHandle(activeHandle_,
+                              ToImage({point.x - handleHold_.x, point.y - handleHold_.y}));
     } else if (movingSelection_) {
         const core::PointF now = ToImage(point);
         const core::PointF before = ToImage(dragPoint_);

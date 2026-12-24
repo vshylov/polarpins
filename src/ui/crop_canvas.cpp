@@ -63,7 +63,7 @@ LRESULT CropCanvas::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         case WM_LBUTTONDOWN:
         case WM_LBUTTONDBLCLK:
             SetFocus(hwnd());
-            host_.OnCanvasMouseDown(point);
+            host_.OnCanvasMouseDown(point, win::MouseIsAFinger(hwnd(), message, lParam));
             return 0;
         case WM_MOUSEMOVE:
             // A finger that is not held down is no pointer over a handle: see
