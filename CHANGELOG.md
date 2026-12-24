@@ -7,6 +7,17 @@ release.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
+Polar Pins on a touch screen. Two fingers resize, turn and move a photo, and zoom and move the
+picture of the Crop Board. A finger no longer has to hit the grip of a photo or a handle of the
+Crop Board as exactly as the pointer of a mouse does. The setting of the mouse wheel of the Crop
+Board is gone: the wheel zooms. The installer updates versions 0.6.0 and 0.6.1 and keeps their
+photos and settings. The files are not signed yet, so Windows warns about them when they are
+first started: in "Windows protected your PC", click "More info", and then "Run anyway".
+Microsoft Edge may also hold the installer back after downloading it, as a file that "isn't
+commonly downloaded": keep it in the list of downloads.
+
 ### Added
 
 - On a touch screen, two fingers on a photo change it as they would a photo on a table: it gets

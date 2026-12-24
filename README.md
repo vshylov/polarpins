@@ -6,7 +6,7 @@
 Polar Pins puts your favorite photos on the Windows desktop, over the wallpaper. They look like
 instant photos with a white frame, a shadow and a caption. Move them with the mouse, turn and
 resize them by a grip, and let them overlap as they would on a table. They stay in place when the
-desktop is shown with Win+D.
+desktop is shown with Win+D. On a touch screen, two fingers turn, resize and move a photo.
 
 <img src="site/pictures/screenshots/photo_wnds.webp" width="668" alt="Four photos in white frames that overlap: the Mona Lisa, a dog on a beach, houses by a canal and a sloth">
 
@@ -37,9 +37,9 @@ The help in the program describes all of this. Its text is in `resources/help`.
 Nothing has to be installed beside it: the program draws its help itself.
 
 So far the program has been tried on one computer with Windows 11, with one monitor and with two
-at display scales of 125% and 100%, and on a Windows 10 version 22H2 in a virtual machine, with two
-monitors at display scales of up to 175%. Older versions of Windows 10 and more than two monitors
-have not been tried.
+at display scales of 125% and 100%, on one touch screen, and on a Windows 10 version 22H2 in a
+virtual machine, with two monitors at display scales of up to 175%. Older versions of Windows 10,
+more than two monitors and a pen have not been tried.
 
 ## Running it
 
