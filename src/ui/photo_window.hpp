@@ -20,6 +20,7 @@
 #include "render/photo_renderer.hpp"
 #include "render/picture.hpp"
 #include "win/layer_bitmap.hpp"
+#include "win/touch.hpp"
 #include "win/wheel_grab.hpp"
 #include "win/window.hpp"
 
@@ -134,7 +135,7 @@ private:
     void MoveToLayout();
     void FollowMonitor();
     void RedrawOrMove(Drawing drawing = Drawing::Now);
-    void OnLeftButtonDown(int x, int y, WPARAM keys);
+    void OnLeftButtonDown(int x, int y, WPARAM keys, bool finger);
     void OnLeftButtonUp(WPARAM keys, bool finger);
     void OnRightButtonDown();
     void OnRightButtonUp(int x, int y);
@@ -142,6 +143,10 @@ private:
     void OnMouseWheel(int delta, WPARAM keys, POINT cursor);
     void ContinueMove();
     void ContinueRotateResize();
+    void OnFinger(UINT message, WPARAM wParam, LPARAM lParam);
+    void BeginTwoFingers();
+    void ContinueTwoFingers();
+    void EndTwoFingers();
     // byFinger: a finger on a touch screen lets go, and leaves no pointer over the grip.
     void EndDrag(bool byFinger = false);
     bool IsOverGrip(core::PointF point) const;
@@ -165,6 +170,14 @@ private:
     bool watchingLeave_ = false;  // the system will tell when the pointer goes
     bool keepsNoPixels_ = false;  // drops them once drawn as sharp as needed
     ULONGLONG lastRender_ = 0;
+
+    // The fingers of a touch screen that are on the photo, two at most, and what two of them
+    // do with it: they make it larger or smaller, turn it and take it along.
+    std::vector<win::Finger> fingers_;
+    std::optional<core::TwoFingerDrag> twoFingers_;
+    // Two fingers have held the photo, and one of them is still on it. Windows makes a mouse of
+    // that one, which must not move the photo from under where the fingers left it.
+    bool fingersHeld_ = false;
 
     DragMode dragMode_ = DragMode::None;
     POINT dragCursor_{};

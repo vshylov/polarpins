@@ -86,6 +86,78 @@ TEST(GripDragNeedsDistanceFromTheCenter) {
     CHECK(!ContinueGripDrag(drag, placement, layout, 1100, 500, 0).has_value());
 }
 
+// Two fingers on a photo at (1000, 500), beside each other at its middle.
+TEST(TwoFingersThatSpreadMakeAPhotoLarger) {
+    const TwoFingerDrag drag = BeginTwoFingerDrag(Placement(200, 30), {960, 500}, {1040, 500});
+    const PhotoPlacement larger = ContinueTwoFingerDrag(drag, {940, 500}, {1060, 500}, 1000);
+    CHECK_NEAR(larger.sideLength, 300, 0.01);
+    CHECK_NEAR(larger.angle, 30, 0.01);
+    CHECK_NEAR(larger.centerX, 1000, 0.01);
+    CHECK_NEAR(larger.centerY, 500, 0.01);
+    const PhotoPlacement smaller = ContinueTwoFingerDrag(drag, {970, 500}, {1030, 500}, 1000);
+    CHECK_NEAR(smaller.sideLength, 150, 0.01);
+    // Not beyond the largest size, and not below the smallest.
+    CHECK(ContinueTwoFingerDrag(drag, {900, 500}, {1100, 500}, 360).sideLength == 360);
+    CHECK(ContinueTwoFingerDrag(drag, {995, 500}, {1005, 500}, 360).sideLength == kMinSideLength);
+    // Fingers that have not moved change nothing.
+    const PhotoPlacement same = ContinueTwoFingerDrag(drag, {960, 500}, {1040, 500}, 1000);
+    CHECK_NEAR(same.sideLength, 200, 0.001);
+    CHECK_NEAR(same.angle, 30, 0.001);
+}
+
+TEST(TwoFingersThatTurnTurnAPhoto) {
+    const TwoFingerDrag drag = BeginTwoFingerDrag(Placement(200, 30), {960, 500}, {1040, 500});
+    // The second finger goes from the right of the first to below it: a quarter, clockwise.
+    const PhotoPlacement turned = ContinueTwoFingerDrag(drag, {1000, 460}, {1000, 540}, 1000);
+    CHECK_NEAR(turned.angle, 120, 0.01);
+    CHECK_NEAR(turned.sideLength, 200, 0.01);
+    CHECK_NEAR(turned.centerX, 1000, 0.01);
+    CHECK_NEAR(turned.centerY, 500, 0.01);
+    // The other way, past zero.
+    const PhotoPlacement back = ContinueTwoFingerDrag(drag, {1000, 540}, {1000, 460}, 1000);
+    CHECK_NEAR(back.angle, 300, 0.01);
+}
+
+TEST(TwoFingersTakeAPhotoAlong) {
+    const TwoFingerDrag drag = BeginTwoFingerDrag(Placement(200, 30), {960, 500}, {1040, 500});
+    const PhotoPlacement moved = ContinueTwoFingerDrag(drag, {1010, 520}, {1090, 520}, 1000);
+    CHECK_NEAR(moved.centerX, 1050, 0.01);
+    CHECK_NEAR(moved.centerY, 520, 0.01);
+    CHECK_NEAR(moved.sideLength, 200, 0.01);
+    CHECK_NEAR(moved.angle, 30, 0.01);
+}
+
+// The fingers are beside the middle of the photo, which is 60 to the left of their middle and
+// 30 above it. Twice as far apart and a quarter turned, it is 60 to the right and 120 above.
+TEST(WhatWasBetweenTwoFingersStaysBetweenThem) {
+    const TwoFingerDrag drag = BeginTwoFingerDrag(Placement(100), {1020, 530}, {1100, 530});
+    const PhotoPlacement changed = ContinueTwoFingerDrag(drag, {1060, 450}, {1060, 610}, 1000);
+    CHECK_NEAR(changed.sideLength, 200, 0.01);
+    CHECK_NEAR(changed.angle, 90, 0.01);
+    CHECK_NEAR(changed.centerX, 1060 + 60, 0.01);
+    CHECK_NEAR(changed.centerY, 530 - 120, 0.01);
+    // A photo that cannot grow that much stays under the fingers by the size that it has.
+    const PhotoPlacement held = ContinueTwoFingerDrag(drag, {1060, 450}, {1060, 610}, 150);
+    CHECK_NEAR(held.sideLength, 150, 0.01);
+    CHECK_NEAR(held.centerX, 1060 + 45, 0.01);
+    CHECK_NEAR(held.centerY, 530 - 90, 0.01);
+}
+
+// Two fingers at nearly one place have no direction and no distance to speak of.
+TEST(TwoFingersAtOnePlaceOnlyMoveAPhoto) {
+    const TwoFingerDrag drag = BeginTwoFingerDrag(Placement(200, 30), {1000, 500}, {1004, 500});
+    const PhotoPlacement moved = ContinueTwoFingerDrag(drag, {1100, 500}, {1100, 620}, 1000);
+    CHECK_NEAR(moved.sideLength, 200, 0.01);
+    CHECK_NEAR(moved.angle, 30, 0.01);
+    CHECK_NEAR(moved.centerX, 1000 + 98, 0.01);
+    CHECK_NEAR(moved.centerY, 500 + 60, 0.01);
+    // Nor do fingers that come to one place.
+    const TwoFingerDrag apart = BeginTwoFingerDrag(Placement(200, 30), {960, 500}, {1040, 500});
+    const PhotoPlacement together = ContinueTwoFingerDrag(apart, {1000, 500}, {1002, 500}, 1000);
+    CHECK_NEAR(together.sideLength, 200, 0.01);
+    CHECK_NEAR(together.angle, 30, 0.01);
+}
+
 TEST(WheelTurnsThePhotoInSteps) {
     const PhotoPlacement placement = Placement(250, 5);
     CHECK_NEAR(RollWheel(placement, WheelGesture::Turn, 120, 0).angle, 355, 1e-3);

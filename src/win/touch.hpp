@@ -38,6 +38,21 @@ struct TwoFingers {
 // freed then. Anything else is left to DefWindowProc, which frees it too.
 std::optional<TwoFingers> TwoFingersOf(LPARAM lParam);
 
+// Has Windows make nothing of several fingers by itself for the window: no WM_GESTURE, and so
+// no wheel with Ctrl held for two that spread. Every finger still comes with WM_POINTERDOWN,
+// WM_POINTERUPDATE and WM_POINTERUP, and the first of them as the mouse as well. Call it when
+// WM_GESTURENOTIFY comes.
+void TakeNoGestures(HWND window);
+
+// The finger that a message WM_POINTERDOWN or WM_POINTERUPDATE tells of: the number that
+// Windows gives it while it is on the screen, and where it is there. Nothing for a pen or a
+// mouse.
+struct Finger {
+    UINT32 id = 0;
+    POINT at{};
+};
+std::optional<Finger> FingerOf(WPARAM wParam, LPARAM lParam);
+
 // What GetMessageExtraInfo has for a message of the mouse that Windows made from a finger. The
 // tests mark their messages with it.
 inline constexpr ULONG_PTR kFingerMark = 0xFF515780;

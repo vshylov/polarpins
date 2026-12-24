@@ -62,7 +62,7 @@ Other targets in `CMakeLists.txt`:
 | --- | --- |
 | `photo.hpp` | `PhotoId`, `PhotoStyle`, `PhotoPlacement`, `CropRatio` and the limits of a photo's size and shape |
 | `photo_layout` | `ComputePhotoSize`: a photo without its shadow, from its side length. `ComputePhotoLayout`: every rectangle of a photo and of its window, in physical pixels. `HitPhoto`, `HitGrip` |
-| `photo_gestures` | Turning and resizing by the grip and with the mouse wheel |
+| `photo_gestures` | Turning and resizing by the grip and with the mouse wheel, and what two fingers of a touch screen do with a photo: `ContinueTwoFingerDrag` resizes, turns and moves it at once ([decision 0111](decisions/0111-a-photo-follows-two-fingers-itself.md)) |
 | `photo_stack` | `PhotoStack`: the order on the desktop and "natural shuffling". The list of the photos has one |
 | `photo_list` | `PhotoList`: the photos of the profile. The record of every photo, with a window or without one, the order and the tiles of the Photo Manager (`Tiles`), the order on the desktop, and the list for `photos.ini` ([decision 0064](decisions/0064-every-photo-has-its-record-in-the-list-and-its-window-writes-to-it.md)). Besides: photos lost off the screen, "make same size" |
 | `photo_style` | Limits of the style, its defaults, a summary of the styles of several photos, and the look without a caption that the default style and a new photo take |
@@ -101,7 +101,7 @@ Other targets in `CMakeLists.txt`:
 | `desktop` | `FindDesktopRoot`: the window that owns the photos. `DesktopWatch`: tells when the icons have gone into another one ([decision 0108](decisions/0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md)). Monitors, the primary one, and work areas |
 | `layer_bitmap` | `LayerBitmap`: the 32-bit bitmap for `UpdateLayeredWindow` |
 | `wheel_grab` | `WheelGrab`: keeps the wheel with a photo, see [decision 0006](decisions/0006-wheel-grab-window.md) |
-| `touch` | `MouseIsAFinger`: asks `core::FingerTrace` about a message of the mouse, by the mark that Windows gives those that it makes from a touch. `Window` asks about every message of its windows, so that the trace of the thread is whole. `TakeTwoFingers` has Windows tell a window of two fingers in `WM_GESTURE` and leave one finger to the mouse, and `TwoFingersOf` reads such a message |
+| `touch` | `MouseIsAFinger`: asks `core::FingerTrace` about a message of the mouse, by the mark that Windows gives those that it makes from a touch. `Window` asks about every message of its windows, so that the trace of the thread is whole. `TakeTwoFingers` has Windows tell a window of two fingers in `WM_GESTURE` and leave one finger to the mouse, and `TwoFingersOf` reads such a message. `TakeNoGestures` has Windows make nothing of several fingers, and `FingerOf` reads the finger of a `WM_POINTERDOWN` or `WM_POINTERUPDATE` |
 | `async_file_writer` | `AsyncFileWriter`: writes and removes the files of the profile on a thread of its own |
 | `background_task` | `BackgroundTask`: one long job on a thread, with progress and canceling. It keeps what the job threw (`failure`) |
 | `file_io` | Reading text, `WriteTextFileAtomic`, `MoveFileOnceOnDisk` for a file that someone else has written, `ExecutablePath`, the standard folders |

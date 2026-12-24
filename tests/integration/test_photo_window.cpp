@@ -12,6 +12,7 @@
 
 #include "core/geometry.hpp"
 #include "core/placement.hpp"
+#include "import_table.hpp"
 #include "render/picture.hpp"
 #include "screen_checks.hpp"
 #include "test_framework.hpp"
@@ -97,9 +98,49 @@ constexpr int kIdle = static_cast<int>(render::HandleState::Idle);
 constexpr int kHot = static_cast<int>(render::HandleState::Hot);
 constexpr int kDragged = static_cast<int>(render::HandleState::Dragged);
 
+// The fingers of a touch screen come with WM_POINTERDOWN and its kin, under a number that
+// Windows gives each while it is on the screen. While this lives, the code of the program is
+// told what kind of pointer a number is by the test and not by Windows, which knows none of
+// them. Only one at a time.
+class Fingers {
+public:
+    explicit Fingers(POINTER_INPUT_TYPE kind = PT_TOUCH) {
+        kind_ = kind;
+        original_ = test::ExchangeImport("GetPointerType", reinterpret_cast<void*>(&Kind));
+    }
+    ~Fingers() {
+        if (original_) {
+            test::ExchangeImport("GetPointerType", original_);
+            original_ = nullptr;
+        }
+    }
+    Fingers(const Fingers&) = delete;
+    Fingers& operator=(const Fingers&) = delete;
+
+    // False if the test program has no place for the function.
+    bool placed() const { return original_ != nullptr; }
+
+    // Tells the window of a finger at a place of the screen, as Windows does: by calling its
+    // procedure.
+    void Tell(HWND window, UINT message, UINT32 finger, POINT at) const {
+        const auto procedure = reinterpret_cast<WNDPROC>(GetWindowLongPtrW(window, GWLP_WNDPROC));
+        CallWindowProcW(procedure, window, message, MAKEWPARAM(finger, 0), MAKELPARAM(at.x, at.y));
+    }
+
+private:
+    static BOOL WINAPI Kind(UINT32, POINTER_INPUT_TYPE* type) {
+        *type = kind_;
+        return TRUE;
+    }
+
+    static inline POINTER_INPUT_TYPE kind_ = PT_TOUCH;
+    static inline void* original_ = nullptr;
+};
+
 // A turned photo on the hidden desktop, owned by a window of the test as the
-// photos of the program are owned by the desktop's.
-bool WithPhoto(const std::function<void(const Shown&)>& body) {
+// photos of the program are owned by the desktop's. onItsMonitor: the photo knows the monitor
+// that it lies on, so that it finds no other one when it is moved.
+bool WithPhoto(const std::function<void(const Shown&)>& body, bool onItsMonitor = false) {
     return OnHiddenDesktop([&] {
         const HWND owner = CreateWindowExW(WS_EX_TOOLWINDOW, L"STATIC", L"", WS_POPUP, 0, 0, 10, 10,
                                            nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
@@ -111,6 +152,10 @@ bool WithPhoto(const std::function<void(const Shown&)>& body) {
         record.placement.sideLength = 200;
         record.placement.angle = 30;
         record.monitor = {0, 0, 1920, 1080, 1.0f};
+        if (onItsMonitor) {
+            record.monitor =
+                win::MonitorBoundsAt(record.placement.centerX, record.placement.centerY);
+        }
         Delegate delegate;
         {
             // A small copy of a large picture.
@@ -329,6 +374,140 @@ TEST(PhotoGripShowsThatItIsHeld) {
         CHECK(shown.delegate.dragsBegun == 1);
         shown.Mouse(WM_LBUTTONUP, shown.Middle());
         CHECK(shown.Grip() == kIdle);
+    });
+    CHECK(ran);
+}
+
+// Two fingers of a touch screen on a photo: it gets as much smaller as they come together, turns
+// as the line between them turns, and goes where they go. The photo of these tests has its
+// middle at (400, 300), is 200 long and turned by 30 degrees.
+TEST(PhotoFollowsTwoFingers) {
+    const bool ran = WithPhoto(
+        [](const Shown& shown) {
+            const Fingers fingers;
+            REQUIRE(fingers.placed());
+            const HWND photo = shown.photo.hwnd();
+            const auto placement = [&shown] { return shown.photo.record().placement; };
+
+            // One finger is the mouse that Windows makes of it, and no more.
+            fingers.Tell(photo, WM_POINTERDOWN, 1, {340, 300});
+            fingers.Tell(photo, WM_POINTERUPDATE, 1, {340, 300});
+            CHECK(shown.delegate.touched == 0 && shown.delegate.dragsBegun == 0);
+            fingers.Tell(photo, WM_POINTERDOWN, 2, {460, 300});
+            CHECK(shown.delegate.touched == 1 && shown.delegate.dragsBegun == 1);
+            CHECK_NEAR(placement().sideLength, 200, 0.01);
+
+            // From 120 apart to 90: three quarters of the size.
+            fingers.Tell(photo, WM_POINTERUPDATE, 1, {355, 300});
+            fingers.Tell(photo, WM_POINTERUPDATE, 2, {445, 300});
+            CHECK_NEAR(placement().sideLength, 150, 0.01);
+            CHECK_NEAR(placement().angle, 30, 0.01);
+            CHECK_NEAR(placement().centerX, 400, 0.01);
+            // A quarter, clockwise.
+            fingers.Tell(photo, WM_POINTERUPDATE, 1, {400, 255});
+            fingers.Tell(photo, WM_POINTERUPDATE, 2, {400, 345});
+            CHECK_NEAR(placement().angle, 120, 0.01);
+            CHECK_NEAR(placement().sideLength, 150, 0.01);
+            // And to the right and down.
+            const int changed = shown.delegate.changed;
+            fingers.Tell(photo, WM_POINTERUPDATE, 1, {430, 265});
+            fingers.Tell(photo, WM_POINTERUPDATE, 2, {430, 355});
+            CHECK_NEAR(placement().centerX, 430, 0.01);
+            CHECK_NEAR(placement().centerY, 310, 0.01);
+            CHECK(shown.delegate.changed == changed + 2);
+            RECT window{};
+            GetWindowRect(photo, &window);
+            CHECK(std::abs((window.left + window.right) / 2 - 430) <= 2);
+
+            // A finger goes: the change is kept, and the one that stays moves nothing, neither
+            // as a finger nor as the mouse that Windows makes of it.
+            CHECK(shown.delegate.dragsEnded == 0 && shown.delegate.committed == 0);
+            fingers.Tell(photo, WM_POINTERUP, 1, {430, 265});
+            CHECK(shown.delegate.dragsEnded == 1 && shown.delegate.committed == 1);
+            fingers.Tell(photo, WM_POINTERUPDATE, 2, {600, 500});
+            CHECK_NEAR(placement().centerX, 430, 0.01);
+            {
+                const test::AsAFinger finger;
+                shown.Mouse(WM_LBUTTONDOWN, shown.Middle(), MK_LBUTTON);
+                CHECK(shown.delegate.dragsBegun == 1);
+                shown.Mouse(WM_LBUTTONUP, shown.Middle());
+            }
+            // A mouse that comes moves it all the same, and so does a finger once both have
+            // gone.
+            POINT beside = shown.Middle();
+            beside.x += 3;
+            shown.Mouse(WM_MOUSEMOVE, beside);
+            shown.Mouse(WM_LBUTTONDOWN, beside, MK_LBUTTON);
+            CHECK(shown.delegate.dragsBegun == 2);
+            shown.Mouse(WM_LBUTTONUP, beside);
+            fingers.Tell(photo, WM_POINTERUP, 2, {600, 500});
+            {
+                const test::AsAFinger finger;
+                shown.Mouse(WM_LBUTTONDOWN, shown.Middle(), MK_LBUTTON);
+                CHECK(shown.delegate.dragsBegun == 3);
+                shown.Mouse(WM_LBUTTONUP, shown.Middle());
+            }
+            shown.Mouse(WM_MOUSEMOVE, beside);
+        },
+        true);
+    CHECK(ran);
+}
+
+// A locked photo is not changed by two fingers, as it is not by the wheel. And what is no finger
+// is none: a pen has a pointer of its own.
+TEST(PhotoIsNotChangedByTwoFingersWhileItIsLockedNorByPens) {
+    const auto spreads = [](const Shown& shown, const Fingers& fingers) {
+        const HWND photo = shown.photo.hwnd();
+        fingers.Tell(photo, WM_POINTERDOWN, 1, {340, 300});
+        fingers.Tell(photo, WM_POINTERDOWN, 2, {460, 300});
+        fingers.Tell(photo, WM_POINTERUPDATE, 1, {355, 320});
+        fingers.Tell(photo, WM_POINTERUPDATE, 2, {445, 290});
+        fingers.Tell(photo, WM_POINTERUP, 1, {355, 320});
+        fingers.Tell(photo, WM_POINTERUP, 2, {445, 290});
+    };
+    const bool ran = WithPhoto(
+        [&spreads](const Shown& shown) {
+            const core::PhotoPlacement before = shown.photo.record().placement;
+            const auto same = [&shown, &before] {
+                const core::PhotoPlacement& now = shown.photo.record().placement;
+                return now.sideLength == before.sideLength && now.angle == before.angle &&
+                       now.centerX == before.centerX && now.centerY == before.centerY;
+            };
+            {
+                const Fingers pens(PT_PEN);
+                REQUIRE(pens.placed());
+                spreads(shown, pens);
+                CHECK(same());
+            }
+            const Fingers fingers;
+            REQUIRE(fingers.placed());
+            shown.photo.SetDraggingEnabled(false);
+            spreads(shown, fingers);
+            CHECK(same());
+            CHECK(shown.delegate.dragsBegun == 0 && shown.delegate.committed == 0);
+            // Unlocked, the same fingers change it.
+            shown.photo.SetDraggingEnabled(true);
+            spreads(shown, fingers);
+            CHECK(!same());
+            CHECK(shown.delegate.committed == 1);
+        },
+        true);
+    CHECK(ran);
+}
+
+// By itself, Windows turns the wheel with Ctrl held for two fingers that spread, and that turns
+// a photo. The photo asks for no gesture each time that fingers come.
+TEST(PhotoLeavesNoGestureToWindows) {
+    const bool ran = WithPhoto([](const Shown& shown) {
+        const HWND photo = shown.photo.hwnd();
+        GESTURENOTIFYSTRUCT coming{sizeof(coming), 0, photo, {}, 0};
+        SendMessageW(photo, WM_GESTURENOTIFY, 0, reinterpret_cast<LPARAM>(&coming));
+        GESTURECONFIG asked[] = {{GID_ZOOM, 0, 0}, {GID_PAN, 0, 0}, {GID_ROTATE, 0, 0}};
+        UINT count = 3;
+        REQUIRE(GetGestureConfig(photo, 0, 0, &count, asked, sizeof(GESTURECONFIG)) != 0);
+        CHECK((asked[0].dwWant & GC_ZOOM) == 0 && (asked[0].dwBlock & GC_ZOOM) != 0);
+        CHECK((asked[1].dwWant & GC_PAN) == 0 && (asked[1].dwBlock & GC_PAN) != 0);
+        CHECK((asked[2].dwWant & GC_ROTATE) == 0);
     });
     CHECK(ran);
 }

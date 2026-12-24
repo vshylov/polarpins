@@ -29,6 +29,22 @@ std::optional<PhotoPlacement> ContinueGripDrag(const GripDrag& drag,
                                                const PhotoLayout& layout, double x, double y,
                                                float maxSideLength);
 
+// Two fingers on a photo of a touch screen, at places in screen pixels. The photo follows them
+// as a paper photo follows two fingers on a table: it is as much larger as they are farther
+// apart, turns as the line between them turns, and what was between them stays there.
+struct TwoFingerDrag {
+    PhotoPlacement placement;  // as the fingers found the photo
+    PointF first;
+    PointF second;
+};
+
+TwoFingerDrag BeginTwoFingerDrag(const PhotoPlacement& placement, PointF first, PointF second);
+
+// The placement with the fingers at these places. Fingers that are, or were, at nearly one
+// place tell neither a size nor a direction, and only move the photo.
+PhotoPlacement ContinueTwoFingerDrag(const TwoFingerDrag& drag, PointF first, PointF second,
+                                     float maxSideLength);
+
 enum class WheelGesture {
     Turn,    // with Ctrl held
     Resize,  // with Shift held
