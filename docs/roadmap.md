@@ -283,7 +283,7 @@ item here.
   that Win+D has raised, and whether the desktop goes down without them as it does in Windows
   Sandbox. Not tried: a window of another program that cannot be minimized and lies behind the
   raised desktop, which should come back over the photos within 150 ms after another window is
-  activated. Win+D pressed twice in a row on Windows 11.
+  activated.
 
 ### Releases
 
