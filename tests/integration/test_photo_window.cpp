@@ -602,6 +602,9 @@ TEST(PhotoOpensNoMenuForOneOfTwoFingersThatHeldIt) {
 // Two fingers that move at the same moment come with a message each. The photo is where both
 // put it with the first of them, and never where one finger alone would: that would shake it
 // with every move, by half of what a finger went.
+//
+// The fingers of these tests make the photo smaller and never larger: how large a photo may be
+// is a third of the screen, which is 256 on the screens of CI and more elsewhere.
 TEST(PhotoFollowsBothFingersWithTheMessageOfEitherOne) {
     const bool ran = WithPhoto(
         [](const Shown& shown) {
@@ -628,40 +631,40 @@ TEST(PhotoFollowsBothFingersWithTheMessageOfEitherOne) {
             CHECK(shown.delegate.changed == changed + 1);
             CHECK(shown.delegate.drawn == drawn);
 
-            // They spread around their middle, the second one first this time: the photo
-            // stays where it is, and is half as large again.
+            // They pinch around their middle, the second one first this time: the photo
+            // stays where it is, and is three quarters as large.
             changed = shown.delegate.changed;
-            fingers.Put(1, {350, 300});
-            fingers.Put(2, {530, 300});
+            fingers.Put(1, {395, 300});
+            fingers.Put(2, {485, 300});
             fingers.Tell(photo, WM_POINTERUPDATE, 2);
             CHECK_NEAR(placement().centerX, 440, 0.01);
-            CHECK_NEAR(placement().sideLength, 300, 0.01);
+            CHECK_NEAR(placement().sideLength, 150, 0.01);
             fingers.Tell(photo, WM_POINTERUPDATE, 1);
             CHECK_NEAR(placement().centerX, 440, 0.01);
             CHECK(shown.delegate.changed == changed + 1);
 
             // A touch screen tells where a finger is between two pixels, and the photo takes
             // that: a pixel and a half farther apart is that, and not one pixel or two.
-            fingers.PutAtTenths(1, {3500, 3000});
-            fingers.PutAtTenths(2, {5315, 3000});
+            fingers.PutAtTenths(1, {3950, 3000});
+            fingers.PutAtTenths(2, {4865, 3000});
             fingers.Tell(photo, WM_POINTERUPDATE, 1);
-            CHECK_NEAR(placement().sideLength, 200 * 181.5 / 120, 0.01);
+            CHECK_NEAR(placement().sideLength, 200 * 91.5 / 120, 0.01);
             CHECK_NEAR(placement().centerX, 440.75, 0.01);
             // Fingers that rest tremble by less than anyone sees: the photo stays as it is,
             // and is not drawn.
             changed = shown.delegate.changed;
             const int drawnAtRest = shown.delegate.drawn;
-            fingers.PutAtTenths(1, {3501, 3001});
-            fingers.PutAtTenths(2, {5315, 3001});
+            fingers.PutAtTenths(1, {3951, 3001});
+            fingers.PutAtTenths(2, {4865, 3001});
             fingers.Tell(photo, WM_POINTERUPDATE, 1);
             fingers.Tell(photo, WM_POINTERUPDATE, 2);
-            CHECK_NEAR(placement().sideLength, 200 * 181.5 / 120, 0.01);
+            CHECK_NEAR(placement().sideLength, 200 * 91.5 / 120, 0.01);
             CHECK_NEAR(placement().centerX, 440.75, 0.01);
             CHECK(shown.delegate.changed == changed && shown.delegate.drawn == drawnAtRest);
-            fingers.Put(1, {350, 300});
-            fingers.Put(2, {530, 300});
+            fingers.Put(1, {395, 300});
+            fingers.Put(2, {485, 300});
             fingers.Tell(photo, WM_POINTERUPDATE, 2);
-            CHECK_NEAR(placement().sideLength, 300, 0.01);
+            CHECK_NEAR(placement().sideLength, 150, 0.01);
             CHECK_NEAR(placement().centerX, 440, 0.01);
 
             // The second finger comes down while the first one moves: they begin where both
@@ -673,7 +676,7 @@ TEST(PhotoFollowsBothFingersWithTheMessageOfEitherOne) {
             fingers.Tell(photo, WM_POINTERDOWN, 2, {530, 300});
             fingers.Tell(photo, WM_POINTERUPDATE, 1);
             CHECK_NEAR(placement().centerX, 440, 0.01);
-            CHECK_NEAR(placement().sideLength, 300, 0.01);
+            CHECK_NEAR(placement().sideLength, 150, 0.01);
 
             // One is lifted while the other moves: the photo keeps what both made of it.
             fingers.Put(1, {410, 300});
@@ -684,7 +687,7 @@ TEST(PhotoFollowsBothFingersWithTheMessageOfEitherOne) {
             fingers.Tell(photo, WM_POINTERUP, 2);
             fingers.Tell(photo, WM_POINTERUPDATE, 1);
             CHECK_NEAR(placement().centerX, 480, 0.01);
-            CHECK_NEAR(placement().sideLength, 300, 0.01);
+            CHECK_NEAR(placement().sideLength, 150, 0.01);
             fingers.Tell(photo, WM_POINTERUP, 1);
 
             // A screen that tells of one finger with a message: each moves the photo.
@@ -708,7 +711,7 @@ TEST(PhotoFollowsBothFingersWithTheMessageOfEitherOne) {
 
 // A photo that has lain still keeps no pixels. It asks for them when the second finger comes,
 // and until they are there it goes with the fingers as it is: its middle is where the fingers
-// have it, though the window shows it as large as it was.
+// have it, though the window still shows it as large as it was.
 TEST(PhotoGoesWithTwoFingersWhileItsPixelsAreOnTheirWay) {
     const bool ran = WithPhoto(
         [](const Shown& shown) {
@@ -732,15 +735,15 @@ TEST(PhotoGoesWithTwoFingersWhileItsPixelsAreOnTheirWay) {
             fingers.Tell(photo.hwnd(), WM_POINTERDOWN, 2, {460, 300});
             CHECK(shown.delegate.drawn == asked + 1);
 
-            // To the right by 50 and down by 20, and half as far apart again.
-            fingers.Put(1, {360, 320});
-            fingers.Put(2, {540, 320});
+            // To the right by 50 and down by 20, and three quarters as far apart.
+            fingers.Put(1, {405, 320});
+            fingers.Put(2, {495, 320});
             fingers.Tell(photo.hwnd(), WM_POINTERUPDATE, 1);
-            CHECK_NEAR(photo.record().placement.sideLength, 300, 0.01);
+            CHECK_NEAR(photo.record().placement.sideLength, 150, 0.01);
             RECT now{};
             GetWindowRect(photo.hwnd(), &now);
             CHECK(now.right - now.left == before.right - before.left);
-            CHECK(photo.layout().width > now.right - now.left + 100);
+            CHECK(photo.layout().width + 40 < now.right - now.left);
             CHECK(std::abs(middle().x - (was.x + 50)) <= 1);
             CHECK(std::abs(middle().y - (was.y + 20)) <= 1);
 
