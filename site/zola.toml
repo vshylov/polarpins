@@ -18,7 +18,7 @@ internal_level = "error"
 author = "Vladimir Shylov"
 # The version that can be downloaded, such as "1.0.0". The buttons of the site lead to its files
 # among the releases of the repository, so it is changed after a release has been published.
-release = "0.6.0"
+release = "0.6.1"
 # The page of Polar Pins in the Microsoft Store, such as
 # "https://apps.microsoft.com/detail/" and its Store ID. While it is empty, the site does not
 # mention that copy on the page for downloading.
