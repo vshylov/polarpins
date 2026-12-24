@@ -2556,6 +2556,25 @@ On 2026-12-22 the owner released 0.6.0: the tag `v0.6.0` on `main` at `d158c03`.
   with the same SHA-256.
 - Not tried: Smart App Control, and an update from an older version, as there is none yet.
 
+On 2026-12-24 the owner released 0.6.1, the first version with one before it: the tag `v0.6.1` on
+`main` at `e07f8a9`. `release.yml` took 9 minutes, and made a draft with the notes of `[0.6.1]`.
+
+- The SHA-256 of the files were those of `sha256sums.txt` and of GitHub. All three were attested,
+  with `release.yml` at the tag and the commit `e07f8a9`, and a copy of the installer with one more
+  byte failed.
+- `tools/release_in_sandbox.ps1 -Tag v0.6.1` passed all its 35 checks, on Windows build
+  26100.10251.
+- **An update from 0.6.0** passed there as well, once the release was published. A copy of the
+  script installed the published 0.6.0 first, and then 0.6.1 over it, silently and while the program
+  ran. Setup closed 0.6.0 and started 0.6.1. `photos.ini` and `options.ini` were the same to the
+  letter, and the startup entry stayed. The entry among the installed apps had the version `0.6.1`,
+  the log beside the program was gone, and the new one was in the profile. The profile had only the
+  five photos of a first start.
+- The two links of the site, built with `release = "0.6.1"`, were opened without signing in to
+  GitHub. Each one led to its file, with the same SHA-256.
+- Not tried: Smart App Control. Not known to be tried: the pages of Setup in this update, with a
+  person at the mouse, and the files downloaded in browsers.
+
 ### A package for the Microsoft Store
 
 On 2026-12-22 the program of 0.6.0, unchanged, was packed as an MSIX package with `makeappx`, signed
