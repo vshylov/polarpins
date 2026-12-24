@@ -14,6 +14,7 @@
 #include "ui/strings.hpp"
 #include "ui/toolkit/check_box.hpp"
 #include "ui/toolkit/hover.hpp"
+#include "win/touch.hpp"
 
 namespace gp = Gdiplus;
 
@@ -604,7 +605,9 @@ LRESULT ColorChooser::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
                 return 0;
             }
             const RECT thumb = HueThumbRect();
-            SetHueHot(PtInRect(&thumb, point) != FALSE);
+            // A finger is no pointer over the thumb: see core::FingerTrace.
+            SetHueHot(!win::MouseIsAFinger(hwnd(), message, lParam) &&
+                      PtInRect(&thumb, point) != FALSE);
             if (!trackingLeave_) {
                 TRACKMOUSEEVENT track{sizeof(track), TME_LEAVE, hwnd(), 0};
                 trackingLeave_ = TrackMouseEvent(&track) != FALSE;

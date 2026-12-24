@@ -44,7 +44,7 @@ private:
     void PaintTo(HDC dc) const;
     void PaintSlider(HDC dc, const RECT& client) const;
     void OnMouseDown(POINT point);
-    void OnMouseMove(POINT point);
+    void OnMouseMove(POINT point, bool finger);
     void Invalidate() const;
 
     chrome::Palette palette_;

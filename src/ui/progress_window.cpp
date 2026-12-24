@@ -11,6 +11,7 @@
 
 #include "ui/strings.hpp"
 #include "ui/toolkit/chrome.hpp"
+#include "ui/toolkit/hover.hpp"
 #include "ui/toolkit/push_button.hpp"
 #include "win/desktop.hpp"
 
@@ -65,6 +66,7 @@ bool ProgressWindow::Open() {
         CreateWindowExW(0, WC_BUTTONW, strings::kCancel,
                         WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON, 0, 0, 1, 1, hwnd(),
                         reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDCANCEL)), instance, nullptr);
+    KeepFingersFromHover(button_);
     SendMessageW(bar_, PBM_SETRANGE32, 0, total_);
     UpdateCaption(0);
 

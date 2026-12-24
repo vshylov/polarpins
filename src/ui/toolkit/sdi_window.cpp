@@ -9,6 +9,7 @@
 #include <algorithm>
 
 #include "ui/clipboard.hpp"
+#include "ui/toolkit/hover.hpp"
 #include "ui/toolkit/menu_bar.hpp"
 
 namespace polarpins::ui {
@@ -236,6 +237,7 @@ void SdiWindow::CreateToolbar(Toolbar& bar, std::span<const ToolButtonSpec> butt
     if (!bar.hwnd) {
         return;
     }
+    KeepFingersFromHover(bar.hwnd);
     SendMessageW(bar.hwnd, TB_BUTTONSTRUCTSIZE, sizeof(TBBUTTON), 0);
     SendMessageW(bar.hwnd, TB_SETEXTENDEDSTYLE, 0, TBSTYLE_EX_DOUBLEBUFFER);
     SendMessageW(bar.hwnd, WM_SETFONT, reinterpret_cast<WPARAM>(bodyFont_.get()), FALSE);

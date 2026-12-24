@@ -135,14 +135,15 @@ private:
     void FollowMonitor();
     void RedrawOrMove(Drawing drawing = Drawing::Now);
     void OnLeftButtonDown(int x, int y, WPARAM keys);
-    void OnLeftButtonUp(WPARAM keys);
+    void OnLeftButtonUp(WPARAM keys, bool finger);
     void OnRightButtonDown();
     void OnRightButtonUp(int x, int y);
-    void OnMouseMove(int x, int y, WPARAM keys);
+    void OnMouseMove(int x, int y, WPARAM keys, bool finger);
     void OnMouseWheel(int delta, WPARAM keys, POINT cursor);
     void ContinueMove();
     void ContinueRotateResize();
-    void EndDrag();
+    // byFinger: a finger on a touch screen lets go, and leaves no pointer over the grip.
+    void EndDrag(bool byFinger = false);
     bool IsOverGrip(core::PointF point) const;
     void SetGripHot(bool hot);
     void WatchForLeave();

@@ -11,7 +11,15 @@ namespace polarpins::ui {
 // Lets a control that its owner draws show the pointer over it, which the
 // system tells such a control nothing about: the control is redrawn when the
 // pointer comes and when it goes, and IsHovered tells the painter which it is.
+//
+// A finger on a touch screen is no pointer, though Windows moves its pointer there and leaves
+// it: see core::FingerTrace. A control is not marked for one.
 void TrackHover(HWND control);
 bool IsHovered(HWND control);
+
+// For a control of Windows that marks itself as under the pointer, as a button, a toolbar or
+// a list does: keeps the trace of a finger from it. Without this, the control that a finger has
+// touched stays marked until a mouse moves.
+void KeepFingersFromHover(HWND control);
 
 }  // namespace polarpins::ui

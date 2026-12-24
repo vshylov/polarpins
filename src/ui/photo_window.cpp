@@ -15,6 +15,7 @@
 #include "ui/clipboard.hpp"
 #include "ui/toolkit/chrome.hpp"
 #include "win/desktop.hpp"
+#include "win/touch.hpp"
 
 namespace polarpins::ui {
 namespace {
@@ -304,6 +305,8 @@ bool PhotoWindow::AdaptToMonitors(std::span<const core::MonitorBounds> monitors)
 }
 
 LRESULT PhotoWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
+    // A finger is no pointer over the grip: see core::FingerTrace.
+    const bool finger = win::MouseIsAFinger(hwnd(), message, lParam);
     switch (message) {
         case WM_MOUSEACTIVATE:
             return MA_NOACTIVATE;
@@ -313,7 +316,7 @@ LRESULT PhotoWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             OnLeftButtonDown(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), wParam);
             return 0;
         case WM_LBUTTONUP:
-            OnLeftButtonUp(wParam);
+            OnLeftButtonUp(wParam, finger);
             return 0;
         case WM_LBUTTONDBLCLK:
             EndDrag();
@@ -326,7 +329,7 @@ LRESULT PhotoWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             OnRightButtonUp(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
             return 0;
         case WM_MOUSEMOVE:
-            OnMouseMove(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), wParam);
+            OnMouseMove(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), wParam, finger);
             return 0;
         case WM_MOUSELEAVE:
             watchingLeave_ = false;
@@ -408,8 +411,8 @@ void PhotoWindow::OnLeftButtonDown(int x, int y, WPARAM keys) {
     }
 }
 
-void PhotoWindow::OnLeftButtonUp(WPARAM keys) {
-    EndDrag();
+void PhotoWindow::OnLeftButtonUp(WPARAM keys, bool finger) {
+    EndDrag(finger);
     if (!(keys & MK_RBUTTON) && GetCapture() == hwnd()) {
         ReleaseCapture();
     }
@@ -436,14 +439,14 @@ void PhotoWindow::OnRightButtonUp(int x, int y) {
     }
 }
 
-void PhotoWindow::OnMouseMove(int x, int y, WPARAM keys) {
+void PhotoWindow::OnMouseMove(int x, int y, WPARAM keys, bool finger) {
     if (!(keys & (MK_LBUTTON | MK_RBUTTON))) {
         // The button was released while the window did not see it.
         if (GetCapture() == hwnd()) {
             ReleaseCapture();
         }
-        EndDrag();
-        SetGripHot(IsOverGrip({static_cast<float>(x), static_cast<float>(y)}));
+        EndDrag(finger);
+        SetGripHot(!finger && IsOverGrip({static_cast<float>(x), static_cast<float>(y)}));
         return;
     }
     if (dragMode_ == DragMode::Move) {
@@ -508,7 +511,7 @@ void PhotoWindow::ContinueRotateResize() {
     delegate_.OnPhotoGeometryChanged(*this);
 }
 
-void PhotoWindow::EndDrag() {
+void PhotoWindow::EndDrag(bool byFinger) {
     if (dragMode_ == DragMode::None) {
         return;
     }
@@ -519,7 +522,8 @@ void PhotoWindow::EndDrag() {
         POINT cursor{};
         GetCursorPos(&cursor);
         ScreenToClient(hwnd(), &cursor);
-        gripHot_ = IsOverGrip({static_cast<float>(cursor.x), static_cast<float>(cursor.y)});
+        gripHot_ =
+            !byFinger && IsOverGrip({static_cast<float>(cursor.x), static_cast<float>(cursor.y)});
         if (gripHot_) {
             WatchForLeave();
         }

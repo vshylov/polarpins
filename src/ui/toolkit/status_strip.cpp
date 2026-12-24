@@ -10,6 +10,7 @@
 
 #include "core/status_columns.hpp"
 #include "win/handles.hpp"
+#include "win/touch.hpp"
 
 namespace polarpins::ui {
 namespace {
@@ -195,7 +196,7 @@ void StatusStrip::OnMouseDown(POINT point) {
     }
 }
 
-void StatusStrip::OnMouseMove(POINT point) {
+void StatusStrip::OnMouseMove(POINT point, bool finger) {
     if (sliderCount_ < 2) {
         return;
     }
@@ -206,8 +207,9 @@ void StatusStrip::OnMouseMove(POINT point) {
         ChangeSlider(core::SliderPositionAt(layout, sliderCount_, point.x));
         return;
     }
-    const bool hot =
-        core::IsOverSliderThumb(layout, sliderCount_, sliderPosition_, {point.x, point.y});
+    // A finger is no pointer over the thumb: see core::FingerTrace.
+    const bool hot = !finger && core::IsOverSliderThumb(layout, sliderCount_, sliderPosition_,
+                                                        {point.x, point.y});
     if (hot != sliderHot_) {
         sliderHot_ = hot;
         Invalidate();
@@ -246,7 +248,8 @@ LRESULT StatusStrip::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             OnMouseDown({GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)});
             return 0;
         case WM_MOUSEMOVE:
-            OnMouseMove({GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)});
+            OnMouseMove({GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)},
+                        win::MouseIsAFinger(hwnd(), message, lParam));
             return 0;
         case WM_LBUTTONUP:
             if (dragging_) {

@@ -20,6 +20,7 @@
 #include "ui/strings.hpp"
 #include "ui/toolkit/chrome.hpp"
 #include "ui/toolkit/dialog_window.hpp"
+#include "ui/toolkit/hover.hpp"
 
 namespace gp = Gdiplus;
 
@@ -269,6 +270,8 @@ void PhotoManagerWindow::CreateList() {
         0, 0, 0, 0, hwnd(), reinterpret_cast<HMENU>(static_cast<INT_PTR>(kListId)),
         GetModuleHandleW(nullptr), nullptr);
     SetWindowTheme(list_, L"explorer", nullptr);
+    // The list marks the tile under the pointer itself.
+    KeepFingersFromHover(list_);
     ListView_SetExtendedListViewStyle(list_, LVS_EX_DOUBLEBUFFER | LVS_EX_INFOTIP);
     ListView_SetInsertMarkColor(list_, palette().accent);
     SendMessageW(list_, WM_SETFONT, reinterpret_cast<WPARAM>(bodyFont()), FALSE);

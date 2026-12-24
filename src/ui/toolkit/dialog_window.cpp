@@ -12,6 +12,7 @@
 #include "ui/toolkit/check_box.hpp"
 #include "ui/toolkit/combo_box.hpp"
 #include "ui/toolkit/edit_box.hpp"
+#include "ui/toolkit/hover.hpp"
 #include "ui/toolkit/label.hpp"
 #include "ui/toolkit/push_button.hpp"
 #include "ui/toolkit/slider.hpp"
@@ -193,6 +194,9 @@ HWND DialogWindow::AddControl(const wchar_t* className, const wchar_t* text, DWO
         PxWidth(rect), PxHeight(rect), parent ? parent : hwnd(),
         reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), GetModuleHandleW(nullptr), nullptr);
     if (control) {
+        if (IsButton(control)) {
+            KeepFingersFromHover(control);
+        }
         SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(font(fontKind)), FALSE);
         controls_.emplace_back(control, rect, fontKind);
     }
