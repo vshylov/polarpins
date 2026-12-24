@@ -6,6 +6,7 @@
 
 #include <optional>
 
+#include "core/geometry.hpp"
 #include "core/window_placement.hpp"
 
 namespace polarpins::core {
@@ -27,5 +28,16 @@ public:
 private:
     std::optional<ScreenPoint> left_;
 };
+
+// Where a finger is on the screen, in pixels and parts of a pixel. Windows names the pixel, and
+// the same place in the finer units of the touch screen: `device` is the range of those, and
+// `display` the pixels that it lies over. Whole pixels are too coarse for two fingers that
+// turn or resize a photo: a pixel more or less between fingers that are close makes the photo
+// several pixels larger or smaller, back and forth with every move.
+//
+// The answer is the pixel itself if the finer place is not within a pixel of it: then the
+// screen does not lie over the display as the ranges say.
+PointF ExactPlace(ScreenPoint pixel, ScreenPoint fine, const ScreenRect& device,
+                  const ScreenRect& display);
 
 }  // namespace polarpins::core

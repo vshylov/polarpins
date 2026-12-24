@@ -6,6 +6,7 @@
 
 #include <windowsx.h>
 
+#include <algorithm>
 #include <iterator>
 
 #include "core/touch.hpp"
@@ -19,6 +20,9 @@ namespace {
 // has a pointer while it is near the screen, and takes it along when it goes.
 constexpr ULONG_PTR kMarkMask = 0xFFFFFF80;
 
+// More fingers than a window is told of at a time: no screen feels as many.
+constexpr UINT32 kMostFingers = 32;
+
 enum class Place { None, InWindow, OnScreen };
 
 Place PlaceIn(UINT message) {
@@ -30,6 +34,18 @@ Place PlaceIn(UINT message) {
     }
     return message >= WM_NCMOUSEMOVE && message <= WM_NCXBUTTONDBLCLK ? Place::OnScreen
                                                                       : Place::None;
+}
+
+core::PointF ExactPlaceOf(const POINTER_INFO& finger) {
+    const core::ScreenPoint pixel{finger.ptPixelLocation.x, finger.ptPixelLocation.y};
+    RECT device{};
+    RECT display{};
+    if (!finger.sourceDevice || !GetPointerDeviceRects(finger.sourceDevice, &device, &display)) {
+        return {static_cast<float>(pixel.x), static_cast<float>(pixel.y)};
+    }
+    return core::ExactPlace(pixel, {finger.ptHimetricLocation.x, finger.ptHimetricLocation.y},
+                            {device.left, device.top, device.right, device.bottom},
+                            {display.left, display.top, display.right, display.bottom});
 }
 
 }  // namespace
@@ -73,7 +89,32 @@ std::optional<Finger> FingerOf(WPARAM wParam, LPARAM lParam) {
     if (!GetPointerType(id, &type) || type != PT_TOUCH) {
         return std::nullopt;
     }
-    return Finger{id, {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)}};
+    return Finger{
+        id, {static_cast<float>(GET_X_LPARAM(lParam)), static_cast<float>(GET_Y_LPARAM(lParam))}};
+}
+
+std::vector<Finger> FingersOf(WPARAM wParam, LPARAM lParam) {
+    const std::optional<Finger> own = FingerOf(wParam, lParam);
+    if (!own) {
+        return {};
+    }
+    std::vector<Finger> fingers{*own};
+    POINTER_INFO frame[kMostFingers]{};
+    UINT32 count = kMostFingers;
+    if (!GetPointerFrameInfo(own->id, &count, frame)) {
+        return fingers;
+    }
+    for (UINT32 i = 0; i < std::min(count, kMostFingers); ++i) {
+        const POINTER_INFO& finger = frame[i];
+        if (finger.pointerId == own->id) {
+            fingers.front().at = ExactPlaceOf(finger);
+        } else if (finger.pointerType == PT_TOUCH &&
+                   (finger.pointerFlags & POINTER_FLAG_INCONTACT)) {
+            // One that is lifted with this message stays where it was last.
+            fingers.push_back({finger.pointerId, ExactPlaceOf(finger)});
+        }
+    }
+    return fingers;
 }
 
 std::optional<TwoFingers> TwoFingersOf(LPARAM lParam) {

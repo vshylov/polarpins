@@ -15,6 +15,8 @@ namespace {
 constexpr double kMinGrabDistance = 1;
 // Nearer to each other than this, two fingers have no direction to speak of.
 constexpr double kMinFingerDistance = 8;
+// A change on the screen that nobody sees, of a photo that is drawn in whole pixels.
+constexpr double kUnseenPixels = 0.5;
 constexpr float kWheelAngleStep = 10;
 constexpr float kWheelSideStep = 20;
 
@@ -85,6 +87,26 @@ PhotoPlacement ContinueTwoFingerDrag(const TwoFingerDrag& drag, PointF first, Po
     result.centerX = (first.x + second.x) / 2.0 + (fromX * cosine - fromY * sine) * scale;
     result.centerY = (first.y + second.y) / 2.0 + (fromX * sine + fromY * cosine) * scale;
     return result;
+}
+
+PhotoPlacement SteadyPlacement(const PhotoPlacement& current, const PhotoPlacement& asked,
+                               float scale) {
+    PhotoPlacement steady = asked;
+    if (std::abs(asked.sideLength - current.sideLength) * scale < kUnseenPixels) {
+        steady.sideLength = current.sideLength;
+    }
+    // A corner is no farther from the middle than this, whatever the shape of the photo.
+    const double reach = steady.sideLength * scale * std::numbers::sqrt2 / 2;
+    const double turn = std::remainder(static_cast<double>(asked.angle) - current.angle, 360.0);
+    if (std::abs(turn) * std::numbers::pi / 180 * reach < kUnseenPixels) {
+        steady.angle = current.angle;
+    }
+    if (std::abs(asked.centerX - current.centerX) < kUnseenPixels &&
+        std::abs(asked.centerY - current.centerY) < kUnseenPixels) {
+        steady.centerX = current.centerX;
+        steady.centerY = current.centerY;
+    }
+    return steady;
 }
 
 PhotoPlacement RollWheel(const PhotoPlacement& placement, WheelGesture gesture, int delta,

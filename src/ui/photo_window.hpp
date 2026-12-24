@@ -175,8 +175,9 @@ private:
     // do with it: they make it larger or smaller, turn it and take it along.
     std::vector<win::Finger> fingers_;
     std::optional<core::TwoFingerDrag> twoFingers_;
-    // Two fingers have held the photo, and one of them is still on it. Windows makes a mouse of
-    // that one, which must not move the photo from under where the fingers left it.
+    // Two fingers have held the photo since a finger last came down on it. Windows makes a
+    // mouse of the first of them, also after both have gone: its buttons neither move the photo
+    // from where the fingers left it, nor open its menu.
     bool fingersHeld_ = false;
 
     DragMode dragMode_ = DragMode::None;

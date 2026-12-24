@@ -369,6 +369,34 @@ injected, and by the owner on a touch screen with version 0.6.1.
   photo that follows two fingers ends what the mouse of the first has begun, and does not let
   the mouse of the finger that stays move it afterwards (`PhotoWindow::BeginTwoFingers`).
   `GetPointerType` tells a finger from a pen, which comes with the same messages.
+- **The first of two fingers is a right click too.** A finger that was on the screen for about a
+  second without going far is a right click when it leaves, also when a second finger was
+  beside it, and Windows sends the click after the messages of both fingers. Under a photo that
+  two fingers had held for a moment and then turned, its menu opened. A photo takes no button
+  that Windows makes of a finger from the time that two have held it until the next finger comes
+  down on it, which `WM_POINTERDOWN` tells before any message of the mouse.
+- **Each finger has a message of its own, and none of them says where both are.** Two fingers
+  that move at the same moment come as two `WM_POINTERUPDATE`, and a window that is slower than
+  the screen gets only the last place of each. A photo that followed them one message at a time
+  was, with each, where one finger alone would put it, the other still being where it had been:
+  it shook by half of what a finger had gone, back and forth, and was drawn twice for every
+  move. `GetPointerFrameInfo` gives all the fingers of the window as they were at the moment of
+  the message (`win::FingersOf`): the message of one finger has the new place of the other
+  before the other's own message comes, and a finger that has just come down before its
+  `WM_POINTERDOWN`. The photo takes both from the first message, and the one for the other
+  finger has nothing new.
+- **The pixel of a finger is too coarse for two fingers.** `ptPixelLocation` and `lParam` name a
+  whole pixel. Between fingers that are 160 pixels apart, a pixel more or less is half a percent
+  and a third of a degree, and a photo of 450 pixels got 3 pixels larger or smaller with every
+  move while two fingers only turned it. `ptHimetricLocation` has the same place in hundredths
+  of a millimeter, and `GetPointerDeviceRects` the range of those and the pixels that they lie
+  over (`core::ExactPlace`). Where the two do not agree within a pixel, the pixel is taken.
+- **Fingers that rest are not still.** A screen that tells where they are to parts of a pixel
+  tells of a little more or less with every message, and a photo is drawn in whole pixels:
+  where its size lay near half a pixel, it got a pixel larger and smaller under two fingers
+  that only moved it. `core::SteadyPlacement` leaves the size, the angle and the place of a photo
+  as they are while they would change by less than half a pixel on the screen, and the photo is
+  not drawn for such a message.
 - **The list of the photos has the size of a photo with its shadow.** A probe that reads
   `photos.ini` finds `SideLength` larger by the width of the shadow than the limit that the code
   names: 392 for the 384 of a third of the screen.
@@ -1168,6 +1196,12 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   follows it at the first `ShowWindow` with `SW_SHOWNORMAL`, whatever the code says. In 2026-12
   `ErrorsShareOneWindowUntilItIsClosed` failed so in every whole run and passed when it was started
   from a console. Redirect the output instead, and let the window be.
+
+- **How large a photo may be depends on the screen that the tests run on.** A photo is no longer
+  than a third of the short side of its monitor: 256 logical pixels on the screens of CI, which
+  are 768 pixels high, and 384 or more elsewhere. Two tests of 2026-12 had fingers make a photo of
+  200 half as large again. They passed here and in Windows Sandbox, and failed on CI, where the
+  photo stopped at 256. A test that resizes a photo of a real window makes it smaller.
 
 ### Real windows on a hidden desktop
 

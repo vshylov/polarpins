@@ -45,6 +45,15 @@ TwoFingerDrag BeginTwoFingerDrag(const PhotoPlacement& placement, PointF first, 
 PhotoPlacement ContinueTwoFingerDrag(const TwoFingerDrag& drag, PointF first, PointF second,
                                      float maxSideLength);
 
+// What a photo takes of the placement that its fingers ask for: all of it, but its size, its
+// angle and its place each stay as they are while they would change by less than half a pixel
+// on the screen, the angle as a corner of the photo moves. Fingers that rest are never quite
+// still for a screen that tells where they are to parts of a pixel, and a photo is drawn in
+// whole pixels: it would get a pixel larger and smaller under them. `scale` is that of the
+// monitor, for the side in logical pixels.
+PhotoPlacement SteadyPlacement(const PhotoPlacement& current, const PhotoPlacement& asked,
+                               float scale);
+
 enum class WheelGesture {
     Turn,    // with Ctrl held
     Resize,  // with Shift held
