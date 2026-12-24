@@ -363,7 +363,8 @@ removal is not checked.
 - **When Explorer restarts,** the old owner is gone. Photos get no `WM_DESTROY`, and
   `TaskbarCreated` may come many seconds late. So a timer calls `PhotoDesk::EnsureAttached` every
   2 seconds, which compares the owner of every window with the current desktop window and makes
-  the lost windows again.
+  the lost windows again. On Windows 10 it does so for every Win+D as well, where the owner is not
+  gone: see [the known limits](roadmap.md#known-limits).
 - **Monitors.** `WM_DISPLAYCHANGE` and `WM_DPICHANGED` lead to `PhotoDesk::OnDisplayChanged`. A
   photo belongs to the monitor of its center. When the monitors change, it finds its own by the
   name that Windows gives it, then by its origin (`core::ChooseMonitor`,

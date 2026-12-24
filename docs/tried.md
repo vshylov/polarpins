@@ -1,8 +1,8 @@
 # What has been tried
 
 What has been tried, on what and how, and what was seen: by the tests, by a model that looked at
-pictures, and by the owner at a real desktop. It says nothing about any other Windows, screen or
-language. What nobody has tried is in the [roadmap](roadmap.md#not-tried-yet), under the same
+pictures or drove a desktop, and by the owner at a real desktop. It says nothing about any other
+Windows, screen or language. What nobody has tried is in the [roadmap](roadmap.md#not-tried-yet), under the same
 titles.
 
 Write a new trial down in its part, with its date, the Windows and the display scale, or give it
@@ -26,6 +26,99 @@ notification area and on the taskbar were blurred; and in the field of the font 
 properties, the names of some fonts were cut at the bottom at every scale. The icons have been fixed
 since, see
 [the icons after a change of the display scale on Windows 10](#the-icons-after-a-change-of-the-display-scale-on-windows-10).
+
+### Windows 10 22H2 with two monitors
+
+On 2026-12-24 a model drove the desktop of a Windows 10 Pro 22H2, build 19045.6466 in English, in
+VMware on the owner's computer, as the owner had asked: four processors of an Intel Core i9-9900K,
+a monitor of 2560 x 1440 and one of 1920 x 1080 on its left, both at 100% unless something else is
+said. The clicks and the keys were real ones. Programs that sent nothing to the desktop noted the
+order of the windows some thousand times a second, and compared a part of the screen with what it
+had shown at first, 9 to 18 times a second. They were not kept in the repository. The
+program was that of `main` at `601e917`, with a profile of seven photos, and with 170 more, 22 of
+all on the second monitor. Two faults were found:
+
+- **Every Win+D draws all the photos again.** This Windows moves the icons of the desktop from
+  `Progman` into a `WorkerW` when Win+D shows the desktop, and back when a window is opened again.
+  Each time `PhotoDesk::EnsureAttached` finds another owner within two seconds and gives every photo
+  a new window, as when Explorer has started again: the log had `Attached 177 photo(s) to desktop`
+  for each. With 177 photos the heap began to go 1.7 seconds after Win+D, was gone from the screen
+  after 4 seconds and all there again after 8.4, and another time after 9.8. With seven photos they
+  were gone or incomplete for 0.2 to 0.4 seconds. On Windows 11 the icons stay in `Progman`.
+- **NVDA stops reading the help after its first lines.** The cause is in the page, and not in this
+  Windows: see [the help for screen readers](#the-help-for-screen-readers).
+
+What worked:
+
+- **Setup**, at 100% in the light theme. A silent update of 0.6.0-rc1 to the installer of `main`
+  closed the program that ran and started the new one, and no line of the profile changed. In each
+  of the fourteen languages a script went through an update while the program ran, a removal while
+  it ran, and a new installation. Each removal left no folder, no shortcut and no entry among the
+  installed apps, and the profile as it was. The model looked at the license, the folder, Ready to
+  Install and the last page in every language, and at the question of the uninstaller: no text was
+  cut, and Japanese and Chinese were in smooth fonts.
+- **A second start**, by a double click on a shortcut on the desktop: the Photo Manager came to the
+  front when none was open, when it lay behind another window and when it was minimized, 0.3 to 0.5
+  seconds after the desktop had taken the foreground. There was one copy of the program throughout.
+- **The start with 177 photos**, three times, from a program that starts it as Explorer does: the
+  pointer changed twice and had the ring for 31 to 37 ms, as with an empty profile. All the photos
+  were there after 5.2 to 6.0 seconds. The most private working set was 234 MB and 5 MB at the end.
+  The pictures were the reason, of which 47 have more than 10 megapixels and the largest 40: with
+  the same pictures reduced to 1000 pixels it was 11 MB.
+- **Photos added on top of another one**, with the message that Explorer sends for dropped files,
+  and not by a drag from Explorer. One lay turned by 3 degrees. Of 148 on a photo of the first
+  monitor and 21 on one of the second, none was further from upright than 11.9 degrees or beyond
+  the work area of its monitor.
+- **The buttons of the Photo Manager** "Properties" and "Change picture and crop", for one photo and
+  for three. The disabled label "Text" was in smooth gray letters.
+- **The shade.** With the properties of a photo from the bottom of the 177, five clicks on the
+  desktop and three on another program took the shade away each time, and the photo went back to its
+  place: the notes had two orders of the photos and no third. It covered the photos of both
+  monitors, also with the second one at 150%, and a click on the desktop of either took it away.
+- **An editor that opens in the background.** The Crop Board, the properties and the question before
+  a deletion had the others dimmed 72 to 90 ms after a click on their title, and the Crop Board also
+  after one on its button on the taskbar. After a click on the desktop instead, the Crop Board had
+  the foreground for 21 ms, and the layer was never visible.
+- **A large heap.** The question before a deletion opened and was answered with No three times over
+  the 177 photos. No picture of the screen lacked one, and the notes had two orders.
+- **The second monitor at 150% and 175%**, which is the most that Windows offers there: a photo kept
+  its place and the size of its picture, and had both again at 100%.
+- **The second monitor above the first one**, at 150%: the photos kept their monitors, places and
+  sizes after a new start, with the upper monitor as the primary one, and after the lower one had
+  become it again while the program was closed. Without the upper monitor its photo came to the
+  other one and stayed there. With the first monitor at 1920 x 1080 the photos had smaller places
+  and sizes, and the old ones, to the pixel, at 2560 x 1440. A photo dragged with the mouse from the
+  lower to the upper monitor and back was seen on both on its way, changed its size once each time,
+  when its center crossed the edge, and came back with the size that it had had.
+- **The help moved between monitors** at 100% and 150% with Win+Shift+Left and back: its page was
+  laid out for each scale, and its window and the indent of its contents were as before in the end.
+- **The icon on the taskbar of the monitor at 150%**, with the windows of the program on the one at
+  100%: a little softer than on the other taskbar, and not blurred.
+- **The frame of a window**: nothing showed in the corner of the screen in 150 openings of the Crop
+  Board and the properties. With nine pictures a second a flash of one picture can be missed.
+- **Names of devices.** `COM1.jpg`, `con.ini`, `nul .txt` and `LPT1.ini` in a folder were the
+  devices to this Windows. Of a list with `Picture=COM1.jpg` and `Picture=NUL.png` the program
+  showed the other five photos, wrote that the two could not be loaded, and kept all seven in the
+  list.
+- **The protections of the program file**: Control Flow Guard was on. The processor has no shadow
+  stacks, and the program ran without them.
+- **The properties of a photo, Win+D, and the properties chosen again on the taskbar**: once the
+  photos were back, the photo lay over the others, and they were dimmed.
+
+**The tests** ran there on hidden desktops, in a session at the computer itself. The 516 unit tests
+passed, and at 100% the 79 smoke tests, none of them skipped. Of the 687 integration tests, one
+fails on this Windows at every scale: `EmojiInACaptionHasItsOwnColorsAndNoBox` wants no dark pixel
+in the caption, and the emoji of Windows 10 have black outlines. The heart itself is red, as on the
+desktop. All the others passed at 100%, 150% and 175%, once
+`ErrorsShareOneWindowUntilItIsClosed` was not started hidden ([lessons](lessons.md#testing)). At
+225% six more failed, and nobody has looked into why, or whether they pass at that scale on Windows
+11: `CropBoardHandleShowsThatItIsHeld`, `CropBoardWheelZoomsOrScrollsAsTheMenuSays`,
+`SegmentsShareOneOutlineRoundedAtItsEnds`, `HelpPaneTellsScreenReadersWhereItsPartsAre`,
+`HelpPaneFindsThePartUnderAPointOfTheScreen` and `MessageWindowLaysTheTextBesideTheIcon`.
+
+Not tried there: the Start menu and a button pinned to the taskbar, a drag from Explorer, Win+D
+twice in a row, Remote Desktop, a package for the Microsoft Store, which needs an administrator to
+trust its certificate, and a Windows in another language.
 
 ### The protections of the program file
 
@@ -876,11 +969,27 @@ that day, on Windows 11 build 26300 and in Windows Sandbox, build 26100:
   moved place. It is Narrator, and the help leaves it so. Not tried: the event of a moved
   selection, which would move where Narrator reads.
 
+On 2026-12-24 a model tried both on
+[Windows 10 22H2](#windows-10-22h2-with-two-monitors), with a portable copy of NVDA 2026.3.3 that
+wrote down what it said:
+
+- **NVDA** called the page a document with its title, said the topic that was chosen in the contents
+  with its level and its place, the paragraph under the pointer, a heading with its level, a
+  picture by what it shows ("graphic, The photo properties window"), and at Tab the paragraph
+  and then the link in it.
+- **NVDA did not read on.** Asked to read from the cursor to the end, it said the first four or five
+  lines and stopped, with the voice eSpeak. At each line it reaches it puts the cursor there with
+  `ITextRangeProvider::Select`, which the page refuses with `UIA_E_INVALIDOPERATION`, as
+  [decision 0088](decisions/0088-screen-readers-read-the-help-page-as-text.md) has it. Its log
+  has that error in the function that would ask for the next line.
+- **NVDA had no key for the next heading** there: its browse mode did not turn on for the page.
+- **Narrator** had its frame around the page, and at Tab around the link that got the keyboard, also
+  after the page had scrolled to it. What it said was not heard.
+
 Not tried: what Narrator reads part by part and of the text, by lines, words and letters and in
-its scan mode, its keys for headings and links, a picture read by what it shows, and NVDA, on
-Windows 11 and on Windows 10. That screen readers are told when Tab takes the keyboard to
-another link, when the page changes its language and when its text changes: no test listens for
-these events.
+its scan mode, and its keys for headings and links, on Windows 11 and on Windows 10. NVDA on
+Windows 11. That screen readers are told when Tab takes the keyboard to another link, when the
+page changes its language and when its text changes: no test listens for these events.
 
 ### The pictures of the help as PNG and JPEG XR files
 
@@ -1575,7 +1684,8 @@ on black.
 
 **The owner** was asked on the same day to select one photo and then several on the real desktop, to
 click both buttons, and to see the windows open over the Photo Manager. The answer was that
-everything is excellent. Nobody has tried it on Windows 10.
+everything is excellent. On Windows 10 a model tried them on 2026-12-24, see
+[Windows 10 22H2 with two monitors](#windows-10-22h2-with-two-monitors).
 
 On 2026-12-17, as the owner asked, "Change picture and crop" came before "Properties", in the order
 that the menus of the Photo Manager and of a photo have. A test compares the buttons with the menu
@@ -1772,8 +1882,8 @@ a disabled label of the toolkit and that of the properties window, and failed wi
 The pictures of the window of the default style were made again in Windows Sandbox at 200%, in
 every language; the label there was looked at in English. On the same day the owner opened the
 properties of several photos on Windows 11, at the scale of his screen, with the usual colors and
-with two contrast themes, a light and a dark one, and found them all good. Windows 10 was not
-tried.
+with two contrast themes, a light and a dark one, and found them all good. For Windows 10 see
+[Windows 10 22H2 with two monitors](#windows-10-22h2-with-two-monitors).
 
 ### A photo added on top of another one
 
@@ -1786,7 +1896,8 @@ bitmap and two files over a photo, and drop one file on its tile.
 
 **The owner** was asked on the same day to drop one file from Explorer on a photo on the real desktop,
 and to paste a picture through the menu of a photo, and to see the edges of the photo below both
-times. The answer was that everything works as it should. Nobody has tried it on Windows 10.
+times. The answer was that everything works as it should. For Windows 10 see
+[Windows 10 22H2 with two monitors](#windows-10-22h2-with-two-monitors).
 
 ### Many photos added on top of another one
 
@@ -1802,8 +1913,8 @@ program.
 
 **The owner** was asked on the same day to drop many files on a photo in the middle of the real
 desktop and then on one near its edge, and to see that none lies on its side and that the heap does
-not go beyond the edge. The answer was that everything is excellent. Nobody has tried it on Windows
-10.
+not go beyond the edge. The answer was that everything is excellent. For Windows 10 see
+[Windows 10 22H2 with two monitors](#windows-10-22h2-with-two-monitors).
 
 **While nobody is connected to the session**
 ([decision 0080](decisions/0080-a-photo-added-while-nobody-is-connected-takes-the-monitor-of-the-others.md)).
