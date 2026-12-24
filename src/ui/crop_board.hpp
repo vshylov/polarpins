@@ -83,8 +83,7 @@ public:
         kCmdZoomReset,
         kCmdZoomFit,
         kCmdAutoClose,
-        kCmdWheelBase,                     // three consecutive commands
-        kCmdGridBase = kCmdWheelBase + 3,  // one for each core::CropGrid, in its order
+        kCmdGridBase,  // one for each core::CropGrid, in its order
         kCmdHelpUsing = kCmdGridBase + 3,
         kCmdHelpContents,
         kCmdHelpAbout,

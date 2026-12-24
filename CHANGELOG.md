@@ -7,6 +7,12 @@ release.
 
 ## [Unreleased]
 
+### Changed
+
+- The mouse wheel of the Crop Board always zooms. The setting "Mouse wheel action", which could
+  make the wheel scroll the picture up and down or left and right instead, is gone from the
+  "Options" menu of the Crop Board and from the Settings window. The scroll bars move the picture.
+
 ### Fixed
 
 - A right click on the toolbar or the status bar of the Crop Board no longer opens the "Edit"

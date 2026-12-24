@@ -74,7 +74,6 @@ struct PhotoManagerState {
 // Settings of the Crop Board, shared by every open board.
 struct CropBoardOptions {
     bool autoClose = true;
-    CropWheelAction wheelAction = CropWheelAction::Zoom;
     CropGrid grid = CropGrid::Off;
 
     bool operator==(const CropBoardOptions&) const = default;

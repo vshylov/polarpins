@@ -221,11 +221,3 @@ TEST(GridFromTheProfileIsOffUnlessKnown) {
     CHECK(CropGridFrom(3) == CropGrid::Off);
     CHECK(CropGridFrom(-1) == CropGrid::Off);
 }
-
-TEST(WheelActionFromTheProfileIsZoomUnlessKnown) {
-    CHECK(CropWheelActionFrom(0) == CropWheelAction::Zoom);
-    CHECK(CropWheelActionFrom(1) == CropWheelAction::ScrollVertical);
-    CHECK(CropWheelActionFrom(2) == CropWheelAction::ScrollHorizontal);
-    CHECK(CropWheelActionFrom(3) == CropWheelAction::Zoom);
-    CHECK(CropWheelActionFrom(-1) == CropWheelAction::Zoom);
-}
