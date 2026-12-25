@@ -39,12 +39,11 @@ item here.
 - **Contrast themes** after a change of a window's look.
 - **[The dark palette](tried.md#the-dark-palette).** Not tried: Windows 10, where the dark mode
   of applications begins with version 1809, and the menus are asked to be dark from 1903.
-  Display scales other than 125%. A contrast theme turned on while Windows is dark, and the
-  color chooser, the message windows, the progress window and the list of errors in it, which
-  are in no picture: the owner tried the windows and the contrast themes, and did not say
-  whether these were among them. The states of the controls under a real pointer. The accent
-  color of Windows in it. A profile in a folder that Windows Sandbox shares with the computer:
-  in one run none was written there.
+  Display scales other than 125%. The color chooser, the message windows, the progress window
+  and the list of errors in it, which are in no picture: the owner tried the windows, and did
+  not say whether these were among them. The states of the controls under a real pointer. The
+  accent color of Windows in it. A profile in a folder that Windows Sandbox shares with the
+  computer: in one run none was written there.
 
 ### The profile, and files from elsewhere
 

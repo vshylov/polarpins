@@ -344,9 +344,9 @@ why no profile was written was not looked into.
 
 **The owner** then started the build of the branch without a switch, on the same day, on his
 Windows 11. He changed Windows from light to dark and back while the program ran, and every
-window of the program followed it. He turned on a light and a dark contrast theme, and the
-windows took their colors. He did not say which mode Windows had at that moment, nor which of
-the smaller windows he had open.
+window of the program followed it. He turned on a light and a dark contrast theme, each of
+them while Windows was light and while it was dark, and the windows took the colors of the
+theme every time. He did not say which of the smaller windows he had open.
 
 He found one fault, which he says was always there and shows much more in the dark. The menu of
 the icon in the notification area, opened right after the start while the photos still load, is
