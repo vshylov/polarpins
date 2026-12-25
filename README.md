@@ -111,8 +111,7 @@ such as `russian` or `portuguese_brazil`, or `english`, and not by what Windows 
 that is there keeps its own. `--no-sounds` keeps the messages of the program from making the sounds
 that Windows has for them. The windows are dark while Windows has its applications dark, and
 `--theme=dark` or `--theme=light` names the one or the other whatever Windows has. In the dark
-look the pictures of the help still show light windows, and two messages for rare errors are
-the light ones of Windows. `--quit` closes the running program.
+look the pictures of the help still show light windows. `--quit` closes the running program.
 
 ## Building it
 

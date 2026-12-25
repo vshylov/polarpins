@@ -5,6 +5,7 @@
 #include "ui/message_window.hpp"
 
 #include <algorithm>
+#include <vector>
 
 #include "ui/sounds.hpp"
 #include "ui/strings.hpp"
@@ -50,6 +51,51 @@ void MakeSoundOf(MessageIcon icon) {
         MessageBeep(MB_ICONQUESTION);
     }
 }
+
+strings::Text AcceptCaption(MessageButtons buttons) {
+    switch (buttons) {
+        case MessageButtons::YesNo:
+            return strings::kYes;
+        case MessageButtons::TryAgainCancel:
+            return strings::kTryAgain;
+        default:
+            return strings::kOk;
+    }
+}
+
+// Of the second button, for the kinds that have one.
+strings::Text RefuseCaption(MessageButtons buttons) {
+    return buttons == MessageButtons::YesNo ? strings::kNo : strings::kCancel;
+}
+
+// While this lives, the windows that the thread had when it was made cannot be used: the user
+// has to answer the one that is opened after it. Windows does the same for a message box that
+// has no owner.
+class WindowsOfThreadDisabled {
+public:
+    WindowsOfThreadDisabled() {
+        EnumThreadWindows(
+            GetCurrentThreadId(),
+            [](HWND window, LPARAM disabled) -> BOOL {
+                // EnableWindow says whether the window was disabled before.
+                if (!EnableWindow(window, FALSE)) {
+                    reinterpret_cast<std::vector<HWND>*>(disabled)->push_back(window);
+                }
+                return TRUE;
+            },
+            reinterpret_cast<LPARAM>(&disabled_));
+    }
+    ~WindowsOfThreadDisabled() {
+        for (const HWND window : disabled_) {
+            EnableWindow(window, TRUE);  // does nothing for one that is gone
+        }
+    }
+    WindowsOfThreadDisabled(const WindowsOfThreadDisabled&) = delete;
+    WindowsOfThreadDisabled& operator=(const WindowsOfThreadDisabled&) = delete;
+
+private:
+    std::vector<HWND> disabled_;
+};
 
 // The edit control expects Windows line ends.
 std::wstring WithWindowsLineEnds(const std::wstring& text) {
@@ -98,12 +144,11 @@ bool MessageWindow::Open(const std::wstring& title, const std::wstring& text,
                           kIdMessage, {0, 0, 10, 10}, textFont_);
     ShowScrollBar(message_, SB_VERT, FALSE);
     OnCreateControls();
-    const bool yesNo = buttons_ == MessageButtons::YesNo;
-    okButton_ = AddButton(IDOK, yesNo ? strings::kYes : strings::kOk,
-                          {0, 0, kButtonWidth, kButtonHeight}, true);
+    okButton_ = AddButton(IDOK, AcceptCaption(buttons_), {0, 0, kButtonWidth, kButtonHeight}, true);
     MarkOnBar(okButton_);
-    if (yesNo) {
-        noButton_ = AddButton(IDCANCEL, strings::kNo, {0, 0, kButtonWidth, kButtonHeight});
+    if (buttons_ != MessageButtons::Ok) {
+        noButton_ =
+            AddButton(IDCANCEL, RefuseCaption(buttons_), {0, 0, kButtonWidth, kButtonHeight});
         MarkOnBar(noButton_);
     }
     SetInitialFocus(okButton_);
@@ -121,6 +166,35 @@ bool MessageWindow::Open(const std::wstring& title, const std::wstring& text,
         ShowCentered(area);
     }
     return true;
+}
+
+bool MessageWindow::OpenAndWait(const std::wstring& title, const std::wstring& text) {
+    // Before the message shows: once it can be seen, nothing else can be used.
+    const WindowsOfThreadDisabled others;
+    if (!Open(title, text)) {
+        return false;
+    }
+    MSG message{};
+    while (!closed()) {
+        if (GetMessageW(&message, nullptr, 0, 0) <= 0) {
+            // The program is told to end, and its own loop has to hear that as well.
+            PostQuitMessage(static_cast<int>(message.wParam));
+            break;
+        }
+        if (!RouteMessage(message)) {
+            TranslateMessage(&message);
+            DispatchMessageW(&message);
+        }
+    }
+    return true;
+}
+
+// Both buttons are as wide as the longer caption needs, and as the buttons of the other
+// dialogs at least.
+int MessageWindow::WidthOfButtons() const {
+    const wchar_t* const accept = AcceptCaption(buttons_);
+    return noButton_ ? ButtonWidth({accept, RefuseCaption(buttons_)}, kButtonWidth)
+                     : ButtonWidth({accept}, kButtonWidth);
 }
 
 int MessageWindow::MeasureTextHeight(int width) const {
@@ -168,12 +242,13 @@ void MessageWindow::UpdateLayout() {
     const int textY = kMargin + std::max((content - block) / 2, 0);
     const int textRoom = overflow ? content - below : textHeight;
     const int buttonsTop = height - kBarMargin - kButtonHeight;
-    int buttonX = width_ - kBarMargin - kButtonWidth;
+    const int buttonWidth = WidthOfButtons();
+    int buttonX = width_ - kBarMargin - buttonWidth;
     if (noButton_) {
-        MoveControl(noButton_, {buttonX, buttonsTop, kButtonWidth, kButtonHeight});
-        buttonX -= kButtonGap + kButtonWidth;
+        MoveControl(noButton_, {buttonX, buttonsTop, buttonWidth, kButtonHeight});
+        buttonX -= kButtonGap + buttonWidth;
     }
-    MoveControl(okButton_, {buttonX, buttonsTop, kButtonWidth, kButtonHeight});
+    MoveControl(okButton_, {buttonX, buttonsTop, buttonWidth, kButtonHeight});
     MoveControl(message_, {textX, textY, textWidth, textRoom});
     ShowScrollBar(message_, SB_VERT, overflow);
     OnLayoutBelowText({textX, textY + textRoom, textWidth, below});

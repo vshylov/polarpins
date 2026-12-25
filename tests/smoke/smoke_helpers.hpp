@@ -64,9 +64,8 @@ inline constexpr WPARAM kCropApply = ui::CropBoardWindow::kCmdApply;
 inline constexpr WPARAM kCropRotateRight = ui::CropBoardWindow::kCmdRotateRight;
 inline constexpr WPARAM kPropertiesDefaults = ui::PropertiesWindow::kIdDefaults;
 
-// The class of the program's own messages and that of the system's message box.
+// The class of the dialogs of the program, its messages among them.
 inline constexpr wchar_t kDialogClass[] = L"PolarPins.Dialog";
-inline constexpr wchar_t kBoxClass[] = L"#32770";
 
 // A key that the program does not know, so it is gone once the file has been saved.
 inline constexpr wchar_t kMark[] = L"MarkOfTheTest";

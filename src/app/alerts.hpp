@@ -22,8 +22,8 @@ namespace polarpins::app {
 std::wstring FileErrorReason(DWORD error, ui::strings::Text otherReason);
 
 // The windows in which the program tells the user what has happened: why the profile cannot be
-// opened, what has failed, what cannot be saved, and what is not an error. Each kind has one
-// window: what is to be said while that is open goes into it, and no second window comes.
+// opened or made, what has failed, what cannot be saved, and what is not an error. Each kind has
+// one window: what is to be said while that is open goes into it, and no second window comes.
 // What a backup asks before it replaces the profile is a window of BackupCoordinator.
 class Alerts {
 public:
@@ -52,6 +52,11 @@ public:
     void ShowSaveTrouble(const std::wstring& text);
     // The trouble is over.
     void DismissSaveTrouble();
+    // What could not be saved as the program closes, and whether to try again. It waits for the
+    // answer, and no other window of the program can be used meanwhile. The window about what
+    // cannot be saved goes: it says that the program keeps trying, which ends here. False as
+    // well if the question cannot be shown.
+    bool AskToSaveAgain(const std::wstring& text);
     // In place of what this notice said before.
     void ShowNotice(Notice notice, const std::wstring& text);
 

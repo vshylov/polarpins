@@ -132,6 +132,7 @@ private:
     void Start(const ProfileContents& profile);
     void AskAboutUnreadableProfile(const ProfileContents& profile);
     void ShowProfileIsNewer(const ProfileContents& profile);
+    void ShowProfileHasNoFolder();
     void ShowProfileMessage(ui::MessageIcon icon, ui::MessageButtons buttons,
                             const std::wstring& text, ui::MessageWindow::ResultHandler onResult);
     // The language that a new profile starts in, as the options have it.

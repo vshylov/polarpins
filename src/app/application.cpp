@@ -184,14 +184,10 @@ void Application::OpenProfile() {
             log_.Write("A newer version has saved the profile");
             ShowProfileIsNewer(profile);
             break;
-        case ProfileStatus::NoFolder: {
+        case ProfileStatus::NoFolder:
             KillTimer(hwnd(), kOpenProfileTimer);
-            exitCode_ = 1;
-            ui::ShowErrorMessage(hwnd(), ui::strings::Format(ui::strings::kErrorProfile,
-                                                             profile_.directory().wstring()));
-            DestroyWindow(hwnd());
+            ShowProfileHasNoFolder();
             break;
-        }
     }
 }
 
@@ -215,6 +211,15 @@ void Application::ShowProfileIsNewer(const ProfileContents& profile) {
     ShowProfileMessage(
         ui::MessageIcon::Error, ui::MessageButtons::Ok,
         ui::strings::Format(ui::strings::kProfileNewer, profile_.directory().wstring()),
+        [this](bool) { PostMessageW(hwnd(), WM_CLOSE, 0, 0); });
+}
+
+// Nothing of a profile is there, also no language: the message is in English.
+void Application::ShowProfileHasNoFolder() {
+    exitCode_ = 1;
+    ShowProfileMessage(
+        ui::MessageIcon::Error, ui::MessageButtons::Ok,
+        ui::strings::Format(ui::strings::kErrorProfile, profile_.directory().wstring()),
         [this](bool) { PostMessageW(hwnd(), WM_CLOSE, 0, 0); });
 }
 
@@ -468,7 +473,7 @@ void Application::Shutdown(bool mayAsk) {
     while (!profile_.Flush()) {
         const win::WriteFailure failure = profile_.saveFailure().value_or(win::WriteFailure{});
         LogSaveFailure(failure);
-        if (!mayAsk || !ui::AskToRetry(ui::strings::Format(
+        if (!mayAsk || !alerts_.AskToSaveAgain(ui::strings::Format(
                            ui::strings::kErrorSaveAtExit,
                            FileErrorReason(failure.error, ui::strings::kErrorCannotWrite)))) {
             break;

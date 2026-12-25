@@ -63,6 +63,8 @@ POLARPINS_TEXT(kCanceling, L"ErrorWnd.Canceling.Caption", L"Canceling...", L"")
 POLARPINS_TEXT(kOk, L"Main.BtnOk.Caption", L"OK", L"")
 POLARPINS_TEXT(kYes, L"Main.BtnYes.Caption", L"Yes", L"")
 POLARPINS_TEXT(kNo, L"Main.BtnNo.Caption", L"No", L"")
+// Beside "Cancel", under what has failed and may work the next time.
+POLARPINS_TEXT(kTryAgain, L"Main.BtnTryAgain.Caption", L"Try again", L"")
 
 POLARPINS_TEXT(kConfirmDeleteTitle, L"ConfirmDeleteWnd.Form.Caption", L"Please confirm deletion", L"")
 POLARPINS_TEXT(kConfirmDeleteSingle, L"ConfirmDeleteWnd.Message.Single", L"Are you sure you want to delete this photo?", L"")

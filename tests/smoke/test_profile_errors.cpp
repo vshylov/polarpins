@@ -149,6 +149,35 @@ const wchar_t* NameOfMenu(bool ofPhoto) {
     return ofPhoto ? L"the menu of a photo" : L"the menu of the icon";
 }
 
+// What a message of the program says. GetWindowText does not ask a window of another process.
+std::wstring TextOfMessage(HWND message) {
+    const HWND edit = FindWindowExW(message, nullptr, L"Edit", nullptr);
+    CHECK(edit != nullptr);
+    wchar_t text[512]{};
+    SendMessageW(edit, WM_GETTEXT, std::size(text), reinterpret_cast<LPARAM>(text));
+    return text;
+}
+
+// Waits for the question of a program that closes and cannot save, on the desktop of this
+// thread, and gives null if it has not come. It has two buttons: the window that says the
+// program keeps trying to save has the same title and OK alone.
+HWND WaitForQuestionAboutSaving() {
+    HWND question = nullptr;
+    WaitUntil(
+        [&] {
+            for (HWND window = FindWindowExW(nullptr, nullptr, kDialogClass, L"Error"); window;
+                 window = FindWindowExW(nullptr, window, kDialogClass, L"Error")) {
+                if (IsShown(window) && GetDlgItem(window, IDCANCEL)) {
+                    question = window;
+                    return true;
+                }
+            }
+            return false;
+        },
+        kStartMs);
+    return question;
+}
+
 }  // namespace
 
 TEST(PhotoKeepsItsPictureWhenAnEditIsAppliedTwiceInARow) {
@@ -276,11 +305,16 @@ TEST(ProgramSaysThatItCannotSaveUntilItCan) {
     SetReplaceable(list, false);
     CHECK(program.Run(L"--quit", kExitMs) == 0u);
     test::OnDesktop(desktop, [&] {
-        const HWND box = WaitForWindow(kBoxClass);
-        CHECK(box != nullptr && running.Running());
+        const HWND question = WaitForQuestionAboutSaving();
+        CHECK(question != nullptr && running.Running());
+        const std::wstring said = TextOfMessage(question);
+        CHECK_FOR(said.starts_with(L"The latest changes have not been saved. Another program "
+                                   L"may be using the file, or access to it is denied."),
+                  said);
+        CHECK_FOR(said.ends_with(L"If the program closes now, they will be lost."), said);
         CHECK(IsMarked(list));
         SetReplaceable(list, true);
-        PostMessageW(box, WM_COMMAND, IDRETRY, 0);
+        PostMessageW(question, WM_COMMAND, IDOK, 0);  // "Try again"
     });
     CHECK(running.WaitForExit(kExitMs) == 0u);
     CHECK(!IsMarked(list));
@@ -300,22 +334,58 @@ TEST(ProgramCanBeClosedWithoutSaving) {
 
     const Process running = program.Start(ProfileArgument(profile));
     CHECK(program.WaitForLog(L"Profile has 2 photo(s)", running, kStartMs));
-    CHECK(program.Run(L"--quit", kExitMs) == 0u);
+    HWND settings = nullptr;
     test::OnDesktop(desktop, [&] {
-        const HWND box = WaitForWindow(kBoxClass);
-        CHECK(box != nullptr);
-        // Neither of these does anything while the question is there.
-        CHECK(program.Run(L"--quit", kExitMs) == 0u);
         PostMessageW(FindWindowW(L"PolarPins.Main", nullptr), kDeferredCommandMessage, kMenuOptions,
                      0);
+        settings = WaitForWindow(kDialogClass, L"Settings");
+        CHECK(settings != nullptr && IsWindowEnabled(settings));
+    });
+    CHECK(program.Run(L"--quit", kExitMs) == 0u);
+    test::OnDesktop(desktop, [&] {
+        const HWND question = WaitForQuestionAboutSaving();
+        CHECK(question != nullptr);
+        // A window that was open is still there, and cannot be used before the question is
+        // answered: the photos are off the desk by now.
+        CHECK(IsWindow(settings) && IsShown(settings));
+        CHECK(!IsWindowEnabled(settings));
+        // Neither of these does anything while the question is there.
+        CHECK(program.Run(L"--quit", kExitMs) == 0u);
+        PostMessageW(FindWindowW(L"PolarPins.Main", nullptr), kDeferredCommandMessage,
+                     kMenuDefaultStyle, 0);
         Sleep(300);
-        CHECK(running.Running() && IsWindow(box));
-        CHECK(FindWindowW(kDialogClass, nullptr) == nullptr);
-        PostMessageW(box, WM_COMMAND, IDCANCEL, 0);
+        CHECK(running.Running() && IsWindow(question));
+        CHECK(FindWindowW(kDialogClass, L"Default photo style") == nullptr);
+        PostMessageW(question, WM_COMMAND, IDCANCEL, 0);
     });
     CHECK(running.WaitForExit(kExitMs) == 0u);
     CHECK(test::ReadBytes(list) == before);
     CHECK((FilesIn(profile / L"images") == std::vector<std::wstring>{L"00001.jpg", L"00002.png"}));
+    SetReplaceable(list, true);
+}
+
+// The program waits for the answer inside its closing then. Windows gives it half a minute to
+// end by itself, as when it updates the package of the program.
+TEST(ProgramThatAsksAboutSavingEndsWhenWindowsNeedsItsFiles) {
+    const ScratchFolder folder;
+    const HiddenDesktop desktop;
+    const ProgramCopy program(folder, desktop);
+    const auto profile = folder / L"profile";
+    const auto list = profile / L"photos.ini";
+    MakeProfile(profile, 2);
+    SetReplaceable(list, false);
+    const std::string before = test::ReadBytes(list);
+
+    const Process running = program.Start(ProfileArgument(profile));
+    CHECK(program.WaitForLog(L"Profile has 2 photo(s)", running, kStartMs));
+    CHECK(program.Run(L"--quit", kExitMs) == 0u);
+    test::OnDesktop(desktop, [&] {
+        CHECK(WaitForQuestionAboutSaving() != nullptr && running.Running());
+        CHECK(EndSession(FindWindowW(L"PolarPins.Main", nullptr), ENDSESSION_CLOSEAPP));
+    });
+    CHECK(running.WaitForExit(kExitMs) == 0u);
+    CHECK(test::ReadBytes(list) == before);
+    CHECK(program.Log().ends_with(L" Exit\r\n"));
     SetReplaceable(list, true);
 }
 
@@ -419,11 +489,11 @@ TEST(ProgramClosesWhileOneOfItsMenusIsOpen) {
         SetReplaceable(with.list, false);
         CHECK_FOR(with.program.Run(L"--quit", kExitMs) == 0u, what);
         test::OnDesktop(with.desktop, [&] {
-            const HWND box = WaitForWindow(kBoxClass);
-            CHECK_FOR(box != nullptr && with.running.Running(), what);
+            const HWND question = WaitForQuestionAboutSaving();
+            CHECK_FOR(question != nullptr && with.running.Running(), what);
             CHECK_FOR(with.MenuIsGone(), what);
             SetReplaceable(with.list, true);
-            PostMessageW(box, WM_COMMAND, IDRETRY, 0);
+            PostMessageW(question, WM_COMMAND, IDOK, 0);  // "Try again"
         });
         CHECK_FOR(with.running.WaitForExit(kExitMs) == 0u, what);
         CHECK_FOR(!IsMarked(with.list), what);
@@ -584,9 +654,9 @@ TEST(NewPhotosDoNotReplaceOneThatCouldNotBeSaved) {
         AddPhoto(program, desktop, running, first);
         CHECK(program.Run(L"--quit", kExitMs) == 0u);
         test::OnDesktop(desktop, [&] {
-            const HWND box = WaitForWindow(kBoxClass);
-            CHECK(box != nullptr);
-            PostMessageW(box, WM_COMMAND, IDCANCEL, 0);
+            const HWND question = WaitForQuestionAboutSaving();
+            CHECK(question != nullptr);
+            PostMessageW(question, WM_COMMAND, IDCANCEL, 0);
         });
         CHECK(running.WaitForExit(kExitMs) == 0u);
     }
@@ -1097,12 +1167,20 @@ TEST(ProgramEndsIfItCannotMakeItsFolders) {
     const HiddenDesktop desktop;
     const ProgramCopy program(folder, desktop);
     test::WriteBytes(folder / L"file", "not a folder");
-    const Process running = program.Start(ProfileArgument(folder / L"file" / L"profile"));
-    test::OnDesktop(desktop, [&] {
-        const HWND box = WaitForWindow(kBoxClass);
-        CHECK(box != nullptr && running.Running());
-        PostMessageW(box, WM_COMMAND, IDCANCEL, 0);  // the number of OK if it is the only button
-    });
-    CHECK(running.WaitForExit(kExitMs) == 1u);
+    const auto profile = folder / L"file" / L"profile";
+    // However the message is closed: with its button, and as the cross in its title bar does.
+    for (const UINT closing : {static_cast<UINT>(WM_COMMAND), static_cast<UINT>(WM_CLOSE)}) {
+        const std::wstring how = closing == WM_COMMAND ? L"OK" : L"closed";
+        const Process running = program.Start(ProfileArgument(profile));
+        test::OnDesktop(desktop, [&] {
+            const HWND message = WaitForWindow(kDialogClass, L"Polar Pins");
+            CHECK_FOR(message != nullptr && running.Running(), how);
+            const std::wstring said = TextOfMessage(message);
+            CHECK_FOR(said == L"Cannot create the profile folder:\r\n" + profile.wstring(), said);
+            CHECK_FOR(GetDlgItem(message, IDCANCEL) == nullptr, how);
+            PostMessageW(message, closing, closing == WM_COMMAND ? IDOK : 0, 0);
+        });
+        CHECK_FOR(running.WaitForExit(kExitMs) == 1u, how);
+    }
     CHECK(test::ReadBytes(folder / L"file") == "not a folder");
 }

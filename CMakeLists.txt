@@ -455,6 +455,7 @@ add_executable(polarpins_integration_tests
     tests/integration/disk_calls.cpp
     tests/integration/disk_calls.hpp
     tests/integration/draw_text_calls.hpp
+    tests/integration/during_the_wait.hpp
     tests/integration/failing_program.hpp
     tests/integration/frame_drawing.hpp
     tests/integration/help_checks.hpp

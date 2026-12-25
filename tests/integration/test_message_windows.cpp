@@ -15,6 +15,7 @@
 #include "built_in_files.hpp"
 #include "core/ini_document.hpp"
 #include "core/pixel_buffer.hpp"
+#include "during_the_wait.hpp"
 #include "frame_drawing.hpp"
 #include "icon_checks.hpp"
 #include "muted_beeps.hpp"
@@ -261,28 +262,38 @@ void CheckConfirmationLayout(const Shown& shown) {
 }  // namespace
 
 TEST(MessageWindowAnswersThroughItsButtons) {
-    // Yes, No and closing the window of a question.
-    for (const auto& [action, expected] :
-         std::vector<std::pair<int, bool>>{{IDOK, true}, {IDCANCEL, false}, {0, false}}) {
-        std::vector<bool> answers;
-        const bool ran =
-            WithMessage(ui::MessageIcon::None, ui::MessageButtons::YesNo, L"Really?", answers,
-                        [&](ui::MessageWindow& window, const Shown& shown) {
-                            CHECK(GetFocus() == shown.Control(IDOK));
-                            CHECK((shown.TabOrder() == std::vector<int>{IDOK, IDCANCEL}));
-                            CHECK(shown.TextOf(IDOK) == ui::strings::kYes.str());
-                            CHECK(shown.TextOf(IDCANCEL) == ui::strings::kNo.str());
-                            CHECK(answers.empty());
-                            if (action) {
-                                shown.Click(action);
-                                shown.Click(action);  // a second press changes nothing
-                            } else {
-                                SendMessageW(shown.window, WM_CLOSE, 0, 0);
-                            }
-                            CHECK(window.closed());
-                        });
-        CHECK(ran);
-        CHECK_FOR(answers == std::vector<bool>{expected}, std::to_wstring(action));
+    // The two buttons and closing the window, of a question and of what can be tried again.
+    struct TwoButtons {
+        ui::MessageButtons kind;
+        std::wstring accept;
+        std::wstring refuse;
+    };
+    for (const TwoButtons& two :
+         {TwoButtons{ui::MessageButtons::YesNo, L"Yes", L"No"},
+          TwoButtons{ui::MessageButtons::TryAgainCancel, L"Try again", L"Cancel"}}) {
+        for (const auto& [action, expected] :
+             std::vector<std::pair<int, bool>>{{IDOK, true}, {IDCANCEL, false}, {0, false}}) {
+            std::vector<bool> answers;
+            const bool ran = WithMessage(
+                ui::MessageIcon::None, two.kind, L"Really?", answers,
+                [&](ui::MessageWindow& window, const Shown& shown) {
+                    CHECK(GetFocus() == shown.Control(IDOK));
+                    CHECK((shown.TabOrder() == std::vector<int>{IDOK, IDCANCEL}));
+                    CHECK_FOR(shown.TextOf(IDOK) == two.accept, shown.TextOf(IDOK));
+                    CHECK_FOR(shown.TextOf(IDCANCEL) == two.refuse, shown.TextOf(IDCANCEL));
+                    CHECK(answers.empty());
+                    if (action) {
+                        shown.Click(action);
+                        shown.Click(action);  // a second press changes nothing
+                    } else {
+                        SendMessageW(shown.window, WM_CLOSE, 0, 0);
+                    }
+                    CHECK(window.closed());
+                });
+            CHECK(ran);
+            CHECK_FOR(answers == std::vector<bool>{expected},
+                      two.accept + L", " + std::to_wstring(action));
+        }
     }
 
     // A message with OK alone is accepted however it is closed.
@@ -302,6 +313,158 @@ TEST(MessageWindowAnswersThroughItsButtons) {
         CHECK(ran);
         CHECK_FOR(answers == std::vector<bool>{true}, std::to_wstring(action));
     }
+}
+
+namespace {
+
+// A window of the thread besides the message, as another window of the program is. Off the
+// screen, where it covers nothing of what the tests look at.
+HWND OtherWindow(DWORD style) {
+    return CreateWindowExW(WS_EX_TOOLWINDOW, L"Static", L"", WS_POPUP | style, -300, -300, 10, 10,
+                           nullptr, nullptr, nullptr, nullptr);
+}
+
+// The widths of the two buttons of a message, in pixels.
+std::pair<int, int> WidthsOfButtons(const Shown& shown) {
+    const RECT accept = shown.RectOf(IDOK);
+    const RECT refuse = shown.RectOf(IDCANCEL);
+    return {accept.right - accept.left, refuse.right - refuse.left};
+}
+
+}  // namespace
+
+// A question that the program cannot go on without, as the one about what could not be saved
+// when it closes. Windows had a message box for it, which did the same.
+TEST(MessageThatWaitsKeepsTheOtherWindowsFromBeingUsedUntilItIsAnswered) {
+    // Try again, Cancel and closing the window.
+    for (const int action : {IDOK, IDCANCEL, 0}) {
+        const bool ran = OnHiddenDesktop([action] {
+            const HWND usable = OtherWindow(WS_VISIBLE);
+            const HWND hidden = OtherWindow(0);
+            const HWND disabled = OtherWindow(WS_VISIBLE | WS_DISABLED);
+            const HWND going = OtherWindow(WS_VISIBLE);
+            std::vector<bool> answers;
+            ui::MessageWindow window(ui::MessageIcon::None, ui::MessageButtons::TryAgainCancel,
+                                     [&answers](bool accepted) { answers.push_back(accepted); });
+            const test::DuringTheWait during([&] {
+                const Shown shown{window.hwnd()};
+                CHECK(IsWindowVisible(shown.window) && IsWindowEnabled(shown.window));
+                CHECK(GetFocus() == shown.Control(IDOK));
+                CHECK(shown.TextOf(kMessage) == L"It failed.");
+                // Also one that is not shown now: it could be shown while the message waits.
+                CHECK(!IsWindowEnabled(usable) && !IsWindowEnabled(hidden));
+                CHECK(!IsWindowEnabled(disabled));
+                DestroyWindow(going);
+                CHECK(answers.empty());
+                if (action) {
+                    shown.Click(action);
+                } else {
+                    SendMessageW(shown.window, WM_CLOSE, 0, 0);
+                }
+            });
+            CHECK(window.OpenAndWait(L"Title", L"It failed."));
+            CHECK(during.ran());
+            CHECK(window.closed());
+            CHECK_FOR(answers == std::vector<bool>{action == IDOK}, std::to_wstring(action));
+            // Each is as it was before, and nothing is done to the one that has gone meanwhile.
+            CHECK(IsWindowEnabled(usable) && IsWindowEnabled(hidden));
+            CHECK(!IsWindowEnabled(disabled));
+            CHECK(!IsWindow(going));
+            for (const HWND other : {usable, hidden, disabled}) {
+                DestroyWindow(other);
+            }
+        });
+        CHECK(ran);
+    }
+}
+
+// The keys of a dialog are read by whoever runs its messages: Enter is the button that is
+// filled.
+TEST(MessageThatWaitsIsAnsweredFromTheKeyboard) {
+    const bool ran = OnHiddenDesktop([] {
+        std::vector<bool> answers;
+        ui::MessageWindow window(ui::MessageIcon::None, ui::MessageButtons::TryAgainCancel,
+                                 [&answers](bool accepted) { answers.push_back(accepted); });
+        const test::DuringTheWait during([&] {
+            PostMessageW(GetDlgItem(window.hwnd(), IDOK), WM_KEYDOWN, VK_RETURN, 0);
+            // If the key does nothing, the window is closed, which refuses: the test fails
+            // then, and does not wait forever.
+            PostMessageW(window.hwnd(), WM_CLOSE, 0, 0);
+        });
+        CHECK(window.OpenAndWait(L"Title", L"It failed."));
+        CHECK(during.ran());
+        CHECK(answers == std::vector<bool>{true});
+    });
+    CHECK(ran);
+}
+
+// As when Windows needs the files of the program while it asks: the main window is destroyed
+// and tells the program to end, and the loop of the program must hear that too.
+TEST(MessageThatWaitsStopsWaitingWhenTheProgramIsToldToEnd) {
+    const bool ran = OnHiddenDesktop([] {
+        const HWND other = OtherWindow(WS_VISIBLE);
+        std::vector<bool> answers;
+        ui::MessageWindow window(ui::MessageIcon::None, ui::MessageButtons::TryAgainCancel,
+                                 [&answers](bool accepted) { answers.push_back(accepted); });
+        const test::DuringTheWait during([] { PostQuitMessage(7); });
+        CHECK(window.OpenAndWait(L"Title", L"It failed."));
+        CHECK(during.ran());
+        CHECK(answers.empty());
+        CHECK(!window.closed());
+        CHECK(IsWindowEnabled(other));
+        DestroyWindow(other);
+
+        // The thread of these tests has to lose it again, too.
+        MSG message{};
+        bool told = false;
+        while (!told && PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) {
+            told = message.message == WM_QUIT;
+            if (!told) {
+                DispatchMessageW(&message);
+            }
+        }
+        CHECK(told);
+        CHECK_EQ(message.wParam, WPARAM{7});
+    });
+    CHECK(ran);
+}
+
+// "Try again" is longer than "Yes" in most languages, and Windows sized the buttons of its
+// box for its own words.
+TEST(ButtonsOfAMessageAreAsWideAsTheLongerCaptionNeeds) {
+    const core::IniDocument longer = core::IniDocument::Parse(
+        L"[Strings]\nMain.BtnTryAgain.Caption=Try it once again, if you please\n");
+    std::vector<bool> answers;
+    const bool ran = WithMessage(
+        ui::MessageIcon::None, ui::MessageButtons::TryAgainCancel, L"It failed.", answers,
+        [&](ui::MessageWindow&, const Shown& shown) {
+            // In English they are as wide as the buttons of the other dialogs. Rounded to
+            // pixels, two buttons of one width can differ by a pixel.
+            const int usual = shown.Px(75);
+            const auto [accept, refuse] = WidthsOfButtons(shown);
+            CHECK(std::abs(accept - usual) <= 1 && std::abs(refuse - usual) <= 1);
+
+            ui::strings::SetLanguage(&longer);
+            SendMessageW(shown.window, ui::strings::LanguageChangedMessage(), 0, 0);
+            PaintPending();
+            const auto [longAccept, longRefuse] = WidthsOfButtons(shown);
+            CHECK_FOR(longAccept > usual * 2, std::to_wstring(longAccept));
+            CHECK(std::abs(longAccept - longRefuse) <= 1);
+            // They still end at the margin of the strip, with the gap between them.
+            const RECT first = shown.RectOf(IDOK);
+            const RECT second = shown.RectOf(IDCANCEL);
+            CHECK(first.left >= shown.Px(kBarMargin));
+            CHECK(first.right < second.left);
+            CHECK(std::abs(second.right - (shown.Client().right - shown.Px(kBarMargin))) <= 1);
+            test::CheckTextRoom(shown.window, L"a message with a longer button");
+
+            ui::strings::SetLanguage(nullptr);
+            SendMessageW(shown.window, ui::strings::LanguageChangedMessage(), 0, 0);
+            const auto [againAccept, againRefuse] = WidthsOfButtons(shown);
+            CHECK(againAccept == accept && againRefuse == refuse);
+        });
+    ui::strings::SetLanguage(nullptr);
+    CHECK(ran);
 }
 
 // As every dialog is: DialogWindow shows them all in one place.
@@ -767,8 +930,8 @@ TEST(DialogsTakeTheFontThatTheLanguageAsksFor) {
 TEST(MessageWindowsHaveRoomForTheirTextsInEveryLanguage) {
     for (const test::TestLanguage& language : test::LanguagesToFit()) {
         ui::strings::SetLanguage(&language.texts);
-        for (const ui::MessageButtons buttons :
-             {ui::MessageButtons::Ok, ui::MessageButtons::YesNo}) {
+        for (const ui::MessageButtons buttons : {ui::MessageButtons::Ok, ui::MessageButtons::YesNo,
+                                                 ui::MessageButtons::TryAgainCancel}) {
             std::vector<bool> answers;
             const bool ran =
                 WithMessage(ui::MessageIcon::None, buttons, L"A message", answers,
@@ -789,12 +952,15 @@ TEST(MessageWindowsHaveRoomForTheirTextsInEveryLanguage) {
 
     // And when the language changes under an open window.
     std::vector<bool> answers;
-    const bool ran =
-        WithMessage(ui::MessageIcon::None, ui::MessageButtons::YesNo, L"A message", answers,
-                    [](ui::MessageWindow&, const Shown& shown) {
-                        test::CheckTextRoomAsLanguagesChange(shown.window, L"a message");
-                    });
-    CHECK(ran);
+    for (const ui::MessageButtons buttons :
+         {ui::MessageButtons::YesNo, ui::MessageButtons::TryAgainCancel}) {
+        const bool ran =
+            WithMessage(ui::MessageIcon::None, buttons, L"A message", answers,
+                        [](ui::MessageWindow&, const Shown& shown) {
+                            test::CheckTextRoomAsLanguagesChange(shown.window, L"a message");
+                        });
+        CHECK(ran);
+    }
     Deletion deletion;
     const bool confirmed =
         WithConfirmation({1}, true, deletion, [](ui::ConfirmDeleteWindow&, const Shown& shown) {

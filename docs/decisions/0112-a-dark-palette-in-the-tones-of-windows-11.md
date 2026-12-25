@@ -80,9 +80,11 @@ the neutral grays of Windows 11, and a bluish one, after the night sky of the he
 - **The program draws the bar of the progress window in the dark palette,** as a field with an
   edge, and in the green that the bar of Windows has. Windows still counts for it, and tells
   screen readers how far the work is.
-- **Still light:** the two message boxes of Windows for an error. The dialog for files follows
-  the mode of Windows by itself, so it agrees with the program unless the command line names
-  the other palette.
+- **A message box of Windows is light in either mode,** so the program shows none: the two
+  that it had for an error are windows of its own
+  ([decision 0114](0114-a-message-of-the-program-can-wait-for-its-answer.md)). The dialog for
+  files follows the mode of Windows by itself, so it agrees with the program unless the
+  command line names the other palette.
 
 ## Why not the alternatives
 
@@ -129,4 +131,4 @@ the neutral grays of Windows 11, and a bluish one, after the night sky of the he
   `polarpins_help_shots` do not ask Windows, and are light unless they turn the palette on.
 - The page of the help has two sets of colors besides those of a contrast theme, in
   `render::HelpPageView`, which cannot ask the palette: its window tells it (`SetDark`).
-- What is left is in the [roadmap](../roadmap.md): the message boxes of Windows.
+- What a person still has to look at is in the [roadmap](../roadmap.md).

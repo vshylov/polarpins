@@ -14,12 +14,16 @@ release.
   Windows 11, with dark title bars, menus and scroll bars, and they change when that choice
   does. The help has a dark page, on which its pictures still show the windows in their light
   look. `--theme=dark` or `--theme=light` on the command line names one whatever Windows has.
-  Two messages for rare errors are still the light ones of Windows.
 
 ### Changed
 
 - The search box of the help looks like the text fields of the other windows: a quiet outline
   with a line along the bottom, which is blue while you type in it.
+- Two messages for rare errors are windows of Polar Pins now, as its other messages are: that
+  the folder of the profile cannot be created, and the question whether to try again when the
+  latest changes cannot be saved as the program closes. They were message boxes of Windows,
+  light also in the dark look, and with buttons in the language of Windows. The question now
+  has "Try again" and "Cancel" in the language of Polar Pins.
 
 ### Fixed
 

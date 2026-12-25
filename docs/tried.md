@@ -966,6 +966,78 @@ Known: when Windows shuts down, what is chosen in the Settings window after the 
 is not saved. The time that the request for a menu waits in the queue was not measured: it is one
 message more.
 
+### The messages that were boxes of Windows
+
+Since 2026-12-25 the program shows no message box of Windows: a folder of the profile that
+cannot be made has a message of the program, and so has the question whether to try again when
+the profile cannot be saved as the program closes
+([decision 0114](decisions/0114-a-message-of-the-program-can-wait-for-its-answer.md)). Tried on
+that day, on Windows 11 build 26300 at 125%, on hidden desktops, and in Windows Sandbox, build
+26100:
+
+- A program whose list cannot be replaced is told to close. It asks in a window of its own
+  with the buttons "Try again" and "Cancel", and says that another program may be using the
+  file. After "Try again", with the list free again, it has saved and ended. After "Cancel" it
+  has ended and the list is as it was (`ProgramSaysThatItCannotSaveUntilItCan`,
+  `ProgramCanBeClosedWithoutSaving`, `NewPhotosDoNotReplaceOneThatCouldNotBeSaved`). With a
+  menu of the program open, the menu is gone when the question is there
+  (`ProgramClosesWhileOneOfItsMenusIsOpen`).
+- While the question is there, the Settings window that was open before is still shown and is
+  disabled, and a second `--quit` and a command of the menu do nothing.
+- While the question is there, the main window is told that Windows needs the files of the
+  program, as when it updates a package. The program ends by itself, with "Exit" as the last
+  line of its log, and the list is as it was
+  (`ProgramThatAsksAboutSavingEndsWhenWindowsNeedsItsFiles`).
+- A profile whose folder would lie under a file: the message names the folder, in English, and
+  has OK alone. The program ends with exit code 1 after OK, and when the message is closed as
+  the cross in its title bar closes it (`ProgramEndsIfItCannotMakeItsFolders`).
+- In the test program, a message that waits disables a window of the thread that is shown and
+  one that is hidden, leaves one that was disabled before as it is, and enables the first two
+  again once it is answered. Enter answers it as its filled button does. A `WM_QUIT` ends the
+  wait and comes again for the loop after it. The question about saving takes the place of the
+  window that says the program keeps trying, and a window of errors that is open stays, and
+  cannot be used before the answer. When Windows makes no window, nothing waits, and the log
+  says so.
+- The buttons of a message are 75 logical pixels wide in English, and wider for a longer
+  caption. With every built-in language and the made-up one of the tests, the captions of all
+  three kinds of messages have their room
+  (`MessageWindowsHaveRoomForTheirTextsInEveryLanguage`).
+- Pictures of both messages in the light and in the dark palette, in the 14 languages, made
+  with the tool for the pictures of the help and two scenes added to it for the moment. The
+  model that wrote the code looked at the English ones, and at the question in Russian, German
+  and Japanese, and the owner was sent those on one sheet.
+- The first run in the sandbox failed in one test: the program disabled its windows after the
+  question had shown, and the test, which looks from another process, found the Settings
+  window still enabled. The windows are disabled first now. The test passed three times after
+  that on a hidden desktop, and in the run of all the tests in the sandbox.
+- Broken on purpose, one at a time, in the test program: the windows not disabled, not enabled
+  again, or disabled only once the message shows, the keys of a dialog not read in the wait,
+  the `WM_QUIT` kept by the wait, buttons of 75 logical pixels whatever their captions, the
+  window about saving left beside the question, "Yes" or "No" on the buttons, one button
+  where there should be two, and nothing in the log when the question cannot be shown. Each
+  of the eleven failed at least one test.
+- Broken on purpose and run in the sandbox with all the tests: the wait keeping the `WM_QUIT`,
+  the windows not disabled, and exit code 0 for the folder that cannot be made, in one run,
+  and a program that never asks in another. The smoke tests named above failed for each. With
+  the windows not disabled, the menu stayed beside the question.
+- Restoring the error of Windows after the windows are enabled again, for the line in the log,
+  was taken out: without it the test still read the right error.
+- All the tests in Windows Sandbox, in a session of 2560 x 1440 at 125%, after the last change
+  to the sources: 537 unit tests, 751 integration tests and 83 smoke tests, none failed and
+  none skipped.
+
+- The owner tried both messages on a real desktop on the same day and found all well. He had
+  been asked to start the program with a profile whose folder would lie under a file: a
+  message with the sound of an error, dark while Windows is, and the program ends after OK.
+  And to make `photos.ini` of a profile read-only, move a photo and exit from the menu of the
+  icon: the question comes in front of the other windows, on the monitor of the pointer, "Try
+  again" asks again while the file cannot be replaced and saves and ends once it can,
+  "Cancel" ends without saving, and the Photo Manager and the Settings window do not answer
+  meanwhile. On which Windows, in which look and at which display scale he tried them, he
+  did not say.
+
+Not tried: see [the roadmap](roadmap.md).
+
 ### The log off the thread of the photo windows
 
 Since 2026-12-12 the log writes its file on a thread of its own
