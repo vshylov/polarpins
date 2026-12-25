@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <!-- Polar Pins toolbar icon: rotate-left, the drawing for 20 px.
+       tools/draw_toolbar_icons.py writes this file: change the icon there. -->
+  <defs>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="16"><stop offset="0" stop-color="#58ABF5"/><stop offset="1" stop-color="#1B63C4"/></linearGradient>
+    <linearGradient id="f2" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="18"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4EAF4"/></linearGradient>
+    <clipPath id="c3"><rect x="10" y="9" width="7" height="6"/></clipPath>
+    <linearGradient id="f4" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="15"><stop offset="0" stop-color="#0D1650"/><stop offset="1" stop-color="#16508E"/></linearGradient>
+    <linearGradient id="f5" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="15"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9C7EA"/></linearGradient>
+    <linearGradient id="f6" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="15"><stop offset="0" stop-color="#A9C6E8"/><stop offset="1" stop-color="#6C95CB"/></linearGradient>
+  </defs>
+  <path d="M17.769,4.368 A9,9 0 0 0 4,12" fill="none" stroke="url(#f1)" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path d="M1,11.5 L7,11.5 L4,16Z" fill="url(#f1)" stroke="url(#f1)" stroke-width="1" stroke-linejoin="round"/>
+  <rect x="8" y="7" width="11" height="12" rx="1.7" ry="1.7" fill-opacity="0.45" fill="#101C36"/>
+  <rect x="9" y="8" width="9" height="10" rx="0.8" ry="0.8" fill="url(#f2)"/>
+  <g clip-path="url(#c3)">
+    <rect x="10" y="9" width="7" height="6" fill="url(#f4)"/>
+    <path d="M8.95,11.76 C11.75,9.96 13.85,12 18.05,9.84" fill="none" stroke="#5BF3BC" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M8.95,11.76 C11.75,9.96 13.85,12 18.05,9.84" fill="none" stroke="#5BF3BC" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M15.74,12.96 L13.92,15 H17.7Z" fill="#7CA3D4"/>
+    <path d="M12.8,12 L9.58,15 H13.78Z" fill="url(#f5)"/>
+    <path d="M12.8,12 L16.44,15 H13.78Z" fill="url(#f6)"/>
+  </g>
+</svg>

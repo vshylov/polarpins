@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <!-- Polar Pins toolbar icon: copy, the drawing for 20 px.
+       tools/draw_toolbar_icons.py writes this file: change the icon there. -->
+  <defs>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="14"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4EAF4"/></linearGradient>
+    <clipPath id="c2"><rect x="3" y="3" width="8" height="7"/></clipPath>
+    <linearGradient id="f3" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="10"><stop offset="0" stop-color="#0D1650"/><stop offset="1" stop-color="#16508E"/></linearGradient>
+    <linearGradient id="f4" gradientUnits="userSpaceOnUse" x1="0" y1="6.5" x2="0" y2="10"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9C7EA"/></linearGradient>
+    <linearGradient id="f5" gradientUnits="userSpaceOnUse" x1="0" y1="6.5" x2="0" y2="10"><stop offset="0" stop-color="#A9C6E8"/><stop offset="1" stop-color="#6C95CB"/></linearGradient>
+    <linearGradient id="f6" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="18"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4EAF4"/></linearGradient>
+    <clipPath id="c7"><rect x="9" y="7" width="8" height="7"/></clipPath>
+    <linearGradient id="f8" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="14"><stop offset="0" stop-color="#0D1650"/><stop offset="1" stop-color="#16508E"/></linearGradient>
+    <linearGradient id="f9" gradientUnits="userSpaceOnUse" x1="0" y1="10.5" x2="0" y2="14"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9C7EA"/></linearGradient>
+    <linearGradient id="f10" gradientUnits="userSpaceOnUse" x1="0" y1="10.5" x2="0" y2="14"><stop offset="0" stop-color="#A9C6E8"/><stop offset="1" stop-color="#6C95CB"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="12" height="14" rx="1.7" ry="1.7" fill-opacity="0.45" fill="#101C36"/>
+  <rect x="2" y="2" width="10" height="12" rx="0.8" ry="0.8" fill="url(#f1)"/>
+  <g clip-path="url(#c2)">
+    <rect x="3" y="3" width="8" height="7" fill="url(#f3)"/>
+    <path d="M1.8,6.22 C5,4.12 7.4,6.5 12.2,3.98" fill="none" stroke="#5BF3BC" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M1.8,6.22 C5,4.12 7.4,6.5 12.2,3.98" fill="none" stroke="#5BF3BC" stroke-width="1.19" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M9.56,7.62 L7.48,10 H11.8Z" fill="#7CA3D4"/>
+    <path d="M6.2,6.5 L2.52,10 H7.32Z" fill="url(#f4)"/>
+    <path d="M6.2,6.5 L10.36,10 H7.32Z" fill="url(#f5)"/>
+  </g>
+  <rect x="7" y="5" width="12" height="14" rx="1.7" ry="1.7" fill-opacity="0.45" fill="#101C36"/>
+  <rect x="8" y="6" width="10" height="12" rx="0.8" ry="0.8" fill="url(#f6)"/>
+  <g clip-path="url(#c7)">
+    <rect x="9" y="7" width="8" height="7" fill="url(#f8)"/>
+    <path d="M7.8,10.22 C11,8.12 13.4,10.5 18.2,7.98" fill="none" stroke="#5BF3BC" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M7.8,10.22 C11,8.12 13.4,10.5 18.2,7.98" fill="none" stroke="#5BF3BC" stroke-width="1.19" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M15.56,11.62 L13.48,14 H17.8Z" fill="#7CA3D4"/>
+    <path d="M12.2,10.5 L8.52,14 H13.32Z" fill="url(#f9)"/>
+    <path d="M12.2,10.5 L16.36,14 H13.32Z" fill="url(#f10)"/>
+  </g>
+</svg>

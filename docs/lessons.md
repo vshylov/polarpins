@@ -265,6 +265,11 @@ A drag with a real mouse, Win+D and a restart of Explorer have to be checked by 
   as its cell.
 - **An image list draws a 32-bit picture without any alpha as solid black.** Give an empty picture
   one pixel with an alpha of 1.
+- **An image list multiplies the colors of a 32-bit picture by their opacity itself.** Give it
+  straight colors (`core::StraightAlpha`). The toolbars gave it premultiplied pixels, and every
+  pixel that was neither clear nor opaque came out darker than it was drawn. Nobody saw that in
+  the Fugue icons, which have few such pixels. A test that compared a list with the drawing it
+  was made from found it: what `ImageList_GetImageInfo` hands out is what the list kept.
 - **Sizes that are rounded one by one may add up to a pixel too many** at a fractional scale, and
   something is cut. Leave a spare pixel, as `kValueSliderHeight` does.
 - **Do not inherit the geometry of a system control** when drawing something in its place. Compare
@@ -996,6 +1001,21 @@ of it.
   dark as headless Edge has the same text, and as fast. `DWRITE_PIXEL_GEOMETRY_FLAT` does not
   do that: Direct2D still gave the letters their colors. Direct2D drops ClearType inside a
   layer (`PushLayer`), so no text of the page is drawn in one.
+- **Direct2D draws an SVG drawing as large as its root says, not as large as its target.** With
+  a `width` and a `height` on the root, a drawing of 16 units stays 16 pixels wide in a picture
+  of 32. With a `viewBox` alone it fills the size that `CreateSvgDocument` is given
+  (`SvgDrawingWithASizeOfItsOwnDoesNotFillAnother`). What Direct2D does not know, such as text,
+  filters, masks and style sheets, it leaves out without a word: look at a drawing as the
+  program draws it, not only in a browser.
+- **The first drawing of a Direct2D factory takes milliseconds.** Measured on 2026-12-25 for the
+  toolbar icons: the first SVG drawing in a process 13 to 15 ms, the first of every later
+  factory 4 ms, and each drawing after that 0.3 to 1 ms. A list of five icons takes 7 ms, where
+  decoding five small PNG files took 0.35 ms. So one `SvgPainter` draws all the icons of a
+  list, and both lists of a toolbar are made from one drawing of each icon
+  (`CreateFugueLists`). In Windows Sandbox the first drawing took 45 ms. It also brings
+  `D3D10Warp.dll`, `d3d11.dll`, `dxgi.dll` and `XmlLite.dll` into the process, for any target,
+  also a bitmap of WIC: in a program that did nothing else, 6 MB more of private memory while
+  the factory lived and 3 MB after it was gone.
 - **Compare smoothed letters by their shades, not by eye.** A picture enlarged five times shows
   steps in any text. What told the page from the browser was a count: of the pixels of three
   lines of text, how many have each tenth of the ink, and how many shades there are at all. The

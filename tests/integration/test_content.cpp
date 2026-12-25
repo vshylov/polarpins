@@ -16,8 +16,10 @@ TEST(BuiltInFilesAreFoundByName) {
     CHECK(page.has_value() && page->find("<html") != std::string_view::npos);
     // Resource names are not case-sensitive.
     CHECK(win::FindContent(L"HELP.HTM") == page);
-    const auto icon = win::FindContent(L"FUGUE16_TICK");
-    CHECK(icon.has_value() && icon->starts_with("\x89PNG"));
+    const auto icon = win::FindContent(L"TOOL16_APPLY");
+    CHECK(icon.has_value() && icon->starts_with("<svg"));
+    const auto logo = win::FindContent(L"LOGO.PNG");
+    CHECK(logo.has_value() && logo->starts_with("\x89PNG"));
 }
 
 TEST(UnknownBuiltInFilesAreNotFound) {

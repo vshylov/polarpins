@@ -199,6 +199,8 @@ add_library(polarpins_render STATIC
     src/render/photo_renderer.hpp
     src/render/picture.cpp
     src/render/picture.hpp
+    src/render/svg_painter.cpp
+    src/render/svg_painter.hpp
     src/render/welcome_pictures.cpp
     src/render/welcome_pictures.hpp
 )
@@ -532,6 +534,7 @@ add_executable(polarpins_integration_tests
     tests/integration/test_sounds.cpp
     tests/integration/test_startup.cpp
     tests/integration/test_status_strip.cpp
+    tests/integration/test_svg_painter.cpp
     tests/integration/test_taskbar_theme.cpp
     tests/integration/test_resources.rc
     tests/integration/test_tray_icon.cpp

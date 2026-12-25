@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <!-- Polar Pins toolbar icon: add-photos, the drawing for 20 px.
+       tools/draw_toolbar_icons.py writes this file: change the icon there. -->
+  <defs>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="19"><stop offset="0" stop-color="#DFA03A"/><stop offset="1" stop-color="#C98A22"/></linearGradient>
+    <linearGradient id="f2" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="14"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4EAF4"/></linearGradient>
+    <clipPath id="c3"><rect x="8" y="3" width="9" height="7"/></clipPath>
+    <linearGradient id="f4" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="10"><stop offset="0" stop-color="#0D1650"/><stop offset="1" stop-color="#16508E"/></linearGradient>
+    <linearGradient id="f5" gradientUnits="userSpaceOnUse" x1="0" y1="6.5" x2="0" y2="10"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9C7EA"/></linearGradient>
+    <linearGradient id="f6" gradientUnits="userSpaceOnUse" x1="0" y1="6.5" x2="0" y2="10"><stop offset="0" stop-color="#A9C6E8"/><stop offset="1" stop-color="#6C95CB"/></linearGradient>
+    <linearGradient id="f7" gradientUnits="userSpaceOnUse" x1="0" y1="11" x2="0" y2="18"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F2AC38"/></linearGradient>
+  </defs>
+  <rect x="1" y="3" width="6" height="5" rx="1.2" ry="1.2" fill="url(#f1)"/>
+  <rect x="1" y="6" width="18" height="13" rx="1.7" ry="1.7" fill="url(#f1)"/>
+  <rect x="6" y="1" width="13" height="14" rx="1.7" ry="1.7" fill-opacity="0.45" fill="#101C36"/>
+  <rect x="7" y="2" width="11" height="12" rx="0.8" ry="0.8" fill="url(#f2)"/>
+  <g clip-path="url(#c3)">
+    <rect x="8" y="3" width="9" height="7" fill="url(#f4)"/>
+    <path d="M6.65,6.22 C10.25,4.12 12.95,6.5 18.35,3.98" fill="none" stroke="#5BF3BC" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M6.65,6.22 C10.25,4.12 12.95,6.5 18.35,3.98" fill="none" stroke="#5BF3BC" stroke-width="1.19" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M15.38,7.62 L13.04,10 H17.9Z" fill="#7CA3D4"/>
+    <path d="M11.6,6.5 L7.46,10 H12.86Z" fill="url(#f5)"/>
+    <path d="M11.6,6.5 L16.28,10 H12.86Z" fill="url(#f6)"/>
+  </g>
+  <rect x="1" y="10" width="18" height="9" rx="1.7" ry="1.7" fill="#B5741A"/>
+  <rect x="2" y="11" width="16" height="7" rx="0.8" ry="0.8" fill="url(#f7)"/>
+  <rect x="3" y="11" width="14" height="1" fill="#FFF3C4"/>
+</svg>

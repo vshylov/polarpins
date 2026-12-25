@@ -517,21 +517,25 @@ void SdiWindow::RebuildToolbarImages(Toolbar& bar) {
             icons.push_back(button.icon);
         }
     }
-    win::UniqueImageList images = CreateFugueImageList(icons, Px(kToolIconSize));
-    SendMessageW(bar.hwnd, TB_SETIMAGELIST, 0, reinterpret_cast<LPARAM>(images.get()));
-    bar.images = std::move(images);
-
     // Normally there is no separate list for disabled buttons: the toolbar
     // then draws their icons gray by itself. In a contrast theme that gray can
     // vanish, as a dark icon does on a black background, and on the dark bars
-    // it is too light. There a disabled button shows the shape of its icon in
-    // the color of its text.
-    win::UniqueImageList disabled =
-        palette().highContrast || palette().dark
-            ? CreateFugueSilhouetteList(icons, Px(kToolIconSize), DisabledToolColor())
-            : nullptr;
-    SendMessageW(bar.hwnd, TB_SETDISABLEDIMAGELIST, 0, reinterpret_cast<LPARAM>(disabled.get()));
-    bar.disabledImages = std::move(disabled);
+    // it is too light. There a disabled button shows its icon in the color of
+    // its text: in a contrast theme the shape alone, which no theme makes hard to
+    // see, and on the dark bars with what is in it, since the shape of a sheet
+    // or of a clipboard is a blot.
+    DisabledIcons disabled = DisabledIcons::GrayedByToolbar;
+    if (palette().highContrast) {
+        disabled = DisabledIcons::Silhouettes;
+    } else if (palette().dark) {
+        disabled = DisabledIcons::Shades;
+    }
+    FugueLists lists = CreateFugueLists(icons, Px(kToolIconSize), disabled, DisabledToolColor());
+    SendMessageW(bar.hwnd, TB_SETIMAGELIST, 0, reinterpret_cast<LPARAM>(lists.images.get()));
+    bar.images = std::move(lists.images);
+    SendMessageW(bar.hwnd, TB_SETDISABLEDIMAGELIST, 0,
+                 reinterpret_cast<LPARAM>(lists.disabled.get()));
+    bar.disabledImages = std::move(lists.disabled);
 }
 
 void SdiWindow::AddStatusBar(std::span<const int> rightEdges) {

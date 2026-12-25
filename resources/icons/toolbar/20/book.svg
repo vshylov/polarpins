@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <!-- Polar Pins toolbar icon: book, the drawing for 20 px.
+       tools/draw_toolbar_icons.py writes this file: change the icon there. -->
+  <defs>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="18"><stop offset="0" stop-color="#8CEBD0"/><stop offset="1" stop-color="#2BAA89"/></linearGradient>
+    <linearGradient id="f2" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="17"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D5DEEA"/></linearGradient>
+  </defs>
+  <rect x="3" y="1" width="14" height="18" rx="2" ry="2" fill="#1A7B63"/>
+  <rect x="4" y="2" width="12" height="16" rx="1" ry="1" fill="url(#f1)"/>
+  <rect x="4" y="2" width="3" height="16" fill-opacity="0.55" fill="#1A7B63"/>
+  <rect x="7" y="14" width="9" height="3" fill="url(#f2)"/>
+  <rect x="9" y="5" width="5" height="3" rx="0.8" ry="0.8" fill-opacity="0.92" fill="#F2FFFA"/>
+</svg>

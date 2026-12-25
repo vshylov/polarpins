@@ -102,7 +102,7 @@ private:
         HWND hwnd = nullptr;
         std::vector<ToolButtonSpec> buttons;
         win::UniqueImageList images;
-        win::UniqueImageList disabledImages;  // only in a contrast theme
+        win::UniqueImageList disabledImages;  // only in a contrast theme and on the dark bars
     };
     struct MenuText {
         HMENU menu = nullptr;

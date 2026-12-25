@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <!-- Polar Pins toolbar icon: properties, the drawing for 20 px.
+       tools/draw_toolbar_icons.py writes this file: change the icon there. -->
+  <defs>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="18"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4EAF4"/></linearGradient>
+  </defs>
+  <rect x="2" y="1" width="16" height="18" rx="1.7" ry="1.7" fill-opacity="0.45" fill="#101C36"/>
+  <rect x="3" y="2" width="14" height="16" rx="0.8" ry="0.8" fill="url(#f1)"/>
+  <rect x="5" y="4" width="10" height="2" rx="1" ry="1" fill="#A7B3C5"/>
+  <circle cx="12" cy="5" r="2" fill="#1B5CB3"/>
+  <circle cx="12" cy="5" r="1.2" fill="#2B82E4"/>
+  <rect x="5" y="9" width="10" height="2" rx="1" ry="1" fill="#A7B3C5"/>
+  <circle cx="8" cy="10" r="2" fill="#1A7B63"/>
+  <circle cx="8" cy="10" r="1.2" fill="#2BAA89"/>
+  <rect x="5" y="14" width="10" height="2" rx="1" ry="1" fill="#A7B3C5"/>
+  <circle cx="11" cy="15" r="2" fill="#B5741A"/>
+  <circle cx="11" cy="15" r="1.2" fill="#F2AC38"/>
+</svg>

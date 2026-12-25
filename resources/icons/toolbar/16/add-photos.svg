@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- Polar Pins toolbar icon: add-photos, the drawing for 16 px.
+       tools/draw_toolbar_icons.py writes this file: change the icon there. -->
+  <defs>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="15"><stop offset="0" stop-color="#DFA03A"/><stop offset="1" stop-color="#C98A22"/></linearGradient>
+    <linearGradient id="f2" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="11"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4EAF4"/></linearGradient>
+    <clipPath id="c3"><rect x="7" y="3" width="6" height="5"/></clipPath>
+    <linearGradient id="f4" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="8"><stop offset="0" stop-color="#0D1650"/><stop offset="1" stop-color="#16508E"/></linearGradient>
+    <linearGradient id="f5" gradientUnits="userSpaceOnUse" x1="0" y1="5.5" x2="0" y2="8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9C7EA"/></linearGradient>
+    <linearGradient id="f6" gradientUnits="userSpaceOnUse" x1="0" y1="5.5" x2="0" y2="8"><stop offset="0" stop-color="#A9C6E8"/><stop offset="1" stop-color="#6C95CB"/></linearGradient>
+    <linearGradient id="f7" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="14"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F2AC38"/></linearGradient>
+  </defs>
+  <rect x="1" y="3" width="5" height="4" rx="1" ry="1" fill="url(#f1)"/>
+  <rect x="1" y="5" width="14" height="10" rx="1.4" ry="1.4" fill="url(#f1)"/>
+  <rect x="5" y="1" width="10" height="11" rx="1.4" ry="1.4" fill-opacity="0.45" fill="#101C36"/>
+  <rect x="6" y="2" width="8" height="9" rx="0.6" ry="0.6" fill="url(#f2)"/>
+  <g clip-path="url(#c3)">
+    <rect x="7" y="3" width="6" height="5" fill="url(#f4)"/>
+    <path d="M6.1,5.3 C8.5,3.8 10.3,5.5 13.9,3.7" fill="none" stroke="#5BF3BC" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M9.4,5.5 L6.64,8 H10.24Z" fill="url(#f5)"/>
+    <path d="M9.4,5.5 L12.52,8 H10.24Z" fill="url(#f6)"/>
+  </g>
+  <rect x="1" y="8" width="14" height="7" rx="1.4" ry="1.4" fill="#B5741A"/>
+  <rect x="2" y="9" width="12" height="5" rx="0.6" ry="0.6" fill="url(#f7)"/>
+  <rect x="3" y="9" width="10" height="1" fill="#FFF3C4"/>
+</svg>

@@ -666,10 +666,11 @@ TEST(FailedSavingLeavesNoFile) {
 TEST(PicturesInMemoryAreDecoded) {
     const ScratchFolder folder;
     render::ImageCodec codec;
-    const auto icon = win::FindContent(L"FUGUE16_TICK");
-    CHECK(icon.has_value());
-    const core::PixelBuffer tick = codec.DecodeBytes(*icon);
-    CHECK(tick.width == 16 && tick.height == 16);
+    // The logo of the help: eight pixels to each of the 44 that the page gives it.
+    const auto logo = win::FindContent(L"LOGO.PNG");
+    REQUIRE(logo.has_value());
+    const core::PixelBuffer decoded = codec.DecodeBytes(*logo);
+    CHECK(decoded.width == 352 && decoded.height == 352);
 
     core::PixelBuffer image = test::SolidPicture(3, 2, test::kBlue);
     image.pixels[0] = test::kRed;

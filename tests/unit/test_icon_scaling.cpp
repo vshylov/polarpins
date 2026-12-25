@@ -32,6 +32,37 @@ bool AllEqual(const PixelBuffer& image, std::uint32_t pixel) {
 
 }  // namespace
 
+TEST(IconGridGoesIntoTheSizeAWholeNumberOfTimes) {
+    // The sizes of a toolbar icon at 100%, 125%, 150%, 200%, 250% and 400%.
+    CHECK(IconGridFor(16) == 16);
+    CHECK(IconGridFor(20) == 20);
+    CHECK(IconGridFor(24) == 24);
+    CHECK(IconGridFor(32) == 16);
+    CHECK(IconGridFor(40) == 20);
+    CHECK(IconGridFor(64) == 16);
+}
+
+TEST(IconGridIsTheLargerOfTwoThatGoIntoTheSize) {
+    CHECK(IconGridFor(48) == 24);  // and not 16, three times
+    CHECK(IconGridFor(80) == 20);
+    CHECK(IconGridFor(96) == 24);
+}
+
+TEST(IconGridOfAnyOtherSizeIsTheLargestThatIsNotAboveIt) {
+    CHECK(IconGridFor(18) == 16);
+    CHECK(IconGridFor(22) == 20);
+    CHECK(IconGridFor(28) == 24);  // 175%
+    CHECK(IconGridFor(36) == 24);  // 225%
+    CHECK(IconGridFor(56) == 24);  // 350%
+}
+
+TEST(IconGridOfASizeBelowThemAllIsTheSmallest) {
+    CHECK(IconGridFor(12) == 16);
+    CHECK(IconGridFor(1) == 16);
+    CHECK(IconGridFor(0) == 16);
+    CHECK(IconGridFor(-16) == 16);
+}
+
 TEST(IconSameSizeIsUnchanged) {
     const PixelBuffer source{2, 1, {Gray(10), 0x80402010u}};
     const PixelBuffer result = ResampleIcon(source, 2, 1);
@@ -95,6 +126,56 @@ TEST(IconShrinkingKeepsColorWithinAlpha) {
 TEST(IconEmptyInputGivesEmptyOutput) {
     CHECK(ResampleIcon({}, 16, 16).empty());
     CHECK(ResampleIcon(Filled(16, 16, Gray(1)), 0, 16).empty());
+}
+
+TEST(ShadeIsTheClearerTheDarkerThePixelWas) {
+    // White, a middle gray, black, half transparent white, and nothing.
+    const PixelBuffer source{
+        5, 1, {0xFFFFFFFFu, 0xFF808080u, 0xFF000000u, 0x80808080u, 0x00000000u}};
+    const PixelBuffer result = MakeShade(source, Color{255, 128, 64, 255});
+    CHECK(result.width == 5 && result.height == 1);
+    // The lightest pixel is as opaque as it was, and has the color.
+    CHECK_EQ(result.pixels[0], 0xFF8040FFu);
+    // Half as light: three tenths and half of the other seven.
+    CHECK_NEAR(result.pixels[1] >> 24, 255 * 0.65, 1.0);
+    CHECK_NEAR(result.pixels[2] >> 24, 255 * 0.3, 1.0);
+    // What was half transparent and as light as the lightest stays half transparent.
+    CHECK_EQ(result.pixels[3], 0x80402080u);
+    CHECK_EQ(result.pixels[4], 0x00000000u);
+    // Every color is premultiplied by the new opacity.
+    for (const std::uint32_t pixel : result.pixels) {
+        const std::uint32_t alpha = pixel >> 24;
+        CHECK_NEAR((pixel >> 16) & 0xFF, alpha * 128 / 255.0, 1.0);
+        CHECK_NEAR((pixel >> 8) & 0xFF, alpha * 64 / 255.0, 1.0);
+        CHECK_NEAR(pixel & 0xFF, alpha * 255 / 255.0, 1.0);
+    }
+}
+
+TEST(ShadeOfTheLightestColorOfADarkPictureIsOpaque) {
+    // Nothing in the picture is lighter than this blue, so it counts as the lightest.
+    const PixelBuffer source{2, 1, {0xFF2040C0u, 0xFF000000u}};
+    const PixelBuffer result = MakeShade(source, Color{255, 200, 200, 200});
+    CHECK_EQ(result.pixels[0], 0xFFC8C8C8u);
+    CHECK_NEAR(result.pixels[1] >> 24, 255 * 0.3, 1.0);
+    // A picture that is black all over has a shade like a silhouette.
+    const PixelBuffer black = MakeShade({1, 1, {0xFF000000u}}, Color{255, 200, 200, 200});
+    CHECK_EQ(black.pixels[0], 0xFFC8C8C8u);
+}
+
+TEST(StraightAlphaGivesTheColorsBackTheirSize) {
+    // Opaque, half transparent gray and orange, nearly clear, and clear.
+    const PixelBuffer source{
+        5, 1, {0xFF102030u, 0x80404040u, 0x80804000u, 0x01010101u, 0x00000000u}};
+    const PixelBuffer result = StraightAlpha(source);
+    CHECK(result.width == 5 && result.height == 1);
+    CHECK_EQ(result.pixels[0], 0xFF102030u);
+    CHECK_EQ(result.pixels[1], 0x80808080u);
+    CHECK_EQ(result.pixels[2], 0x80FF8000u);
+    CHECK_EQ(result.pixels[3], 0x01FFFFFFu);
+    CHECK_EQ(result.pixels[4], 0x00000000u);
+    // A color is never above 255, also not one that was larger than its opacity.
+    const PixelBuffer above = StraightAlpha({1, 1, {0x02030303u}});
+    CHECK_EQ(above.pixels[0], 0x02FFFFFFu);
 }
 
 TEST(SilhouetteKeepsOpacityAndTakesColor) {

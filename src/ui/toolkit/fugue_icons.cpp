@@ -13,70 +13,49 @@
 
 #include "core/icon_scaling.hpp"
 #include "core/pixel_buffer.hpp"
-#include "render/image_codec.hpp"
+#include "render/svg_painter.hpp"
 #include "win/content.hpp"
 
 namespace polarpins::ui {
 namespace {
 
-// The sizes of the built-in files.
-constexpr int kSmallSize = 16;
-constexpr int kLargeSize = 32;
-
-// Resource names are FUGUE16_<stem> and FUGUE32_<stem>, see resources/content.rc.
+// The drawings are TOOL<grid>_<stem>, see resources/content.rc. A stem names the button that
+// the icon is for.
 const wchar_t* ResourceStem(FugueIcon icon) {
     // clang-format off: a table, with an icon in each line
     switch (icon) {
-        case FugueIcon::FolderOpenSlide: return L"FOLDER_OPEN_SLIDE";
-        case FugueIcon::ClipboardPasteImage: return L"CLIPBOARD_PASTE_IMAGE";
-        case FugueIcon::Property: return L"PROPERTY";
-        case FugueIcon::ImageCrop: return L"IMAGE_CROP";
-        case FugueIcon::CrossScript: return L"CROSS_SCRIPT";
-        case FugueIcon::DocumentCopy: return L"DOCUMENT_COPY";
-        case FugueIcon::LayerRotateLeft: return L"LAYER_ROTATE_LEFT";
-        case FugueIcon::LayerRotate: return L"LAYER_ROTATE";
-        case FugueIcon::Tick: return L"TICK";
-        case FugueIcon::Back: return L"ARROW_180";
-        case FugueIcon::Forward: return L"ARROW";
+        case FugueIcon::FolderOpenSlide: return L"ADD_PHOTOS";
+        case FugueIcon::ClipboardPasteImage: return L"PASTE";
+        case FugueIcon::Property: return L"PROPERTIES";
+        case FugueIcon::ImageCrop: return L"CROP";
+        case FugueIcon::CrossScript: return L"DELETE";
+        case FugueIcon::DocumentCopy: return L"COPY";
+        case FugueIcon::LayerRotateLeft: return L"ROTATE_LEFT";
+        case FugueIcon::LayerRotate: return L"ROTATE_RIGHT";
+        case FugueIcon::Tick: return L"APPLY";
+        case FugueIcon::Back: return L"BACK";
+        case FugueIcon::Forward: return L"FORWARD";
         case FugueIcon::Home: return L"HOME";
-        case FugueIcon::Binocular: return L"BINOCULAR";
-        case FugueIcon::FindNext: return L"ARROW_315_MEDIUM";
-        case FugueIcon::FindPrevious: return L"ARROW_135_MEDIUM";
-        case FugueIcon::Book: return L"BOOK_BOOKMARK";
-        case FugueIcon::Page: return L"BLUE_DOCUMENT_BOOKMARK";
+        case FugueIcon::Binocular: return L"SEARCH";
+        case FugueIcon::FindNext: return L"FIND_NEXT";
+        case FugueIcon::FindPrevious: return L"FIND_PREVIOUS";
+        case FugueIcon::Book: return L"BOOK";
+        case FugueIcon::Page: return L"PAGE";
         case FugueIcon::None: break;
     }
     // clang-format on
     return nullptr;
 }
 
-core::PixelBuffer DecodeFile(render::ImageCodec& codec, FugueIcon icon, int fileSize) {
+// An icon is drawn at its size from the drawing whose grid fits that size, so that its edges
+// lie on whole pixels wherever a grid goes into the size.
+core::PixelBuffer RenderIcon(const render::SvgPainter& painter, FugueIcon icon, int size) {
     const wchar_t* stem = ResourceStem(icon);
     if (!stem) {
         return {};
     }
-    const auto bytes = win::FindContent(std::format(L"FUGUE{}_{}", fileSize, stem));
-    if (!bytes) {
-        return {};
-    }
-    core::PixelBuffer image = codec.DecodeBytes(*bytes);
-    return image.width == fileSize && image.height == fileSize ? image : core::PixelBuffer{};
-}
-
-// The 16 pixel file is shown only at its own size. Every other size is made
-// from the 32 pixel file, which keeps the edges smooth on large scales.
-core::PixelBuffer RenderIcon(render::ImageCodec& codec, FugueIcon icon, int size) {
-    if (size == kSmallSize) {
-        // Not named "small": rpcndr.h defines that as a macro.
-        if (core::PixelBuffer exact = DecodeFile(codec, icon, kSmallSize); !exact.empty()) {
-            return exact;
-        }
-    }
-    core::PixelBuffer source = DecodeFile(codec, icon, kLargeSize);
-    if (source.empty()) {
-        source = DecodeFile(codec, icon, kSmallSize);
-    }
-    return core::ResampleIcon(source, size, size);
+    const auto drawing = win::FindContent(std::format(L"TOOL{}_{}", core::IconGridFor(size), stem));
+    return drawing ? painter.Draw(*drawing, size, size) : core::PixelBuffer{};
 }
 
 win::UniqueBitmap ToBitmap(core::PixelBuffer image, int size) {
@@ -86,6 +65,9 @@ win::UniqueBitmap ToBitmap(core::PixelBuffer image, int size) {
         image = {size, size, std::vector<std::uint32_t>(static_cast<size_t>(size) * size, 0)};
         image.pixels.front() = 0x01000000u;
     }
+    // An image list multiplies the colors of what it is given by their opacity. Pixels that
+    // are premultiplied already would get darker edges from that.
+    image = core::StraightAlpha(std::move(image));
     BITMAPINFO info{};
     info.bmiHeader.biSize = sizeof(info.bmiHeader);
     info.bmiHeader.biWidth = size;
@@ -101,38 +83,65 @@ win::UniqueBitmap ToBitmap(core::PixelBuffer image, int size) {
     return bitmap;
 }
 
-win::UniqueImageList BuildList(std::span<const FugueIcon> icons, int size,
-                               const COLORREF* silhouette) {
+win::UniqueImageList EmptyList(int size, size_t count) {
+    return win::UniqueImageList(
+        ImageList_Create(size, size, ILC_COLOR32, static_cast<int>(count), 1));
+}
+
+void Add(const win::UniqueImageList& list, core::PixelBuffer pixels, int size) {
+    if (const win::UniqueBitmap bitmap = ToBitmap(std::move(pixels), size)) {
+        ImageList_Add(list.get(), bitmap.get(), nullptr);
+    }
+}
+
+// The lists of the icons in their colors, if they are wanted, and in one color as `disabled`
+// says. Drawing takes most of the time, so each icon is drawn once for both.
+FugueLists BuildLists(std::span<const FugueIcon> icons, int size, bool colors,
+                      DisabledIcons disabled, COLORREF color) {
     size = std::max(size, 1);
-    win::UniqueImageList images(
-        ImageList_Create(size, size, ILC_COLOR32, static_cast<int>(icons.size()), 1));
-    if (!images) {
-        return nullptr;
+    FugueLists lists;
+    if (colors) {
+        lists.images = EmptyList(size, icons.size());
     }
-    render::ImageCodec codec;
+    if (disabled != DisabledIcons::GrayedByToolbar) {
+        lists.disabled = EmptyList(size, icons.size());
+    }
+    const core::Color ink{255, GetRValue(color), GetGValue(color), GetBValue(color)};
+    const render::SvgPainter painter;
     for (const FugueIcon icon : icons) {
-        core::PixelBuffer pixels = codec.ok() ? RenderIcon(codec, icon, size) : core::PixelBuffer{};
-        if (silhouette) {
-            pixels = core::MakeSilhouette(
-                std::move(pixels),
-                {255, GetRValue(*silhouette), GetGValue(*silhouette), GetBValue(*silhouette)});
+        core::PixelBuffer pixels = RenderIcon(painter, icon, size);
+        if (lists.disabled) {
+            Add(lists.disabled,
+                disabled == DisabledIcons::Shades ? core::MakeShade(pixels, ink)
+                                                  : core::MakeSilhouette(pixels, ink),
+                size);
         }
-        if (const win::UniqueBitmap bitmap = ToBitmap(std::move(pixels), size)) {
-            ImageList_Add(images.get(), bitmap.get(), nullptr);
+        if (lists.images) {
+            Add(lists.images, std::move(pixels), size);
         }
     }
-    return images;
+    return lists;
 }
 
 }  // namespace
 
+FugueLists CreateFugueLists(std::span<const FugueIcon> icons, int size, DisabledIcons disabled,
+                            COLORREF color) {
+    return BuildLists(icons, size, true, disabled, color);
+}
+
 win::UniqueImageList CreateFugueImageList(std::span<const FugueIcon> icons, int size) {
-    return BuildList(icons, size, nullptr);
+    return BuildLists(icons, size, true, DisabledIcons::GrayedByToolbar, 0).images;
 }
 
 win::UniqueImageList CreateFugueSilhouetteList(std::span<const FugueIcon> icons, int size,
                                                COLORREF color) {
-    return BuildList(icons, size, &color);
+    return BuildLists(icons, size, false, DisabledIcons::Silhouettes, color).disabled;
+}
+
+win::UniqueImageList CreateFugueShadeList(std::span<const FugueIcon> icons, int size,
+                                          COLORREF color) {
+    return BuildLists(icons, size, false, DisabledIcons::Shades, color).disabled;
 }
 
 }  // namespace polarpins::ui

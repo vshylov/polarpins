@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- Polar Pins toolbar icon: rotate-left, the drawing for 16 px.
+       tools/draw_toolbar_icons.py writes this file: change the icon there. -->
+  <defs>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="12.5"><stop offset="0" stop-color="#58ABF5"/><stop offset="1" stop-color="#1B63C4"/></linearGradient>
+    <linearGradient id="f2" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="14"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4EAF4"/></linearGradient>
+    <clipPath id="c3"><rect x="8" y="7" width="5" height="4"/></clipPath>
+    <linearGradient id="f4" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="11"><stop offset="0" stop-color="#0D1650"/><stop offset="1" stop-color="#16508E"/></linearGradient>
+    <linearGradient id="f5" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="11"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9C7EA"/></linearGradient>
+    <linearGradient id="f6" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="11"><stop offset="0" stop-color="#A9C6E8"/><stop offset="1" stop-color="#6C95CB"/></linearGradient>
+  </defs>
+  <path d="M13.709,3.064 A7,7 0 0 0 3,9" fill="none" stroke="url(#f1)" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path d="M0.5,8.5 L5.5,8.5 L3,12.5Z" fill="url(#f1)" stroke="url(#f1)" stroke-width="1" stroke-linejoin="round"/>
+  <rect x="6" y="5" width="9" height="10" rx="1.4" ry="1.4" fill-opacity="0.45" fill="#101C36"/>
+  <rect x="7" y="6" width="7" height="8" rx="0.6" ry="0.6" fill="url(#f2)"/>
+  <g clip-path="url(#c3)">
+    <rect x="8" y="7" width="5" height="4" fill="url(#f4)"/>
+    <path d="M7.25,8.84 C9.25,7.64 10.75,9 13.75,7.56" fill="none" stroke="#5BF3BC" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M10,9 L7.7,11 H10.7Z" fill="url(#f5)"/>
+    <path d="M10,9 L12.6,11 H10.7Z" fill="url(#f6)"/>
+  </g>
+</svg>

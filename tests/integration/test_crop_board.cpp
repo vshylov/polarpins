@@ -16,7 +16,9 @@
 #include <vector>
 
 #include "core/ini_document.hpp"
+#include "dark_palette.hpp"
 #include "frame_drawing.hpp"
+#include "icon_checks.hpp"
 #include "import_table.hpp"
 #include "menu_letters.hpp"
 #include "render/handle.hpp"
@@ -25,6 +27,8 @@
 #include "test_pictures.hpp"
 #include "ui/crop_board.hpp"
 #include "ui/strings.hpp"
+#include "ui/toolkit/chrome.hpp"
+#include "ui/toolkit/fugue_icons.hpp"
 #include "win/desktop.hpp"
 
 using namespace polarpins;
@@ -975,6 +979,49 @@ TEST(CropBoardToolbarShowsNoPointerWhereAFingerLeftIt) {
         SendMessageW(toolbar, WM_MOUSEMOVE, 0, on + 1);
         CHECK_EQ(hot(), 0);
         SendMessageW(toolbar, WM_MOUSELEAVE, 0, 0);
+    });
+    CHECK(ran);
+}
+
+// On the light bars a toolbar grays the icon of a disabled button itself. On the dark ones its
+// gray is too light, so the button gets a picture in the color of its text, which still shows
+// what is in the icon: "Paste" is disabled most of the time, and the shape of its clipboard is
+// a blot.
+TEST(CropBoardToolbarShadesTheIconsOfDisabledButtonsOnTheDarkBars) {
+    const bool ran = WithBoard(kMiddle, [](const Board& board) {
+        if (ui::chrome::CurrentPalette().highContrast) {
+            return;  // silhouettes in the colors of the theme there
+        }
+        const HWND toolbar =
+            FindWindowExW(board.window.hwnd(), nullptr, TOOLBARCLASSNAMEW, nullptr);
+        REQUIRE(toolbar != nullptr);
+        const auto disabled = [toolbar] {
+            return reinterpret_cast<HIMAGELIST>(
+                SendMessageW(toolbar, TB_GETDISABLEDIMAGELIST, 0, 0));
+        };
+        CHECK(disabled() == nullptr);
+        {
+            const test::DarkPalette dark;
+            SendMessageW(board.window.hwnd(), WM_SYSCOLORCHANGE, 0, 0);
+            REQUIRE(disabled() != nullptr);
+            int width = 0;
+            int height = 0;
+            ImageList_GetIconSize(disabled(), &width, &height);
+            // The first buttons of the board: "Open picture", "Copy" and "Paste".
+            const ui::FugueIcon first[] = {ui::FugueIcon::FolderOpenSlide,
+                                           ui::FugueIcon::DocumentCopy,
+                                           ui::FugueIcon::ClipboardPasteImage};
+            const win::UniqueImageList shades = ui::CreateFugueShadeList(
+                first, width, ui::chrome::DisabledText(ui::chrome::CurrentPalette()));
+            const auto shown = test::ImagesOf(disabled());
+            const auto expected = test::ImagesOf(shades.get());
+            REQUIRE(shown.size() > expected.size() && expected.size() == 3);
+            for (size_t i = 0; i < expected.size(); ++i) {
+                CHECK_FOR(shown[i] == expected[i], std::to_wstring(i));
+            }
+        }
+        SendMessageW(board.window.hwnd(), WM_SYSCOLORCHANGE, 0, 0);
+        CHECK(disabled() == nullptr);
     });
     CHECK(ran);
 }
