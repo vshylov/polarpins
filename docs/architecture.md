@@ -54,6 +54,7 @@ Other targets in `CMakeLists.txt`:
 | `polarpins_tests`, `polarpins_integration_tests`, `polarpins_smoke_tests` | The tests |
 | `polarpins_test_code` | What keeps the compiler from optimizing the code of these three, also in Release ([decision 0075](decisions/0075-the-tests-are-built-for-speed-of-building-and-run-side-by-side.md)). `POLARPINS_PRECOMPILED_HEADERS=ON`, for `tools/coverage.ps1` only, gives them and the layers precompiled headers |
 | `polarpins_help_shots` | Makes the pictures of the help. Not a part of the usual build |
+| `polarpins_icon_frames` | Draws the frames of the toolbar icons from their drawings, with Direct2D, when `tools/draw_toolbar_icons.py` runs it ([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)). A part of the usual build, so that a change that breaks it is noticed |
 | `polarpins_sandbox_session` | Holds a Remote Desktop session at a display scale of its own, out of sight, so that `tools/make_screenshots.ps1 -Scale` can make the pictures in Windows Sandbox. When asked with files, it closes the connection and opens it again, so that `tools/tests_in_sandbox.ps1` can run the tests there, also while nobody is connected. `tools/release_in_sandbox.ps1` tries the files of a release there, and `tools/make_store_screenshots.ps1` makes the pictures for the Store. Not a part of the usual build |
 
 ## 2. `core`: the model
@@ -86,7 +87,8 @@ Other targets in `CMakeLists.txt`:
 | `help_search`, `help_travel` | Finding words in the texts of a page (`FindHelpWords`), and moving about a page: the place of the reader as a block and a part of it (`HelpPlace`), which holds in another layout and in the page of another language, the way back and forward as a browser has it (`HelpHistory`), and the links in the order that the keyboard takes them (`NextHelpLink`) |
 | `font_families` | `FontCatalog`: the faces of the installed fonts as families with weights. `MatchAskWeights`: the weight to ask the system for under the name of a face |
 | `color`, `color_field`, `recent_colors` | Colors, their contrast, and the model of the color chooser |
-| `manager_tiles`, `status_slider`, `value_slider`, `icon_scaling` | The geometry of drawn controls, and resampling of icons |
+| `manager_tiles`, `status_slider`, `value_slider` | The geometry of drawn controls |
+| `icon_scaling` | What a toolbar icon needs besides its frames: `IconFrameFor`, the frame that an icon of a size is made from, `ResampleIcon` for a size that has no frame, the silhouette and the shade of the icon of a disabled button, and pixels with straight colors, as an image list wants them |
 | `welcome` | The five photos of a new profile: their shapes, the order they lie in, and `MakeWelcomeLayout`, which puts them above the Photo Manager in the middle of a work area |
 | `touch` | `FingerTrace`: which messages of the mouse are of a finger on a touch screen, or of the pointer that Windows leaves where the finger was. `ExactPlace`: where a finger is between two pixels, from the finer units of its screen |
 | `vector_path`, `blur` | What their pictures are drawn with: `ParsePath` reads the path data of an SVG drawing, and `BlurPixels` blurs a `PixelBuffer` |
@@ -168,7 +170,7 @@ A new file goes into the toolkit if several windows are made of it and it knows 
 | `chrome` | `Palette`, the colors that windows and controls share, in a light set and a dark one (`UseDarkPalette`, which also asks Windows for its dark menus: `Application` turns it on while the applications of Windows are dark, or as `--theme=` says), shared drawing (`FillSolidRect`, `PaintOffScreen`), and `InterfaceFont`: the font of Windows, or the one that the language asks for |
 | `menu_bar`, `status_strip` | The menu bar and the status bar of `SdiWindow` |
 | `push_button`, `check_box`, `combo_box`, `edit_box`, `label`, `slider`, `tool_button`, `hover` | The look of standard controls, see [decision 0007](decisions/0007-own-chrome-and-controls.md). `StyleLabel` writes the text of a disabled label, which the system embosses. Lists take the wheel only with the focus. `StyleComboBoxWithField` draws a list with a field to type in as a text field with an arrow. `DrawComboBoxItem` draws the lines of an owner-drawn list, and writes those that are each in a font of their own letter after letter (`ItemText::Plain`, [decision 0053](decisions/0053-the-names-in-the-lists-of-fonts-are-written-letter-after-letter.md)). `TrackHover` marks a control as under the pointer, and `KeepFingersFromHover` stands before a control of Windows that marks itself: neither takes a finger on a touch screen for a pointer |
-| `fugue_icons` | Image lists with the toolbar icons |
+| `fugue_icons` | Image lists with the toolbar icons, read from their frames in `resources/icons/toolbar`, and with what a disabled button shows in a contrast theme and on the dark bars ([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)). The names are still those of the Fugue icons that the toolbars had |
 
 ## 6. `app`: the program
 
@@ -958,7 +960,7 @@ has none of them.
 | A setting | A member of `core::Settings`, its line in `DescribeOptions` of `core/profile_format.cpp`, its key in the test `OptionsAreWrittenToTheKeysThatProfilesHave`, and its row in `OptionsWindow`: the control, what it shows and what `Apply` reads from it. `Application::ApplySettings` only if something has to happen at once when it changes ([decision 0061](decisions/0061-the-keys-of-the-options-are-named-once-and-the-settings-are-one-part.md)). What the program remembers by itself is a member of `AppOptions` and a line in `DescribeOptions` |
 | A property of a photo | `PhotoStyle`, its line in `DescribeStyle` of `core/profile_format.cpp`, the renderer, `StyleSummary` and `PropertiesWindow`. The default style gets it with them |
 | A command of a menu | `Command` in `ui/commands.hpp`, for the menus of the photos and of the tray icon and for the Photo Manager alike ([decision 0060](decisions/0060-the-commands-have-one-list-and-each-place-does-them-its-own-way.md)). Then the item in `ui/menus.cpp`, or the item, the key and the case in `PhotoManagerWindow`, with the number that `CommandId` gives. Then what is done, in `ShowMenuOfPhoto`, `OnTrayEvent`, `RunDeferredCommand` or `OnManagerCommand` of `Application`. The smoke tests post the commands by their names, so the place in the list is free |
-| A toolbar icon | `FugueIcon` and `ResourceStem`, two PNG files, `content.rc` |
+| A toolbar icon | `FugueIcon` and `ResourceStem`, its drawing in `tools/draw_toolbar_icons.py`, which writes the drawings and the frames, and a line for each frame in `content.rc` |
 | A test program or a tool | `polarpins_note` in `CMakeLists.txt` gives it an icon. For a new one, a drawing in `resources/icons/notes` and its line in `tools/make_icon.ps1` |
 | A help topic | The comment, and a heading that has its `id`, in the page of every language |
 | A help picture | A scene in `tools/help_shots/scenes.cpp`, `content.rc` and the pages. `tools/make_screenshots.ps1` makes and packs the picture, and sets its name and its width on the pages |

@@ -265,6 +265,11 @@ A drag with a real mouse, Win+D and a restart of Explorer have to be checked by 
   as its cell.
 - **An image list draws a 32-bit picture without any alpha as solid black.** Give an empty picture
   one pixel with an alpha of 1.
+- **An image list multiplies the colors of a 32-bit picture by their opacity itself.** Give it
+  straight colors (`core::StraightAlpha`). The toolbars gave it premultiplied pixels, and every
+  pixel that was neither clear nor opaque came out darker than it was drawn. Nobody saw that in
+  the Fugue icons, which have few such pixels. A test that compared a list with the drawing it
+  was made from found it: what `ImageList_GetImageInfo` hands out is what the list kept.
 - **Sizes that are rounded one by one may add up to a pixel too many** at a fractional scale, and
   something is cut. Leave a spare pixel, as `kValueSliderHeight` does.
 - **Do not inherit the geometry of a system control** when drawing something in its place. Compare
@@ -996,6 +1001,28 @@ of it.
   dark as headless Edge has the same text, and as fast. `DWRITE_PIXEL_GEOMETRY_FLAT` does not
   do that: Direct2D still gave the letters their colors. Direct2D drops ClearType inside a
   layer (`PushLayer`), so no text of the page is drawn in one.
+- **Direct2D draws an SVG drawing as large as its root says, not as large as its target.** With
+  a `width` and a `height` on the root, a drawing of 16 units stays 16 pixels wide in a picture
+  of 32. With a `viewBox` alone it fills the size that `CreateSvgDocument` is given: the
+  drawings of the toolbar icons have no size for that. What Direct2D does not know, such as
+  text, filters, masks and style sheets, it leaves out without a word: look at a drawing as
+  Direct2D draws it (`out/toolbar-icons/preview.png`), not only in a browser.
+- **The first SVG drawing of Direct2D costs a process time and memory.** Measured on
+  2026-12-25, when the program drew its toolbar icons itself for a day: the first drawing in a
+  process 13 to 15 ms, and 45 ms in Windows Sandbox, the first of every later factory 4 ms, and
+  each drawing after that 0.3 to 1 ms. A list of five icons took 7 ms, where decoding five
+  small PNG files takes 0.2 to 0.35 ms. The first drawing also brings `D3D10Warp.dll`,
+  `d3d11.dll`, `dxgi.dll` and `XmlLite.dll` into the process, for any target, also a bitmap of
+  WIC: in a program that did nothing else, 6 MB more of private memory while the factory lived
+  and 3 MB after it was gone. The Photo Manager opened that much later, and a smoke test that
+  wants it open before the restored photos are loaded failed in Windows Sandbox. So a tool
+  draws the icons before the build, and the program reads frames
+  ([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)).
+- **A smoke test may hold only because one thing is faster than another.**
+  `RestoredPhotosHaveTheirTilesAtOnce` passes alone, and on a fast computer, also with a Photo
+  Manager that opens 50 ms later. It failed only in a full run in Windows Sandbox. When a test
+  that has nothing to do with a change fails there, look for what the change made slower before
+  calling the test flaky, and run `main` in the same way to compare.
 - **Compare smoothed letters by their shades, not by eye.** A picture enlarged five times shows
   steps in any text. What told the page from the browser was a count: of the pixels of three
   lines of text, how many have each tenth of the ink, and how many shades there are at all. The

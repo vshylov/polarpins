@@ -372,7 +372,7 @@ TEST(HelpPageViewFindsEveryLinkWhereItStands) {
                 }
             }
         }
-        CHECK_FOR(links == 2 * 49, name);
+        CHECK_FOR(links == 2 * 47, name);
         // Not in the margin of the page, not below it, and not for a place that it has not.
         const core::RectF first = view.BoxOf(FirstWithLink(page));
         CHECK_FOR(!view.LinkAt(first.x - 5, first.y + 5).has_value(), name);

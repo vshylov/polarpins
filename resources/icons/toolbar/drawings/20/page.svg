@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <!-- Polar Pins toolbar icon: page, the drawing for 20 px.
+       tools/draw_toolbar_icons.py writes this file: change the icon there. -->
+  <defs>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="18"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4EAF4"/></linearGradient>
+    <linearGradient id="f2" gradientUnits="userSpaceOnUse" x1="0" y1="1" x2="0" y2="9"><stop offset="0" stop-color="#35D6A6"/><stop offset="1" stop-color="#0C9872"/></linearGradient>
+  </defs>
+  <path d="M4,1 L12,1 L16,5 L16,19 L4,19Z" fill-opacity="0.45" fill="#101C36"/>
+  <path d="M5,2 L11.6,2 L15,5.4 L15,18 L5,18Z" fill="url(#f1)"/>
+  <path d="M11.5,2 L11.5,5.5 L15,5.5Z" fill="#BAC6D9"/>
+  <path d="M6,0 L10,0 L10,10 L8,8 L6,10Z" fill="#086A50"/>
+  <path d="M7,1 L9,1 L9,8 L8,7 L7,8Z" fill="url(#f2)"/>
+  <rect x="6" y="12" width="8" height="1" fill="#8496B2"/>
+  <rect x="6" y="14" width="8" height="1" fill="#8496B2"/>
+  <rect x="6" y="16" width="5" height="1" fill="#8496B2"/>
+</svg>

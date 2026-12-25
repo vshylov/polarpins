@@ -2035,6 +2035,57 @@ bar of the window, and failed with the order before. The pictures of the Photo M
 were made again at 200% in Windows Sandbox. The owner tried the new order on Windows 11 on the same
 day and found it good.
 
+### The icons of the toolbars, drawn for the program
+
+On 2026-12-25 the toolbars and the contents of the help got icons that were drawn for Polar
+Pins, in place of the Fugue icons
+([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)).
+A model drew them, with sheets by image models of Google and of OpenAI to look at for ideas:
+nothing of those sheets is in the drawings.
+
+Looked at by the model, on Windows 11 build 26300: every frame, from 16 to 64 pixels, on a bar
+of the light palette and on one of the dark, beside the Fugue icons as the program made them at
+the same sizes, enlarged three times and eight times. And pictures of the Photo Manager, the
+Crop Board and the help by `polarpins_help_shots`, in English at 125% in both palettes, with a
+change of the tool that was not committed: the icons of the buttons, of the contents of the
+help, and of the disabled buttons "Paste", "Back" and "Forward". The frames are what Direct2D
+drew when the program still drew them itself, but for one level in a color here and there, by
+the rounding.
+
+The tests compare each list of icons with the frame of its size, and count the rows of a level
+shaft that are half covered: none in a frame whose size a grid of the drawings goes into, and
+some at 28 pixels. Five breaks on purpose made them fail, one of them in the script, which was
+made to take the drawing for 16 pixels for every frame.
+
+Measured on the computer of the owner: a list of five icons of 20 pixels in 0.17 ms, and in
+6 ms the first time in a process. Before the change that was 0.35 ms and 6 ms.
+
+**The owner** looked at the icons on 2026-12-26, on a Windows 11 and on a Windows 10, at scales
+from 100% to 200%, in the light look and in the dark one, and found them excellent. Which
+versions of Windows they were, whether he changed the scale while the program ran, and which
+windows he looked at for each scale, he did not say. His picture shows the help in the dark
+look at 100%, in a window with the square corners of Windows 10. Two icons of the contents of
+the help he did not like: the book was
+pale, most of all beside the red roof of "Home", and the page had no bookmark, although an
+entry there is a place on the page, which a bookmark marks. On the same day the book got a
+stronger green, and the page a ribbon in that green over its top. A model looked at both in the
+frames of 16 to 32 pixels, enlarged eight times, and in pictures of the help by
+`polarpins_help_shots` at 125% in both palettes. The owner looked at the two on the same day
+and found them excellent too. On which Windows and at which scale, he did not say.
+
+The pictures of the help were made again on 2026-12-26 at 200% in Windows Sandbox, in all 14
+languages. Of the 130, the 28 of the Photo Manager and of the Crop Board changed, and the other
+102 packed into the same files as before. The model looked at the Photo Manager in English and
+at the Crop Board in Russian. The pictures for the page in the Store, which are not in the
+repository, still have to be made again before they are sent.
+
+Since then the help names no Fugue icons, and its credits name the photos of its pictures: the
+Mona Lisa, and that the other photos were made with image models. The model that wrote the
+English text put it into the other 13 languages. Nobody who speaks them has read it.
+
+Nobody has tried the icons in a contrast theme, where a disabled button shows the shape of its
+icon, or at a scale above 200%.
+
 ### Randomize in the Photo Manager
 
 [Decision 0095](decisions/0095-randomize-changes-each-photo-visibly-and-a-little.md). On 2026-12-21

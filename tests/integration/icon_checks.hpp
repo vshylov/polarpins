@@ -5,11 +5,49 @@
 #pragma once
 
 #include <windows.h>
+#include <commctrl.h>
 
 #include <cstdint>
 #include <set>
+#include <utility>
+#include <vector>
 
 namespace polarpins::test {
+
+// The pixels of every image in the list, premultiplied BGRA.
+inline std::vector<std::vector<std::uint32_t>> ImagesOf(HIMAGELIST list) {
+    std::vector<std::vector<std::uint32_t>> images;
+    const int count = ImageList_GetImageCount(list);
+    for (int i = 0; i < count; ++i) {
+        IMAGEINFO info{};
+        BITMAP bitmap{};
+        if (!ImageList_GetImageInfo(list, i, &info) ||
+            !GetObjectW(info.hbmImage, sizeof(bitmap), &bitmap)) {
+            images.emplace_back();
+            continue;
+        }
+        BITMAPINFO format{};
+        format.bmiHeader.biSize = sizeof(format.bmiHeader);
+        format.bmiHeader.biWidth = bitmap.bmWidth;
+        format.bmiHeader.biHeight = -bitmap.bmHeight;
+        format.bmiHeader.biPlanes = 1;
+        format.bmiHeader.biBitCount = 32;
+        format.bmiHeader.biCompression = BI_RGB;
+        std::vector<std::uint32_t> all(static_cast<size_t>(bitmap.bmWidth) * bitmap.bmHeight);
+        const HDC dc = GetDC(nullptr);
+        GetDIBits(dc, info.hbmImage, 0, static_cast<UINT>(bitmap.bmHeight), all.data(), &format,
+                  DIB_RGB_COLORS);
+        ReleaseDC(nullptr, dc);
+        std::vector<std::uint32_t> image;
+        for (LONG y = info.rcImage.top; y < info.rcImage.bottom; ++y) {
+            for (LONG x = info.rcImage.left; x < info.rcImage.right; ++x) {
+                image.push_back(all[static_cast<size_t>(y) * bitmap.bmWidth + x]);
+            }
+        }
+        images.push_back(std::move(image));
+    }
+    return images;
+}
 
 // The icon that a window shows on its title bar (ICON_SMALL) or gives its taskbar
 // button (ICON_BIG).

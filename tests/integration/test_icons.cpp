@@ -6,12 +6,18 @@
 #include <commctrl.h>
 
 #include <cstdint>
+#include <cwctype>
+#include <format>
+#include <iterator>
+#include <map>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "app/resource.hpp"
 #include "built_in_files.hpp"
+#include "core/icon_scaling.hpp"
 #include "icon_checks.hpp"
 #include "render/image_codec.hpp"
 #include "test_framework.hpp"
@@ -19,6 +25,7 @@
 #include "win/content.hpp"
 
 using namespace polarpins;
+using test::ImagesOf;
 using ui::FugueIcon;
 
 namespace {
@@ -32,39 +39,22 @@ std::vector<FugueIcon> AllIcons() {
     return icons;
 }
 
-// The pixels of every image in the list, premultiplied BGRA.
-std::vector<std::vector<std::uint32_t>> ImagesOf(HIMAGELIST list) {
-    std::vector<std::vector<std::uint32_t>> images;
-    const int count = ImageList_GetImageCount(list);
-    for (int i = 0; i < count; ++i) {
-        IMAGEINFO info{};
-        BITMAP bitmap{};
-        if (!ImageList_GetImageInfo(list, i, &info) ||
-            !GetObjectW(info.hbmImage, sizeof(bitmap), &bitmap)) {
-            images.emplace_back();
-            continue;
-        }
-        BITMAPINFO format{};
-        format.bmiHeader.biSize = sizeof(format.bmiHeader);
-        format.bmiHeader.biWidth = bitmap.bmWidth;
-        format.bmiHeader.biHeight = -bitmap.bmHeight;
-        format.bmiHeader.biPlanes = 1;
-        format.bmiHeader.biBitCount = 32;
-        format.bmiHeader.biCompression = BI_RGB;
-        std::vector<std::uint32_t> all(static_cast<size_t>(bitmap.bmWidth) * bitmap.bmHeight);
-        const HDC dc = GetDC(nullptr);
-        GetDIBits(dc, info.hbmImage, 0, static_cast<UINT>(bitmap.bmHeight), all.data(), &format,
-                  DIB_RGB_COLORS);
-        ReleaseDC(nullptr, dc);
-        std::vector<std::uint32_t> image;
-        for (LONG y = info.rcImage.top; y < info.rcImage.bottom; ++y) {
-            for (LONG x = info.rcImage.left; x < info.rcImage.right; ++x) {
-                image.push_back(all[static_cast<size_t>(y) * bitmap.bmWidth + x]);
+// Whether two pictures are the same but for the rounding of a color: an image list keeps what
+// it was given multiplied by its opacity, and that may come out one step off.
+bool Alike(const std::vector<std::uint32_t>& one, const std::vector<std::uint32_t>& other) {
+    if (one.size() != other.size()) {
+        return false;
+    }
+    for (size_t i = 0; i < one.size(); ++i) {
+        for (int shift = 0; shift < 32; shift += 8) {
+            const int difference = static_cast<int>((one[i] >> shift) & 0xFF) -
+                                   static_cast<int>((other[i] >> shift) & 0xFF);
+            if (difference < -1 || difference > 1 || (shift == 24 && difference != 0)) {
+                return false;
             }
         }
-        images.push_back(std::move(image));
     }
-    return images;
+    return true;
 }
 
 int VisiblePixels(const std::vector<std::uint32_t>& image) {
@@ -77,32 +67,96 @@ int VisiblePixels(const std::vector<std::uint32_t>& image) {
 
 }  // namespace
 
-TEST(FugueIconsComeInBothSizes) {
-    std::set<std::wstring> small16;
-    std::set<std::wstring> large32;
+TEST(EveryToolbarIconHasAFrameOfEverySize) {
+    std::map<int, std::set<std::wstring>> icons;
+    size_t frames = 0;
     render::ImageCodec codec;
     for (const std::wstring& name : test::BuiltInNames()) {
-        if (name.starts_with(L"fugue16_")) {
-            small16.insert(name.substr(8));
-            const core::PixelBuffer image = codec.DecodeBytes(*win::FindContent(name));
-            CHECK_FOR(image.width == 16 && image.height == 16, name);
-        } else if (name.starts_with(L"fugue32_")) {
-            large32.insert(name.substr(8));
-            const core::PixelBuffer image = codec.DecodeBytes(*win::FindContent(name));
-            CHECK_FOR(image.width == 32 && image.height == 32, name);
+        // TOOL16_BACK and its like, of whatever size.
+        frames += name.starts_with(L"tool") && name.size() > 4 && std::iswdigit(name[4]) ? 1 : 0;
+        for (const int size : core::kIconFrames) {
+            const std::wstring prefix = std::format(L"tool{}_", size);
+            if (!name.starts_with(prefix)) {
+                continue;
+            }
+            icons[size].insert(name.substr(prefix.size()));
+            const core::PixelBuffer frame = codec.DecodeBytes(*win::FindContent(name));
+            CHECK_FOR(frame.width == size && frame.height == size, name);
         }
     }
-    CHECK(!small16.empty());
-    CHECK(small16 == large32);
+    const std::set<std::wstring>& smallest = icons[core::kIconFrames[0]];
+    CHECK(!smallest.empty());
+    for (const int size : core::kIconFrames) {
+        CHECK_FOR(icons[size] == smallest, std::to_wstring(size));
+    }
+    // And no frame of a size that the program would never read.
+    CHECK_EQ(frames, smallest.size() * std::size(core::kIconFrames));
+}
+
+TEST(ToolbarIconIsTheFrameOfItsSize) {
+    render::ImageCodec codec;
+    const FugueIcon back[] = {FugueIcon::Back};
+    for (const int size : core::kIconFrames) {
+        const win::UniqueImageList list = ui::CreateFugueImageList(back, size);
+        REQUIRE(list != nullptr);
+        const auto images = ImagesOf(list.get());
+        const core::PixelBuffer frame =
+            codec.DecodeBytes(*win::FindContent(std::format(L"TOOL{}_BACK", size)));
+        REQUIRE(images.size() == 1 && !frame.empty());
+        CHECK_FOR(Alike(images.front(), frame.pixels), std::to_wstring(size));
+    }
+}
+
+TEST(ToolbarIconOfASizeWithoutAFrameIsMadeFromTheNextLargerOne) {
+    // At a custom scale of Windows, and above 400%, where only the largest frame is left.
+    render::ImageCodec codec;
+    const FugueIcon back[] = {FugueIcon::Back};
+    const std::pair<int, int> sizesAndFrames[] = {{18, 20}, {44, 48}, {80, 64}};
+    for (const auto& [size, from] : sizesAndFrames) {
+        const win::UniqueImageList list = ui::CreateFugueImageList(back, size);
+        REQUIRE(list != nullptr);
+        const auto images = ImagesOf(list.get());
+        const core::PixelBuffer made = core::ResampleIcon(
+            codec.DecodeBytes(*win::FindContent(std::format(L"TOOL{}_BACK", from))), size, size);
+        REQUIRE(images.size() == 1 && made.width == size);
+        CHECK_FOR(Alike(images.front(), made.pixels), std::to_wstring(size));
+    }
+}
+
+TEST(ToolbarIconHasItsStraightEdgesOnWholePixels) {
+    // The arrow of "Back" has a level shaft. In a frame whose size a grid of the drawings goes
+    // into, each row of the shaft is wholly the rim, wholly the fill or wholly clear, so no row
+    // is half covered: tools/draw_toolbar_icons.py took the drawing of the right grid. At 28
+    // pixels, where no grid fits, the edges fall between the rows.
+    const FugueIcon back[] = {FugueIcon::Back};
+    const auto softRows = [&back](int size) {
+        const win::UniqueImageList list = ui::CreateFugueImageList(back, size);
+        const auto images = ImagesOf(list.get());
+        // The column at three quarters of the width meets nothing but the shaft.
+        const size_t column = static_cast<size_t>(size) * 3 / 4;
+        int soft = 0;
+        for (int y = 0; y < size; ++y) {
+            const std::uint32_t alpha =
+                images.front()[static_cast<size_t>(y) * size + column] >> 24;
+            soft += alpha != 0 && alpha != 255 ? 1 : 0;
+        }
+        return soft;
+    };
+    for (const int size : {16, 20, 24, 32, 40, 48, 64}) {
+        CHECK_FOR(softRows(size) == 0, std::to_wstring(size));
+    }
+    CHECK(softRows(28) > 0);
 }
 
 TEST(EveryToolbarIconIsDrawn) {
     const std::vector<FugueIcon> icons = AllIcons();
-    for (const int size : {16, 20, 24, 32, 40}) {
-        for (const bool silhouette : {false, true}) {
+    for (const int size : {16, 20, 24, 28, 32, 40, 48, 64}) {
+        // In its colors, as a silhouette and as a shade.
+        for (int look = 0; look < 3; ++look) {
             const win::UniqueImageList list =
-                silhouette ? ui::CreateFugueSilhouetteList(icons, size, RGB(255, 255, 255))
-                           : ui::CreateFugueImageList(icons, size);
+                look == 0   ? ui::CreateFugueImageList(icons, size)
+                : look == 1 ? ui::CreateFugueSilhouetteList(icons, size, RGB(255, 255, 255))
+                            : ui::CreateFugueShadeList(icons, size, RGB(255, 255, 255));
             CHECK(list != nullptr);
             const auto images = ImagesOf(list.get());
             CHECK(images.size() == icons.size());
@@ -117,6 +171,38 @@ TEST(EveryToolbarIconIsDrawn) {
     }
 }
 
+TEST(ShadeOfAnIconShowsWhatIsInItAndItsSilhouetteDoesNot) {
+    // The clipboard of "Paste" at 20 pixels: its sheet, the board beside the sheet, and the sky
+    // of the picture on the sheet. All three are opaque, so the silhouette is one blot there.
+    constexpr int kSize = 20;
+    const FugueIcon paste[] = {FugueIcon::ClipboardPasteImage};
+    const auto opacities = [](HIMAGELIST list) {
+        const auto images = ImagesOf(list);
+        const auto at = [&images](int x, int y) {
+            return static_cast<int>(images.front()[static_cast<size_t>(y) * kSize + x] >> 24);
+        };
+        struct Opacities {
+            int sheet;
+            int board;
+            int sky;
+        };
+        // The sky at the corner of the picture, where the aurora does not light it.
+        return Opacities{at(10, 16), at(3, 10), at(6, 7)};
+    };
+    const win::UniqueImageList silhouettes =
+        ui::CreateFugueSilhouetteList(paste, kSize, RGB(112, 112, 112));
+    const win::UniqueImageList shades = ui::CreateFugueShadeList(paste, kSize, RGB(112, 112, 112));
+    REQUIRE(silhouettes != nullptr && shades != nullptr);
+    const auto blot = opacities(silhouettes.get());
+    CHECK(blot.sheet == 255 && blot.board == 255 && blot.sky == 255);
+    const auto shade = opacities(shades.get());
+    // The sheet is nearly white, which is the lightest of the icon.
+    CHECK(shade.sheet > 230);
+    CHECK(shade.board < shade.sheet - 30);
+    CHECK(shade.sky < shade.board - 30);
+    CHECK(shade.sky >= 255 * 3 / 10);
+}
+
 TEST(EveryBuiltInIconIsUsed) {
     // Every icon has a picture of its own, and there are as many as built-in files.
     const std::vector<FugueIcon> icons = AllIcons();
@@ -126,7 +212,7 @@ TEST(EveryBuiltInIconIsUsed) {
     CHECK(distinct.size() == icons.size());
     size_t files = 0;
     for (const std::wstring& name : test::BuiltInNames()) {
-        files += name.starts_with(L"fugue16_") ? 1 : 0;
+        files += name.starts_with(L"tool16_") ? 1 : 0;
     }
     CHECK(files == icons.size());
 }

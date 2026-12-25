@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Polar Pins toolbar icon: apply, the drawing for 24 px.
+       tools/draw_toolbar_icons.py writes this file: change the icon there. -->
+  <defs>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="5" x2="0" y2="19"><stop offset="0" stop-color="#8AE8A4"/><stop offset="1" stop-color="#1FA655"/></linearGradient>
+  </defs>
+  <path d="M4.5,12.5 L9.5,17.5 L19.5,6.5" fill="none" stroke="#147C3E" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M4.5,12.5 L9.5,17.5 L19.5,6.5" fill="none" stroke="url(#f1)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

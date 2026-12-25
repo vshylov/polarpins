@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Polar Pins toolbar icon: rotate-right, the drawing for 24 px.
+       tools/draw_toolbar_icons.py writes this file: change the icon there. -->
+  <defs>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="2.5" x2="0" y2="19"><stop offset="0" stop-color="#58ABF5"/><stop offset="1" stop-color="#1B63C4"/></linearGradient>
+    <linearGradient id="f2" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="22"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4EAF4"/></linearGradient>
+    <clipPath id="c3"><rect x="11" y="10" width="10" height="8"/></clipPath>
+    <linearGradient id="f4" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="18"><stop offset="0" stop-color="#0D1650"/><stop offset="1" stop-color="#16508E"/></linearGradient>
+    <linearGradient id="f5" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="18"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9C7EA"/></linearGradient>
+    <linearGradient id="f6" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="18"><stop offset="0" stop-color="#A9C6E8"/><stop offset="1" stop-color="#6C95CB"/></linearGradient>
+  </defs>
+  <g transform="translate(24 0) scale(-1 1)">
+    <path d="M21.329,4.171 A11,11 0 0 0 4.5,13.5" fill="none" stroke="url(#f1)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path d="M0.5,13 L8.5,13 L4.5,19Z" fill="url(#f1)" stroke="url(#f1)" stroke-width="1" stroke-linejoin="round"/>
+    <rect x="9" y="8" width="14" height="15" rx="2" ry="2" fill-opacity="0.45" fill="#101C36"/>
+    <rect x="10" y="9" width="12" height="13" rx="1" ry="1" fill="url(#f2)"/>
+    <g clip-path="url(#c3)">
+      <rect x="11" y="10" width="10" height="8" fill="url(#f4)"/>
+      <path d="M9.5,13.68 C13.5,11.28 16.5,14 22.5,11.12" fill="none" stroke="#5BF3BC" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+      <path d="M9.5,13.68 C13.5,11.28 16.5,14 22.5,11.12" fill="none" stroke="#5BF3BC" stroke-width="1.36" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M19.2,15.28 L16.6,18 H22Z" fill="#7CA3D4"/>
+      <path d="M15,14 L10.4,18 H16.4Z" fill="url(#f5)"/>
+      <path d="M15,14 L20.2,18 H16.4Z" fill="url(#f6)"/>
+    </g>
+  </g>
+</svg>

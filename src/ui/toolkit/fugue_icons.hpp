@@ -13,8 +13,10 @@
 
 namespace polarpins::ui {
 
-// Icons from the Fugue set, built into the executable as 16 and 32 pixel files
-// (see resources/icons/fugue).
+// The icons of the toolbars and of the contents of the help: frames of the program's own
+// drawings that are built into the executable, one for each size (see
+// resources/icons/toolbar). The type, its values and these files still have the names of the
+// Fugue icons that the toolbars showed before.
 enum class FugueIcon {
     None,
     FolderOpenSlide,
@@ -44,5 +46,24 @@ win::UniqueImageList CreateFugueImageList(std::span<const FugueIcon> icons, int 
 // The same list with every icon reduced to its shape in one color.
 win::UniqueImageList CreateFugueSilhouetteList(std::span<const FugueIcon> icons, int size,
                                                COLORREF color);
+
+// The same list with every icon in one color, the clearer the darker the icon is there, so
+// that an icon that is filled all over still shows what is in it. For a dark ground.
+win::UniqueImageList CreateFugueShadeList(std::span<const FugueIcon> icons, int size,
+                                          COLORREF color);
+
+// What a disabled button shows: its icon as the toolbar grays it, or a picture in one color,
+// which is the shape of the icon or its shade.
+enum class DisabledIcons { GrayedByToolbar, Silhouettes, Shades };
+
+// The two lists of a toolbar. The second one is null where the toolbar grays the icons.
+struct FugueLists {
+    win::UniqueImageList images;
+    win::UniqueImageList disabled;
+};
+
+// Both lists at once, as the three functions above make them, with each frame decoded once.
+FugueLists CreateFugueLists(std::span<const FugueIcon> icons, int size, DisabledIcons disabled,
+                            COLORREF color);
 
 }  // namespace polarpins::ui

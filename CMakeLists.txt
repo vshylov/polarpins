@@ -380,6 +380,12 @@ add_executable(polarpins_sandbox_session EXCLUDE_FROM_ALL tools/sandbox_session/
 target_link_libraries(polarpins_sandbox_session PRIVATE polarpins_build dwmapi ole32 oleaut32)
 polarpins_note(polarpins_sandbox_session sandbox-session)
 
+# Draws the frames of the toolbar icons from their drawings, see tools/draw_toolbar_icons.py.
+# It needs none of the frames, and it is small, so it is a part of the usual build: a change
+# that breaks it is noticed, and the script finds it built.
+add_executable(polarpins_icon_frames tools/icon_frames/main.cpp)
+target_link_libraries(polarpins_icon_frames PRIVATE polarpins_render)
+
 enable_testing()
 # The tests themselves are not optimized, also in Release: that took the compiler as long as the
 # whole program. What they test is optimized, since the libraries and the program are built as

@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <iterator>
 #include <vector>
 
 namespace polarpins::core {
@@ -83,6 +84,15 @@ PixelBuffer AverageArea(const PixelBuffer& source, int width, int height) {
 
 }  // namespace
 
+int IconFrameFor(int size) {
+    for (const int frame : kIconFrames) {
+        if (frame >= size) {
+            return frame;
+        }
+    }
+    return kIconFrames[std::size(kIconFrames) - 1];
+}
+
 PixelBuffer ResampleIcon(const PixelBuffer& source, int width, int height) {
     if (source.empty() || width <= 0 || height <= 0) {
         return {};
@@ -109,6 +119,46 @@ PixelBuffer MakeSilhouette(PixelBuffer image, Color color) {
         const auto channel = [alpha](std::uint32_t value) { return (value * alpha + 127) / 255; };
         pixel =
             (alpha << 24) | (channel(color.r) << 16) | (channel(color.g) << 8) | channel(color.b);
+    }
+    return image;
+}
+
+PixelBuffer MakeShade(PixelBuffer image, Color color) {
+    // What black keeps of its opacity.
+    constexpr double kDarkest = 0.3;
+    // How light a pixel is, from 0 to 1, whatever its opacity: the pixels are premultiplied.
+    const auto lightness = [](std::uint32_t pixel) {
+        const std::uint32_t alpha = pixel >> 24;
+        const std::uint32_t weighed =
+            77 * ((pixel >> 16) & 0xFF) + 150 * ((pixel >> 8) & 0xFF) + 29 * (pixel & 0xFF);
+        return alpha == 0 ? 0.0 : std::min(1.0, weighed / (256.0 * alpha));
+    };
+    double lightest = 0;
+    for (const std::uint32_t pixel : image.pixels) {
+        lightest = std::max(lightest, lightness(pixel));
+    }
+    for (std::uint32_t& pixel : image.pixels) {
+        const double share = lightest > 0 ? lightness(pixel) / lightest : 1.0;
+        const auto alpha = static_cast<std::uint32_t>(
+            std::lround((pixel >> 24) * (kDarkest + (1 - kDarkest) * share)));
+        const auto channel = [alpha](std::uint32_t value) { return (value * alpha + 127) / 255; };
+        pixel =
+            (alpha << 24) | (channel(color.r) << 16) | (channel(color.g) << 8) | channel(color.b);
+    }
+    return image;
+}
+
+PixelBuffer StraightAlpha(PixelBuffer image) {
+    for (std::uint32_t& pixel : image.pixels) {
+        const std::uint32_t alpha = pixel >> 24;
+        if (alpha == 0 || alpha == 255) {
+            continue;
+        }
+        const auto restore = [alpha](std::uint32_t channel) {
+            return std::min<std::uint32_t>((channel * 255 + alpha / 2) / alpha, 255);
+        };
+        pixel = (alpha << 24) | (restore((pixel >> 16) & 0xFF) << 16) |
+                (restore((pixel >> 8) & 0xFF) << 8) | restore(pixel & 0xFF);
     }
     return image;
 }

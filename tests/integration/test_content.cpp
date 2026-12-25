@@ -16,7 +16,7 @@ TEST(BuiltInFilesAreFoundByName) {
     CHECK(page.has_value() && page->find("<html") != std::string_view::npos);
     // Resource names are not case-sensitive.
     CHECK(win::FindContent(L"HELP.HTM") == page);
-    const auto icon = win::FindContent(L"FUGUE16_TICK");
+    const auto icon = win::FindContent(L"TOOL16_APPLY");
     CHECK(icon.has_value() && icon->starts_with("\x89PNG"));
 }
 

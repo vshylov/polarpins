@@ -2,8 +2,10 @@
 
 Accepted, 2026-11.
 [Decision 0112](0112-a-dark-palette-in-the-tones-of-windows-11.md) replaces one point of it: since
-2026-12-25 the program has a dark palette, which for now only `--theme=dark` turns on. The rest of
-this record holds.
+2026-12-25 the program has a dark palette, which for now only `--theme=dark` turns on.
+[Decision 0115](0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md) replaces what it
+says of the toolbar icons: they are frames of drawings of the program's own, one for each size,
+and a disabled button on the dark bars shows a shade of its icon. The rest of this record holds.
 
 ## Context
 

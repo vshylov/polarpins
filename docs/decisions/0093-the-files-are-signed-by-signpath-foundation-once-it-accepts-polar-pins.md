@@ -1,6 +1,9 @@
 # 0093. The files are signed by SignPath Foundation, once it accepts Polar Pins
 
-Accepted, 2026-12. The owner chose it on 2026-12-20.
+Accepted, 2026-12. The owner chose it on 2026-12-20. Since
+[decision 0115](0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md) the program has
+no Fugue Icons, so nothing is left to ask about their license: of what this record names as the
+work of others, only the runtime libraries of Visual C++ are in the program.
 
 ## Context
 

@@ -666,7 +666,7 @@ TEST(FailedSavingLeavesNoFile) {
 TEST(PicturesInMemoryAreDecoded) {
     const ScratchFolder folder;
     render::ImageCodec codec;
-    const auto icon = win::FindContent(L"FUGUE16_TICK");
+    const auto icon = win::FindContent(L"TOOL16_APPLY");
     CHECK(icon.has_value());
     const core::PixelBuffer tick = codec.DecodeBytes(*icon);
     CHECK(tick.width == 16 && tick.height == 16);
