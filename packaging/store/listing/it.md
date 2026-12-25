@@ -33,7 +33,7 @@ BUONO A SAPERSI
 ## Features
 
 - Foto sul desktop, sopra lo sfondo e sotto le finestre
-- Foto da spostare, ruotare, ridimensionare e mescolare con il mouse
+- Foto da spostare, ruotare, ridimensionare e mescolare con il mouse, o con le dita su un touchscreen
 - Cornice, ombra e didascalia proprie per ogni foto
 - Didascalie in qualsiasi tipo di carattere di Windows, con emoji a colori
 - Editor di foto: scelta della parte visibile, rotazione, capovolgimento o sostituzione dell’immagine

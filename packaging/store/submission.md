@@ -50,7 +50,8 @@ no picture of them.
 | Website | `https://polarpins.com/` |
 | Support contact info | `support@polarpins.com`, so that a buyer needs no account at GitHub. The Store shows it to everyone, so no private mail address. How the mail reaches the owner, and what an answer shows, is in [website.md](../../docs/website.md#mail). |
 | Phone number and address, under "Support info" | Empty. An individual [may leave them out](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/support-info), and Microsoft has both from the account. |
-| Minimum hardware | Mouse. The photos are moved, turned and shuffled with it. |
+| Minimum hardware | Empty. On a touch screen, fingers move, turn, resize and shuffle photos, too. Without an item that is named here, a buyer [may be warned and cannot rate the program](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/system-requirements) on that computer. |
+| Recommended hardware | Mouse. |
 
 Product declarations:
 

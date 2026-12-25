@@ -33,7 +33,7 @@ CONVIENE SABER
 ## Features
 
 - Fotos en el escritorio, sobre el fondo y debajo de sus ventanas
-- Mover, girar, cambiar de tamaño y barajar las fotos con el mouse
+- Mover, girar, cambiar de tamaño y barajar las fotos con el mouse, o con los dedos en una pantalla táctil
 - Marco, sombra y leyenda propios para cada foto
 - Leyendas en cualquier fuente que tenga Windows, con emojis en color
 - Editor de fotos: elegir la parte visible, girar, voltear o reemplazar la imagen

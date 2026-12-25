@@ -33,7 +33,7 @@ GOOD TO KNOW
 ## Features
 
 - Photos on the desktop, over the wallpaper and under your windows
-- Moving, turning, resizing and shuffling photos with the mouse
+- Moving, turning, resizing and shuffling photos with the mouse, or with your fingers on a touch screen
 - A frame, a shadow and a caption of its own for every photo
 - Captions in any font that Windows has, with emoji in color
 - Crop Board: choose the part to show, turn, flip or replace the picture

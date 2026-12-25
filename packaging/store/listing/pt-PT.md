@@ -33,7 +33,7 @@ BOM SABER
 ## Features
 
 - Fotografias no ambiente de trabalho, por cima da imagem de fundo e por baixo das janelas
-- Mover, rodar, redimensionar e baralhar fotografias com o rato
+- Mover, rodar, redimensionar e baralhar fotografias com o rato, ou com os dedos num ecrã tátil
 - Moldura, sombra e legenda próprias para cada fotografia
 - Legendas em qualquer tipo de letra do Windows, com emojis a cores
 - Editor de Fotografias: escolher a parte visível, rodar, inverter ou substituir a imagem

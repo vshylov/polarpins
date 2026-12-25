@@ -33,7 +33,7 @@ WARTO WIEDZIEĆ
 ## Features
 
 - Zdjęcia na pulpicie, na tle tapety i pod oknami programów
-- Przesuwanie, obracanie, zmiana rozmiaru i tasowanie zdjęć myszą
+- Przesuwanie, obracanie, zmiana rozmiaru i tasowanie zdjęć myszą lub palcami na ekranie dotykowym
 - Własna ramka, cień i podpis dla każdego zdjęcia
 - Podpisy dowolną czcionką systemu Windows, z kolorowymi emoji
 - Edytor zdjęć: wybór widocznej części, obracanie, przerzucanie lub zamiana obrazu
