@@ -60,4 +60,11 @@ private:
 // which no other top-level window here is. So this makes one, with nothing in it, and destroys it.
 void EndStartFeedback();
 
+// Paints the windows of this thread that wait for it, at once, and says whether one did.
+// Windows asks a window to paint only when no message waits for its thread, posted ones
+// included. So a thread that goes on with long work by posting itself a message, or that gets
+// news from other threads all the time, calls this in between. Otherwise a window that is shown
+// meanwhile stays empty until the work is over, as a menu did while the photos of a profile came.
+bool PaintWindowsOfThread();
+
 }  // namespace polarpins::win

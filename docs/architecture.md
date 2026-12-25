@@ -96,7 +96,7 @@ Other targets in `CMakeLists.txt`:
 | Files | What they do |
 | --- | --- |
 | `com_object` | `ComObject`: the counting of references and `QueryInterface` of a COM object of the program with the interfaces given, which the parts of the help for screen readers are. It takes the place of WRL's `RuntimeClass`, whose depth analyzers count against a class |
-| `window` | `Window` owns an `HWND` and routes its messages to `OnMessage`. `Destroy` first cuts the object off from its messages. `ShowFramed` shows a window that has a frame, so that Windows 11 does not draw the frame in the corner of the screen first ([decision 0077](decisions/0077-a-window-has-no-frame-while-it-is-shown.md)). `ChangeOwner` gives it another owner and leaves it as it is. `EndStartFeedback`: the pointer does not get the ring of a starting program with every window that is shown |
+| `window` | `Window` owns an `HWND` and routes its messages to `OnMessage`. `Destroy` first cuts the object off from its messages. `ShowFramed` shows a window that has a frame, so that Windows 11 does not draw the frame in the corner of the screen first ([decision 0077](decisions/0077-a-window-has-no-frame-while-it-is-shown.md)). `ChangeOwner` gives it another owner and leaves it as it is. `EndStartFeedback`: the pointer does not get the ring of a starting program with every window that is shown. `PaintWindowsOfThread` paints the windows of the thread that wait for it, without waiting for Windows to ask them |
 | `failure` | `FailWithException`: for an exception that has come to the end of a window procedure or of a thread. It writes what was thrown to the log and ends the program, see section 7. `StartThread` starts every thread of the program |
 | `desktop` | `FindDesktopRoot`: the window that owns the photos. `DesktopWatch`: tells when the icons have gone into another one ([decision 0108](decisions/0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md)). Monitors, the primary one, and work areas |
 | `layer_bitmap` | `LayerBitmap`: the 32-bit bitmap for `UpdateLayeredWindow` |
@@ -183,6 +183,7 @@ A new file goes into the toolkit if several windows are made of it and it knows 
 | `photo_intake` | `PhotoIntake`: tracks abandoned photos, batch progress windows and aggregated batch error messages |
 | `photo_loader` | `PhotoLoader`: a pool of threads that copy, decode, change and draw pictures, returning a `PhotoResult` variant (`PhotoLoaded`, `PictureDecoded`, `PictureChanged`) |
 | `loader_results` | `LoaderResults`: the results that the main window has taken from the loader and not handled yet, those for photos that are there first, and the slice of time after which input and other messages get their turn |
+| `paint_pace` | `PaintPace`: has the windows of the thread painted before each part of work that comes message after message, the results of the loader and the photos that are drawn anew together, and not again for 30 ms once some were ([decision 0113](decisions/0113-the-windows-are-painted-between-the-parts-of-long-work.md)) |
 | `photo_tasks` | What the loader is asked for, one function for each task, with the places of the picture and of the thumbnail in the profile: `ListedPhotoTask`, `AddedPhotoTask`, `WelcomePhotoTask`, `DisplayTask`, `ThumbnailTask`, `CropBoardTask` and `ChangedPictureTask` |
 | `profile` | `Profile`: the folder of the profile and its `AsyncFileWriter`. It changes nothing until `Open` has read the profile |
 | `backup_archive` | `SaveBackup`, `UnpackBackup`, `InstallBackup`, `DiscardBackup`. None of them changes the profile's lists |
@@ -231,6 +232,11 @@ How threads talk:
   `kDrawingMessage` or `kDrawingTimer`
   ([decision 0096](decisions/0096-photos-that-change-together-are-drawn-a-part-at-a-time.md),
   [decision 0098](decisions/0098-the-properties-draw-their-photos-a-part-at-a-time-too.md)).
+- Each part of those two kinds of work begins with `PaintPace::Paint`, which paints the windows
+  of the thread that wait for it (`win::PaintWindowsOfThread`). Windows asks a window to paint
+  only when no message waits for its thread, and while that work goes on, one nearly always
+  does: a menu that was opened meanwhile was shown and stayed empty until the last photo
+  ([decision 0113](decisions/0113-the-windows-are-painted-between-the-parts-of-long-work.md)).
 - Two things are read on both window threads: the texts (`ui::strings`, an atomic pointer to a
   table that is never freed) and the accent color (`ui::chrome`, under a mutex).
 - Changes of the language and the palette reach all windows, on any thread, as posted messages.

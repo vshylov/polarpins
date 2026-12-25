@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -76,6 +78,61 @@ std::vector<HWND> PhotoWindows() {
 int PhotoWindowsShown() {
     return static_cast<int>(std::ranges::count_if(
         PhotoWindows(), [](HWND photo) { return IsWindowVisible(photo) != FALSE; }));
+}
+
+// How large the window of each photo that is shown is.
+std::map<HWND, SIZE> SizesOfShownPhotos() {
+    std::map<HWND, SIZE> shown;
+    for (const HWND photo : PhotoWindows()) {
+        RECT place{};
+        if (IsWindowVisible(photo) && GetWindowRect(photo, &place)) {
+            shown[photo] = {place.right - place.left, place.bottom - place.top};
+        }
+    }
+    return shown;
+}
+
+// Gives every photo of the list the angle.
+void SetAngleOfPhotos(const std::filesystem::path& profile, float angle) {
+    std::vector<core::PhotoRecord> records = PhotosOf(profile);
+    CHECK(!records.empty());
+    for (core::PhotoRecord& record : records) {
+        record.placement.angle = angle;
+    }
+    CHECK(win::WriteTextFileAtomic(profile / L"photos.ini",
+                                   core::WritePhotoRecords(records).Serialize()));
+}
+
+// Opens the menu of the icon in the notification area, which a desktop without Explorer does not
+// have: the main window gets the message that the icon would have sent. Then waits until the menu
+// has been painted, and gives how much of its work the program had done by then, as `done` counts
+// it. Nothing if no menu came, or if it still waits to be painted after a time in which any work
+// of these tests is over.
+//
+// The work is counted before the menu is asked, and not after it: counted afterwards, work that
+// ended between the two would make a menu that was painted in time seem late.
+std::optional<int> DoneWhenMenuIsPainted(const std::function<int()>& done) {
+    PostMessageW(FindWindowW(L"PolarPins.Main", nullptr), kTrayMessage, MAKEWPARAM(200, 200),
+                 WM_CONTEXTMENU);
+    const ULONGLONG deadline = GetTickCount64() + kStartMs;
+    HWND menu = nullptr;
+    while (!(menu = FindWindowW(L"#32768", nullptr)) || !IsShown(menu)) {
+        if (GetTickCount64() > deadline) {
+            return std::nullopt;
+        }
+        Sleep(1);
+    }
+    for (;;) {
+        const int soFar = done();
+        // Windows tells another process too what a window still has to paint.
+        if (!GetUpdateRect(menu, nullptr, FALSE)) {
+            return soFar;
+        }
+        if (GetTickCount64() > deadline) {
+            return std::nullopt;
+        }
+        Sleep(1);
+    }
 }
 
 }  // namespace
@@ -479,6 +536,98 @@ TEST(AllPhotosComeWhenTheyAreReadQuickerThanDrawn) {
         Quit(program, running);
     });
     CHECK(PhotosOf(profile).size() == 60);
+}
+
+// Windows asks a window to paint only when no message waits for its thread, and while the photos
+// of a profile come, a message of the loader or one of the program's own always does. A menu that
+// was opened meanwhile was shown and stayed a plain light rectangle until the last photo was
+// there: the owner saw that with the menu of the icon, right after the start.
+TEST(MenuIsPaintedWhileThePhotosOfTheProfileStillCome) {
+    constexpr int kPhotos = 120;
+    const ScratchFolder folder;
+    const HiddenDesktop desktop;
+    const ProgramCopy program(folder, desktop);
+    const auto profile = folder / L"profile";
+    MakeProfile(profile, kPhotos);
+    test::OnDesktop(desktop, [&] {
+        // With it the photos get windows, and are drawn: that is what takes the time.
+        const test::StandInDesktop explorer;
+        CHECK(explorer.root() != nullptr);
+        const Process running = program.Start(ProfileArgument(profile));
+        CHECK(program.WaitForMainWindow(running, kStartMs));
+        const std::optional<int> photos =
+            DoneWhenMenuIsPainted([] { return static_cast<int>(PhotoWindows().size()); });
+        CHECK(photos.has_value());
+        CHECK_FOR(photos.value_or(kPhotos) < kPhotos, std::to_wstring(photos.value_or(-1)));
+        // The photos go on coming under the menu, and closing ends it.
+        CHECK(
+            WaitUntil([] { return static_cast<int>(PhotoWindows().size()) == kPhotos; }, kStartMs));
+        Quit(program, running);
+    });
+    CHECK_EQ(static_cast<int>(PhotosOf(profile).size()), kPhotos);
+}
+
+// The same while the photos that a command has changed together are drawn, a part at a time: each
+// part comes with a message that the program posts to itself (Application::DrawWaitingPhotos).
+TEST(MenuIsPaintedWhilePhotosThatChangedTogetherAreStillDrawn) {
+    constexpr int kPhotos = 120;
+    const ScratchFolder folder;
+    const HiddenDesktop desktop;
+    const ProgramCopy program(folder, desktop);
+    const auto profile = folder / L"profile";
+    MakeProfile(profile, kPhotos);
+    // The test turns each photo twice, by 2 to 6 degrees either way, and tells by the size of
+    // its window that it has been drawn. From 15 degrees every turn gives a window of another
+    // size. An upright photo could be turned back to the size that it had: by 3 degrees, and
+    // then by 6 the other way.
+    SetAngleOfPhotos(profile, 15.0f);
+    test::OnDesktop(desktop, [&] {
+        // With it the photos get windows, and are drawn.
+        const test::StandInDesktop explorer;
+        CHECK(explorer.root() != nullptr);
+        const Process running = program.Start(ProfileArgument(profile));
+        CHECK(program.WaitForMainWindow(running, kStartMs));
+        PostMessageW(FindWindowW(L"PolarPins.Main", nullptr), kDeferredCommandMessage,
+                     kMenuPhotoManager, 0);
+        const HWND manager = WaitForWindow(L"PolarPins.Sdi");
+        CHECK(manager != nullptr);
+        // This selects them all as well.
+        CHECK(WaitUntil([&] { return HasLoadedPhotos(manager, kPhotos); }, kStartMs));
+        CHECK(WaitUntil([] { return static_cast<int>(SizesOfShownPhotos().size()) == kPhotos; },
+                        kStartMs));
+        // How many photos have a window of another size than they had: each has, once it has
+        // been drawn at its new angle.
+        const auto drawnAnewSince = [](const std::map<HWND, SIZE>& before) {
+            const std::map<HWND, SIZE> now = SizesOfShownPhotos();
+            return static_cast<int>(std::ranges::count_if(now, [&before](const auto& photo) {
+                const auto was = before.find(photo.first);
+                return was != before.end() &&
+                       (was->second.cx != photo.second.cx || was->second.cy != photo.second.cy);
+            }));
+        };
+        // Turned, a photo has a window of another size, and needs no other pixels than it has: a
+        // larger photo asks the loader for sharper ones, and then the results of the loader
+        // have the menu painted, which is what the test before this one is about.
+        const auto turn = [manager] {
+            SendMessageW(manager, WM_COMMAND, ui::CommandId(ui::Command::RandomizeAngle), 0);
+        };
+
+        // The photos of a profile keep no pixels once they are drawn, so for the first change
+        // the loader brings them, and each is drawn as it comes. They are there for a second
+        // change soon after, and only that one is drawn in the way that this test is about.
+        const std::map<HWND, SIZE> atFirst = SizesOfShownPhotos();
+        turn();
+        CHECK(WaitUntil([&] { return drawnAnewSince(atFirst) == kPhotos; }, kStartMs));
+
+        const std::map<HWND, SIZE> before = SizesOfShownPhotos();
+        turn();
+        const std::optional<int> drawn =
+            DoneWhenMenuIsPainted([&] { return drawnAnewSince(before); });
+        CHECK(drawn.has_value());
+        CHECK_FOR(drawn.value_or(kPhotos) < kPhotos, std::to_wstring(drawn.value_or(-1)));
+        CHECK(WaitUntil([&] { return drawnAnewSince(before) == kPhotos; }, kStartMs));
+        Quit(program, running);
+    });
 }
 
 // What keeps the pointer from flickering (win::EndStartFeedback). With an empty profile the

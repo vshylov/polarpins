@@ -304,6 +304,8 @@ add_library(polarpins_app STATIC
     src/app/language_catalog.hpp
     src/app/loader_results.cpp
     src/app/loader_results.hpp
+    src/app/paint_pace.cpp
+    src/app/paint_pace.hpp
     src/app/photo_intake.cpp
     src/app/photo_intake.hpp
     src/app/photo_loader.cpp
@@ -505,6 +507,7 @@ add_executable(polarpins_integration_tests
     tests/integration/test_message_windows.cpp
     tests/integration/test_open_dialog.cpp
     tests/integration/test_options_window.cpp
+    tests/integration/test_paint_pace.cpp
     tests/integration/test_photo_desk.cpp
     tests/integration/test_photo_drag_window.cpp
     tests/integration/test_photo_editors.cpp

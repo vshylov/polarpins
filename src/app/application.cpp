@@ -665,7 +665,12 @@ void Application::OnPhotosWaitToBeDrawn() {
 void Application::DrawWaitingPhotos() {
     KillTimer(hwnd(), kDrawingTimer);
     drawingDeferred_ = false;
-    if (shutDown_ || !desk_.DrawWaiting(kDrawingSlice)) {
+    if (shutDown_) {
+        return;
+    }
+    // The next part comes with a posted message, which Windows lets go before any painting.
+    paintPace_.Paint();
+    if (!desk_.DrawWaiting(kDrawingSlice)) {
         return;
     }
     // A timer comes after the input, and a posted message would not.
@@ -1205,6 +1210,9 @@ void Application::OnLoaderResults() {
         return;
     }
     KillTimer(hwnd(), kLoaderTimer);
+    // The results come with posted messages, the loader's and the program's own, and Windows
+    // lets those go before any painting.
+    paintPace_.Paint();
     loaderResults_.Add(loader_->TakeResults());
     const auto handle = [this](PhotoResult& result) {
         HandleLoaderResult(result);

@@ -16,6 +16,7 @@
 #include "app/command_line.hpp"
 #include "app/language_catalog.hpp"
 #include "app/loader_results.hpp"
+#include "app/paint_pace.hpp"
 #include "app/photo_intake.hpp"
 #include "app/photo_loader.hpp"
 #include "app/profile.hpp"
@@ -232,6 +233,8 @@ private:
     bool shadingUpdatePosted_ = false;
     bool drawingPosted_ = false;    // kDrawingMessage is on its way
     bool drawingDeferred_ = false;  // the photos that wait are left to kDrawingTimer
+    // Has the windows painted while the results of the loader or the photos to draw keep coming.
+    PaintPace paintPace_;
     bool managerSyncPosted_ = false;
     bool shutDown_ = false;
     // Closing has given the writer the list and the options for the last time.

@@ -8,11 +8,13 @@
 #include <algorithm>
 #include <filesystem>
 #include <format>
+#include <functional>
 #include <new>
 #include <optional>
 #include <stdexcept>
 #include <string>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 #include "disk_calls.hpp"
@@ -25,6 +27,7 @@
 #include "test_pictures.hpp"
 #include "win/failure.hpp"
 #include "win/file_io.hpp"
+#include "win/handles.hpp"
 #include "win/logger.hpp"
 #include "win/window.hpp"
 
@@ -87,6 +90,47 @@ protected:
 
 private:
     static constexpr wchar_t kThrowingClassName[] = L"PolarPinsTestThrowingWindow";
+};
+
+constexpr UINT kNews = WM_APP + 4;
+
+// Counts how often it is asked to paint. It answers as a window does that draws nothing, or it
+// leaves itself to be painted again. With a task, it does that whenever news come, and then
+// posts itself the next: as the main window does while the loader has results for it.
+class PaintedWindow : public win::Window {
+public:
+    bool Create(HWND parent, DWORD style) {
+        return RegisterWindowClass(kPaintedClassName, 0, nullptr) &&
+               CreateNative(kPaintedClassName, WS_EX_TOOLWINDOW, style, parent);
+    }
+
+    int paints() const { return paints_; }
+    void LeaveItselfUnpainted() { validates_ = false; }
+    // False from the task ends the news.
+    void OnNews(std::function<bool()> task) { task_ = std::move(task); }
+
+protected:
+    LRESULT OnMessage(UINT message, WPARAM wParam, LPARAM lParam) override {
+        if (message == WM_PAINT) {
+            ++paints_;
+            if (!validates_) {
+                return 0;
+            }
+        }
+        if (message == kNews) {
+            if (task_ && task_()) {
+                PostMessageW(hwnd(), kNews, 0, 0);
+            }
+            return 0;
+        }
+        return Window::OnMessage(message, wParam, lParam);
+    }
+
+private:
+    static constexpr wchar_t kPaintedClassName[] = L"PolarPinsTestPaintedWindow";
+    int paints_ = 0;
+    bool validates_ = true;
+    std::function<bool()> task_;
 };
 
 // How much longer the slow disk of the failing program takes each time. Its two lines must be
@@ -336,6 +380,114 @@ TEST(WindowLeavesOutOldNewsAboutItsFrame) {
         DwmSetWindowAttribute(frameless.hwnd(), DWMWA_NCRENDERING_POLICY, &kOff, sizeof(kOff));
         SendMessageW(frameless.hwnd(), WM_DWMNCRENDERINGCHANGED, FALSE, 0);
         CHECK(frameless.SawMessage(WM_DWMNCRENDERINGCHANGED));
+    });
+    CHECK(ran);
+}
+
+TEST(WindowsOfTheThreadArePaintedWithoutWaitingForWindows) {
+    const bool ran = test::OnHiddenDesktop([] {
+        test::PaintPending();  // what the tests before this one have left
+        PaintedWindow window;
+        PaintedWindow child;
+        PaintedWindow hidden;
+        // As the windows of the program, it keeps its children out of its own painting. Windows
+        // says that it then has them painted with it only when it is told to. Build 26300 had
+        // them painted either way, so there this test cannot tell whether it was told.
+        CHECK(window.Create(nullptr, WS_POPUP | WS_CLIPCHILDREN));
+        CHECK(child.Create(window.hwnd(), WS_CHILD | WS_VISIBLE));
+        CHECK(hidden.Create(nullptr, WS_POPUP));
+        CHECK(!win::PaintWindowsOfThread());  // none is shown
+
+        // Showing a window paints nothing: that is left to the messages.
+        ShowWindow(window.hwnd(), SW_SHOWNOACTIVATE);
+        CHECK(GetUpdateRect(window.hwnd(), nullptr, FALSE));
+        CHECK_EQ(window.paints(), 0);
+        CHECK(win::PaintWindowsOfThread());
+        CHECK_EQ(window.paints(), 1);
+        CHECK_EQ(child.paints(), 1);
+        CHECK_EQ(hidden.paints(), 0);
+        CHECK(!GetUpdateRect(window.hwnd(), nullptr, FALSE));
+        CHECK(!GetUpdateRect(child.hwnd(), nullptr, FALSE));
+
+        // Nothing waits then, and nothing is painted a second time.
+        CHECK(!win::PaintWindowsOfThread());
+        CHECK_EQ(window.paints(), 1);
+        CHECK_EQ(child.paints(), 1);
+
+        // Only what waits is painted.
+        InvalidateRect(child.hwnd(), nullptr, FALSE);
+        CHECK(win::PaintWindowsOfThread());
+        CHECK_EQ(window.paints(), 1);
+        CHECK_EQ(child.paints(), 2);
+    });
+    CHECK(ran);
+}
+
+// Taking the paint messages from the queue until none is left would never end with such a
+// window. It is asked once each time, and the thread goes on.
+TEST(WindowThatLeavesItselfUnpaintedIsAskedOnceEachTime) {
+    const bool ran = test::OnHiddenDesktop([] {
+        test::PaintPending();
+        PaintedWindow window;
+        window.LeaveItselfUnpainted();
+        CHECK(window.Create(nullptr, WS_POPUP));
+        ShowWindow(window.hwnd(), SW_SHOWNOACTIVATE);
+        CHECK(win::PaintWindowsOfThread());
+        CHECK_EQ(window.paints(), 1);
+        CHECK(win::PaintWindowsOfThread());
+        CHECK_EQ(window.paints(), 2);
+    });
+    CHECK(ran);
+}
+
+// What the function is for. Windows asks a window to paint only when no message waits for its
+// thread, and a menu that is opened while one always does is shown and stays empty: the menu of
+// the icon in the notification area was a plain light rectangle while the photos came.
+TEST(MenuIsPaintedWhileMessagesKeepComing) {
+    const bool ran = test::OnHiddenDesktop([] {
+        test::PaintPending();
+        PaintedWindow owner;
+        CHECK(owner.Create(nullptr, WS_POPUP));
+        const win::UniqueMenu menu(CreatePopupMenu());
+        AppendMenuW(menu.get(), MF_STRING, 1, L"One");
+        AppendMenuW(menu.get(), MF_STRING, 2, L"Two");
+
+        int round = 0;
+        HWND shown = nullptr;
+        bool owedAtFirst = false;
+        bool owedAfterMessages = false;
+        bool painted = false;
+        bool owedAfterPainting = true;
+        owner.OnNews([&] {
+            switch (round++) {
+                case 0:
+                    shown = FindWindowW(L"#32768", nullptr);
+                    owedAtFirst = shown && GetUpdateRect(shown, nullptr, FALSE);
+                    return true;
+                case 1:
+                case 2:
+                    return true;
+                case 3:
+                    // Three messages later, each one handled while the next one waited.
+                    owedAfterMessages = shown && GetUpdateRect(shown, nullptr, FALSE);
+                    painted = win::PaintWindowsOfThread();
+                    owedAfterPainting = shown && GetUpdateRect(shown, nullptr, FALSE);
+                    return true;
+                default:
+                    EndMenu();
+                    return false;
+            }
+        });
+        PostMessageW(owner.hwnd(), kNews, 0, 0);
+        SetForegroundWindow(owner.hwnd());
+        TrackPopupMenu(menu.get(), TPM_RETURNCMD | TPM_NONOTIFY | TPM_NOANIMATION, 100, 100, 0,
+                       owner.hwnd(), nullptr);
+
+        CHECK(shown != nullptr);
+        CHECK(owedAtFirst);
+        CHECK(owedAfterMessages);
+        CHECK(painted);
+        CHECK(!owedAfterPainting);
     });
     CHECK(ran);
 }

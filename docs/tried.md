@@ -357,8 +357,9 @@ the icon in the notification area, opened right after the start while the photos
 a plain light rectangle for a moment. A screenshot did not catch it, so he recorded the screen.
 In his recording, of 30 frames a second, the menu is a rectangle of 240, 240, 240 without its
 items for eight frames, about a quarter of a second, and then dark with its items. A light menu
-is 249, so there the rectangle differs little from what follows it. Why the menu waits was not
-looked into. He left it for the branch that makes the rest of the dark look.
+is 249, so there the rectangle differs little from what follows it. He left it for later, and
+it was fixed after the rest of the dark look: see
+[a menu that is opened while the photos come](#a-menu-that-is-opened-while-the-photos-come).
 
 **The page of the help and the progress bar** were made dark after that, on the same day.
 Pictures by `polarpins_help_shots` on build 26300 at 125%, in English, show the help with the
@@ -2056,6 +2057,90 @@ connected and after its connection was closed.
 found that it works perfectly. Before, the slider of the properties of many photos often stuck as
 if the pointer were still over it or the button still down. He tried for a long time to make it
 stick again, and could not.
+
+### A menu that is opened while the photos come
+
+[Decision 0113](decisions/0113-the-windows-are-painted-between-the-parts-of-long-work.md). On
+2026-12-25 the owner had seen the menu of the icon in the notification area as a plain light
+rectangle for a moment, when he opened it right after the start
+([the dark palette](#the-dark-palette)).
+
+**Measured** on the same day on a hidden desktop with a stand-in for Explorer, on build 26300 at
+125%: a profile of 120 small photos, and the menu asked for as soon as the program had its main
+window, by the message that the icon sends. A test asked Windows again and again what the menu
+still had to paint (`GetUpdateRect`), and counted the windows of the photos. Three or four
+starts each:
+
+| | The menu waited to be painted for | Photos that were there by then | From the main window to the last photo |
+| --- | --- | --- | --- |
+| Before | 921 to 939 ms | all 120 | 938 to 955 ms |
+| With the painting after each part of the work | 0 to 33 ms | 1 to 11 | 943 to 959 ms |
+| With the painting before each part, as it is now | 0 to 2 ms | 0 or 1 | 936 to 955 ms |
+
+The second row was asked every 16 ms or so, the third without a pause. The photos come as fast
+as before.
+
+**On a desktop with Explorer,** in Windows Sandbox (build 26100) at 125% on 2560 x 1440, on the
+same day: the program of `main` and that of the branch in turns, three starts each, with the
+dark look and a copy of the owner's profile of 225 photos, and the menu asked for in the same
+way. A program copied the place of the menu from the screen about 30 times a second.
+
+| | Pictures as they are | Pictures made small, 320 pixels |
+| --- | --- | --- |
+| The photos took, before | 7.0 to 7.6 s | 5.4 to 5.8 s |
+| The photos took, after | 7.0 to 7.1 s | 5.4 to 5.6 s |
+| The menu waited to be painted for, before | 2 to 46 ms | 5.2 to 5.4 s |
+| The menu waited to be painted for, after | 24 to 50 ms | 5 to 38 ms |
+
+With the pictures as they are, the sandbox reads them more slowly than it draws the photos,
+the thread of the windows has nothing to do in between, and Windows paints the menu by itself:
+nothing was wrong there before either. With the pictures made small, the photos are drawn more
+slowly than their pictures are read, as on the owner's computer. Then the menu was a rectangle
+of 240, 240, 240 with a dark edge in every picture of the screen until the last photo had
+come, more than five seconds, and with the fix no picture of the screen shows it so: the first
+one that has the menu has its items. The tens of milliseconds that are left are the time
+before the first photo, while the program reads the lists of the profile: the menu was asked
+for sooner than a person can click. In the trial with the pictures as they are, the Start menu
+that Windows opens at the first sign-in lay over a part of the menu, so its times are what
+Windows said about the painting, not what the pictures show. Not looked at: the light look,
+where the rectangle differs little from a light menu.
+
+In the owner's recording the rectangle stayed for a quarter of a second, not until the last
+photo. A move of the mouse over the menu is input, and while input waits, the rest of the
+results waits for a timer, which Windows lets come after the painting. Nobody has seen that
+this is what ended it there.
+
+**Tested:** two smoke tests start the program on a hidden desktop with a stand-in for Explorer
+and 120 photos, ask for the menu, and see it painted before the last photo: while the photos of
+the profile come, and while photos that were turned together are drawn. An integration test
+opens a menu of Windows on a thread that posts itself a message again and again, finds it not
+painted three messages later, and painted after `win::PaintWindowsOfThread`. Others see that
+the function paints a window with its child and none that is hidden, nothing when nothing
+waits, and a window that leaves itself to be painted once each time, and that `PaintPace` waits
+30 ms after a painting, and not at all while no window waits.
+
+The code was taken back or broken in nine ways, one at a time, and a test failed in eight.
+The ninth was to tell a window to paint without `RDW_ALLCHILDREN`: on build 26300 Windows has
+the children painted either way, also those of a window that keeps them out of its own
+painting, so no test can tell there. The second smoke test did not fail at first when the
+painting before the drawing of waiting photos was taken out. It had resized the photos, and
+then the loader brings pixels, whose results had the menu painted: it tested what the first
+one tests. It turns them twice now, and fails then
+([lessons](lessons.md#painting)).
+
+All the tests passed in Windows Sandbox (build 26100) at 125% on 2560 x 1440: 537, 746 and
+82 of them, and none was skipped.
+
+**The owner** tried the build of the branch on his desktops on the same day. He had been asked
+to open the menu of the icon right after the start, with his many photos, and a menu while
+many photos are drawn after "Randomize", "Angle" for the second time within ten seconds. He
+tried in the light and in the dark look, on Windows 11 and on a Windows 10, at 100% and 125%,
+and found all well. Which of the two menus he opened on which of them, and which Windows 10 it
+was, he did not say.
+
+**Not tried:** other display scales, from which he expects no trouble, and a menu that is
+opened while the Photo Manager is open and its photos still come, where the pause of 30 ms can
+keep it empty for that long.
 
 ### Submenus with nothing to choose
 
