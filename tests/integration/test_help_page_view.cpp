@@ -647,6 +647,68 @@ TEST(HelpPageViewHasTheColorsOfAContrastTheme) {
     CHECK(test::Apart(Pane(view, pane - kBar, 400, 0).At(5, 300), kWallpaper) <= 2);
 }
 
+// A key, a note, a warning and the number of a step have the colors that were written into
+// their drawing before the page had them in its table: the page looked like this then.
+TEST(HelpPageViewDrawsKeysNotesAndStepsInTheirColors) {
+    const core::HelpPage page = PageOf(core::kHelpPageName);
+    render::HelpPageView view(page, render::HelpFiles{});
+    REQUIRE(view.ok());
+    const float pane = 1000;
+    view.Layout(pane, kBar);
+    const auto withKeys = std::ranges::find_if(
+        page.blocks, [](const core::HelpBlock& block) { return !block.keys.empty(); });
+    REQUIRE(withKeys != page.blocks.end());
+    const auto keyed = static_cast<size_t>(withKeys - page.blocks.begin());
+    const size_t note = FirstOf(page, core::HelpBlockKind::Note);
+    const size_t warning = FirstOf(page, core::HelpBlockKind::Warning);
+    const size_t step = FirstOf(page, core::HelpBlockKind::Step);
+
+    const auto drawn = [&view, pane](size_t block) {
+        const core::RectF box = view.BoxOf(block);
+        return Pane(view, pane - kBar, box.height + 40, box.y - 20);
+    };
+    // The middle of a mark that begins so far from the corner of its block: of the disc before
+    // a note, or of the head of a pin. Only the letter is there, and what it stands on.
+    const auto middleOfMark = [&view](size_t block, float x, float y) {
+        const core::RectF box = view.BoxOf(block);
+        return core::RectF{box.x + x + 5, box.y + y + 5, 8, 8};
+    };
+    // The line around a note, at the middle of its upper edge, and a place inside its corner.
+    const auto edgeOf = [&view](size_t block) {
+        const core::RectF box = view.BoxOf(block);
+        return core::RectF{box.x + box.width / 2, box.y - 1, 2, 3};
+    };
+    const auto cornerOf = [&view](size_t block) {
+        const core::RectF box = view.BoxOf(block);
+        return core::RectF{box.x + box.width - 7, box.y + 5, 2, 2};
+    };
+    // The frame of a key: the middle of its upper edge, which lies above the letters.
+    const core::RectF key = view.BoxesOf(keyed, page.blocks[keyed].keys.front()).front();
+    const core::RectF topOfKey{key.x + key.width / 2 - 1, key.y - 1, 2, 3};
+
+    CHECK(drawn(keyed).Has(topOfKey, RGB(207, 215, 230), 0));
+    const Pane noted = drawn(note);
+    CHECK(noted.Has(edgeOf(note), RGB(213, 226, 243), 0));
+    CHECK(noted.Has(cornerOf(note), RGB(240, 245, 252), 0));
+    CHECK(noted.Has(middleOfMark(note, 14, 12), RGB(26, 95, 180), 0));
+    CHECK(noted.Has(middleOfMark(note, 14, 12), kWhite, 60));
+    const Pane warned = drawn(warning);
+    CHECK(warned.Has(edgeOf(warning), RGB(241, 210, 205), 0));
+    CHECK(warned.Has(cornerOf(warning), RGB(253, 243, 241), 0));
+    CHECK(warned.Has(middleOfMark(warning, 14, 12), kWhite, 60));
+    CHECK(drawn(step).Has(middleOfMark(step, 4, 2), kWhite, 60));
+
+    // A contrast theme draws all of them in the color of its text, on its ground.
+    view.SetContrast(true);
+    const COLORREF text = GetSysColor(COLOR_WINDOWTEXT);
+    const COLORREF ground = GetSysColor(COLOR_WINDOW);
+    CHECK(drawn(keyed).Has(topOfKey, text, 0));
+    CHECK(drawn(note).Has(middleOfMark(note, 14, 12), text, 60));
+    CHECK(drawn(note).Has(cornerOf(note), ground, 0));
+    CHECK(drawn(warning).Has(middleOfMark(warning, 14, 12), text, 60));
+    CHECK(drawn(step).Has(middleOfMark(step, 4, 2), text, 60));
+}
+
 TEST(HelpPageViewDrawsAtEveryScaleOfTheScreen) {
     const core::HelpPage page = PageOf(core::kHelpPageName);
     Pictures pictures(page);

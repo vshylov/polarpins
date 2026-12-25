@@ -438,7 +438,7 @@ void SdiWindow::DrawToolSeparators(HDC dc, const Toolbar& bar) const {
     RECT client{};
     GetClientRect(bar.hwnd, &client);
     const win::UniqueBrush shade(
-        CreateSolidBrush(chrome::Mix(palette().base, RGB(0, 0, 0), kToolSeparatorShade)));
+        CreateSolidBrush(chrome::Mix(palette().base, palette().ink, kToolSeparatorShade)));
     for (size_t index = 0; index < bar.buttons.size(); ++index) {
         TBBUTTON button{};
         RECT item{};

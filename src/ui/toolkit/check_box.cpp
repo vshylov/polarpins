@@ -16,8 +16,6 @@ namespace {
 
 constexpr int kBoxRadius = 3;
 constexpr int kRingRadius = 4;
-constexpr COLORREF kBlack = RGB(0, 0, 0);
-constexpr COLORREF kWhite = RGB(255, 255, 255);
 
 // How the box looks in one of its states. An alpha of 0 leaves that part out.
 struct BoxLook {
@@ -47,27 +45,27 @@ BoxLook LookOf(const CheckBoxStatus& status, COLORREF behind, const chrome::Pale
         return look;
     }
     if (status.disabled) {
-        look.mark = kWhite;
+        look.mark = palette.paper;
         if (marked) {
-            look.fill = kBlack;
+            look.fill = palette.ink;
             look.fillAlpha = 55;
         } else {
             look.fillAlpha = 0;
-            look.edge = kBlack;
+            look.edge = palette.ink;
             look.edgeAlpha = 55;
         }
         return look;
     }
     if (marked) {
-        look.fill = status.pressed ? chrome::Mix(palette.control, kBlack, 56)
-                    : status.hot   ? chrome::Mix(palette.control, kWhite, 40)
+        look.fill = status.pressed ? chrome::Mix(palette.control, palette.ink, 56)
+                    : status.hot   ? chrome::Mix(palette.control, palette.paper, 40)
                                    : palette.control;
         look.mark = palette.onControl;
         return look;
     }
-    look.fill = status.pressed ? palette.pressed : status.hot ? palette.hover : kWhite;
+    look.fill = status.pressed ? palette.pressed : status.hot ? palette.hover : palette.paper;
     look.fillAlpha = status.pressed || status.hot ? BYTE{255} : BYTE{179};
-    look.edge = kBlack;
+    look.edge = palette.ink;
     look.edgeAlpha = status.pressed ? BYTE{90} : status.hot ? BYTE{150} : BYTE{114};
     return look;
 }

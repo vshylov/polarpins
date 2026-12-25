@@ -657,6 +657,20 @@ TEST(ManagerRepaintsTheTilesWhenTheLeadIsRemoved) {
     CHECK(ran);
 }
 
+// Where a control has black, a contrast theme gives it the color of the text, and where it has
+// white, that of the bars: the focus ring, the edge of a color swatch and that of a thumb.
+TEST(ContrastThemeGivesThePaletteItsTextAsInkAndItsBarsAsPaper) {
+    const ContrastTheme theme;
+    CHECK(theme.on());
+    const chrome::Palette palette = chrome::CurrentPalette();
+    CHECK(palette.highContrast);
+    CHECK(palette.ink == GetSysColor(COLOR_BTNTEXT));
+    CHECK(palette.ink == palette.text);
+    CHECK(palette.paper == GetSysColor(COLOR_BTNFACE));
+    CHECK(palette.paper == palette.base);
+    CHECK(palette.disabledFace == palette.base);
+}
+
 TEST(ManagerMarksTheLeadOverTheItemsOfAContrastTheme) {
     const ContrastTheme theme;
     CHECK(theme.on());

@@ -41,6 +41,14 @@ struct Palette {
     COLORREF onControl = 0;  // text on them
     COLORREF card = 0;       // a sheet that groups controls in a dialog
     COLORREF cardEdge = 0;   // its outline and the lines between its rows
+    // Black and white, or with a contrast theme the color of the text and that of the bars.
+    // Laid thin over another color, the ink gives the controls their edges and the darker
+    // tones of their states, and the paper their lighter faces. The tones above are mixed
+    // from them. A control that needs black or white takes these, so that no color of the
+    // theme is written into it as a number.
+    COLORREF ink = 0;
+    COLORREF paper = 0;
+    COLORREF disabledFace = 0;  // a button that takes no press, thin over what lies behind it
 };
 
 Palette CurrentPalette();

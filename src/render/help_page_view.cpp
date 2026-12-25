@@ -182,23 +182,48 @@ void HelpPageView::UseColors() {
         const D2D1_COLOR_F text = OfTheme(COLOR_WINDOWTEXT);
         const D2D1_COLOR_F ground = OfTheme(COLOR_WINDOW);
         const D2D1_COLOR_F link = OfTheme(COLOR_HOTLIGHT);
-        colors_ = {ground,
-                   text,
-                   text,
-                   link,
-                   link,
-                   text,
-                   text,
-                   text,
-                   text,
-                   OfTheme(COLOR_HIGHLIGHT),
-                   OfTheme(COLOR_HIGHLIGHTTEXT),
-                   text,
-                   ground};
+        // A key, a note and a warning are outlines there, with nothing filled.
+        colors_ = {.ground = ground,
+                   .text = text,
+                   .ink = text,
+                   .link = link,
+                   .pointedLink = link,
+                   .line = text,
+                   .marker = text,
+                   .title = text,
+                   .eyebrow = text,
+                   .mark = OfTheme(COLOR_HIGHLIGHT),
+                   .markText = OfTheme(COLOR_HIGHLIGHTTEXT),
+                   .currentMark = text,
+                   .currentMarkText = ground,
+                   .key = text,
+                   .note = ground,
+                   .noteEdge = text,
+                   .warning = ground,
+                   .warningEdge = text,
+                   .noteMark = text,
+                   .onMark = text};
     } else {
-        colors_ = {Rgb(0xFFFFFF), Rgb(0x1E2440), Rgb(0x131936), Rgb(0x005FB8),        Rgb(0x004A90),
-                   Rgb(0xDAE1EE), Rgb(0x8A93AD), Rgb(0xFFFFFF), Rgb(0xFFFFFF, 0.78f), Rgb(0xFFE26A),
-                   Rgb(0),        Rgb(0xFF9632), Rgb(0)};
+        colors_ = {.ground = Rgb(0xFFFFFF),
+                   .text = Rgb(0x1E2440),
+                   .ink = Rgb(0x131936),
+                   .link = Rgb(0x005FB8),
+                   .pointedLink = Rgb(0x004A90),
+                   .line = Rgb(0xDAE1EE),
+                   .marker = Rgb(0x8A93AD),
+                   .title = Rgb(0xFFFFFF),
+                   .eyebrow = Rgb(0xFFFFFF, 0.78f),
+                   .mark = Rgb(0xFFE26A),
+                   .markText = Rgb(0),
+                   .currentMark = Rgb(0xFF9632),
+                   .currentMarkText = Rgb(0),
+                   .key = Rgb(0xCFD7E6),
+                   .note = Rgb(0xF0F5FC),
+                   .noteEdge = Rgb(0xD5E2F3),
+                   .warning = Rgb(0xFDF3F1),
+                   .warningEdge = Rgb(0xF1D2CD),
+                   .noteMark = Rgb(0x1A5FB4),
+                   .onMark = Rgb(0xFFFFFF)};
     }
     if (!ok()) {
         return;
@@ -1073,7 +1098,7 @@ void HelpPageView::DrawWords(size_t index) {
                                            placed.text.x + piece.left + piece.width,
                                            line + descent + 3};
                 // A frame of one pixel that is two pixels thick below, as a key has an edge.
-                Rounded(frame, 5, contrast_ ? colors_.text : Rgb(0xCFD7E6));
+                Rounded(frame, 5, colors_.key);
                 Rounded({frame.left + 1, frame.top + 1, frame.right - 1, frame.bottom - 2}, 4,
                         colors_.ground);
             }
@@ -1142,16 +1167,15 @@ void HelpPageView::DrawBlock(size_t index) {
                 target_->DrawEllipse(D2D1::Ellipse(round.point, 8.5f, 8.5f), Brush(colors_.text),
                                      1.0f);
             } else {
-                Rounded(frame, 8, Rgb(warning ? 0xF1D2CD : 0xD5E2F3));
-                Rounded(Inset(frame, 1), 7, Rgb(warning ? 0xFDF3F1 : 0xF0F5FC));
+                Rounded(frame, 8, warning ? colors_.warningEdge : colors_.noteEdge);
+                Rounded(Inset(frame, 1), 7, warning ? colors_.warning : colors_.note);
                 if (warning) {
                     Pin(mark.left, mark.top, 18, false);
                 } else {
-                    target_->FillEllipse(round, Brush(Rgb(0x1A5FB4)));
+                    target_->FillEllipse(round, Brush(colors_.noteMark));
                 }
             }
-            Letter(warning ? L"!" : L"i", warning ? plainFamily : serif_, 12, mark,
-                   contrast_ ? colors_.text : Rgb(0xFFFFFF));
+            Letter(warning ? L"!" : L"i", warning ? plainFamily : serif_, 12, mark, colors_.onMark);
             break;
         }
         case core::HelpBlockKind::Item: {
@@ -1184,8 +1208,7 @@ void HelpPageView::DrawBlock(size_t index) {
             } else {
                 Pin(mark.left, mark.top, 26, true);
             }
-            Letter(std::to_wstring(block.number).c_str(), plainFamily, 13, mark,
-                   contrast_ ? colors_.text : Rgb(0xFFFFFF));
+            Letter(std::to_wstring(block.number).c_str(), plainFamily, 13, mark, colors_.onMark);
             break;
         }
         case core::HelpBlockKind::Option: {

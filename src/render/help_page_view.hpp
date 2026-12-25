@@ -169,6 +169,13 @@ private:
         D2D1_COLOR_F markText{};
         D2D1_COLOR_F currentMark{};
         D2D1_COLOR_F currentMarkText{};
+        D2D1_COLOR_F key{};   // the frame of a key
+        D2D1_COLOR_F note{};  // a note, and the line around it
+        D2D1_COLOR_F noteEdge{};
+        D2D1_COLOR_F warning{};  // a warning, and the line around it
+        D2D1_COLOR_F warningEdge{};
+        D2D1_COLOR_F noteMark{};  // the disc before a note
+        D2D1_COLOR_F onMark{};    // the letter on it, and the number on the head of a pin
     };
 
     std::wstring FirstFamily(std::initializer_list<const wchar_t*> names) const;

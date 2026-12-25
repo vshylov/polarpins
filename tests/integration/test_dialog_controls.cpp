@@ -477,7 +477,8 @@ TEST(SliderShrinksTheDotOfAPressedThumb) {
 // Smoothing alone moves the middle of a shape by about a tenth of a pixel, the
 // same for both: placed right, the two middles are 0.03 pixels apart at most.
 TEST(SliderThumbHasItsDotInTheMiddleAtEveryScale) {
-    const chrome::Palette palette;  // a white disc, as without a contrast theme
+    chrome::Palette palette;  // as without a contrast theme, where the disc is of the paper
+    palette.paper = RGB(255, 255, 255);
     constexpr int kMargin = 2;
     for (int dpi = 96; dpi <= 480; dpi += 4) {
         const int hairline = chrome::HairlineWidth(static_cast<UINT>(dpi));
@@ -1940,6 +1941,25 @@ TEST(FocusRingLiesInsideItsRectangle) {
     const COLORREF inner = palette.highContrast ? palette.base : RGB(255, 255, 255);
     CHECK(canvas.At(30, 12) == inner);
     CHECK(canvas.At(30, 13) == kHostColor);
+}
+
+// The controls take their black and their white from the palette, and the tones of the bars
+// are mixed from the two. The numbers are what the windows looked like before the palette
+// had them: whoever changes one changes the look of every window.
+TEST(PaletteHasBlackInkAndWhitePaperWithoutAContrastTheme) {
+    const chrome::Palette palette = chrome::CurrentPalette();
+    if (palette.highContrast) {
+        return;  // ContrastThemeGivesThePaletteItsTextAsInkAndItsBarsAsPaper has that one
+    }
+    CHECK(palette.ink == RGB(0, 0, 0));
+    CHECK(palette.paper == RGB(255, 255, 255));
+    CHECK(palette.disabledFace == RGB(249, 249, 249));
+    CHECK(palette.base == RGB(243, 243, 243));
+    CHECK(palette.hover == RGB(229, 229, 229));
+    CHECK(palette.pressed == RGB(216, 216, 216));
+    CHECK(palette.track == RGB(138, 138, 138));
+    CHECK(palette.card == RGB(253, 253, 253));
+    CHECK(chrome::DisabledText(palette) == RGB(155, 155, 155));
 }
 
 TEST(HairlineThickensAtTwiceTheScale) {
