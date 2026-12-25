@@ -647,6 +647,63 @@ TEST(HelpPageViewHasTheColorsOfAContrastTheme) {
     CHECK(test::Apart(Pane(view, pane - kBar, 400, 0).At(5, 300), kWallpaper) <= 2);
 }
 
+// In a dark window the sheet is as dark as the night of the cover, with light letters. The
+// desktop beside the sheet and the pictures are as in a light window, and a contrast theme goes
+// before the dark sheet.
+TEST(HelpPageViewHasADarkSheetWithLightLettersInADarkWindow) {
+    const core::HelpPage page = PageOf(core::kHelpPageName);
+    Pictures pictures(page);
+    render::HelpPageView view(page, pictures.files());
+    REQUIRE(view.ok());
+    const float pane = 1000;
+    view.Layout(pane, kBar);
+    const core::HelpLook look = core::HelpLookFor(pane, kBar);
+    const COLORREF sheet = RGB(28, 32, 49);
+    const COLORREF letters = RGB(214, 219, 232);
+    const core::RectF heading = view.BoxOf(FirstOf(page, core::HelpBlockKind::Heading));
+    const core::RectF text = view.BoxOf(FirstOf(page, core::HelpBlockKind::Paragraph));
+    const size_t figure = FirstOf(page, core::HelpBlockKind::Picture);
+    const core::RectF box = view.BoxOf(figure);
+    const core::RectF picture = view.PictureBoxOf(figure);
+    // The sheet beside its text, where nothing else is drawn.
+    const auto sheetOf = [&](const Pane& drawn) {
+        return drawn.At(look.column + 10, heading.y + 30);
+    };
+
+    const float height = std::max(text.bottom() + 20, 400.0f);
+    const Pane light(view, pane - kBar, height, 0);
+    CHECK(sheetOf(light) == kWhite);
+    CHECK(light.Has(text, kWhite, 0) && !light.Has(text, sheet, 0));
+
+    view.SetDark(true);
+    const Pane dark(view, pane - kBar, height, 0);
+    CHECK(sheetOf(dark) == sheet);
+    CHECK(dark.Has(heading, kWhite, 8));
+    // The letters of the text are light, and nothing of the light sheet is left under them.
+    CHECK(dark.Has(text, letters, 40));
+    CHECK(dark.Has(text, sheet, 0) && !dark.Has(text, kWhite, 8));
+    // The desktop beside the sheet, and the name of the program on the cover.
+    CHECK(test::Apart(dark.At(5, 300), kWallpaper) <= 2);
+    CHECK(dark.Has(view.BoxOf(FirstOf(page, core::HelpBlockKind::Title)), kWhite, 10));
+    // A picture is the same, on the same ground.
+    const Pane drawn(view, pane - kBar, box.height + 60, box.y - 30);
+    CHECK(test::Apart(drawn.At(picture.x + picture.width / 2, picture.y + picture.height / 2),
+                      kPicture) <= 2);
+    // The sheet is dark down the whole page.
+    for (float from = heading.y; from < view.height(); from += 2000) {
+        const Pane part(view, pane - kBar, 100, from);
+        CHECK_FOR(part.At(look.column + 3, from + 50) == sheet,
+                  std::to_wstring(static_cast<int>(from)));
+    }
+
+    view.SetContrast(true);
+    CHECK(sheetOf(Pane(view, pane - kBar, 400, 0)) == GetSysColor(COLOR_WINDOW));
+    view.SetContrast(false);
+    CHECK(sheetOf(Pane(view, pane - kBar, 400, 0)) == sheet);
+    view.SetDark(false);
+    CHECK(sheetOf(Pane(view, pane - kBar, 400, 0)) == kWhite);
+}
+
 // A key, a note, a warning and the number of a step have the colors that were written into
 // their drawing before the page had them in its table: the page looked like this then.
 TEST(HelpPageViewDrawsKeysNotesAndStepsInTheirColors) {
@@ -698,7 +755,22 @@ TEST(HelpPageViewDrawsKeysNotesAndStepsInTheirColors) {
     CHECK(warned.Has(middleOfMark(warning, 14, 12), kWhite, 60));
     CHECK(drawn(step).Has(middleOfMark(step, 4, 2), kWhite, 60));
 
-    // A contrast theme draws all of them in the color of its text, on its ground.
+    // In a dark window they have the colors of the dark sheet, and the marks keep their letters.
+    view.SetDark(true);
+    CHECK(drawn(keyed).Has(topOfKey, RGB(76, 85, 116), 0));
+    const Pane notedInTheDark = drawn(note);
+    CHECK(notedInTheDark.Has(edgeOf(note), RGB(48, 73, 122), 0));
+    CHECK(notedInTheDark.Has(cornerOf(note), RGB(32, 44, 71), 0));
+    CHECK(notedInTheDark.Has(middleOfMark(note, 14, 12), RGB(61, 127, 214), 0));
+    CHECK(notedInTheDark.Has(middleOfMark(note, 14, 12), kWhite, 60));
+    const Pane warnedInTheDark = drawn(warning);
+    CHECK(warnedInTheDark.Has(edgeOf(warning), RGB(110, 59, 55), 0));
+    CHECK(warnedInTheDark.Has(cornerOf(warning), RGB(58, 37, 37), 0));
+    CHECK(warnedInTheDark.Has(middleOfMark(warning, 14, 12), kWhite, 60));
+    CHECK(drawn(step).Has(middleOfMark(step, 4, 2), kWhite, 60));
+
+    // A contrast theme draws all of them in the color of its text, on its ground, also in a
+    // window that is dark without it.
     view.SetContrast(true);
     const COLORREF text = GetSysColor(COLOR_WINDOWTEXT);
     const COLORREF ground = GetSysColor(COLOR_WINDOW);

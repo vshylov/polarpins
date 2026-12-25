@@ -177,6 +177,11 @@ void HelpPageView::SetContrast(bool contrast) {
     UseColors();
 }
 
+void HelpPageView::SetDark(bool dark) {
+    dark_ = dark;
+    UseColors();
+}
+
 void HelpPageView::UseColors() {
     if (contrast_) {
         const D2D1_COLOR_F text = OfTheme(COLOR_WINDOWTEXT);
@@ -203,6 +208,30 @@ void HelpPageView::UseColors() {
                    .warningEdge = text,
                    .noteMark = text,
                    .onMark = text};
+    } else if (dark_) {
+        // The sheet is as dark as the sky of the cover, and bluish as it is: the colors of the
+        // light sheet, turned around. What a search has found stays on its yellow, with dark
+        // letters.
+        colors_ = {.ground = Rgb(0x1C2031),
+                   .text = Rgb(0xD6DBE8),
+                   .ink = Rgb(0xFFFFFF),
+                   .link = Rgb(0x7FB6FF),
+                   .pointedLink = Rgb(0xA9CEFF),
+                   .line = Rgb(0x353C55),
+                   .marker = Rgb(0x8A93AD),
+                   .title = Rgb(0xFFFFFF),
+                   .eyebrow = Rgb(0xFFFFFF, 0.78f),
+                   .mark = Rgb(0xFFE26A),
+                   .markText = Rgb(0),
+                   .currentMark = Rgb(0xFF9632),
+                   .currentMarkText = Rgb(0),
+                   .key = Rgb(0x4C5574),
+                   .note = Rgb(0x202C47),
+                   .noteEdge = Rgb(0x30497A),
+                   .warning = Rgb(0x3A2525),
+                   .warningEdge = Rgb(0x6E3B37),
+                   .noteMark = Rgb(0x3D7FD6),
+                   .onMark = Rgb(0xFFFFFF)};
     } else {
         colors_ = {.ground = Rgb(0xFFFFFF),
                    .text = Rgb(0x1E2440),

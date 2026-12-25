@@ -33,6 +33,55 @@ constexpr int kButtonHeight = 25;
 constexpr DWORD kStyle = WS_POPUP | WS_CAPTION;
 constexpr DWORD kExStyle = WS_EX_TOOLWINDOW | WS_EX_DLGMODALFRAME | WS_EX_CONTROLPARENT;
 
+// The green that the bar of Windows has in its light theme.
+constexpr COLORREF kDone = RGB(6, 176, 37);
+constexpr UINT_PTR kBarSubclass = 1;
+
+// The bar as the dark palette has it: a field with an edge, green as far as the work has come.
+void DrawDarkBar(HWND bar, HDC dc, const chrome::Palette& palette) {
+    RECT client{};
+    GetClientRect(bar, &client);
+    PBRANGE range{};
+    SendMessageW(bar, PBM_GETRANGE, TRUE, reinterpret_cast<LPARAM>(&range));
+    const int position = static_cast<int>(SendMessageW(bar, PBM_GETPOS, 0, 0));
+    const int edge = std::max(1, static_cast<int>(GetDpiForWindow(bar)) / 96);
+
+    chrome::FillSolidRect(dc, client, palette.cardEdge);
+    RECT inside = client;
+    InflateRect(&inside, -edge, -edge);
+    chrome::FillSolidRect(dc, inside, palette.field);
+    const int whole = range.iHigh - range.iLow;
+    const int done = std::clamp(position, range.iLow, range.iHigh) - range.iLow;
+    if (whole > 0 && done > 0) {
+        inside.right = inside.left + MulDiv(inside.right - inside.left, done, whole);
+        chrome::FillSolidRect(dc, inside, kDone);
+    }
+}
+
+// Windows has no dark bar on every build that has dark windows: with the theme of a dark
+// window of Explorer the bar is white. So in the dark palette the program draws the bar, and
+// Windows keeps counting and tells screen readers how far the work is. In the light palette
+// and with a contrast theme Windows draws it, as before.
+LRESULT CALLBACK BarProc(HWND bar, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR,
+                         DWORD_PTR) {
+    if (message == WM_ERASEBKGND || message == WM_PAINT || message == WM_PRINTCLIENT) {
+        const chrome::Palette palette = chrome::CurrentPalette();
+        if (palette.dark) {
+            if (message == WM_PAINT) {
+                PAINTSTRUCT paint{};
+                DrawDarkBar(bar, BeginPaint(bar, &paint), palette);
+                EndPaint(bar, &paint);
+            } else if (message == WM_PRINTCLIENT) {
+                DrawDarkBar(bar, reinterpret_cast<HDC>(wParam), palette);
+            }
+            return message == WM_ERASEBKGND ? 1 : 0;
+        }
+    } else if (message == WM_NCDESTROY) {
+        RemoveWindowSubclass(bar, BarProc, kBarSubclass);
+    }
+    return DefSubclassProc(bar, message, wParam, lParam);
+}
+
 }  // namespace
 
 ProgressWindow::ProgressWindow(strings::Text caption, int total, std::function<void()> onCancel)
@@ -64,6 +113,7 @@ bool ProgressWindow::Open() {
                         0, 0, 1, 1, hwnd(), nullptr, instance, nullptr);
     bar_ = CreateWindowExW(0, PROGRESS_CLASSW, L"", WS_CHILD | WS_VISIBLE, 0, 0, 1, 1, hwnd(),
                            nullptr, instance, nullptr);
+    SetWindowSubclass(bar_, BarProc, kBarSubclass, 0);
     button_ =
         CreateWindowExW(0, WC_BUTTONW, strings::kCancel,
                         WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON, 0, 0, 1, 1, hwnd(),

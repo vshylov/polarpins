@@ -37,12 +37,16 @@ item here.
   that compared the ways of attaching them is in the history from before the repository was
   opened, see [decision 0001](decisions/0001-photo-windows-owned-by-the-desktop.md).
 - **Contrast themes** after a change of a window's look.
-- **[The dark palette](tried.md#the-dark-palette).** Not tried: Windows 10, where the dark mode
-  of applications begins with version 1809, and the menus are asked to be dark from 1903.
-  Display scales other than 125%. The progress window and the list of errors in it, which are
-  in no picture. The states of the controls under a real pointer. The accent color of Windows
-  in it. A profile in a folder that Windows Sandbox shares with the computer: in one run none
-  was written there.
+- **[The dark palette](tried.md#the-dark-palette).** Not tried: the versions of Windows 10
+  before the one that the owner has, which he did not name. The dark mode of applications
+  begins with version 1809, and the menus are asked to be dark from 1903. Display scales above
+  200%. The owner found the help, its search box and the progress window well, in the light
+  and the dark palette and with contrast themes, the dark ones at five scales and on Windows
+  10 too, and did not say what he did with them. Not known to be tried: the line of the search
+  box while the keyboard is in it, and its open list. The list of errors of
+  the progress window, which is in no picture. The states of the controls under a real
+  pointer. The accent color of Windows in it. A profile in a folder that Windows Sandbox
+  shares with the computer: in one run none was written there.
 
 ### The profile, and files from elsewhere
 
@@ -532,11 +536,14 @@ terms do not measure
 ## Ideas
 
 - The rest of the dark look. The program is dark while the applications of Windows are, with
-  the dark title bars, menus and scroll bars of Windows
-  ([decision 0112](decisions/0112-a-dark-palette-in-the-tones-of-windows-11.md)).
-  Still to do, and before the next release, since a user with a dark Windows now gets it: the
-  page of the help, its contents and its search, which are light in a dark window. The
-  progress bar. The two message boxes of Windows for an error, which stay light. The menu of
+  the dark title bars, menus and scroll bars of Windows, a dark page of the help and a dark
+  progress bar ([decision 0112](decisions/0112-a-dark-palette-in-the-tones-of-windows-11.md)).
+  Still to do: the two message boxes of Windows for an error, which stay light. One says that
+  the folder of the profile cannot be made, and the other asks whether to try again when the
+  profile cannot be saved as the program closes. A window of the program in their place would
+  have its buttons in the language of the program, where Windows has them in its own, and
+  the second needs a text for "Try again" in every language, and a way to wait for the answer
+  while the program closes. The menu of
   the icon in the notification area, which is a plain light rectangle for a moment when it is
   opened while the photos still load: the owner found it, and it shows much more in the dark
   ([tried.md](tried.md#the-dark-palette)). If the pictures of the

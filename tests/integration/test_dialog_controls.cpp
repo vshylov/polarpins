@@ -1691,6 +1691,33 @@ TEST(EditBoxFrameIsARoundedOutlineWithALineBelow) {
         CHECK_FOR(Near(canvas.At(middle, 0), outline), at);
         paint(true, true);
         CHECK_FOR(Near(canvas.At(middle, height - 1), outline), at);
+
+        // A part in another color, as the arrow of a list with a field has under the
+        // pointer: round where the field is, and under the outline and the line.
+        constexpr COLORREF kTone = RGB(90, 160, 70);
+        const int from = width - 20 * scale;
+        const auto paintToned = [&](bool focused) {
+            ui::EditBoxFrame frame{kHostColor, kField, false, focused};
+            frame.toned = {from, 0, width, height};
+            frame.tone = kTone;
+            ui::PaintEditBoxFrame(canvas.dc(), canvas.rect(), frame, palette, dpi);
+        };
+        paintToned(false);
+        CHECK_FOR(canvas.At(from, height / 2) == kTone, at);
+        CHECK_FOR(canvas.At(from - 1, height / 2) == kField, at);
+        CHECK_FOR(canvas.At(width - scale - 1, height / 2) == kTone, at);
+        CHECK_FOR(canvas.At(from + 4, scale) == kTone, at);
+        CHECK_FOR(canvas.At(from + 4, height - scale - 1) == kTone, at);
+        CHECK_FOR(
+            Near(canvas.At(from + 4, 0), chrome::Mix(kTone, RGB(0, 0, 0), ui::kButtonEdgeAlpha)),
+            at);
+        CHECK_FOR(canvas.At(width - 1, 0) == kHostColor, at);
+        CHECK_FOR(canvas.At(width - 1, height - 1) == kHostColor, at);
+        CHECK_FOR(canvas.At(middle, height / 2) == kField, at);
+        CHECK_FOR(canvas.At(middle, height - 1) == restLine, at);
+        paintToned(true);
+        CHECK_FOR(canvas.At(from + 4, height - 1) == palette.control, at);
+        CHECK_FOR(canvas.At(from + 4, height - 2 * scale - 1) == kTone, at);
     }
 }
 

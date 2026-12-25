@@ -10,6 +10,8 @@
 #include <cmath>
 #include <utility>
 
+#include "ui/toolkit/chrome.hpp"
+#include "win/dark_mode.hpp"
 #include "win/touch.hpp"
 
 namespace polarpins::ui {
@@ -120,6 +122,7 @@ void HelpPane::SetPage(core::HelpPage page) {
     pressed_.reset();
     view_ = std::make_unique<render::HelpPageView>(std::move(page), files_);
     view_->SetContrast(contrast_);
+    view_->SetDark(dark_);
     if (!alike) {
         history_ = {};
         focused_.reset();
@@ -369,6 +372,16 @@ void HelpPane::SetContrast(bool contrast) {
     }
 }
 
+// The colors change and nothing moves, so the page is drawn again as it is laid out.
+void HelpPane::SetDark(bool dark) {
+    dark_ = dark;
+    win::UseDarkTheme(hwnd(), dark);
+    if (view_) {
+        view_->SetDark(dark);
+        Redraw();
+    }
+}
+
 std::optional<core::HelpLinkPlace> HelpPane::LinkUnder(LPARAM lParam) const {
     if (!view_ || blocks_.empty()) {
         return std::nullopt;
@@ -513,6 +526,9 @@ void HelpPane::PaintInto(HDC dc) {
     GetClientRect(hwnd(), &client);
     if (Draw(client.right, client.bottom, top_)) {
         BitBlt(dc, 0, 0, client.right, client.bottom, surface_.dc(), 0, 0, SRCCOPY);
+    } else if (dark_ && !contrast_) {
+        // A pane that cannot draw its page is as dark as the fields of the window.
+        chrome::FillSolidRect(dc, client, chrome::CurrentPalette().field);
     } else {
         FillRect(dc, &client, GetSysColorBrush(COLOR_WINDOW));
     }

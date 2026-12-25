@@ -12,8 +12,14 @@ release.
 - A dark look. The windows of the program are dark while Windows has its applications dark
   (Settings > Personalization > Colors > Choose your mode), in the tones of a dark window of
   Windows 11, with dark title bars, menus and scroll bars, and they change when that choice
-  does. `--theme=dark` or `--theme=light` on the command line names one whatever Windows has.
-  It is unfinished: the page of the help is still light.
+  does. The help has a dark page, on which its pictures still show the windows in their light
+  look. `--theme=dark` or `--theme=light` on the command line names one whatever Windows has.
+  Two messages for rare errors are still the light ones of Windows.
+
+### Changed
+
+- The search box of the help looks like the text fields of the other windows: a quiet outline
+  with a line along the bottom, which is blue while you type in it.
 
 ## [0.7.0] - 2026-12-25
 

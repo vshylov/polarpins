@@ -110,8 +110,9 @@ them too. `--language` names the language that a new profile starts in, by the n
 such as `russian` or `portuguese_brazil`, or `english`, and not by what Windows is in. A profile
 that is there keeps its own. `--no-sounds` keeps the messages of the program from making the sounds
 that Windows has for them. The windows are dark while Windows has its applications dark, and
-`--theme=dark` or `--theme=light` names the one or the other whatever Windows has. The dark look
-is unfinished: the page of the help is still light. `--quit` closes the running program.
+`--theme=dark` or `--theme=light` names the one or the other whatever Windows has. In the dark
+look the pictures of the help still show light windows, and two messages for rare errors are
+the light ones of Windows. `--quit` closes the running program.
 
 ## Building it
 

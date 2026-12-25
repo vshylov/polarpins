@@ -14,6 +14,7 @@
 
 #include "core/ui_text.hpp"
 #include "ui/toolkit/chrome.hpp"
+#include "ui/toolkit/edit_box.hpp"
 #include "ui/toolkit/hover.hpp"
 #include "ui/toolkit/push_button.hpp"
 #include "win/failure.hpp"
@@ -284,12 +285,133 @@ LRESULT CALLBACK WheelProc(HWND comboBox, UINT message, WPARAM wParam, LPARAM lP
     return win::FailInWindowProcedure();
 }
 
+// The background that the field of a list has for its text: the parent's answer, as the
+// field itself asks for it.
+COLORREF FieldColor(HWND comboBox, HWND field, HDC dc) {
+    const auto back = reinterpret_cast<HBRUSH>(SendMessageW(GetParent(comboBox), WM_CTLCOLOREDIT,
+                                                            reinterpret_cast<WPARAM>(dc),
+                                                            reinterpret_cast<LPARAM>(field)));
+    return back ? ColorOf(back) : GetSysColor(COLOR_WINDOW);
+}
+
+// What a list with a field to type in has around that field, which is a window of its own:
+// the frame of a text field, and the arrow in it.
+void PaintAroundField(HWND comboBox, HDC dc, const RECT& client, const chrome::Palette& palette) {
+    COMBOBOXINFO parts{sizeof(parts)};
+    if (!GetComboBoxInfo(comboBox, &parts)) {
+        return;
+    }
+    const UINT dpi = GetDpiForWindow(comboBox);
+    const ButtonState state = StateOf(comboBox);
+    EditBoxFrame frame;
+    // The parent sets the colors of a text on the DC, which is not its to keep.
+    const int saved = SaveDC(dc);
+    frame.behind = ColorOf(BrushBehind(comboBox, dc));
+    frame.field = FieldColor(comboBox, parts.hwndItem, dc);
+    RestoreDC(dc, saved);
+    frame.disabled = state.disabled;
+    frame.focused = HasFocusWithin(comboBox);
+    // The arrow answers the pointer like a button, and stays pressed for as long as the list
+    // is open: the whole end of the box that takes the press, from where Windows has the
+    // arrow. At rest it is the chevron alone.
+    if (!state.disabled && (state.hot || state.pressed)) {
+        frame.toned = {parts.rcButton.left, client.top, client.right, client.bottom};
+        frame.tone = PlainButtonColor(state, palette, frame.field);
+    }
+    PaintEditBoxFrame(dc, client, frame, palette, dpi);
+
+    const COLORREF under = IsRectEmpty(&frame.toned) ? frame.field : frame.tone;
+    const int ink = state.disabled ? kChevronInkDisabled : kChevronInk;
+    chrome::DrawChevron(dc, parts.rcButton, false, chrome::Mix(under, palette.text, ink), dpi);
+}
+
+// The line along the bottom of the frame changes with the keyboard, which the field has and
+// not the list. The field tells the list that it has lost the keyboard in a message of
+// Windows' own, without a name, so the field is watched itself.
+LRESULT CALLBACK FieldOfComboBoxProc(HWND field, UINT message, WPARAM wParam, LPARAM lParam,
+                                     UINT_PTR, DWORD_PTR) noexcept try {
+    if (message == WM_NCDESTROY) {
+        RemoveWindowSubclass(field, FieldOfComboBoxProc, kSubclassId);
+    }
+    const LRESULT result = DefSubclassProc(field, message, wParam, lParam);
+    if ((message == WM_SETFOCUS || message == WM_KILLFOCUS) &&
+        !chrome::CurrentPalette().highContrast) {
+        // At once, so that the line changes together with the focus. The field is left as it
+        // is: it paints itself.
+        RedrawWindow(GetParent(field), nullptr, nullptr,
+                     RDW_INVALIDATE | RDW_NOCHILDREN | RDW_UPDATENOW);
+    }
+    return result;
+} catch (...) {
+    return win::FailInWindowProcedure();
+}
+
+LRESULT CALLBACK ComboBoxWithFieldProc(HWND comboBox, UINT message, WPARAM wParam, LPARAM lParam,
+                                       UINT_PTR, DWORD_PTR) noexcept try {
+    switch (message) {
+        case WM_ERASEBKGND:
+            if (!chrome::CurrentPalette().highContrast) {
+                return 1;  // painted whole in WM_PAINT
+            }
+            break;
+        case WM_PAINT: {
+            const chrome::Palette palette = chrome::CurrentPalette();
+            if (palette.highContrast || wParam != 0) {
+                break;
+            }
+            PAINTSTRUCT paint{};
+            const HDC dc = BeginPaint(comboBox, &paint);
+            // The field paints itself, and the list does not keep out of it by itself.
+            COMBOBOXINFO parts{sizeof(parts)};
+            if (GetComboBoxInfo(comboBox, &parts) && parts.hwndItem) {
+                RECT field{};
+                GetWindowRect(parts.hwndItem, &field);
+                MapWindowPoints(nullptr, comboBox, reinterpret_cast<POINT*>(&field), 2);
+                ExcludeClipRect(dc, field.left, field.top, field.right, field.bottom);
+            }
+            RECT client{};
+            GetClientRect(comboBox, &client);
+            chrome::PaintOffScreen(dc, client, [comboBox, &palette](HDC memory, const RECT& area) {
+                PaintAroundField(comboBox, memory, area, palette);
+            });
+            EndPaint(comboBox, &paint);
+            return 0;
+        }
+        case WM_PRINTCLIENT: {
+            const chrome::Palette palette = chrome::CurrentPalette();
+            if (palette.highContrast) {
+                break;
+            }
+            RECT client{};
+            GetClientRect(comboBox, &client);
+            PaintAroundField(comboBox, reinterpret_cast<HDC>(wParam), client, palette);
+            return 0;
+        }
+        case WM_NCDESTROY:
+            RemoveWindowSubclass(comboBox, ComboBoxWithFieldProc, kSubclassId);
+            break;
+        default:
+            break;
+    }
+    return DefSubclassProc(comboBox, message, wParam, lParam);
+} catch (...) {
+    return win::FailInWindowProcedure();
+}
+
 }  // namespace
 
 void StyleComboBox(HWND comboBox) {
     SetWindowSubclass(comboBox, ComboBoxProc, kSubclassId, 0);
     TrackHover(comboBox);
     TakeWheelOnlyWithFocus(comboBox);
+}
+
+void StyleComboBoxWithField(HWND comboBox) {
+    SetWindowSubclass(comboBox, ComboBoxWithFieldProc, kSubclassId, 0);
+    TrackHover(comboBox);
+    if (COMBOBOXINFO parts{sizeof(parts)}; GetComboBoxInfo(comboBox, &parts) && parts.hwndItem) {
+        SetWindowSubclass(parts.hwndItem, FieldOfComboBoxProc, kSubclassId, 0);
+    }
 }
 
 void TakeWheelOnlyWithFocus(HWND comboBox) {

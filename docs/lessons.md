@@ -663,6 +663,9 @@ of it.
   sets of pictures that are made on the desktop to be compared, as before and after a change of
   the colors, have to be made one right after the other: 16 of 17 were the same, byte for byte,
   and the one of the Crop Board differed in that button alone, until both sets were made again.
+  Some hours apart, six of 27 pictures of the same code differed by one level in the letters
+  that Windows smooths in a menu and in a list. For the older code, check it out into a folder
+  of its own with `git worktree add` and build it there, so that both tools are at hand.
 - **A window taller than the screen** needs a larger `ptMaxTrackSize` after the window's own handler
   of `WM_GETMINMAXINFO` (`AllowAnySize`).
 - **Capturing the taskbar:** `PrintWindow` of the window `Shell_TrayWnd` with flag 2
@@ -716,7 +719,32 @@ of it.
   applications of Windows are dark, also for a program that asks for nothing. A message box of
   Windows is light in either mode.
 - **`DarkMode_Explorer` gives a progress bar a white bar.** `DarkMode_DarkTheme` has a proper
-  one, on the builds of Windows 11 that have that class.
+  one, on the builds of Windows 11 that have that class. The progress window draws the bar
+  itself in the dark palette, in the place of the control's `WM_PAINT`, and leaves the counting
+  to the control.
+- **The dark theme of Windows for a box with a field and a list has a bright frame.**
+  `DarkMode_CFD`, the theme of the dialog for files, draws it at 155 around a band of 56, where
+  the bars are 32 and a field 25, and with square corners. `DarkMode_Explorer` has nothing for
+  such a box. `StyleComboBoxWithField` draws the box, as a text field with an arrow, in the
+  light palette too. Its list is a window of its own and takes `DarkMode_Explorer` for its
+  scroll bar.
+  The colors of the letters and of the list come from the answers of its parent to
+  `WM_CTLCOLOREDIT` and `WM_CTLCOLORLISTBOX`.
+- **The field of such a box does not tell the box with `EN_KILLFOCUS` that it has lost the
+  keyboard.** It does send `EN_SETFOCUS`, and for the loss a message of Windows' own, number
+  0x0167 on build 26300, which has no name. Watch `WM_SETFOCUS` and `WM_KILLFOCUS` of the field
+  itself.
+- **A box does not keep out of its field when it paints.** It has no `WS_CLIPCHILDREN`: whoever
+  paints the box in its place takes the field out of the clipping first, or paints over the
+  text, which stays gone until the field draws itself again.
+- **What takes a press for the list of such a box is `rcButton` of `GetComboBoxInfo`.** At 125%
+  it is 19 pixels wide and begins four pixels right of the field. A button drawn there is as
+  large as that, at the whole height of the box: one drawn close around the chevron looked too
+  small to the owner.
+- **A tree is told to go back to the colors of Windows with -1,** for `TreeView_SetBkColor` and
+  `TreeView_SetTextColor`, and answers with -1 while it has them.
+- **`render` cannot ask the palette,** which is in `ui`. The page of the help is told that its
+  window is dark, as it is told of a contrast theme.
 - **What DWM shows of a window can be looked at in a test** with `PrintWindow` and
   `PW_RENDERFULLCONTENT`, as `Composed` of `test_photo_manager.cpp` does: `WM_PRINT` draws the
   frame anew and leaves out what the window painted over it.
