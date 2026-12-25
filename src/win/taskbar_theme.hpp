@@ -22,6 +22,11 @@ bool IsLightColor(COLORREF color);
 // not share, and under a contrast theme it has the window color of the theme.
 bool TaskbarIsLight(const std::wstring& keyPath = kPersonalizeKey);
 
+// Whether Windows has its applications in the dark mode, which is the other half of the same
+// choice: under Personalization > Colors, "Choose your mode". A Windows that has no such
+// choice yet has them light.
+bool AppsAreDark(const std::wstring& keyPath = kPersonalizeKey);
+
 // The scale of the taskbar that has the notification area, which is the scale of its
 // monitor. Without a taskbar, such as on another desktop, the scale of the primary monitor.
 UINT TaskbarDpi();

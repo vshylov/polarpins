@@ -16,6 +16,7 @@
 #include "ui/toolkit/label.hpp"
 #include "ui/toolkit/push_button.hpp"
 #include "ui/toolkit/slider.hpp"
+#include "win/dark_mode.hpp"
 
 namespace polarpins::ui {
 namespace {
@@ -53,6 +54,21 @@ bool IsCheckBox(HWND control) {
     const LONG_PTR type = style & BS_TYPEMASK;
     return !(style & BS_PUSHLIKE) && (type == BS_CHECKBOX || type == BS_AUTOCHECKBOX ||
                                       type == BS_3STATE || type == BS_AUTO3STATE);
+}
+
+// What Windows draws of a control in a theme of its own: the scroll bar of a text of several
+// lines, and the list that opens from a closed one, which is a window by itself.
+void GiveThemeOfPalette(HWND control, bool dark) {
+    wchar_t className[32]{};
+    GetClassNameW(control, className, static_cast<int>(std::size(className)));
+    if (CompareStringOrdinal(className, -1, WC_COMBOBOXW, -1, TRUE) == CSTR_EQUAL) {
+        COMBOBOXINFO info{sizeof(info)};
+        if (GetComboBoxInfo(control, &info)) {
+            win::UseDarkTheme(info.hwndList, dark);
+        }
+    } else if (GetWindowLongPtrW(control, GWL_STYLE) & (WS_VSCROLL | WS_HSCROLL)) {
+        win::UseDarkTheme(control, dark);
+    }
 }
 
 }  // namespace
@@ -184,6 +200,12 @@ void DialogWindow::ApplyPalette() {
     faceBrush_.reset(CreateSolidBrush(palette().base));
     barBrush_.reset(CreateSolidBrush(ToColorRef(ButtonBarColor())));
     cardBrush_.reset(CreateSolidBrush(palette().card));
+    fieldBrush_.reset(CreateSolidBrush(palette().field));
+    listBrush_.reset(CreateSolidBrush(chrome::OpenListColor(palette())));
+    for (const ControlEntry& entry : controls_) {
+        GiveThemeOfPalette(entry.control, palette().dark);
+    }
+    win::UseDarkTheme(tooltips_, palette().dark);
 }
 
 HWND DialogWindow::AddControl(const wchar_t* className, const wchar_t* text, DWORD style, int id,
@@ -199,6 +221,9 @@ HWND DialogWindow::AddControl(const wchar_t* className, const wchar_t* text, DWO
         }
         SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(font(fontKind)), FALSE);
         controls_.emplace_back(control, rect, fontKind);
+        if (palette().dark) {
+            GiveThemeOfPalette(control, true);
+        }
     }
     return control;
 }
@@ -388,6 +413,7 @@ bool DialogWindow::AddTip(HWND control, const wchar_t* text) {
         if (!tooltips_) {
             return false;
         }
+        win::UseDarkTheme(tooltips_, palette().dark);
     }
     // The tooltip watches the mouse over the control by itself, and keeps a
     // copy of the text.
@@ -616,6 +642,17 @@ LRESULT DialogWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         case WM_DRAWITEM:
             OnDrawItem(*reinterpret_cast<const DRAWITEMSTRUCT*>(lParam));
             return TRUE;
+        case WM_CTLCOLOREDIT:
+        case WM_CTLCOLORLISTBOX:
+            // Windows answers these two with its white, also in its dark mode.
+            if (palette().dark) {
+                const bool list = message == WM_CTLCOLORLISTBOX;
+                const auto dc = reinterpret_cast<HDC>(wParam);
+                SetTextColor(dc, palette().fieldText);
+                SetBkColor(dc, list ? chrome::OpenListColor(palette()) : palette().field);
+                return reinterpret_cast<LRESULT>(list ? listBrush_.get() : fieldBrush_.get());
+            }
+            break;
         case WM_CTLCOLORSTATIC:
         case WM_CTLCOLORBTN:
         case WM_CTLCOLORSCROLLBAR:

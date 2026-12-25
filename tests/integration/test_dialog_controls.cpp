@@ -17,6 +17,7 @@
 #include "core/scaling.hpp"
 #include "core/status_slider.hpp"
 #include "core/value_slider.hpp"
+#include "dark_palette.hpp"
 #include "draw_text_calls.hpp"
 #include "screen_checks.hpp"
 #include "test_framework.hpp"
@@ -1960,6 +1961,124 @@ TEST(PaletteHasBlackInkAndWhitePaperWithoutAContrastTheme) {
     CHECK(palette.track == RGB(138, 138, 138));
     CHECK(palette.card == RGB(253, 253, 253));
     CHECK(chrome::DisabledText(palette) == RGB(155, 155, 155));
+    // What Windows has for a field, and the disc of a thumb and the dot of a handle as ever.
+    CHECK(palette.thumb == RGB(255, 255, 255));
+    CHECK(palette.field == GetSysColor(COLOR_WINDOW));
+    CHECK(palette.fieldText == GetSysColor(COLOR_WINDOWTEXT));
+    CHECK(palette.handle == palette.control);
+}
+
+// In the dark palette a plain button is lighter than what lies behind it, on the bars and on
+// a sheet alike, and lighter again under the pointer and when pressed, each time by a step
+// that shows.
+TEST(DarkPlainButtonStandsOutFromWhatLiesBehindItInEveryState) {
+    const test::DarkPalette dark;
+    const chrome::Palette palette = chrome::CurrentPalette();
+    if (palette.highContrast) {
+        return;
+    }
+    for (const COLORREF behind : {palette.base, palette.card}) {
+        ui::ButtonState state;
+        const int ground = GetRValue(behind);
+        const int rest = GetRValue(ui::PlainButtonColor(state, palette, behind));
+        state.hot = true;
+        const int hot = GetRValue(ui::PlainButtonColor(state, palette, behind));
+        state.pressed = true;
+        const int pressed = GetRValue(ui::PlainButtonColor(state, palette, behind));
+        ui::ButtonState off;
+        off.disabled = true;
+        const int disabled = GetRValue(ui::PlainButtonColor(off, palette, behind));
+        const std::wstring where =
+            std::format(L"behind {}: {} {} {} {}", ground, rest, hot, pressed, disabled);
+        CHECK_FOR(rest - ground >= 10, where);
+        CHECK_FOR(hot - rest >= 12, where);
+        CHECK_FOR(pressed - hot >= 12, where);
+        CHECK_FOR(disabled > ground && disabled < rest, where);
+    }
+}
+
+TEST(DarkMainButtonDarkensUnderThePointerAndMoreWhenPressed) {
+    const test::DarkPalette dark;
+    const chrome::Palette palette = chrome::CurrentPalette();
+    if (palette.highContrast) {
+        return;
+    }
+    Host host(palette.base);
+    CHECK(host.Create());
+    const HWND button = host.AddChild(WC_BUTTONW, L"OK", BS_DEFPUSHBUTTON, 90, 30);
+    Canvas canvas(90, 30);
+    const auto light = [](COLORREF color) {
+        return GetRValue(color) + GetGValue(color) + GetBValue(color);
+    };
+    CHECK(ui::DrawPushButton(PrePaint(button, canvas, 0), palette, true) == CDRF_SKIPDEFAULT);
+    const COLORREF rest = canvas.At(8, 15);
+    CHECK(rest == palette.control);
+    // The caption is dark on the light button.
+    bool darkCaption = false;
+    for (int x = 30; x < 60 && !darkCaption; ++x) {
+        for (int y = 8; y < 22 && !darkCaption; ++y) {
+            darkCaption = light(canvas.At(x, y)) < light(palette.control) / 3;
+        }
+    }
+    CHECK(darkCaption);
+    ui::DrawPushButton(PrePaint(button, canvas, CDIS_HOT), palette, true);
+    const COLORREF hot = canvas.At(8, 15);
+    ui::DrawPushButton(PrePaint(button, canvas, CDIS_SELECTED), palette, true);
+    const COLORREF pressed = canvas.At(8, 15);
+    CHECK(light(hot) < light(rest) && light(pressed) < light(hot));
+}
+
+TEST(DarkCheckBoxIsALightOutlineAroundADarkerBox) {
+    const test::DarkPalette dark;
+    const chrome::Palette palette = chrome::CurrentPalette();
+    if (palette.highContrast) {
+        return;
+    }
+    const auto render = [&palette](const Canvas& canvas, const ui::CheckBoxStatus& status) {
+        chrome::FillSolidRect(canvas.dc(), canvas.rect(), palette.card);
+        ui::PaintCheckBoxMark(canvas.dc(), RECT{0, 0, 16, 16}, status, palette.card, palette, 96);
+    };
+    const Canvas empty(16, 16);
+    render(empty, {ui::CheckMark::None, false, false, false});
+    CHECK(GetRValue(empty.At(8, 8)) < GetRValue(palette.card));
+    CHECK(GetRValue(empty.At(8, 0)) > GetRValue(palette.card) + 40);
+    const Canvas checked(16, 16);
+    render(checked, {ui::CheckMark::Check, false, false, false});
+    CHECK(checked.At(3, 3) == palette.control);
+    // A disabled box is fainter than both.
+    const Canvas disabled(16, 16);
+    render(disabled, {ui::CheckMark::None, false, false, true});
+    CHECK(GetRValue(disabled.At(8, 0)) < GetRValue(empty.At(8, 0)));
+}
+
+TEST(DarkSliderThumbIsAGrayDiscWithADarkRim) {
+    const test::DarkPalette dark;
+    const chrome::Palette palette = chrome::CurrentPalette();
+    if (palette.highContrast) {
+        return;
+    }
+    const Canvas canvas(24, 24);
+    chrome::FillSolidRect(canvas.dc(), canvas.rect(), palette.card);
+    chrome::DrawSliderThumb(canvas.dc(), RECT{2, 2, 22, 22}, 10, palette.control, palette, 1);
+    CHECK(canvas.At(12, 12) == palette.control);
+    CHECK(canvas.At(12, 4) == palette.thumb);
+    CHECK(GetRValue(canvas.At(12, 2)) < GetRValue(palette.thumb));
+    CHECK(GetRValue(palette.thumb) > GetRValue(palette.card));
+}
+
+TEST(DarkFocusRingIsLightWithADarkLineInside) {
+    const test::DarkPalette dark;
+    const chrome::Palette palette = chrome::CurrentPalette();
+    if (palette.highContrast) {
+        return;
+    }
+    const Canvas canvas(60, 40);
+    chrome::FillSolidRect(canvas.dc(), canvas.rect(), palette.base);
+    chrome::DrawFocusRing(canvas.dc(), RECT{10, 10, 50, 30}, 4, palette, 96);
+    CHECK(canvas.At(30, 10) == RGB(255, 255, 255));
+    CHECK(canvas.At(30, 11) == RGB(255, 255, 255));
+    CHECK(canvas.At(30, 12) == RGB(0, 0, 0));
+    CHECK(canvas.At(30, 20) == palette.base);
 }
 
 TEST(HairlineThickensAtTwiceTheScale) {

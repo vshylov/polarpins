@@ -143,6 +143,8 @@ add_library(polarpins_win STATIC
     src/win/com_object.hpp
     src/win/content.cpp
     src/win/content.hpp
+    src/win/dark_mode.cpp
+    src/win/dark_mode.hpp
     src/win/desktop.cpp
     src/win/desktop.hpp
     src/win/failure.cpp
@@ -447,6 +449,7 @@ set_tests_properties(polarpins_tests PROPERTIES RUN_SERIAL TRUE)
 add_executable(polarpins_integration_tests
     ${CMAKE_CURRENT_BINARY_DIR}/generated/app.manifest
     tests/integration/built_in_files.hpp
+    tests/integration/dark_palette.hpp
     tests/integration/disk_calls.cpp
     tests/integration/disk_calls.hpp
     tests/integration/draw_text_calls.hpp

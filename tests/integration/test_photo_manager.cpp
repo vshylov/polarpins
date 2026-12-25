@@ -4,6 +4,7 @@
 
 #include <windows.h>
 #include <commctrl.h>
+#include <dwmapi.h>
 
 #include <algorithm>
 #include <cstddef>
@@ -21,6 +22,7 @@
 #include "core/ini_document.hpp"
 #include "core/manager_tiles.hpp"
 #include "core/profile_format.hpp"
+#include "dark_palette.hpp"
 #include "icon_checks.hpp"
 #include "menu_letters.hpp"
 #include "screen_checks.hpp"
@@ -29,6 +31,7 @@
 #include "ui/photo_manager.hpp"
 #include "ui/strings.hpp"
 #include "ui/toolkit/chrome.hpp"
+#include "win/dark_mode.hpp"
 #include "win/taskbar_theme.hpp"
 #include "win/window_icons.hpp"
 
@@ -669,6 +672,237 @@ TEST(ContrastThemeGivesThePaletteItsTextAsInkAndItsBarsAsPaper) {
     CHECK(palette.paper == GetSysColor(COLOR_BTNFACE));
     CHECK(palette.paper == palette.base);
     CHECK(palette.disabledFace == palette.base);
+}
+
+TEST(ContrastThemeKeepsItsColorsWhenTheDarkPaletteIsAskedFor) {
+    const ContrastTheme theme;
+    CHECK(theme.on());
+    const test::DarkPalette dark;
+    const chrome::Palette palette = chrome::CurrentPalette();
+    CHECK(palette.highContrast && !palette.dark);
+    CHECK(palette.base == GetSysColor(COLOR_BTNFACE));
+    CHECK(palette.ink == palette.text);
+    CHECK(palette.field == GetSysColor(COLOR_WINDOW));
+    CHECK(palette.fieldText == GetSysColor(COLOR_WINDOWTEXT));
+    CHECK(palette.thumb == GetSysColor(COLOR_WINDOW));
+    CHECK(palette.handle == palette.control);
+}
+
+// The list has the color of a field behind its tiles, and that of the other palette as soon
+// as the palette changes while the window is open.
+TEST(ManagerHasTheFieldOfThePaletteBehindItsTiles) {
+    const bool ran = WithManager(4, [](const Manager& manager) {
+        if (chrome::CurrentPalette().highContrast) {
+            return;
+        }
+        CHECK(ListView_GetBkColor(manager.list) == GetSysColor(COLOR_WINDOW));
+        {
+            const test::DarkPalette dark;
+            SendMessageW(manager.window.hwnd(), WM_SYSCOLORCHANGE, 0, 0);
+            const chrome::Palette palette = chrome::CurrentPalette();
+            CHECK(ListView_GetBkColor(manager.list) == palette.field);
+            CHECK(ListView_GetTextBkColor(manager.list) == palette.field);
+            CHECK(ListView_GetTextColor(manager.list) == palette.fieldText);
+            // A selected tile is told from the dark sheet, and one that is not is the sheet.
+            manager.Select({1}, 1);
+            const Painted painted = manager.Paint();
+            CHECK(manager.FillOf(painted, 0) == palette.field);
+            CHECK(test::Apart(manager.FillOf(painted, 1), palette.field) >= 20);
+        }
+        SendMessageW(manager.window.hwnd(), WM_SYSCOLORCHANGE, 0, 0);
+        CHECK(ListView_GetBkColor(manager.list) == GetSysColor(COLOR_WINDOW));
+        CHECK(ListView_GetTextColor(manager.list) == GetSysColor(COLOR_WINDOWTEXT));
+    });
+    CHECK(ran);
+}
+
+namespace {
+
+int LightOf(COLORREF color) {
+    return GetRValue(color) + GetGValue(color) + GetBValue(color);
+}
+
+// A window as DWM shows it, with its frame: the same twice in a row, and not black, as a
+// capture is at times. Nothing if it does not settle.
+std::optional<Painted> Composed(HWND window) {
+    RECT frame{};
+    GetWindowRect(window, &frame);
+    const int width = frame.right - frame.left;
+    const int height = frame.bottom - frame.top;
+    Painted previous;
+    for (int attempt = 0; attempt < 40; ++attempt) {
+        PaintPending();
+        Sleep(50);
+        const test::Canvas canvas(width, height);
+        PrintWindow(window, canvas.dc(), PW_RENDERFULLCONTENT);
+        Painted now{width, canvas.Pixels()};
+        const auto black =
+            std::ranges::count_if(now.pixels, [](DWORD pixel) { return (pixel & 0xFFFFFF) == 0; });
+        if (now.pixels == previous.pixels && static_cast<size_t>(black) * 2 < now.pixels.size()) {
+            return now;
+        }
+        previous = std::move(now);
+    }
+    return std::nullopt;
+}
+
+// The color that a menu of Windows has most of: its ground. A timer of the thread runs in the
+// loop of the menu, takes its picture and closes it.
+COLORREF groundOfMenu = CLR_INVALID;
+int stepsOfMenu = 0;
+
+void CALLBACK OnMenuTimer(HWND, UINT, UINT_PTR, DWORD) {
+    HWND menu = nullptr;
+    EnumThreadWindows(
+        GetCurrentThreadId(),
+        [](HWND window, LPARAM found) -> BOOL {
+            wchar_t name[16]{};
+            GetClassNameW(window, name, static_cast<int>(std::size(name)));
+            if (std::wstring_view(name) != L"#32768" || !IsWindowVisible(window)) {
+                return TRUE;
+            }
+            *reinterpret_cast<HWND*>(found) = window;
+            return FALSE;
+        },
+        reinterpret_cast<LPARAM>(&menu));
+    if (++stepsOfMenu < 3 && menu) {
+        return;  // let it draw itself
+    }
+    if (menu) {
+        RECT frame{};
+        GetWindowRect(menu, &frame);
+        const test::Canvas canvas(frame.right - frame.left, frame.bottom - frame.top);
+        PrintWindow(menu, canvas.dc(), 0);
+        std::map<DWORD, int> counts;
+        for (const DWORD pixel : canvas.Pixels()) {
+            ++counts[pixel & 0xFFFFFF];
+        }
+        const auto most = std::ranges::max_element(
+            counts, [](const auto& a, const auto& b) { return a.second < b.second; });
+        groundOfMenu =
+            RGB((most->first >> 16) & 0xFF, (most->first >> 8) & 0xFF, most->first & 0xFF);
+    }
+    if (menu || stepsOfMenu > 100) {
+        EndMenu();
+    }
+}
+
+COLORREF GroundOfTheFirstMenu(HWND window) {
+    groundOfMenu = CLR_INVALID;
+    stepsOfMenu = 0;
+    const UINT_PTR timer = SetTimer(nullptr, 0, 50, OnMenuTimer);
+    TrackPopupMenu(GetSubMenu(GetMenu(window), 0), TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD,
+                   100, 100, 0, window, nullptr);
+    KillTimer(nullptr, timer);
+    return groundOfMenu;
+}
+
+}  // namespace
+
+// Windows draws the menus. They are dark while the palette is, by two functions that Windows
+// does not document, and light again afterwards. A Windows that has not got them keeps its
+// menus light, and there is nothing to look at.
+TEST(MenusOfWindowsAreDarkOnlyWhileTheDarkPaletteIsAskedFor) {
+    const bool ran = WithManager(1, [](const Manager& manager) {
+        if (chrome::CurrentPalette().highContrast || !win::UseDarkMenus(false)) {
+            return;
+        }
+        const HWND window = manager.window.hwnd();
+        CHECK(LightOf(GroundOfTheFirstMenu(window)) > 3 * 200);
+        {
+            const test::DarkPalette dark;
+            const COLORREF ground = GroundOfTheFirstMenu(window);
+            CHECK(ground != CLR_INVALID);
+            CHECK(LightOf(ground) < 3 * 80);
+        }
+        CHECK(LightOf(GroundOfTheFirstMenu(window)) > 3 * 200);
+    });
+    CHECK(ran);
+}
+
+// The title bar is that of Windows, dark with the dark palette. Under the menu bar Windows
+// draws a line in the color of its light menus, which the window covers with that of its bars.
+TEST(ManagerHasADarkTitleBarAndNoLightLineUnderItsMenuBarInTheDarkPalette) {
+    const bool ran = WithManager(4, [](const Manager& manager) {
+        if (chrome::CurrentPalette().highContrast) {
+            return;
+        }
+        const HWND window = manager.window.hwnd();
+        RECT frame{};
+        RECT client{};
+        GetWindowRect(window, &frame);
+        GetClientRect(window, &client);
+        MapWindowPoints(window, nullptr, reinterpret_cast<POINT*>(&client), 2);
+        const int line = client.top - 1 - frame.top;
+        const int middle = (frame.right - frame.left) / 2;
+        const auto titleIsDark = [window] {
+            BOOL dark = FALSE;
+            DwmGetWindowAttribute(window, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
+            return dark != FALSE;
+        };
+        const auto shown = [&] {
+            SendMessageW(window, WM_SYSCOLORCHANGE, 0, 0);
+            RedrawWindow(window, nullptr, nullptr,
+                         RDW_FRAME | RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
+            return Composed(window);
+        };
+        CHECK(!titleIsDark());
+        {
+            const test::DarkPalette dark;
+            const std::optional<Painted> composed = shown();
+            const chrome::Palette palette = chrome::CurrentPalette();
+            CHECK(titleIsDark());
+            CHECK(composed.has_value());
+            if (composed) {
+                CHECK(composed->At(middle, line) == palette.base);
+                CHECK(composed->At(middle, line - 4) == palette.base);  // the menu bar itself
+                CHECK(composed->At(middle, line + 4) == palette.base);  // the band of the toolbar
+            }
+        }
+        const std::optional<Painted> composed = shown();
+        CHECK(!titleIsDark());
+        CHECK(composed.has_value());
+        if (composed) {
+            // The line of Windows is back, and nothing covers it.
+            CHECK(composed->At(middle, line) != chrome::CurrentPalette().base);
+        }
+    });
+    CHECK(ran);
+}
+
+// The scroll bar of the list is drawn by Windows, in the theme of a dark window of Explorer
+// while the palette is dark.
+TEST(ManagerHasADarkScrollBarInTheDarkPalette) {
+    const bool ran = WithManager(60, [](const Manager& manager) {
+        if (chrome::CurrentPalette().highContrast) {
+            return;
+        }
+        SCROLLBARINFO bar{sizeof(bar)};
+        const bool hasBar = GetScrollBarInfo(manager.list, OBJID_VSCROLL, &bar) &&
+                            !(bar.rgstate[0] & STATE_SYSTEM_INVISIBLE);
+        CHECK(hasBar);
+        if (!hasBar) {
+            return;
+        }
+        RECT frame{};
+        GetWindowRect(manager.list, &frame);
+        const int x = (bar.rcScrollBar.left + bar.rcScrollBar.right) / 2 - frame.left;
+        const int y = bar.rcScrollBar.bottom - frame.top - 3 * manager.Px(17) / 2;
+        const auto trackOfBar = [&] {
+            SendMessageW(manager.window.hwnd(), WM_SYSCOLORCHANGE, 0, 0);
+            const test::Canvas canvas(frame.right - frame.left, frame.bottom - frame.top);
+            SendMessageW(manager.list, WM_PRINT, reinterpret_cast<WPARAM>(canvas.dc()),
+                         PRF_NONCLIENT | PRF_CLIENT | PRF_ERASEBKGND);
+            return canvas.At(x, y);
+        };
+        CHECK(LightOf(trackOfBar()) > 3 * 200);
+        {
+            const test::DarkPalette dark;
+            CHECK(LightOf(trackOfBar()) < 3 * 80);
+        }
+        CHECK(LightOf(trackOfBar()) > 3 * 200);
+    });
+    CHECK(ran);
 }
 
 TEST(ManagerMarksTheLeadOverTheItemsOfAContrastTheme) {

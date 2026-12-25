@@ -53,6 +53,30 @@ TEST(CommandLineAsksForNoSounds) {
     CHECK(!app::ParseCommandLine(L"PolarPins.exe --NO-SOUNDS --no-sound").noSounds);
 }
 
+TEST(CommandLineNamesThePaletteOrLeavesItToWindows) {
+    using app::Theme;
+    CHECK(app::ParseCommandLine(L"PolarPins.exe").theme == Theme::AsWindows);
+    const app::CommandLine line =
+        app::ParseCommandLine(L"PolarPins.exe --theme=dark --profile=D:\\a");
+    CHECK(line.theme == Theme::Dark && line.profileFolder == L"D:\\a" && !line.noSounds);
+    CHECK(app::ParseCommandLine(L"PolarPins.exe --theme=light").theme == Theme::Light);
+    // The last one counts, and what is no theme is left out.
+    CHECK(app::ParseCommandLine(L"PolarPins.exe --theme=dark --theme=light").theme == Theme::Light);
+    CHECK(app::ParseCommandLine(L"PolarPins.exe --theme=Dark --theme --theme=night").theme ==
+          Theme::AsWindows);
+}
+
+// Without a theme on the command line, the windows are dark while the applications of Windows
+// are: the owner chose that on 2026-12-25. A theme that is named holds whatever Windows has.
+TEST(PaletteFollowsTheModeOfWindowsUnlessTheCommandLineNamesOne) {
+    using app::Theme;
+    CHECK(app::WantsDarkPalette(Theme::AsWindows, true));
+    CHECK(!app::WantsDarkPalette(Theme::AsWindows, false));
+    CHECK(app::WantsDarkPalette(Theme::Dark, false) && app::WantsDarkPalette(Theme::Dark, true));
+    CHECK(!app::WantsDarkPalette(Theme::Light, true) &&
+          !app::WantsDarkPalette(Theme::Light, false));
+}
+
 TEST(CommandLineNamesTheLanguageOfANewProfile) {
     CHECK(app::ParseCommandLine(L"PolarPins.exe").language.empty());
     CHECK(app::ParseCommandLine(L"PolarPins.exe --language=russian").language == L"russian");

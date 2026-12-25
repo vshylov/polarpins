@@ -117,6 +117,7 @@ TEST(HandleDotFollowsTheState) {
 TEST(HandleTakesItsColorsFromThePalette) {
     ui::chrome::Palette palette;
     palette.control = RGB(0, 95, 184);
+    palette.handle = palette.control;
     const render::HandleColors usual = ui::chrome::HandleColorsOf(palette);
     CHECK((usual.dot == core::Color{255, 0, 95, 184}));
     CHECK((usual.disc == core::Color{255, 255, 255, 255}));
@@ -124,6 +125,7 @@ TEST(HandleTakesItsColorsFromThePalette) {
 
     palette.highContrast = true;
     palette.control = RGB(26, 235, 255);
+    palette.handle = palette.control;
     palette.text = RGB(255, 255, 255);
     const render::HandleColors contrast = ui::chrome::HandleColorsOf(palette);
     CHECK((contrast.dot == core::Color{255, 26, 235, 255}));

@@ -97,7 +97,7 @@ where `pt` stands for the Portuguese of every other country.
 
 ```
 PolarPins.exe [--profile=FOLDER] [--restore=FILE] [--backup=FILE] [--no-welcome]
-              [--language=NAME] [--no-sounds]
+              [--language=NAME] [--no-sounds] [--theme=dark|light]
 PolarPins.exe --quit
 ```
 
@@ -109,7 +109,9 @@ with, and no Photo Manager. A new profile that gets a backup at once, or saves o
 them too. `--language` names the language that a new profile starts in, by the name of its file,
 such as `russian` or `portuguese_brazil`, or `english`, and not by what Windows is in. A profile
 that is there keeps its own. `--no-sounds` keeps the messages of the program from making the sounds
-that Windows has for them. `--quit` closes the running program.
+that Windows has for them. The windows are dark while Windows has its applications dark, and
+`--theme=dark` or `--theme=light` names the one or the other whatever Windows has. The dark look
+is unfinished: the page of the help is still light. `--quit` closes the running program.
 
 ## Building it
 

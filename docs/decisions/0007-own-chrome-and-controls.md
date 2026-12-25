@@ -1,6 +1,9 @@
 # 0007. The program draws its window chrome and dialog controls itself
 
 Accepted, 2026-11.
+[Decision 0112](0112-a-dark-palette-in-the-tones-of-windows-11.md) replaces one point of it: since
+2026-12-25 the program has a dark palette, which for now only `--theme=dark` turns on. The rest of
+this record holds.
 
 ## Context
 

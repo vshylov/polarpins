@@ -16,6 +16,7 @@
 #include "ui/dialogs.hpp"
 #include "ui/strings.hpp"
 #include "ui/toolkit/chrome.hpp"
+#include "win/dark_mode.hpp"
 
 namespace gp = Gdiplus;
 
@@ -132,6 +133,7 @@ bool CropBoardWindow::Open(const core::ScreenRect& subject, const core::ScreenRe
     if (!canvas_->Create(hwnd())) {
         return false;
     }
+    OnPaletteChanged();
     OnContentResized(ContentRect());
     UpdateScrollBars();
     UpdateCommands();
@@ -602,7 +604,8 @@ void CropBoardWindow::BuildScaledCache() {
 }
 
 void CropBoardWindow::OnCanvasPaint(HDC dc, const RECT& client) {
-    chrome::FillSolidRect(dc, client, kDarkRoom);
+    // Beside dark bars the room is darker than they are, to stay a room.
+    chrome::FillSolidRect(dc, client, palette().dark ? palette().field : kDarkRoom);
     if (!hasPicture()) {
         return;
     }
@@ -1060,6 +1063,14 @@ void CropBoardWindow::OnActivated(bool) {
 void CropBoardWindow::OnFilesDropped(const std::vector<std::wstring>& files, POINT) {
     if (!files.empty()) {
         RequestPicture(files.front(), Source::File);
+    }
+}
+
+void CropBoardWindow::OnPaletteChanged() {
+    if (canvas_ && canvas_->hwnd()) {
+        // The scroll bars of the canvas, which Windows draws, and the room around the picture.
+        win::UseDarkTheme(canvas_->hwnd(), palette().dark);
+        InvalidateRect(canvas_->hwnd(), nullptr, FALSE);
     }
 }
 

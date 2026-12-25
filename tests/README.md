@@ -126,7 +126,8 @@ files are in `tests/integration`.
 They start copies of `PolarPins.exe` with temporary profiles, each on a hidden
 desktop of its own. To see what the user would see, the tests find and answer
 the windows on that desktop. Every copy is started with `--no-sounds`, since the
-person at the computer would hear those windows. What a click in a menu
+person at the computer would hear those windows, and with `--theme=light`, so that
+the mode of the Windows it runs on changes nothing. What a click in a menu
 or on a button would do there, they do with the message or the command that the
 program has for it, and take its number from the program's own lists
 (`smoke_helpers.hpp`). The hidden desktop, a started copy that is stopped when its

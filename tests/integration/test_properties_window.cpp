@@ -18,6 +18,7 @@
 #include "core/ini_document.hpp"
 #include "core/photo_style.hpp"
 #include "core/recent_colors.hpp"
+#include "dark_palette.hpp"
 #include "draw_text_calls.hpp"
 #include "screen_checks.hpp"
 #include "test_framework.hpp"
@@ -527,6 +528,43 @@ TEST(PropertiesWindowFramesItsTextLikeTheListBelowIt) {
         CHECK(GetPixel(onField, width / 2, height - 1) == restLine);
         ReleaseDC(list, onList);
         ReleaseDC(edit, onField);
+    });
+    CHECK(ran);
+}
+
+// Windows answers for the colors of a field with its white, also in its dark mode. In the
+// dark palette the window answers itself, as soon as the palette changes.
+TEST(PropertiesWindowGivesItsFieldsTheColorsOfTheDarkPalette) {
+    Photos photos = OnePhoto();
+    const bool ran = WithWindow(photos, [](const Opened& opened) {
+        if (chrome::CurrentPalette().highContrast) {
+            return;
+        }
+        const HWND window = opened.window.hwnd();
+        const HWND edit = opened.Control(kText);
+        const HDC dc = CreateCompatibleDC(nullptr);
+        const auto asked = [window, edit, dc] {
+            return reinterpret_cast<HBRUSH>(SendMessageW(window, WM_CTLCOLOREDIT,
+                                                         reinterpret_cast<WPARAM>(dc),
+                                                         reinterpret_cast<LPARAM>(edit)));
+        };
+        asked();
+        CHECK(GetBkColor(dc) == GetSysColor(COLOR_WINDOW));
+        {
+            const test::DarkPalette dark;
+            SendMessageW(window, WM_SYSCOLORCHANGE, 0, 0);
+            const chrome::Palette palette = chrome::CurrentPalette();
+            LOGBRUSH brush{};
+            CHECK(GetObjectW(asked(), sizeof(brush), &brush) == sizeof(brush));
+            CHECK(brush.lbColor == palette.field);
+            CHECK(GetBkColor(dc) == palette.field);
+            CHECK(GetTextColor(dc) == palette.fieldText);
+        }
+        SendMessageW(window, WM_SYSCOLORCHANGE, 0, 0);
+        asked();
+        CHECK(GetBkColor(dc) == GetSysColor(COLOR_WINDOW));
+        CHECK(GetTextColor(dc) == GetSysColor(COLOR_WINDOWTEXT));
+        DeleteDC(dc);
     });
     CHECK(ran);
 }

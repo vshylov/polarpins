@@ -25,9 +25,12 @@ namespace polarpins::ui::chrome {
 // The colors of the frame windows. The menu, the toolbars and the status bar
 // share the quiet tone of a standard Windows 11 title bar, and the content lies
 // on it as a lighter sheet. With a high contrast theme everything comes from
-// the system colors.
+// the system colors. The dark palette has the tones that Windows 11 gives its
+// own dark windows: the bars are those of a dark title bar, and what lies on
+// them is told apart by being lighter or darker than they are.
 struct Palette {
     bool highContrast = false;
+    bool dark = false;     // never with a contrast theme
     COLORREF base = 0;     // the bars
     COLORREF divider = 0;  // hairlines between the bars and the content
     COLORREF text = 0;
@@ -42,16 +45,29 @@ struct Palette {
     COLORREF card = 0;       // a sheet that groups controls in a dialog
     COLORREF cardEdge = 0;   // its outline and the lines between its rows
     // Black and white, or with a contrast theme the color of the text and that of the bars.
-    // Laid thin over another color, the ink gives the controls their edges and the darker
-    // tones of their states, and the paper their lighter faces. The tones above are mixed
-    // from them. A control that needs black or white takes these, so that no color of the
-    // theme is written into it as a number.
+    // Laid thin over another color, the ink gives the controls their edges and the tones of
+    // their states, which stand out from the bars, and the paper is its opposite. In the
+    // dark palette the ink is white and the paper black. The tones above are mixed from
+    // them. A control that needs black or white takes these, so that no color of the theme
+    // is written into it as a number.
     COLORREF ink = 0;
     COLORREF paper = 0;
     COLORREF disabledFace = 0;  // a button that takes no press, thin over what lies behind it
+    COLORREF thumb = 0;         // the disc of a slider's thumb
+    COLORREF field = 0;         // where text is typed, and what a list has behind its items
+    COLORREF fieldText = 0;     // the text there
+    // The dot of a handle that lies on a picture. Its disc is white in every palette, so the
+    // dot is the control color of the light one.
+    COLORREF handle = 0;
 };
 
 Palette CurrentPalette();
+
+// Whether the palette is the dark one, and the menus of Windows with it. Off until it is
+// turned on, and a contrast theme keeps its own colors either way. The windows already
+// open take the change when they are told that the colors have changed.
+void UseDarkPalette(bool use);
+bool UsesDarkPalette();
 
 // Whether the palette takes the accent color of Windows instead of the
 // program's own blue. Off until it is turned on. Turning it on reads the
@@ -70,9 +86,9 @@ bool RefreshSystemAccent();
 void NotifyPaletteChanged();
 
 // The palette with the accent color of Windows where the program has its
-// own blue: the accent where the system has its highlight, and the darker
-// shade, which Windows 11 gives its own controls, on the controls. A contrast
-// theme's palette comes back as it is.
+// own blue: the accent where the system has its highlight, and on the controls
+// the shade that Windows 11 gives its own ones, the darker one, or the lighter
+// one in the dark palette. A contrast theme's palette comes back as it is.
 Palette WithSystemAccent(Palette palette, const win::AccentColors& accent);
 
 // The color of `over` laid on `under` with the given opacity, 0..255.
@@ -81,6 +97,14 @@ COLORREF Mix(COLORREF under, COLORREF over, int alpha);
 // The text and the icons of a disabled control in a dialog: a gray between the
 // bars and their text, or the color that a contrast theme has for them.
 COLORREF DisabledText(const Palette& palette);
+
+// The text of an item that cannot be chosen, in a list or a menu bar: the gray that Windows
+// has for it. In the dark palette, where that gray would hardly show, the one of DisabledText.
+COLORREF GrayText(const Palette& palette);
+
+// What a list that opens from a closed one has behind its items: the color of a field, or in
+// the dark palette that of a sheet, so that the list is lighter than the dialog under it.
+COLORREF OpenListColor(const Palette& palette);
 
 // The width of the thinnest line: one pixel until the scale reaches 200%.
 int HairlineWidth(UINT dpi);

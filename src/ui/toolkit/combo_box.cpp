@@ -322,7 +322,7 @@ void DrawComboBoxItem(const DRAWITEMSTRUCT& item, HFONT font, int textInset, Ite
     } else if (selected) {
         chrome::FillSolidRect(dc, place, palette.accent);
     } else {
-        FillRect(dc, &place, GetSysColorBrush(COLOR_WINDOW));
+        chrome::FillSolidRect(dc, place, chrome::OpenListColor(palette));
     }
     if (item.itemID == static_cast<UINT>(-1)) {
         return;  // nothing is chosen
@@ -340,9 +340,9 @@ void DrawComboBoxItem(const DRAWITEMSTRUCT& item, HFONT font, int textInset, Ite
         SelectObject(dc, font);
     }
     SetBkMode(dc, TRANSPARENT);
-    SetTextColor(dc, (item.itemState & ODS_DISABLED) ? GetSysColor(COLOR_GRAYTEXT)
+    SetTextColor(dc, (item.itemState & ODS_DISABLED) ? chrome::GrayText(palette)
                      : selected                      ? palette.onAccent
-                                                     : GetSysColor(COLOR_WINDOWTEXT));
+                                                     : palette.fieldText);
     // The line stands where DT_VCENTER would put it, with its cell in the
     // middle, unless its letters would be cut there.
     TEXTMETRICW metrics{};

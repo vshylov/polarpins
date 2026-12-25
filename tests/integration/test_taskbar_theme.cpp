@@ -36,6 +36,10 @@ public:
         RegSetKeyValueW(HKEY_CURRENT_USER, path_.c_str(), L"SystemUsesLightTheme", REG_DWORD,
                         &value, sizeof(value));
     }
+    void SetAppsLight(DWORD value) const {
+        RegSetKeyValueW(HKEY_CURRENT_USER, path_.c_str(), L"AppsUseLightTheme", REG_DWORD, &value,
+                        sizeof(value));
+    }
 
 private:
     std::wstring path_;
@@ -53,6 +57,21 @@ bool Expected(bool modeIsLight) {
 }
 
 }  // namespace
+
+// The mode of the applications is a value of its own beside that of the taskbar. A Windows
+// that has not got it yet has its applications light.
+TEST(AppsAreDarkOnlyWhenWindowsSaysSo) {
+    const TestModeKey key;
+    CHECK(!win::AppsAreDark(key.path()));
+    key.SetAppsLight(1);
+    CHECK(!win::AppsAreDark(key.path()));
+    key.SetAppsLight(0);
+    CHECK(win::AppsAreDark(key.path()));
+    // The taskbar has its own mode, which says nothing about the applications.
+    key.SetAppsLight(1);
+    key.SetLight(0);
+    CHECK(!win::AppsAreDark(key.path()));
+}
 
 TEST(LightColorsTakeDarkInk) {
     CHECK(win::IsLightColor(RGB(255, 255, 255)));

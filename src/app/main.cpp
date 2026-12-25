@@ -13,9 +13,11 @@
 #include "app/profile_place.hpp"
 #include "render/gdiplus_session.hpp"
 #include "ui/sounds.hpp"
+#include "ui/toolkit/chrome.hpp"
 #include "win/file_io.hpp"
 #include "win/handles.hpp"
 #include "win/package.hpp"
+#include "win/taskbar_theme.hpp"
 #include "win/window.hpp"
 
 namespace {
@@ -89,6 +91,7 @@ int WINAPI wWinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int) {
         return 1;
     }
     ui::sounds::SetMuted(commandLine.noSounds);
+    ui::chrome::UseDarkPalette(app::WantsDarkPalette(commandLine.theme, win::AppsAreDark()));
     app::Application application(std::move(commandLine), std::move(profile));
     return application.Run();
 }

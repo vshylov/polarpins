@@ -14,6 +14,7 @@
 #include "ui/toolkit/check_box.hpp"
 #include "ui/toolkit/hover.hpp"
 #include "ui/toolkit/tool_button.hpp"
+#include "win/dark_mode.hpp"
 #include "win/failure.hpp"
 #include "win/handles.hpp"
 #include "win/window.hpp"
@@ -110,6 +111,8 @@ protected:
             case WM_DRAWITEM:
             case WM_CTLCOLORSTATIC:
             case WM_CTLCOLORBTN:
+            case WM_CTLCOLOREDIT:
+            case WM_CTLCOLORLISTBOX:
                 return SendMessageW(GetParent(hwnd()), message, wParam, lParam);
             case WM_ERASEBKGND:
                 return 1;  // WM_PAINT covers everything from an off-screen buffer
@@ -228,6 +231,7 @@ bool OptionsWindow::Open() {
     if (!panel_->Create(hwnd())) {
         return false;
     }
+    win::UseDarkTheme(panel_->hwnd(), palette().dark);
     BuildControls();
     ComputeWidth();
     laidOut_ = true;
@@ -760,6 +764,14 @@ LRESULT OptionsWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
                 return SendMessageW(panel_->hwnd(), message, wParam, lParam);
             }
             break;
+        case WM_SYSCOLORCHANGE: {
+            const LRESULT result = DialogWindow::OnMessage(message, wParam, lParam);
+            if (panel_ && panel_->hwnd()) {
+                // The scroll bar of the panel, which Windows draws.
+                win::UseDarkTheme(panel_->hwnd(), palette().dark);
+            }
+            return result;
+        }
         default:
             break;
     }

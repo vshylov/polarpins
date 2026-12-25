@@ -37,6 +37,12 @@ item here.
   that compared the ways of attaching them is in the history from before the repository was
   opened, see [decision 0001](decisions/0001-photo-windows-owned-by-the-desktop.md).
 - **Contrast themes** after a change of a window's look.
+- **[The dark palette](tried.md#the-dark-palette).** Not tried: Windows 10, where the dark mode
+  of applications begins with version 1809, and the menus are asked to be dark from 1903.
+  Display scales other than 125%. The progress window and the list of errors in it, which are
+  in no picture. The states of the controls under a real pointer. The accent color of Windows
+  in it. A profile in a folder that Windows Sandbox shares with the computer: in one run none
+  was written there.
 
 ### The profile, and files from elsewhere
 
@@ -525,10 +531,16 @@ terms do not measure
 
 ## Ideas
 
-- A dark theme. The program and its help are light unless a contrast theme is on
-  ([decision 0007](decisions/0007-own-chrome-and-controls.md)), and on 2026-12-24 the owner missed
-  the dark one on a computer that was set to it. Not decided. The pictures of the help would
-  need dark ones beside them, and that is when to decide how many pictures the help gets ready
+- The rest of the dark look. The program is dark while the applications of Windows are, with
+  the dark title bars, menus and scroll bars of Windows
+  ([decision 0112](decisions/0112-a-dark-palette-in-the-tones-of-windows-11.md)).
+  Still to do, and before the next release, since a user with a dark Windows now gets it: the
+  page of the help, its contents and its search, which are light in a dark window. The
+  progress bar. The two message boxes of Windows for an error, which stay light. The menu of
+  the icon in the notification area, which is a plain light rectangle for a moment when it is
+  opened while the photos still load: the owner found it, and it shows much more in the dark
+  ([tried.md](tried.md#the-dark-palette)). If the pictures of the
+  help get dark ones beside them, that is when to decide how many pictures the help gets ready
   ahead: those up to two heights of its window away, as now (`kHelpReadyReach`), or all of a
   page, with which a page scrolled from end to end never waited
   ([tried.md](tried.md#a-touch-screen)).

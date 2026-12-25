@@ -21,6 +21,7 @@
 #include "ui/toolkit/chrome.hpp"
 #include "ui/toolkit/dialog_window.hpp"
 #include "ui/toolkit/hover.hpp"
+#include "win/dark_mode.hpp"
 
 namespace gp = Gdiplus;
 
@@ -98,7 +99,24 @@ chrome::Paint PaintOfTile(const TileState& state, const chrome::Palette& colors,
     }
     paint.fillAlpha = state.hot ? look.hotFill : look.fill;
     paint.borderAlpha = state.keyboardFocus ? 255 : look.line;
+    if (colors.dark) {
+        // On a dark sheet the same share of a color shows less than on a white one.
+        paint.fillAlpha = static_cast<BYTE>(std::min(255, paint.fillAlpha * 2));
+        paint.borderAlpha = static_cast<BYTE>(std::min(255, paint.borderAlpha * 3 / 2));
+    }
     return paint;
+}
+
+// The list has the color of a field behind its tiles. It keeps the colors it is given, so
+// it gets them again whenever the palette changes.
+void GiveListItsColors(HWND list, const chrome::Palette& colors) {
+    // What Windows draws of the list: its scroll bar and the frame of a selection that is
+    // dragged open, in the theme of Explorer, and the hint with a caption that did not fit.
+    win::UseDarkTheme(list, colors.dark, L"explorer");
+    win::UseDarkTheme(ListView_GetToolTips(list), colors.dark);
+    ListView_SetBkColor(list, colors.field);
+    ListView_SetTextBkColor(list, colors.field);
+    ListView_SetTextColor(list, colors.fieldText);
 }
 
 constexpr int kLabelInset = 6;
@@ -271,11 +289,11 @@ void PhotoManagerWindow::CreateList() {
             LVS_SHAREIMAGELISTS,  // the image list belongs to this class
         0, 0, 0, 0, hwnd(), reinterpret_cast<HMENU>(static_cast<INT_PTR>(kListId)),
         GetModuleHandleW(nullptr), nullptr);
-    SetWindowTheme(list_, L"explorer", nullptr);
     // The list marks the tile under the pointer itself.
     KeepFingersFromHover(list_);
     ListView_SetExtendedListViewStyle(list_, LVS_EX_DOUBLEBUFFER | LVS_EX_INFOTIP);
     ListView_SetInsertMarkColor(list_, palette().accent);
+    GiveListItsColors(list_, palette());  // and the theme of Explorer
     SendMessageW(list_, WM_SETFONT, reinterpret_cast<WPARAM>(bodyFont()), FALSE);
     RebuildImageList();
 }
@@ -600,6 +618,7 @@ void PhotoManagerWindow::OnStatusSlider(int position) {
 void PhotoManagerWindow::OnPaletteChanged() {
     if (list_) {
         ListView_SetInsertMarkColor(list_, palette().accent);
+        GiveListItsColors(list_, palette());
         if (const win::UniqueBitmap placeholder = ComposePlaceholder()) {
             ImageList_Replace(images_.get(), kNoThumbnail, placeholder.get(), nullptr);
         }

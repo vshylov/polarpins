@@ -15,18 +15,21 @@
 #include "render/handle.hpp"
 #include "ui/strings.hpp"
 #include "win/accent_color.hpp"
+#include "win/dark_mode.hpp"
 
 namespace gp = Gdiplus;
 
 namespace polarpins::ui::chrome {
 namespace {
 
-// The accent color of Windows as it was last read, while the palette takes
-// it. The help paints with the palette on a thread of its own.
+// What the palette has been asked for: the accent color of Windows as it was
+// last read, while the palette takes it, and the dark colors. The help paints
+// with the palette on a thread of its own.
 struct Accent {
     std::mutex lock;
     bool inUse = false;
     std::optional<win::AccentColors> read;
+    bool dark = false;  // the palette is the dark one
 };
 
 Accent& TheAccent() {
@@ -112,7 +115,50 @@ Palette CurrentPalette() {
         palette.ink = palette.text;
         palette.paper = palette.base;
         palette.disabledFace = palette.base;
+        palette.thumb = GetSysColor(COLOR_WINDOW);
+        palette.field = GetSysColor(COLOR_WINDOW);
+        palette.fieldText = GetSysColor(COLOR_WINDOWTEXT);
+        palette.handle = palette.control;
         return palette;
+    }
+    std::optional<win::AccentColors> accent;
+    {
+        Accent& shared = TheAccent();
+        const std::lock_guard lock(shared.lock);
+        palette.dark = shared.dark;
+        if (shared.inUse) {
+            accent = shared.read;
+        }
+    }
+    // The blue of the checked boxes that Windows 11 draws on a light background, so that
+    // the program's controls and the system's agree in one dialog.
+    constexpr COLORREF kBlue = RGB(0, 95, 184);
+    if (palette.dark) {
+        palette.ink = RGB(255, 255, 255);
+        palette.paper = RGB(0, 0, 0);
+        // What Windows 11 gives a dark title bar that has no accent color.
+        palette.base = RGB(32, 32, 32);
+        palette.divider = Mix(palette.base, palette.ink, 22);
+        palette.text = palette.ink;
+        palette.mutedText = Mix(palette.base, palette.ink, 165);
+        palette.hover = Mix(palette.base, palette.ink, 20);
+        palette.pressed = Mix(palette.base, palette.ink, 38);
+        palette.track = Mix(palette.base, palette.ink, 110);
+        // The blue of the checked boxes that Windows 11 draws on a dark background.
+        palette.control = RGB(96, 205, 255);
+        palette.onControl = palette.paper;
+        // The gray of a dark menu of Windows 11: a sheet and a menu have one tone.
+        palette.card = Mix(palette.base, palette.ink, 13);
+        palette.cardEdge = Mix(palette.card, palette.ink, 20);
+        palette.disabledFace = palette.ink;
+        // The disc that Windows 11 gives the thumb of a slider there.
+        palette.thumb = RGB(69, 69, 69);
+        // Where the content is, the window is darker than its bars, as a dark window of
+        // Explorer is.
+        palette.field = RGB(25, 25, 25);
+        palette.fieldText = palette.text;
+        palette.handle = kBlue;
+        return accent ? WithSystemAccent(palette, *accent) : palette;
     }
     palette.ink = RGB(0, 0, 0);
     palette.paper = RGB(255, 255, 255);
@@ -124,23 +170,32 @@ Palette CurrentPalette() {
     palette.hover = Mix(palette.base, palette.ink, 15);
     palette.pressed = Mix(palette.base, palette.ink, 28);
     palette.track = Mix(palette.base, palette.ink, 110);
-    // The blue of the checked boxes that Windows 11 draws, so that the
-    // program's controls and the system's agree in one dialog.
-    palette.control = RGB(0, 95, 184);
+    palette.control = kBlue;
     palette.onControl = RGB(255, 255, 255);
     palette.card = Mix(palette.base, palette.paper, 212);
     palette.cardEdge = palette.divider;
     palette.disabledFace = RGB(249, 249, 249);
+    palette.thumb = palette.paper;
+    palette.field = GetSysColor(COLOR_WINDOW);
+    palette.fieldText = GetSysColor(COLOR_WINDOWTEXT);
+    palette.handle = palette.control;
+    return accent ? WithSystemAccent(palette, *accent) : palette;
+}
 
-    std::optional<win::AccentColors> accent;
+void UseDarkPalette(bool use) {
     {
         Accent& shared = TheAccent();
         const std::lock_guard lock(shared.lock);
-        if (shared.inUse) {
-            accent = shared.read;
-        }
+        shared.dark = use;
     }
-    return accent ? WithSystemAccent(palette, *accent) : palette;
+    // The menus belong to the whole program, as the palette does.
+    win::UseDarkMenus(use);
+}
+
+bool UsesDarkPalette() {
+    Accent& shared = TheAccent();
+    const std::lock_guard lock(shared.lock);
+    return shared.dark;
 }
 
 void UseSystemAccent(bool use) {
@@ -191,8 +246,9 @@ Palette WithSystemAccent(Palette palette, const win::AccentColors& accent) {
     }
     palette.accent = accent.accent;
     palette.onAccent = InkOn(accent.accent);
-    palette.control = accent.darker;
-    palette.onControl = InkOn(accent.darker);
+    palette.control = palette.dark ? accent.lighter : accent.darker;
+    palette.onControl = InkOn(palette.control);
+    palette.handle = accent.darker;
     return palette;
 }
 
@@ -253,6 +309,14 @@ COLORREF DisabledText(const Palette& palette) {
     constexpr int kInk = 92;  // of 255, over the bars
     return palette.highContrast ? GetSysColor(COLOR_GRAYTEXT)
                                 : Mix(palette.base, palette.ink, kInk);
+}
+
+COLORREF GrayText(const Palette& palette) {
+    return palette.dark ? DisabledText(palette) : GetSysColor(COLOR_GRAYTEXT);
+}
+
+COLORREF OpenListColor(const Palette& palette) {
+    return palette.dark ? palette.card : palette.field;
 }
 
 void DrawRoundedRect(HDC dc, const RECT& rect, int radius, const Paint& paint) {
@@ -361,9 +425,10 @@ void DrawSliderThumb(HDC dc, const RECT& thumb, int dotSize, COLORREF dot, const
                      int hairline) {
     constexpr BYTE kBorderAlpha = 46;
     Paint disc;
-    disc.fill = palette.highContrast ? GetSysColor(COLOR_WINDOW) : palette.paper;
+    disc.fill = palette.thumb;
     disc.fillAlpha = 255;
-    disc.border = palette.ink;
+    // A dark rim in either palette: the disc is lighter than what it lies on in both.
+    disc.border = palette.dark ? palette.paper : palette.ink;
     disc.borderAlpha = palette.highContrast ? BYTE{255} : kBorderAlpha;
     disc.borderWidth = hairline;
     DrawEllipse(dc, thumb, disc);
@@ -389,7 +454,7 @@ render::HandleColors HandleColorsOf(const Palette& palette) {
         return core::Color{255, GetRValue(color), GetGValue(color), GetBValue(color)};
     };
     render::HandleColors colors;
-    colors.dot = opaque(palette.control);
+    colors.dot = opaque(palette.handle);
     if (palette.highContrast) {
         colors.disc = opaque(GetSysColor(COLOR_WINDOW));
         colors.rim = opaque(palette.text);

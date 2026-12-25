@@ -11,6 +11,7 @@
 #include "ui/clipboard.hpp"
 #include "ui/toolkit/hover.hpp"
 #include "ui/toolkit/menu_bar.hpp"
+#include "win/dark_mode.hpp"
 
 namespace polarpins::ui {
 namespace {
@@ -26,6 +27,25 @@ constexpr int kToolSeparatorShade = 44;
 constexpr int kBandPadding = 4;  // between the toolbars and the edges of their band
 constexpr int kMinWindowWidth = 320;
 constexpr int kMinWindowHeight = 240;
+
+// Under a menu bar, in the row above the client area, Windows draws a line in the color of
+// its light menus. On dark bars it is a bright stripe, so it gets the color of the bars.
+void CoverLineUnderMenuBar(HWND window, COLORREF color) {
+    MENUBARINFO bar{sizeof(bar)};
+    if (!GetMenuBarInfo(window, OBJID_MENU, 0, &bar)) {
+        return;  // no menu bar
+    }
+    RECT frame{};
+    RECT client{};
+    GetWindowRect(window, &frame);
+    GetClientRect(window, &client);
+    MapWindowPoints(window, nullptr, reinterpret_cast<POINT*>(&client), 2);
+    OffsetRect(&client, -frame.left, -frame.top);
+    const RECT line{client.left, client.top - 1, client.right, client.top};
+    const HDC dc = GetWindowDC(window);
+    chrome::FillSolidRect(dc, line, color);
+    ReleaseDC(window, dc);
+}
 
 int IdealToolbarWidth(HWND bar) {
     SIZE ideal{};
@@ -175,6 +195,13 @@ int SdiWindow::HairlineWidth() const {
 void SdiWindow::ApplyPalette() {
     RefreshPalette();
     baseBrush_.reset(CreateSolidBrush(palette().base));
+    for (const Toolbar* bar : {&toolbar_, &trailingBar_}) {
+        if (bar->hwnd) {
+            // The hints of the buttons.
+            win::UseDarkTheme(reinterpret_cast<HWND>(SendMessageW(bar->hwnd, TB_GETTOOLTIPS, 0, 0)),
+                              palette().dark);
+        }
+    }
     if (GetMenu(hwnd())) {
         DrawMenuBar(hwnd());
     }
@@ -372,13 +399,19 @@ bool SdiWindow::ToolbarItemRect(int command, RECT& rect) const {
     return false;
 }
 
+// The text and the icon of a toolbar button that is disabled: the shadow color of Windows, in
+// which a toolbar writes such a text itself, or the gray of the dark palette.
+COLORREF SdiWindow::DisabledToolColor() const {
+    return palette().dark ? chrome::DisabledText(palette()) : GetSysColor(COLOR_BTNSHADOW);
+}
+
 void SdiWindow::DrawToolbarBackground(HDC dc, HWND bar) const {
     RECT own{};
     GetClientRect(bar, &own);
     FillRect(dc, &own, baseBrush_.get());
 }
 
-LRESULT SdiWindow::DrawToolButton(const NMTBCUSTOMDRAW& draw) const {
+LRESULT SdiWindow::DrawToolButton(NMTBCUSTOMDRAW& draw) const {
     const UINT state = draw.nmcd.uItemState;
     // The text of a disabled button is drawn again once the toolbar is done with it.
     const LRESULT after = (state & CDIS_DISABLED) ? CDRF_NOTIFYPOSTPAINT : 0;
@@ -390,6 +423,12 @@ LRESULT SdiWindow::DrawToolButton(const NMTBCUSTOMDRAW& draw) const {
         paint.fill = (state & (CDIS_SELECTED | CDIS_CHECKED)) ? palette().pressed : palette().hover;
         paint.fillAlpha = 255;
         chrome::DrawRoundedRect(draw.nmcd.hdc, draw.nmcd.rc, Px(kToolRadius), paint);
+    }
+    if (palette().dark) {
+        // The toolbar writes in the color of Windows for the text of a button, which stays
+        // black in the dark mode of Windows.
+        draw.clrText = palette().text;
+        return TBCDRF_NOBACKGROUND | TBCDRF_NOEDGES | TBCDRF_NOOFFSET | TBCDRF_USECDCOLORS | after;
     }
     return TBCDRF_NOBACKGROUND | TBCDRF_NOEDGES | TBCDRF_NOOFFSET | after;
 }
@@ -419,7 +458,7 @@ void SdiWindow::DrawDisabledToolText(const NMTBCUSTOMDRAW& draw, const Toolbar& 
     FillRect(dc, &area, baseBrush_.get());
     const win::ScopedSelectObject previousFont(dc, bodyFont_.get());
     const int previousMode = SetBkMode(dc, TRANSPARENT);
-    const COLORREF previousColor = SetTextColor(dc, GetSysColor(COLOR_BTNSHADOW));
+    const COLORREF previousColor = SetTextColor(dc, DisabledToolColor());
     UINT format = DT_SINGLELINE | DT_VCENTER | DT_LEFT;
     if (!(draw.nmcd.uItemState & CDIS_SHOWKEYBOARDCUES)) {
         format |= DT_HIDEPREFIX;
@@ -484,12 +523,12 @@ void SdiWindow::RebuildToolbarImages(Toolbar& bar) {
 
     // Normally there is no separate list for disabled buttons: the toolbar
     // then draws their icons gray by itself. In a contrast theme that gray can
-    // vanish, as a dark icon does on a black background. There a disabled
-    // button shows the shape of its icon in the color the toolbar gives the
-    // text of such a button.
+    // vanish, as a dark icon does on a black background, and on the dark bars
+    // it is too light. There a disabled button shows the shape of its icon in
+    // the color of its text.
     win::UniqueImageList disabled =
-        palette().highContrast
-            ? CreateFugueSilhouetteList(icons, Px(kToolIconSize), GetSysColor(COLOR_BTNSHADOW))
+        palette().highContrast || palette().dark
+            ? CreateFugueSilhouetteList(icons, Px(kToolIconSize), DisabledToolColor())
             : nullptr;
     SendMessageW(bar.hwnd, TB_SETDISABLEDIMAGELIST, 0, reinterpret_cast<LPARAM>(disabled.get()));
     bar.disabledImages = std::move(disabled);
@@ -640,6 +679,15 @@ LRESULT SdiWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         return result;
     }
     switch (message) {
+        case WM_NCPAINT:
+        case WM_NCACTIVATE:
+            if (palette().dark) {
+                // Windows draws the frame with its line first.
+                const LRESULT result = TopLevelWindow::OnMessage(message, wParam, lParam);
+                CoverLineUnderMenuBar(hwnd(), palette().base);
+                return result;
+            }
+            break;
         case WM_COMMAND:
             OnCommand(LOWORD(wParam), HIWORD(wParam), reinterpret_cast<HWND>(lParam));
             return 0;
@@ -647,7 +695,7 @@ LRESULT SdiWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             const auto& header = *reinterpret_cast<const NMHDR*>(lParam);
             if (header.code == NM_CUSTOMDRAW &&
                 (header.hwndFrom == toolbar_.hwnd || header.hwndFrom == trailingBar_.hwnd)) {
-                const auto& draw = *reinterpret_cast<const NMTBCUSTOMDRAW*>(lParam);
+                auto& draw = *reinterpret_cast<NMTBCUSTOMDRAW*>(lParam);
                 switch (draw.nmcd.dwDrawStage) {
                     case CDDS_PREERASE:
                         DrawToolbarBackground(draw.nmcd.hdc, header.hwndFrom);

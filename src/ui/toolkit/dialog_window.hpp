@@ -209,6 +209,8 @@ private:
     win::UniqueBrush faceBrush_;
     win::UniqueBrush barBrush_;
     win::UniqueBrush cardBrush_;
+    win::UniqueBrush fieldBrush_;  // of the dark palette: Windows has its own for a light field
+    win::UniqueBrush listBrush_;   // behind the items of a list that has opened
     HWND mainButton_ = nullptr;
     int clientWidth_ = 0;
     int clientHeight_ = 0;

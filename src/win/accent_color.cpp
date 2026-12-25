@@ -39,11 +39,14 @@ std::optional<AccentColors> ReadAccentColors() {
     const ComPtr<vm::IUISettings3> settings = CreateSettings();
     ABI::Windows::UI::Color accent{};
     ABI::Windows::UI::Color darker{};
+    ABI::Windows::UI::Color lighter{};
     if (!settings || FAILED(settings->GetColorValue(vm::UIColorType_Accent, &accent)) ||
-        FAILED(settings->GetColorValue(vm::UIColorType_AccentDark1, &darker))) {
+        FAILED(settings->GetColorValue(vm::UIColorType_AccentDark1, &darker)) ||
+        FAILED(settings->GetColorValue(vm::UIColorType_AccentLight2, &lighter))) {
         return std::nullopt;
     }
-    return AccentColors{RGB(accent.R, accent.G, accent.B), RGB(darker.R, darker.G, darker.B)};
+    return AccentColors{RGB(accent.R, accent.G, accent.B), RGB(darker.R, darker.G, darker.B),
+                        RGB(lighter.R, lighter.G, lighter.B)};
 }
 
 }  // namespace polarpins::win

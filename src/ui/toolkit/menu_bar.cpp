@@ -98,7 +98,7 @@ void PaintItem(HDC dc, RECT area, HTHEME theme, const ItemLook& look,
         format |= DT_HIDEPREFIX;
     }
     DTTOPTS options{sizeof(options), DTT_TEXTCOLOR};
-    options.crText = disabled ? GetSysColor(COLOR_GRAYTEXT) : palette.text;
+    options.crText = disabled ? chrome::GrayText(palette) : palette.text;
     DrawThemeTextEx(theme, dc, MENU_BARITEM, MBI_NORMAL, look.text, look.length, format, &area,
                     &options);
 }

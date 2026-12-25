@@ -34,6 +34,10 @@ CommandLine ParseCommandLine(const std::wstring& commandLine) {
             result.noWelcome = true;
         } else if (argument == L"--no-sounds") {
             result.noSounds = true;
+        } else if (argument == L"--theme=dark") {
+            result.theme = Theme::Dark;
+        } else if (argument == L"--theme=light") {
+            result.theme = Theme::Light;
         } else if (argument.starts_with(kProfilePrefix)) {
             result.profileFolder = argument.substr(kProfilePrefix.size());
         } else if (argument.starts_with(kRestorePrefix)) {
@@ -46,6 +50,10 @@ CommandLine ParseCommandLine(const std::wstring& commandLine) {
     }
     LocalFree(arguments);
     return result;
+}
+
+bool WantsDarkPalette(Theme asked, bool windowsIsDark) {
+    return asked == Theme::Dark || (asked == Theme::AsWindows && windowsIsDark);
 }
 
 }  // namespace polarpins::app

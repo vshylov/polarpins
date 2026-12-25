@@ -580,7 +580,8 @@ LRESULT Application::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
                 OpenProfile();
             } else if (wParam == kAccentTimer) {
                 KillTimer(hwnd(), kAccentTimer);
-                if (ui::chrome::RefreshSystemAccent()) {
+                const bool accentChanged = ui::chrome::RefreshSystemAccent();
+                if (const bool modeChanged = TakeModeOfWindows(); accentChanged || modeChanged) {
                     ui::chrome::NotifyPaletteChanged();
                 }
             }
@@ -599,7 +600,7 @@ LRESULT Application::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             OnSystemColorsChanged();
             break;
         case WM_SETTINGCHANGE:
-            // The name that Windows gives a change of its accent color.
+            // The name that Windows gives a change of its accent color, and of its mode.
             if (lParam && CompareStringOrdinal(reinterpret_cast<const wchar_t*>(lParam), -1,
                                                L"ImmersiveColorSet", -1, FALSE) == CSTR_EQUAL) {
                 OnSystemColorsChanged();
@@ -915,9 +916,18 @@ void Application::ShowMenuOfPhoto(core::PhotoId id, POINT screenPoint) {
 }
 
 void Application::OnSystemColorsChanged() {
-    if (ui::chrome::UsesSystemAccent()) {
-        SetTimer(hwnd(), kAccentTimer, kAccentSettleMs, nullptr);
+    // The accent color, if the palette takes it, and the mode of Windows, which the palette
+    // follows unless the command line has named one.
+    SetTimer(hwnd(), kAccentTimer, kAccentSettleMs, nullptr);
+}
+
+bool Application::TakeModeOfWindows() {
+    const bool dark = WantsDarkPalette(commandLine_.theme, win::AppsAreDark());
+    if (dark == ui::chrome::UsesDarkPalette()) {
+        return false;
     }
+    ui::chrome::UseDarkPalette(dark);
+    return true;
 }
 
 void Application::OnTrayEvent(UINT event, POINT anchor) {

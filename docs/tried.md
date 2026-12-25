@@ -264,6 +264,105 @@ The script and that copy were not kept in the repository.
 Photo Manager opened. Not noted: from where he started it, and whether the window had been open
 before.
 
+### The dark palette
+
+[Decision 0112](decisions/0112-a-dark-palette-in-the-tones-of-windows-11.md). On 2026-12-25, on
+Windows 11 build 26300 at 125%, where Windows had its applications light and its taskbar dark,
+and in Windows Sandbox, build 26100, with its applications light and then dark.
+
+**What Windows darkens, and with which calls.** A program made for it showed a window with a
+list, a tree, fields, lists that open, a progress bar and scroll bars on a hidden desktop, and
+opened a menu, a hint, a message box of Windows and the dialog for files. It captured them, and
+measured their colors, once for every set of calls:
+
+- The title bar is dark with `DWMWA_USE_IMMERSIVE_DARK_MODE`: 32, 32, 32 on both builds.
+- Scroll bars, a hint, a tree, a list and a field are dark with `SetWindowTheme` and the class
+  names `DarkMode_Explorer` and `DarkMode_CFD` alone. The function is documented, the names are
+  not. The dark scroll bars of a plain window have a lighter square where they meet.
+- A menu is dark only with `SetPreferredAppMode`, number 135 of `uxtheme.dll`, which is not
+  documented: with 2 always, with 1 when the applications of Windows are dark, and light when
+  they are light. Before the first window, 135 alone is enough. After it, the menus stay light
+  until number 136 (`FlushMenuThemes`) or 104 is called as well. The ground of a dark menu is
+  43, 43, 43. Number 133, for single windows, was not needed for anything.
+- The dialog for files follows Windows, not the program: dark while the applications of Windows
+  are dark, also for a program that has asked for nothing, and light while they are light, also
+  with 135 at 2.
+- A message box of Windows was light in every run.
+- A progress bar with `DarkMode_Explorer` has a white bar on a dark ground. With
+  `DarkMode_DarkTheme`, which build 26300 has, it is green on dark. Which builds have that class
+  was not looked up.
+- The menu bar that Windows draws stays light. Under a menu bar, in the row above the client
+  area, Windows draws a line of 240, 240, 240, which is a bright stripe on dark bars.
+- A checked box of Windows in the dark is 96, 205, 255.
+
+**Pictures of the windows** in the dark palette were made from a copy of the sources by
+`polarpins_help_shots`, in English: the Photo Manager, the Crop Board, the properties of a
+photo, the default style, the Settings and the menus, and the help window. The owner saw them
+beside the light ones, and beside a bluish palette, and chose the neutral one.
+
+**Of the branch that added the palette:** the same pictures made with the palette turned off are
+the same, byte for byte, as those of the code before it, 17 of them. Tests look at the numbers
+of the palette, at the contrast of its texts, at a plain button, the main button, a check box,
+the thumb of a slider and the focus ring in it, at the list of the Photo Manager and at a field
+of the properties window while the palette changes. Eleven colors and rules broken on purpose
+made twelve of them fail.
+
+**The owner** started the build of that branch with `--theme=dark` on the same day, on Windows
+11 with its applications light, and then dark. The Photo Manager, the help, the Crop Board, the
+properties of a photo with the color chooser, and the default style were dark where the program
+draws. The title bars and the menus were light in both modes of Windows, and so were the
+scroll bars. He found the menu too harsh, beside Total Commander in its dark mode. Measured on
+his pictures: white text on 32 in the menu bar, below a title bar of 243 and above the line of
+Windows, with a menu of 249 opening from it. Total Commander has text of 220 on 32, a dark
+title bar and a line of 126.
+
+**After that** the title bars, the menus, the scroll bars and the hints were made dark, and the
+line covered. Pictures by `polarpins_help_shots` show a dark title bar, a dark menu of a photo
+and of the icon in the notification area, and no line. Tests open a real menu of the Photo
+Manager and look at its ground, at what DWM shows of the window for the line, at the title bar
+as DWM reports it, and at the scroll bar of the list as it prints itself, with the palette
+light, dark and light again. Four breaks on purpose made all three fail.
+
+**The program following the mode of Windows** was tried in Windows Sandbox on the same day,
+build 26100 at 125%, with a build of the branch and a new profile, which opens the Photo
+Manager. A script set the applications of Windows to dark and to light again as Settings does
+it, with `AppsUseLightTheme` and the message that tells of it, and after every step asked DWM
+for the title bar of the Photo Manager and looked at the color of its menu bar:
+
+| Step | Title bar | Menu bar |
+| --- | --- | --- |
+| Started on a light Windows | light | 243 |
+| Windows went dark while it ran | dark | 32 |
+| Windows went light again | light | 243 |
+| Started on a dark Windows | dark | 32 |
+| Started with `--theme=light` on a dark Windows | light | 243 |
+
+The profile of the trial lay inside the sandbox. In a first run it was to lie in the folder that
+the sandbox shares with the computer, and no profile was there afterwards. That run also failed
+to find the window for a reason of its own, so whether the program showed one was not seen, and
+why no profile was written was not looked into.
+
+**The owner** then started the build of the branch without a switch, on the same day, on his
+Windows 11. He changed Windows from light to dark and back while the program ran, and every
+window of the program followed it. He turned on a light and a dark contrast theme, each of
+them while Windows was light and while it was dark, and the windows took the colors of the
+theme every time. He opened the color chooser and a message window, the question before a
+photo is deleted, in the light and the dark palette and in both contrast themes, found them
+right, and sent a picture of each. In the dark palette they have a dark title bar and ground,
+and the main button in the light blue of the palette with dark text. The progress window is in
+none of his pictures.
+
+He found one fault, which he says was always there and shows much more in the dark. The menu of
+the icon in the notification area, opened right after the start while the photos still load, is
+a plain light rectangle for a moment. A screenshot did not catch it, so he recorded the screen.
+In his recording, of 30 frames a second, the menu is a rectangle of 240, 240, 240 without its
+items for eight frames, about a quarter of a second, and then dark with its items. A light menu
+is 249, so there the rectangle differs little from what follows it. Why the menu waits was not
+looked into. He left it for the branch that makes the rest of the dark look.
+
+The probe, the copy of the sources, the pictures and the recording were not kept in the
+repository.
+
 ## The profile, and files from elsewhere
 
 ### Backups, profiles and language files that nobody thought of
