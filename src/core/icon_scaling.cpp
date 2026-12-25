@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <iterator>
 #include <vector>
 
 namespace polarpins::core {
@@ -83,18 +84,13 @@ PixelBuffer AverageArea(const PixelBuffer& source, int width, int height) {
 
 }  // namespace
 
-int IconGridFor(int size) {
-    int whole = 0;
-    int below = kIconGrids[0];
-    for (const int grid : kIconGrids) {
-        if (size > 0 && size % grid == 0) {
-            whole = grid;
-        }
-        if (grid <= size) {
-            below = grid;
+int IconFrameFor(int size) {
+    for (const int frame : kIconFrames) {
+        if (frame >= size) {
+            return frame;
         }
     }
-    return whole != 0 ? whole : below;
+    return kIconFrames[std::size(kIconFrames) - 1];
 }
 
 PixelBuffer ResampleIcon(const PixelBuffer& source, int width, int height) {

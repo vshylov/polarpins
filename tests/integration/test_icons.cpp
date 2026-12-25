@@ -6,11 +6,12 @@
 #include <commctrl.h>
 
 #include <cstdint>
+#include <cwctype>
 #include <format>
+#include <iterator>
 #include <map>
 #include <set>
 #include <string>
-#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -18,7 +19,7 @@
 #include "built_in_files.hpp"
 #include "core/icon_scaling.hpp"
 #include "icon_checks.hpp"
-#include "render/svg_painter.hpp"
+#include "render/image_codec.hpp"
 #include "test_framework.hpp"
 #include "ui/toolkit/fugue_icons.hpp"
 #include "win/content.hpp"
@@ -66,50 +67,66 @@ int VisiblePixels(const std::vector<std::uint32_t>& image) {
 
 }  // namespace
 
-TEST(EveryToolbarIconHasADrawingForEveryGrid) {
+TEST(EveryToolbarIconHasAFrameOfEverySize) {
     std::map<int, std::set<std::wstring>> icons;
+    size_t frames = 0;
+    render::ImageCodec codec;
     for (const std::wstring& name : test::BuiltInNames()) {
-        for (const int grid : core::kIconGrids) {
-            const std::wstring prefix = std::format(L"tool{}_", grid);
+        // TOOL16_BACK and its like, of whatever size.
+        frames += name.starts_with(L"tool") && name.size() > 4 && std::iswdigit(name[4]) ? 1 : 0;
+        for (const int size : core::kIconFrames) {
+            const std::wstring prefix = std::format(L"tool{}_", size);
             if (!name.starts_with(prefix)) {
                 continue;
             }
-            icons[grid].insert(name.substr(prefix.size()));
-            // A drawing fills the size of an icon only with a viewBox and no size of its own.
-            const std::string_view text = *win::FindContent(name);
-            const std::string_view root = text.substr(0, text.find('>'));
-            const std::string viewBox = std::format(R"(viewBox="0 0 {0} {0}")", grid);
-            CHECK_FOR(root.find(viewBox) != std::string_view::npos, name);
-            CHECK_FOR(root.find(" width=") == std::string_view::npos, name);
-            CHECK_FOR(root.find(" height=") == std::string_view::npos, name);
+            icons[size].insert(name.substr(prefix.size()));
+            const core::PixelBuffer frame = codec.DecodeBytes(*win::FindContent(name));
+            CHECK_FOR(frame.width == size && frame.height == size, name);
         }
     }
-    CHECK(!icons[core::kIconGrids[0]].empty());
-    for (const int grid : core::kIconGrids) {
-        CHECK_FOR(icons[grid] == icons[core::kIconGrids[0]], std::to_wstring(grid));
+    const std::set<std::wstring>& smallest = icons[core::kIconFrames[0]];
+    CHECK(!smallest.empty());
+    for (const int size : core::kIconFrames) {
+        CHECK_FOR(icons[size] == smallest, std::to_wstring(size));
     }
+    // And no frame of a size that the program would never read.
+    CHECK_EQ(frames, smallest.size() * std::size(core::kIconFrames));
 }
 
-TEST(ToolbarIconComesFromTheDrawingOfItsGrid) {
-    // At 40 pixels the drawing for 20, twice as large, and not the one for 16 or for 24.
-    const render::SvgPainter painter;
+TEST(ToolbarIconIsTheFrameOfItsSize) {
+    render::ImageCodec codec;
     const FugueIcon back[] = {FugueIcon::Back};
-    const std::pair<int, int> sizesAndGrids[] = {{16, 16}, {20, 20}, {24, 24}, {28, 24},
-                                                 {32, 16}, {40, 20}, {48, 24}, {64, 16}};
-    for (const auto& [size, grid] : sizesAndGrids) {
+    for (const int size : core::kIconFrames) {
         const win::UniqueImageList list = ui::CreateFugueImageList(back, size);
         REQUIRE(list != nullptr);
         const auto images = ImagesOf(list.get());
-        const core::PixelBuffer drawn =
-            painter.Draw(*win::FindContent(std::format(L"TOOL{}_BACK", grid)), size, size);
-        REQUIRE(images.size() == 1 && !drawn.empty());
-        CHECK_FOR(Alike(images.front(), drawn.pixels), std::to_wstring(size));
+        const core::PixelBuffer frame =
+            codec.DecodeBytes(*win::FindContent(std::format(L"TOOL{}_BACK", size)));
+        REQUIRE(images.size() == 1 && !frame.empty());
+        CHECK_FOR(Alike(images.front(), frame.pixels), std::to_wstring(size));
+    }
+}
+
+TEST(ToolbarIconOfASizeWithoutAFrameIsMadeFromTheNextLargerOne) {
+    // At a custom scale of Windows, and above 400%, where only the largest frame is left.
+    render::ImageCodec codec;
+    const FugueIcon back[] = {FugueIcon::Back};
+    const std::pair<int, int> sizesAndFrames[] = {{18, 20}, {44, 48}, {80, 64}};
+    for (const auto& [size, from] : sizesAndFrames) {
+        const win::UniqueImageList list = ui::CreateFugueImageList(back, size);
+        REQUIRE(list != nullptr);
+        const auto images = ImagesOf(list.get());
+        const core::PixelBuffer made = core::ResampleIcon(
+            codec.DecodeBytes(*win::FindContent(std::format(L"TOOL{}_BACK", from))), size, size);
+        REQUIRE(images.size() == 1 && made.width == size);
+        CHECK_FOR(Alike(images.front(), made.pixels), std::to_wstring(size));
     }
 }
 
 TEST(ToolbarIconHasItsStraightEdgesOnWholePixels) {
-    // The arrow of "Back" has a level shaft. At a size that a grid goes into, each row of the
-    // shaft is wholly the rim, wholly the fill or wholly clear, so no row is half covered. At 28
+    // The arrow of "Back" has a level shaft. In a frame whose size a grid of the drawings goes
+    // into, each row of the shaft is wholly the rim, wholly the fill or wholly clear, so no row
+    // is half covered: tools/draw_toolbar_icons.py took the drawing of the right grid. At 28
     // pixels, where no grid fits, the edges fall between the rows.
     const FugueIcon back[] = {FugueIcon::Back};
     const auto softRows = [&back](int size) {

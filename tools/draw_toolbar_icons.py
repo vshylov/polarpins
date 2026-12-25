@@ -1,32 +1,49 @@
 #!/usr/bin/env python3
-"""Writes the drawings of the toolbar icons, resources/icons/toolbar.
+"""Makes the toolbar icons, resources/icons/toolbar: their drawings, and the frames of them
+that the program reads.
 
-    python tools/draw_toolbar_icons.py          writes the drawings
+    python tools/draw_toolbar_icons.py          writes the drawings and the frames
     python tools/draw_toolbar_icons.py --check  only says which files differ from them
 
 Every icon is drawn three times, for a grid of 16, 20 and 24 pixels, because a drawing that is
 only made larger has its edges between the pixels, and they blur. Here every straight edge lies
-on a whole pixel of its grid. The program draws the icon of a toolbar from the drawing whose
-grid goes into its size a whole number of times (core::IconGridFor): 16 for a scale of 100%,
-200% and 400%, 20 for 125% and 250%, 24 for 150% and 300%.
+on a whole pixel of its grid. The drawings are SVG files in the folder drawings.
 
-The numbers that an icon picks with `pick` are for these three grids, in that order. A drawing
-has a viewBox and no size, so it fills the place it is given, and it uses only what the SVG
-support of Direct2D knows: no text, filters, masks or style sheets. A gradient is in the units
-of the drawing, since one in the units of a shape has no size on a straight stroke.
+The program draws no drawings. It reads a frame, a PNG file, for each size that an icon of 16
+logical pixels has at a display scale from 100% to 400%, and makes any other size from the
+next larger frame. A frame comes from the drawing whose grid goes into its size a whole number
+of times: 16 for 100%, 200% and 400%, 20 for 125% and 250%, 24 for 150% and 300%. The frames of
+28, 36 and 56 pixels, for 175%, 225% and 350%, have no such grid and come from the drawing for
+24, so their edges are a little softer.
 
-Change an icon here, run this, look at the drawings in a browser, and build the program.
+polarpins_icon_frames draws the frames, with Direct2D. This script builds it first, which
+needs a build folder: cmake --preset default. With Pillow (python -m pip install pillow) it
+also writes out/toolbar-icons/preview.png, every frame on a light and on a dark bar: look at it
+before you commit the frames.
+
+The numbers that an icon picks with `pick` are for the three grids, in their order. A drawing
+has a viewBox and no size, so it fills the frame, and it uses only what the SVG support of
+Direct2D knows: no text, filters, masks or style sheets. A gradient is in the units of the
+drawing, since one in the units of a shape has no size on a straight stroke.
+
+Change an icon here, run this, look at the preview, and build the program.
 """
 
 from __future__ import annotations
 
 import math
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "resources" / "icons" / "toolbar"
+PAINTER = ROOT / "build" / "Release" / "polarpins_icon_frames.exe"
+PREVIEW = ROOT / "out" / "toolbar-icons" / "preview.png"
 GRIDS = (16, 20, 24)
+# The sizes of the frames: core::kIconFrames has the same.
+FRAMES = (16, 20, 24, 28, 32, 36, 40, 48, 56, 64)
 
 # Two tones of a fill, from top to bottom, and the rim around it.
 PAPER = ("#FFFFFF", "#E4EAF4")
@@ -408,29 +425,134 @@ ICONS = {
 }
 
 
-def drawings() -> dict[Path, str]:
-    files = {}
+def grid_for(size: int) -> int:
+    """The grid whose drawing a frame of `size` pixels comes from.
+
+    A grid that goes into the size a whole number of times keeps its edges on whole pixels, and
+    of two such grids the larger one has more detail. A size that none goes into gets the
+    largest grid that is not above it.
+    """
+    whole = [grid for grid in GRIDS if size % grid == 0]
+    below = [grid for grid in GRIDS if grid <= size]
+    return max(whole or below or GRIDS[:1])
+
+
+def write_drawings(folder: Path) -> list[Path]:
+    """Writes the drawings into the folder as they lie in TARGET, and returns their places."""
+    written = []
     for grid in GRIDS:
         for name, draw in ICONS.items():
             drawing = Drawing(grid)
             draw(drawing)
-            files[TARGET / str(grid) / f"{name}.svg"] = drawing.svg(name)
-    return files
+            place = Path("drawings") / str(grid) / f"{name}.svg"
+            (folder / place).parent.mkdir(parents=True, exist_ok=True)
+            (folder / place).write_text(drawing.svg(name), encoding="utf-8", newline="\n")
+            written.append(place)
+    return written
+
+
+def paint_frames(folder: Path) -> list[Path]:
+    """Has polarpins_icon_frames draw every frame from its drawing in the folder."""
+    built = subprocess.run(
+        ["cmake", "--build", "--preset", "release", "--target", "polarpins_icon_frames"],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+    if built.returncode != 0 or not PAINTER.exists():
+        sys.exit(
+            "polarpins_icon_frames could not be built. It needs a build folder: "
+            "cmake --preset default\n" + built.stdout[-2000:] + built.stderr[-2000:]
+        )
+    painted = []
+    lines = []
+    for size in FRAMES:
+        (folder / str(size)).mkdir(parents=True, exist_ok=True)
+        for name in ICONS:
+            place = Path(str(size)) / f"{name}.png"
+            drawing = folder / "drawings" / str(grid_for(size)) / f"{name}.svg"
+            lines.append(f"{size}\t{drawing}\t{folder / place}\n")
+            painted.append(place)
+    listing = folder / "frames.txt"
+    listing.write_text("".join(lines), encoding="utf-8", newline="\n")
+    done = subprocess.run([str(PAINTER), str(listing)], capture_output=True, text=True, check=False)
+    listing.unlink()
+    if done.returncode != 0:
+        sys.exit("polarpins_icon_frames failed:\n" + done.stdout + done.stderr)
+    return painted
+
+
+def same_picture(one: Path, other: Path) -> bool:
+    """Whether two files hold the same picture.
+
+    A PNG file may have other bytes for the same pixels on another Windows, so with Pillow the
+    pixels decide, and a frame that only differs in its bytes stays as it is.
+    """
+    if one.read_bytes() == other.read_bytes():
+        return True
+    if one.suffix != ".png":
+        return False
+    try:
+        from PIL import Image
+    except ImportError:
+        return False
+    with Image.open(one) as first, Image.open(other) as second:
+        return first.size == second.size and (
+            first.convert("RGBA").tobytes() == second.convert("RGBA").tobytes()
+        )
+
+
+def write_preview() -> None:
+    """Every frame on the light bar and on the dark one, each row a size."""
+    try:
+        from PIL import Image
+    except ImportError:
+        print("no preview: it needs Pillow (python -m pip install pillow)")
+        return
+    gap = 10
+    cell = max(FRAMES) + gap
+    height = sum(size + gap for size in FRAMES) + gap
+    sheet = Image.new("RGB", (cell * len(ICONS) + gap, height * 2), (243, 243, 243))
+    sheet.paste((32, 32, 32), (0, height, sheet.width, height * 2))
+    for part in range(2):
+        y = part * height + gap
+        for size in FRAMES:
+            for column, name in enumerate(ICONS):
+                with Image.open(TARGET / str(size) / f"{name}.png") as frame:
+                    picture = frame.convert("RGBA")
+                x = gap + column * cell + (cell - gap - size) // 2
+                sheet.paste(picture, (x, y), picture)
+            y += size + gap
+    PREVIEW.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(PREVIEW)
+    print("preview: " + PREVIEW.relative_to(ROOT).as_posix())
 
 
 def main() -> int:
     check = "--check" in sys.argv[1:]
     stale = []
-    for path, text in drawings().items():
-        if path.exists() and path.read_text(encoding="utf-8") == text:
-            continue
-        stale.append(path.relative_to(ROOT).as_posix())
-        if not check:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8", newline="\n")
-    for name in stale:
-        print(("differs: " if check else "written: ") + name)
-    return 1 if check and stale else 0
+    with tempfile.TemporaryDirectory() as made:
+        folder = Path(made)
+        wanted = write_drawings(folder) + paint_frames(folder)
+        for place in wanted:
+            if (TARGET / place).exists() and same_picture(folder / place, TARGET / place):
+                continue
+            stale.append(("differs: " if check else "written: ") + place.as_posix())
+            if not check:
+                (TARGET / place).parent.mkdir(parents=True, exist_ok=True)
+                (TARGET / place).write_bytes((folder / place).read_bytes())
+    # A drawing or a frame of an icon that is no more.
+    for path in sorted([*TARGET.rglob("*.svg"), *TARGET.rglob("*.png")]):
+        if path.relative_to(TARGET) not in wanted:
+            stale.append(
+                ("not wanted: " if check else "removed: ") + path.relative_to(TARGET).as_posix()
+            )
+            if not check:
+                path.unlink()
+    for line in stale:
+        print(line)
+    if check:
+        return 1 if stale else 0
+    write_preview()
+    return 0
 
 
 if __name__ == "__main__":

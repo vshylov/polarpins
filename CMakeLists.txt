@@ -199,8 +199,6 @@ add_library(polarpins_render STATIC
     src/render/photo_renderer.hpp
     src/render/picture.cpp
     src/render/picture.hpp
-    src/render/svg_painter.cpp
-    src/render/svg_painter.hpp
     src/render/welcome_pictures.cpp
     src/render/welcome_pictures.hpp
 )
@@ -382,6 +380,12 @@ add_executable(polarpins_sandbox_session EXCLUDE_FROM_ALL tools/sandbox_session/
 target_link_libraries(polarpins_sandbox_session PRIVATE polarpins_build dwmapi ole32 oleaut32)
 polarpins_note(polarpins_sandbox_session sandbox-session)
 
+# Draws the frames of the toolbar icons from their drawings, see tools/draw_toolbar_icons.py.
+# It needs none of the frames, and it is small, so it is a part of the usual build: a change
+# that breaks it is noticed, and the script finds it built.
+add_executable(polarpins_icon_frames tools/icon_frames/main.cpp)
+target_link_libraries(polarpins_icon_frames PRIVATE polarpins_render)
+
 enable_testing()
 # The tests themselves are not optimized, also in Release: that took the compiler as long as the
 # whole program. What they test is optimized, since the libraries and the program are built as
@@ -534,7 +538,6 @@ add_executable(polarpins_integration_tests
     tests/integration/test_sounds.cpp
     tests/integration/test_startup.cpp
     tests/integration/test_status_strip.cpp
-    tests/integration/test_svg_painter.cpp
     tests/integration/test_taskbar_theme.cpp
     tests/integration/test_resources.rc
     tests/integration/test_tray_icon.cpp

@@ -13,13 +13,13 @@
 
 #include "core/icon_scaling.hpp"
 #include "core/pixel_buffer.hpp"
-#include "render/svg_painter.hpp"
+#include "render/image_codec.hpp"
 #include "win/content.hpp"
 
 namespace polarpins::ui {
 namespace {
 
-// The drawings are TOOL<grid>_<stem>, see resources/content.rc. A stem names the button that
+// The frames are TOOL<size>_<stem>, see resources/content.rc. A stem names the button that
 // the icon is for.
 const wchar_t* ResourceStem(FugueIcon icon) {
     // clang-format off: a table, with an icon in each line
@@ -47,15 +47,23 @@ const wchar_t* ResourceStem(FugueIcon icon) {
     return nullptr;
 }
 
-// An icon is drawn at its size from the drawing whose grid fits that size, so that its edges
-// lie on whole pixels wherever a grid goes into the size.
-core::PixelBuffer RenderIcon(const render::SvgPainter& painter, FugueIcon icon, int size) {
+// An icon is the frame of its size, which has its edges on whole pixels. At a size that has no
+// frame of its own, such as at a custom scale of Windows, it is made from the next larger one.
+core::PixelBuffer RenderIcon(render::ImageCodec& codec, FugueIcon icon, int size) {
     const wchar_t* stem = ResourceStem(icon);
     if (!stem) {
         return {};
     }
-    const auto drawing = win::FindContent(std::format(L"TOOL{}_{}", core::IconGridFor(size), stem));
-    return drawing ? painter.Draw(*drawing, size, size) : core::PixelBuffer{};
+    const int frame = core::IconFrameFor(size);
+    const auto bytes = win::FindContent(std::format(L"TOOL{}_{}", frame, stem));
+    if (!bytes) {
+        return {};
+    }
+    const core::PixelBuffer image = codec.DecodeBytes(*bytes);
+    if (image.width != frame || image.height != frame) {
+        return {};
+    }
+    return core::ResampleIcon(image, size, size);
 }
 
 win::UniqueBitmap ToBitmap(core::PixelBuffer image, int size) {
@@ -95,7 +103,7 @@ void Add(const win::UniqueImageList& list, core::PixelBuffer pixels, int size) {
 }
 
 // The lists of the icons in their colors, if they are wanted, and in one color as `disabled`
-// says. Drawing takes most of the time, so each icon is drawn once for both.
+// says. Each frame is decoded once for both.
 FugueLists BuildLists(std::span<const FugueIcon> icons, int size, bool colors,
                       DisabledIcons disabled, COLORREF color) {
     size = std::max(size, 1);
@@ -107,9 +115,9 @@ FugueLists BuildLists(std::span<const FugueIcon> icons, int size, bool colors,
         lists.disabled = EmptyList(size, icons.size());
     }
     const core::Color ink{255, GetRValue(color), GetGValue(color), GetBValue(color)};
-    const render::SvgPainter painter;
+    render::ImageCodec codec;
     for (const FugueIcon icon : icons) {
-        core::PixelBuffer pixels = RenderIcon(painter, icon, size);
+        core::PixelBuffer pixels = codec.ok() ? RenderIcon(codec, icon, size) : core::PixelBuffer{};
         if (lists.disabled) {
             Add(lists.disabled,
                 disabled == DisabledIcons::Shades ? core::MakeShade(pixels, ink)

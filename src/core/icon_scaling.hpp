@@ -9,15 +9,14 @@
 
 namespace polarpins::core {
 
-// The grids of pixels that a toolbar icon is drawn for, each in a drawing of its own
-// (resources/icons/toolbar), from the smallest to the largest.
-inline constexpr int kIconGrids[] = {16, 20, 24};
+// The sizes in pixels that a toolbar icon has a frame of (resources/icons/toolbar), from the
+// smallest to the largest: those of an icon of 16 logical pixels at the display scales that
+// Windows offers from 100% to 400%. tools/draw_toolbar_icons.py has the same list.
+inline constexpr int kIconFrames[] = {16, 20, 24, 28, 32, 36, 40, 48, 56, 64};
 
-// The grid whose drawing shows best at `size` pixels. A grid that goes into the size a whole
-// number of times keeps its edges on whole pixels, and of two such grids the larger one has
-// more detail. A size that none goes into gets the largest grid that is not above it, and one
-// below them all the smallest.
-int IconGridFor(int size);
+// The frame that an icon of `size` pixels is made from: the frame of that size, or else the
+// next larger one, which only has to shrink, or the largest one for a size above them all.
+int IconFrameFor(int size);
 
 // Resamples a picture of premultiplied pixels to width x height. Shrinking
 // averages the area each new pixel covers, so pixel art keeps its look

@@ -257,6 +257,9 @@ item here.
 - **[The mark of the photo that leads a selection in the Photo Manager](tried.md#the-mark-of-the-photo-that-leads-a-selection-in-the-photo-manager).**
   Not known to be tried: the ring in a contrast theme while another window has the focus. Not tried:
   another accent color or display scale.
+- **[The icons of the toolbars, drawn for the program](tried.md#the-icons-of-the-toolbars-drawn-for-the-program).**
+  Not tried: by the owner at a real desktop, on Windows 10, at another scale than 125% in a
+  window, across a change of the scale, and in a contrast theme.
 - **[Randomize in the Photo Manager](tried.md#randomize-in-the-photo-manager).** Not read by
   anyone who speaks the languages.
 - **[The size of a photo without its shadow, and upright photos on whole pixels](tried.md#the-size-of-a-photo-without-its-shadow-and-upright-photos-on-whole-pixels).**

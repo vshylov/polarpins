@@ -17,6 +17,11 @@ release.
 
 ### Changed
 
+- The toolbars and the contents of the help have new icons, drawn for Polar Pins. They are
+  sharp at every display scale that Windows offers from 100% to 400%, where the icons of before
+  were a little soft at 125% and at 150%, and they show as well on dark bars as on light ones.
+  In the dark look, the button of a toolbar that cannot be used now shows its icon in gray,
+  where it showed a gray shape.
 - The search box of the help looks like the text fields of the other windows: a quiet outline
   with a line along the bottom, which is blue while you type in it.
 - Two messages for rare errors are windows of Polar Pins now, as its other messages are: that

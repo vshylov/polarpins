@@ -32,35 +32,31 @@ bool AllEqual(const PixelBuffer& image, std::uint32_t pixel) {
 
 }  // namespace
 
-TEST(IconGridGoesIntoTheSizeAWholeNumberOfTimes) {
-    // The sizes of a toolbar icon at 100%, 125%, 150%, 200%, 250% and 400%.
-    CHECK(IconGridFor(16) == 16);
-    CHECK(IconGridFor(20) == 20);
-    CHECK(IconGridFor(24) == 24);
-    CHECK(IconGridFor(32) == 16);
-    CHECK(IconGridFor(40) == 20);
-    CHECK(IconGridFor(64) == 16);
+TEST(IconHasAFrameForEveryScaleOfWindows) {
+    // An icon of 16 logical pixels at 100%, 125%, 150%, 175%, 200%, 225%, 250%, 300%, 350% and
+    // 400% is shown from the frame of its own size.
+    for (const int scale : {100, 125, 150, 175, 200, 225, 250, 300, 350, 400}) {
+        const int size = 16 * scale / 100;
+        CHECK_EQ(IconFrameFor(size), size);
+    }
 }
 
-TEST(IconGridIsTheLargerOfTwoThatGoIntoTheSize) {
-    CHECK(IconGridFor(48) == 24);  // and not 16, three times
-    CHECK(IconGridFor(80) == 20);
-    CHECK(IconGridFor(96) == 24);
+TEST(IconOfAnotherSizeComesFromTheNextLargerFrame) {
+    CHECK_EQ(IconFrameFor(18), 20);
+    CHECK_EQ(IconFrameFor(21), 24);
+    CHECK_EQ(IconFrameFor(44), 48);
+    CHECK_EQ(IconFrameFor(57), 64);
+    // Below them all, the smallest.
+    CHECK_EQ(IconFrameFor(12), 16);
+    CHECK_EQ(IconFrameFor(1), 16);
+    CHECK_EQ(IconFrameFor(0), 16);
+    CHECK_EQ(IconFrameFor(-16), 16);
 }
 
-TEST(IconGridOfAnyOtherSizeIsTheLargestThatIsNotAboveIt) {
-    CHECK(IconGridFor(18) == 16);
-    CHECK(IconGridFor(22) == 20);
-    CHECK(IconGridFor(28) == 24);  // 175%
-    CHECK(IconGridFor(36) == 24);  // 225%
-    CHECK(IconGridFor(56) == 24);  // 350%
-}
-
-TEST(IconGridOfASizeBelowThemAllIsTheSmallest) {
-    CHECK(IconGridFor(12) == 16);
-    CHECK(IconGridFor(1) == 16);
-    CHECK(IconGridFor(0) == 16);
-    CHECK(IconGridFor(-16) == 16);
+TEST(IconAboveEveryFrameComesFromTheLargestOne) {
+    CHECK_EQ(IconFrameFor(65), 64);
+    CHECK_EQ(IconFrameFor(80), 64);  // 500%
+    CHECK_EQ(IconFrameFor(4000), 64);
 }
 
 TEST(IconSameSizeIsUnchanged) {

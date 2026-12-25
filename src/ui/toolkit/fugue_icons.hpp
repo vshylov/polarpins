@@ -13,9 +13,10 @@
 
 namespace polarpins::ui {
 
-// The icons of the toolbars and of the contents of the help: drawings that are built into the
-// executable, one for each grid of pixels (see resources/icons/toolbar). The type, its values
-// and these files still have the names of the Fugue icons that the toolbars showed before.
+// The icons of the toolbars and of the contents of the help: frames of the program's own
+// drawings that are built into the executable, one for each size (see
+// resources/icons/toolbar). The type, its values and these files still have the names of the
+// Fugue icons that the toolbars showed before.
 enum class FugueIcon {
     None,
     FolderOpenSlide,
@@ -38,7 +39,7 @@ enum class FugueIcon {
 };
 
 // An image list with the icons at size x size physical pixels, in the given
-// order. An icon that cannot be drawn stays transparent, so the indexes still
+// order. An icon that cannot be read stays transparent, so the indexes still
 // match. Needs COM on the calling thread.
 win::UniqueImageList CreateFugueImageList(std::span<const FugueIcon> icons, int size);
 
@@ -61,8 +62,7 @@ struct FugueLists {
     win::UniqueImageList disabled;
 };
 
-// Both lists at once, as the three functions above make them, with each icon drawn only once:
-// the drawing is what takes the time.
+// Both lists at once, as the three functions above make them, with each frame decoded once.
 FugueLists CreateFugueLists(std::span<const FugueIcon> icons, int size, DisabledIcons disabled,
                             COLORREF color);
 

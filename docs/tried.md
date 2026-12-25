@@ -2035,6 +2035,35 @@ bar of the window, and failed with the order before. The pictures of the Photo M
 were made again at 200% in Windows Sandbox. The owner tried the new order on Windows 11 on the same
 day and found it good.
 
+### The icons of the toolbars, drawn for the program
+
+On 2026-12-25 the toolbars and the contents of the help got icons that were drawn for Polar
+Pins, in place of the Fugue icons
+([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)).
+A model drew them, with sheets by image models of Google and of OpenAI to look at for ideas:
+nothing of those sheets is in the drawings.
+
+Looked at by the model, on Windows 11 build 26300: every frame, from 16 to 64 pixels, on a bar
+of the light palette and on one of the dark, beside the Fugue icons as the program made them at
+the same sizes, enlarged three times and eight times. And pictures of the Photo Manager, the
+Crop Board and the help by `polarpins_help_shots`, in English at 125% in both palettes, with a
+change of the tool that was not committed: the icons of the buttons, of the contents of the
+help, and of the disabled buttons "Paste", "Back" and "Forward". The frames are what Direct2D
+drew when the program still drew them itself, but for one level in a color here and there, by
+the rounding.
+
+The tests compare each list of icons with the frame of its size, and count the rows of a level
+shaft that are half covered: none in a frame whose size a grid of the drawings goes into, and
+some at 28 pixels. Five breaks on purpose made them fail, one of them in the script, which was
+made to take the drawing for 16 pixels for every frame.
+
+Measured on the computer of the owner: a list of five icons of 20 pixels in 0.17 ms, and in
+6 ms the first time in a process. Before the change that was 0.35 ms and 6 ms.
+
+Not looked at by the owner yet. Nobody has tried the icons on Windows 10, at another scale than
+125% in a window, across a change of the scale while the program runs, or in a contrast theme,
+where a disabled button shows the shape of its icon.
+
 ### Randomize in the Photo Manager
 
 [Decision 0095](decisions/0095-randomize-changes-each-photo-visibly-and-a-little.md). On 2026-12-21
