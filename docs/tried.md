@@ -346,7 +346,11 @@ why no profile was written was not looked into.
 Windows 11. He changed Windows from light to dark and back while the program ran, and every
 window of the program followed it. He turned on a light and a dark contrast theme, each of
 them while Windows was light and while it was dark, and the windows took the colors of the
-theme every time. He did not say which of the smaller windows he had open.
+theme every time. He opened the color chooser and a message window, the question before a
+photo is deleted, in the light and the dark palette and in both contrast themes, found them
+right, and sent a picture of each. In the dark palette they have a dark title bar and ground,
+and the main button in the light blue of the palette with dark text. The progress window is in
+none of his pictures.
 
 He found one fault, which he says was always there and shows much more in the dark. The menu of
 the icon in the notification area, opened right after the start while the photos still load, is
