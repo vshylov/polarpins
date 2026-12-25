@@ -33,7 +33,7 @@ BON À SAVOIR
 ## Features
 
 - Des photos sur le bureau, par-dessus le fond d’écran et sous vos fenêtres
-- Déplacement, rotation, redimensionnement et mélange des photos avec la souris
+- Déplacement, rotation, redimensionnement et mélange des photos avec la souris, ou avec les doigts sur un écran tactile
 - Un cadre, une ombre et une légende propres à chaque photo
 - Des légendes dans toutes les polices de Windows, avec des émojis en couleur
 - Éditeur de photos : choix de la partie visible, rotation, retournement ou remplacement de l’image

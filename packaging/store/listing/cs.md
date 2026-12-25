@@ -33,7 +33,7 @@ DOBRÉ VĚDĚT
 ## Features
 
 - Fotky na ploše, nad tapetou a pod okny programů
-- Přesouvání, otáčení, změna velikosti a míchání fotek myší
+- Přesouvání, otáčení, změna velikosti a míchání fotek myší nebo prsty na dotykové obrazovce
 - Vlastní rámeček, stín a popisek pro každou fotku
 - Popisky libovolným písmem systému Windows, s barevnými emoji
 - Editor fotek: výběr viditelné části, otočení, překlopení nebo výměna obrázku

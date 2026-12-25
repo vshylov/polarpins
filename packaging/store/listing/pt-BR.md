@@ -33,7 +33,7 @@ BOM SABER
 ## Features
 
 - Fotos na área de trabalho, sobre o papel de parede e por baixo das janelas
-- Fotos que você move, gira, redimensiona e embaralha com o mouse
+- Fotos que você move, gira, redimensiona e embaralha com o mouse, ou com os dedos em uma tela sensível ao toque
 - Moldura, sombra e legenda próprias para cada foto
 - Legendas em qualquer fonte do Windows, com emojis coloridos
 - Editor de Fotos: escolha da parte visível, rotação, inversão ou substituição da imagem

@@ -33,7 +33,7 @@ GUT ZU WISSEN
 ## Features
 
 - Fotos auf dem Desktop, über dem Hintergrundbild und unter Ihren Fenstern
-- Fotos mit der Maus verschieben, drehen, in der Größe ändern und mischen
+- Fotos mit der Maus oder auf einem Touchscreen mit den Fingern verschieben, drehen, in der Größe ändern und mischen
 - Ein eigener Rahmen, ein eigener Schatten und eine eigene Beschriftung für jedes Foto
 - Beschriftungen in jeder Schriftart, die Windows hat, mit farbigen Emojis
 - Foto-Editor: den sichtbaren Teil wählen, das Bild drehen, spiegeln oder ersetzen
