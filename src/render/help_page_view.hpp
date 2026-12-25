@@ -71,6 +71,10 @@ public:
     // With a contrast theme the page has the colors of the theme, and no drawing behind a text.
     // Call it again when the theme has changed.
     void SetContrast(bool contrast);
+    // In a dark window the sheet has the night of the cover with light letters. The cover, the
+    // desktop around the sheet and the pictures stay as they are, and a contrast theme goes
+    // before it.
+    void SetDark(bool dark);
 
     // Lays the page out for a pane this wide, its scroll bar of the width `bar` counted in.
     void Layout(float pane, float bar);
@@ -225,6 +229,7 @@ private:
     std::wstring locale_;
     float scale_ = 1;
     bool contrast_ = false;
+    bool dark_ = false;
     Colors colors_;
 
     Microsoft::WRL::ComPtr<ID2D1Factory> direct2d_;

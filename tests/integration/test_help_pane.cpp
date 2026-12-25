@@ -687,6 +687,53 @@ TEST(HelpPaneDrawsItsPageAndTheColorsOfAContrastTheme) {
     CHECK(ran);
 }
 
+// In a dark window the sheet of the page is dark, and Windows draws the scroll bar of the pane
+// in the theme of a dark window of Explorer. A contrast theme goes before the dark sheet.
+TEST(HelpPaneHasADarkSheetAndADarkScrollBarInADarkWindow) {
+    const bool ran = OnHiddenDesktop([] {
+        // Narrower than a pane with the desktop beside its sheet: the sheet is the whole pane.
+        Shown shown(core::kHelpPageName, core::kHelpAbout, 560, 400);
+        const HWND pane = shown.pane.hwnd();
+        const COLORREF white = RGB(255, 255, 255);
+        const COLORREF sheet = RGB(28, 32, 49);
+        // The sheet at its left edge, beside the text.
+        const auto edgeOfSheet = [&shown] { return shown.ColorAt(3, 200); };
+        const auto lightOf = [](COLORREF color) {
+            return GetRValue(color) + GetGValue(color) + GetBValue(color);
+        };
+        SCROLLBARINFO bar{sizeof(bar)};
+        REQUIRE(GetScrollBarInfo(pane, OBJID_VSCROLL, &bar));
+        RECT frame{};
+        GetWindowRect(pane, &frame);
+        // The track of the bar above its lower arrow, where the thumb is not: the page has only
+        // just begun.
+        const int arrow = bar.rcScrollBar.right - bar.rcScrollBar.left;
+        const int x = (bar.rcScrollBar.left + bar.rcScrollBar.right) / 2 - frame.left;
+        const int y = bar.rcScrollBar.bottom - frame.top - 3 * arrow / 2;
+        const auto trackOfBar = [&] {
+            const test::Canvas canvas(frame.right - frame.left, frame.bottom - frame.top);
+            SendMessageW(pane, WM_PRINT, reinterpret_cast<WPARAM>(canvas.dc()),
+                         PRF_NONCLIENT | PRF_CLIENT | PRF_ERASEBKGND);
+            return canvas.At(x, y);
+        };
+        CHECK(edgeOfSheet() == white);
+        CHECK(lightOf(trackOfBar()) > 3 * 200);
+
+        shown.pane.SetDark(true);
+        CHECK(edgeOfSheet() == sheet);
+        CHECK(lightOf(trackOfBar()) < 3 * 80);
+        shown.pane.SetContrast(true);
+        CHECK(test::Apart(edgeOfSheet(), GetSysColor(COLOR_WINDOW)) <= 2);
+        shown.pane.SetContrast(false);
+        CHECK(edgeOfSheet() == sheet);
+
+        shown.pane.SetDark(false);
+        CHECK(edgeOfSheet() == white);
+        CHECK(lightOf(trackOfBar()) > 3 * 200);
+    });
+    CHECK(ran);
+}
+
 // A window that is not shown yet has its pane draw the page for the size that the pane is
 // going to have, so that the first paint has nothing to read or to lay out.
 TEST(HelpPaneDrawsItsPageAheadForTheSizeItIsGoingToHave) {

@@ -360,6 +360,87 @@ items for eight frames, about a quarter of a second, and then dark with its item
 is 249, so there the rectangle differs little from what follows it. Why the menu waits was not
 looked into. He left it for the branch that makes the rest of the dark look.
 
+**The page of the help and the progress bar** were made dark after that, on the same day.
+Pictures by `polarpins_help_shots` on build 26300 at 125%, in English, show the help with the
+dark palette at seven of its topics, in a window too narrow for the desktop beside its sheet
+and in one wide enough for it, with what a search has found and with the list of its earlier
+searches open, and the progress window before the first photo and after the fourth of ten.
+The sheet, the contents, the search box and the scroll bars are dark, the notes, the keys and
+the rows of options have the colors of the dark sheet, the cover, the desktop and the
+pictures are as before, and the bar is green on a dark field. The list of the earlier
+searches has a gray line of Windows around it, 122, 122, 122, and its chosen line in the blue
+that Windows has for one.
+
+The same pictures with the palette light are the same, byte for byte, as those of the code
+before, 27 of them, among them the help in all these windows and the progress window, whose
+bar Windows draws there.
+
+Tests look at the sheet of the page, its letters, its keys, notes and warnings in the dark,
+at the pane and its scroll bar, at the tree, the search box and the page of the help window
+while the palette changes, and at the bar of the progress window as it follows the work.
+Ten breaks on purpose, in three builds, made each of the five tests fail at what was broken:
+the colors of the sheet, its letters, the scroll bar, the tree, the field and the list of the
+search box, the bar and how far it is filled, the way back to the light palette, and the
+contrast theme going before the dark sheet.
+
+**The owner** tried that build on his Windows 11 on the same day and found the dark help and
+the progress window well, but for the search box of the help, of which he sent a picture
+beside a list of the Settings. The box had the theme that Windows has for it in the dark then,
+`DarkMode_CFD`. Measured on his pictures: a frame of 155 around a band of 56, with the field
+of 25 inside, on bars of 32, and square corners. A list of the Settings has an edge of 74 on a
+body of 55. What else he did with the help and the progress window he did not say.
+
+**The search box** is drawn by the program in the dark palette since then: the field of 25
+with an outline of 46, round corners and a line of 137 along the bottom, which is the blue of
+the palette with the keyboard, and a chevron. The owner tried that on his Windows 11 on the
+same day and found it better, but the button of the list too small. Measured on his picture,
+at 125%: under the pointer the arrow had a tone of 13 by 20 pixels, close around the chevron.
+Windows has the arrow, which takes a press for the list, at 19 by 26 pixels there, four pixels
+right of the field. The tone covers that end of the box at its whole height since then, 20 by
+28 pixels with the outline over it.
+
+While Windows still drew the light box, the light pictures were made again from `main` and
+from the branch, one right after the other: 26 of 27 were the same, byte for byte, and after
+the tone had grown, an hour later, all 27. The progress window after the fourth photo came
+with a wider margin in some runs of either, 615 by 155 pixels in place of 595 by 150, and has
+the same bytes from both at each size. Six of the pictures differed from those that the same
+code gave some hours before, by one level in the letters that Windows smooths in a menu and
+in a list. Why was not looked into.
+
+**The owner** tried the larger tone on the same day and found the dark look well. He looked
+at it at 100%, 150%, 175% and 200% as well, and at the same scales on a Windows 10, and found
+no fault. His picture of the Windows 10 at 100% shows the default style, the Photo Manager,
+the help, the color chooser, the properties of a photo and the Settings, all dark, with dark
+title bars. Which version of Windows 10 it was, which windows he looked at for each scale, and
+whether he changed the scale while the program ran, he did not say. He asked for the light
+search box to look as the dark one does.
+
+**In the light palette** the program draws the search box too since then, as it draws its
+light text fields: white with an outline of 232 on bars of 243, a line of 131 along the
+bottom, which is the blue of the palette with the keyboard, and a tone of 229 for the arrow
+under the pointer. Only a contrast theme leaves the box to Windows. Pictures by
+`polarpins_help_shots` on build 26300 at 125% show the box in both palettes at rest, with the
+keyboard in it, with its list open and with its arrow under the pointer, for which the tool
+set the mark of the pointer by hand. Of the light pictures, 15 are the same, byte for byte, as
+those of `main` from two hours before. The eleven of the help window differ in the 248 by 28
+pixels of the box alone, and the one of the Crop Board in its button Paste, which follows the
+clipboard.
+
+A test looks at all of these in the light palette, in the dark one and in the light one
+again, at the screen as well as at what the box prints, and another at the frame of a field
+with a part in another color. Eight breaks on purpose made them fail at what was broken, and
+for the palette that it was broken in: the tone of the arrow, its size, a frame that fills no
+part, the line after the field has lost the keyboard, a light box left to Windows, what shows
+around the corners in the light palette and in both, and the text of the field, which the box
+painted over.
+
+**The owner** tried the light box on the same day and found it well, and the contrast themes
+as they should be. On which Windows and at which scale, and which of the contrast themes, he
+did not say.
+
+Not looked at: the help in the dark palette in any language but English, the hint of a title
+that is longer than the contents are wide, and a page whose pictures cannot be read.
+
 The probe, the copy of the sources, the pictures and the recording were not kept in the
 repository.
 

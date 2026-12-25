@@ -3,12 +3,14 @@
 // NOTICE.txt has the additional permission and terms under section 7.
 
 #include <windows.h>
+#include <commctrl.h>
 
 #include <map>
 #include <mutex>
 #include <string>
 
 #include "core/ini_document.hpp"
+#include "dark_palette.hpp"
 #include "frame_drawing.hpp"
 #include "import_table.hpp"
 #include "screen_checks.hpp"
@@ -219,6 +221,59 @@ TEST(ProgressWindowIsShownWithoutItsFrame) {
         ui::ProgressWindow window(ui::strings::kProgressCaption, 3, [] {});
         CHECK(window.Open());
         test::CheckShownWithoutFrame(drawing, window.hwnd());
+    });
+    CHECK(ran);
+}
+
+// Windows draws the bar, but for the dark palette, where the window draws it: a field with an
+// edge, and green as far as the work has come.
+TEST(ProgressWindowDrawsItsBarItselfInTheDarkPalette) {
+    const bool ran = OnHiddenDesktop([] {
+        if (ui::chrome::CurrentPalette().highContrast) {
+            return;
+        }
+        ui::ProgressWindow window(ui::strings::kProgressCaption, 10, [] {});
+        CHECK(window.Open());
+        window.SetProgress(4, L"a.jpg");
+        const HWND bar = FindWindowExW(window.hwnd(), nullptr, PROGRESS_CLASSW, nullptr);
+        REQUIRE(bar != nullptr);
+        RECT client{};
+        GetClientRect(bar, &client);
+        const int middle = client.bottom / 2;
+        // The bar as it draws itself: its left edge, and a place that the work has passed and
+        // one that it has not come to.
+        struct Drawn {
+            COLORREF edge;
+            COLORREF done;
+            COLORREF ahead;
+        };
+        const auto drawn = [&] {
+            SendMessageW(window.hwnd(), WM_SYSCOLORCHANGE, 0, 0);
+            const test::Canvas canvas(client.right, client.bottom);
+            SendMessageW(bar, WM_PRINTCLIENT, reinterpret_cast<WPARAM>(canvas.dc()), PRF_CLIENT);
+            return Drawn{canvas.At(0, middle), canvas.At(client.right * 3 / 10, middle),
+                         canvas.At(client.right * 5 / 10, middle)};
+        };
+        const auto lightOf = [](COLORREF color) {
+            return GetRValue(color) + GetGValue(color) + GetBValue(color);
+        };
+        const COLORREF green = RGB(6, 176, 37);
+
+        CHECK(lightOf(drawn().ahead) > 3 * 200);
+        {
+            const test::DarkPalette dark;
+            const Drawn inTheDark = drawn();
+            const ui::chrome::Palette palette = ui::chrome::CurrentPalette();
+            CHECK(inTheDark.edge == palette.cardEdge);
+            CHECK(inTheDark.done == green);
+            CHECK(inTheDark.ahead == palette.field);
+            // The bar follows the work.
+            window.SetProgress(6, L"b.jpg");
+            CHECK(drawn().ahead == green);
+            window.SetProgress(0, L"c.jpg");
+            CHECK(drawn().done == palette.field);
+        }
+        CHECK(lightOf(drawn().ahead) > 3 * 200);
     });
     CHECK(ran);
 }

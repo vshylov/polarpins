@@ -256,6 +256,14 @@ void PaintEditBoxFrame(HDC dc, const RECT& bounds, const EditBoxFrame& frame,
     chrome::AddRoundedRect(shape, left, top, width, height, radius);
     const gp::SolidBrush fill(ToGdi(frame.field));
     graphics.FillPath(&fill, &shape);
+    if (!IsRectEmpty(&frame.toned)) {
+        graphics.SetClip(gp::Rect(frame.toned.left, frame.toned.top,
+                                  frame.toned.right - frame.toned.left,
+                                  frame.toned.bottom - frame.toned.top));
+        const gp::SolidBrush tone(ToGdi(frame.tone));
+        graphics.FillPath(&tone, &shape);
+        graphics.ResetClip();
+    }
 
     // The middle of the stroke lies half a line inside, so the outline stays
     // within the control.

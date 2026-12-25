@@ -13,11 +13,14 @@
 #include <vector>
 
 #include "core/help_contents.hpp"
+#include "dark_palette.hpp"
 #include "help_checks.hpp"
 #include "menu_letters.hpp"
 #include "screen_checks.hpp"
 #include "test_framework.hpp"
 #include "ui/help_window.hpp"
+#include "ui/toolkit/chrome.hpp"
+#include "ui/toolkit/push_button.hpp"
 
 using namespace polarpins;
 using test::ChosenHelpTopic;
@@ -168,6 +171,239 @@ TEST(HelpSearchBoxDoesNotCoverThePageWhenTheWindowChangesSize) {
         PaintPending();
         CHECK(HeightOf(searchBox) == field);
         CHECK(OpenListHeight(searchBox) == list);
+    });
+    CHECK(ran);
+}
+
+// With the dark palette the contents, the search box and the sheet of the page are dark, and
+// light again when the palette is, while the window is open.
+TEST(HelpHasItsContentsItsSearchAndItsPageInTheColorsOfThePalette) {
+    const bool ran = OnHiddenDesktop([] {
+        if (ui::chrome::CurrentPalette().highContrast) {
+            return;
+        }
+        ui::HelpWindow window{ui::HelpGeometry{}};
+        CHECK(window.Open(core::kHelpAbout));
+        PaintPending();
+        const HWND tree = FindWindowExW(window.hwnd(), nullptr, WC_TREEVIEWW, nullptr);
+        const HWND searchBox = FindWindowExW(window.hwnd(), nullptr, WC_COMBOBOXW, nullptr);
+        REQUIRE(tree != nullptr && searchBox != nullptr && window.pane() != nullptr);
+        COMBOBOXINFO box{sizeof(box)};
+        REQUIRE(GetComboBoxInfo(searchBox, &box));
+
+        // What a part of the search box is told to draw with: its ground and its letters.
+        struct Colors {
+            COLORREF ground;
+            COLORREF text;
+            bool operator==(const Colors&) const = default;
+        };
+        const auto asked = [&window](UINT message, HWND part) {
+            const test::Canvas canvas(4, 4);
+            SendMessageW(window.hwnd(), message, reinterpret_cast<WPARAM>(canvas.dc()),
+                         reinterpret_cast<LPARAM>(part));
+            return Colors{GetBkColor(canvas.dc()), GetTextColor(canvas.dc())};
+        };
+        // The sheet of the page just left of the heading that the window has opened at.
+        const auto sheet = [&window] {
+            const ui::HelpPane& pane = *window.pane();
+            const std::vector<core::HelpBlock>& blocks = pane.view()->page().blocks;
+            const auto opened = std::ranges::find_if(blocks, [](const core::HelpBlock& block) {
+                return block.anchor == core::kHelpAbout;
+            });
+            REQUIRE(opened != blocks.end());
+            const core::RectF heading =
+                pane.view()->BoxOf(static_cast<size_t>(opened - blocks.begin()));
+            const float scale = static_cast<float>(GetDpiForWindow(pane.hwnd())) / 96.0f;
+            RECT client{};
+            GetClientRect(pane.hwnd(), &client);
+            const test::Canvas canvas(client.right, client.bottom);
+            SendMessageW(pane.hwnd(), WM_PRINTCLIENT, reinterpret_cast<WPARAM>(canvas.dc()),
+                         PRF_CLIENT);
+            return canvas.At(static_cast<int>((heading.x - 8) * scale),
+                             static_cast<int>((heading.y + 8 - pane.top()) * scale));
+        };
+        const Colors ofWindows{GetSysColor(COLOR_WINDOW), GetSysColor(COLOR_WINDOWTEXT)};
+        const auto isLight = [&] {
+            // A tree answers with -1 for a color that Windows chooses.
+            return TreeView_GetBkColor(tree) == static_cast<COLORREF>(-1) &&
+                   TreeView_GetTextColor(tree) == static_cast<COLORREF>(-1) &&
+                   asked(WM_CTLCOLOREDIT, box.hwndItem) == ofWindows &&
+                   asked(WM_CTLCOLORLISTBOX, box.hwndList) == ofWindows &&
+                   sheet() == RGB(255, 255, 255);
+        };
+
+        CHECK(isLight());
+        // The search box keeps its height and that of its list through its changes of theme.
+        const int field = HeightOf(searchBox);
+        const int list = OpenListHeight(searchBox);
+        {
+            const test::DarkPalette dark;
+            SendMessageW(window.hwnd(), WM_SYSCOLORCHANGE, 0, 0);
+            const ui::chrome::Palette palette = ui::chrome::CurrentPalette();
+            CHECK(HeightOf(searchBox) == field && OpenListHeight(searchBox) == list);
+            CHECK(TreeView_GetBkColor(tree) == palette.field);
+            CHECK(TreeView_GetTextColor(tree) == palette.fieldText);
+            CHECK(
+                (asked(WM_CTLCOLOREDIT, box.hwndItem) == Colors{palette.field, palette.fieldText}));
+            CHECK((asked(WM_CTLCOLORLISTBOX, box.hwndList) ==
+                   Colors{ui::chrome::OpenListColor(palette), palette.fieldText}));
+            CHECK(sheet() == RGB(28, 32, 49));
+        }
+        SendMessageW(window.hwnd(), WM_SYSCOLORCHANGE, 0, 0);
+        CHECK(isLight());
+        CHECK(HeightOf(searchBox) == field && OpenListHeight(searchBox) == list);
+    });
+    CHECK(ran);
+}
+
+// The program draws the search box itself, as one of its text fields with an arrow, in the light
+// palette and in the dark one. The box that Windows draws looked like none of the program's
+// fields, and its dark theme gives it a frame far brighter than anything around it, with a
+// lighter band inside.
+TEST(HelpDrawsItsSearchBoxAsATextField) {
+    const bool ran = OnHiddenDesktop([] {
+        if (ui::chrome::CurrentPalette().highContrast) {
+            return;  // the system draws the box there
+        }
+        ui::HelpWindow window{ui::HelpGeometry{}};
+        CHECK(window.Open(L""));
+        PaintPending();
+        const HWND searchBox = FindWindowExW(window.hwnd(), nullptr, WC_COMBOBOXW, nullptr);
+        REQUIRE(searchBox != nullptr && window.pane() != nullptr);
+        COMBOBOXINFO box{sizeof(box)};
+        REQUIRE(GetComboBoxInfo(searchBox, &box));
+        RECT client{};
+        GetClientRect(searchBox, &client);
+        const int width = client.right;
+        const int height = client.bottom;
+        const int middle = width / 2;
+        const int hairline = ui::chrome::HairlineWidth(GetDpiForWindow(searchBox));
+        test::Canvas canvas(width, height);
+        const auto print = [&] {
+            SendMessageW(searchBox, WM_PRINTCLIENT, reinterpret_cast<WPARAM>(canvas.dc()),
+                         PRF_CLIENT);
+        };
+        // What the box has of its own on the screen, beside its field: the arrow, and the frame
+        // under the field.
+        const RECT arrow = box.rcButton;
+        const RECT below{0, box.rcItem.bottom, width, height};
+        // In the arrow, above the chevron.
+        const POINT onArrow{(arrow.left + arrow.right) / 2,
+                            arrow.top + (arrow.bottom - arrow.top) / 4};
+        const auto alike = [](COLORREF one, COLORREF other) {
+            return test::Apart(one, other) <= 1;
+        };
+
+        // Everything that makes the box a text field of the program, in the palette of the moment.
+        const auto isATextField = [&](const std::wstring& in) {
+            const ui::chrome::Palette palette = ui::chrome::CurrentPalette();
+            const COLORREF outline =
+                ui::chrome::Mix(palette.field, palette.ink, ui::kButtonEdgeAlpha);
+            const auto arrowIs = [&](COLORREF color) {
+                print();
+                return canvas.At(onArrow.x, onArrow.y) == color;
+            };
+            const auto lineBelow = [&] {
+                print();
+                return canvas.At(middle, height - 1);
+            };
+
+            // At rest: the field on the bar, round at the corners, with the quiet outline of the
+            // program's controls and no band of another color inside it.
+            print();
+            CHECK_FOR(canvas.At(0, 0) == palette.base, in);
+            CHECK_FOR(canvas.At(width - 1, 0) == palette.base, in);
+            CHECK_FOR(canvas.At(0, height - 1) == palette.base, in);
+            CHECK_FOR(canvas.At(width - 1, height - 1) == palette.base, in);
+            CHECK_FOR(alike(canvas.At(middle, 0), outline), in);
+            CHECK_FOR(alike(canvas.At(0, height / 2), outline), in);
+            CHECK_FOR(alike(canvas.At(width - 1, height / 2), outline), in);
+            CHECK_FOR(canvas.At(hairline, height / 2) == palette.field, in);
+            CHECK_FOR(canvas.At(middle, hairline) == palette.field, in);
+            CHECK_FOR(canvas.At(onArrow.x, onArrow.y) == palette.field, in);
+            // The line of a resting text field along the bottom, and a chevron for the arrow.
+            const COLORREF restLine = canvas.At(middle, height - 1);
+            CHECK_FOR(test::Apart(restLine, outline) > 40 && restLine != palette.control, in);
+            bool chevron = false;
+            for (int y = arrow.top; y < arrow.bottom; ++y) {
+                for (int x = arrow.left; x < arrow.right; ++x) {
+                    chevron = chevron || test::Apart(canvas.At(x, y), palette.field) > 60;
+                }
+            }
+            CHECK_FOR(chevron, in);
+            CHECK_FOR(test::StalePixels(searchBox, arrow) == 0, in);
+            CHECK_FOR(test::StalePixels(searchBox, below) == 0, in);
+
+            // With the keyboard in the field the line is that of the control color, at once.
+            Run(window.hwnd(), kSearch);
+            CHECK_FOR(GetParent(GetFocus()) == searchBox, in);
+            CHECK_FOR(lineBelow() == palette.control, in);
+            CHECK_FOR(test::StalePixels(searchBox, below) == 0, in);
+            SetFocus(window.pane()->hwnd());
+            CHECK_FOR(lineBelow() == restLine, in);
+            CHECK_FOR(test::StalePixels(searchBox, below) == 0, in);
+            // A click gives the keyboard to the field itself, and not through the box.
+            SetFocus(box.hwndItem);
+            CHECK_FOR(lineBelow() == palette.control, in);
+            CHECK_FOR(test::StalePixels(searchBox, below) == 0, in);
+            SetFocus(window.pane()->hwnd());
+            CHECK_FOR(lineBelow() == restLine, in);
+            CHECK_FOR(test::StalePixels(searchBox, below) == 0, in);
+
+            // The box paints around its field, whose text stays on the screen.
+            Type(window.hwnd(), searchBox, L"photo");
+            PaintPending();
+            RedrawWindow(searchBox, nullptr, nullptr,
+                         RDW_INVALIDATE | RDW_NOCHILDREN | RDW_UPDATENOW);
+            CHECK_FOR(test::StalePixels(box.hwndItem) == 0, in);
+            Type(window.hwnd(), searchBox, L"");
+            PaintPending();
+
+            // Under the pointer the arrow has the tone of a button, and that of a pressed one
+            // for as long as the list is open.
+            SendMessageW(searchBox, WM_MOUSEMOVE, 0, MAKELPARAM(onArrow.x, onArrow.y));
+            const COLORREF hot = ui::PlainButtonColor({.hot = true}, palette, palette.field);
+            CHECK_FOR(test::Apart(hot, palette.field) > 12, in);
+            CHECK_FOR(arrowIs(hot), in);
+            // The tone is as large as what takes a press for the list: from where Windows has
+            // the arrow to the end of the box, at its whole height, under the outline and round
+            // at the corners.
+            CHECK_FOR(canvas.At(arrow.left, height / 2) == hot, in);
+            CHECK_FOR(canvas.At(arrow.left - 1, height / 2) == palette.field, in);
+            CHECK_FOR(canvas.At(width - hairline - 1, height / 2) == hot, in);
+            CHECK_FOR(canvas.At(onArrow.x, hairline) == hot, in);
+            CHECK_FOR(alike(canvas.At(onArrow.x, 0),
+                            ui::chrome::Mix(hot, palette.ink, ui::kButtonEdgeAlpha)),
+                      in);
+            CHECK_FOR(canvas.At(width - 1, 0) == palette.base, in);
+            CHECK_FOR(canvas.At(width - 1, height - 1) == palette.base, in);
+            UpdateWindow(searchBox);
+            CHECK_FOR(test::StalePixels(searchBox, arrow) == 0, in);
+            SendMessageW(searchBox, WM_MOUSELEAVE, 0, 0);
+            CHECK_FOR(arrowIs(palette.field), in);
+            SendMessageW(searchBox, CB_SHOWDROPDOWN, TRUE, 0);
+            const COLORREF pressed =
+                ui::PlainButtonColor({.pressed = true}, palette, palette.field);
+            CHECK_FOR(test::Apart(pressed, hot) > 8, in);
+            CHECK_FOR(arrowIs(pressed), in);
+            UpdateWindow(searchBox);
+            CHECK_FOR(test::StalePixels(searchBox, arrow) == 0, in);
+            SendMessageW(searchBox, CB_SHOWDROPDOWN, FALSE, 0);
+            CHECK_FOR(arrowIs(palette.field), in);
+            UpdateWindow(searchBox);
+            CHECK_FOR(test::StalePixels(searchBox, arrow) == 0, in);
+        };
+
+        isATextField(L"the light palette");
+        {
+            const test::DarkPalette dark;
+            SendMessageW(window.hwnd(), WM_SYSCOLORCHANGE, 0, 0);
+            PaintPending();
+            isATextField(L"the dark palette");
+        }
+        SendMessageW(window.hwnd(), WM_SYSCOLORCHANGE, 0, 0);
+        PaintPending();
+        isATextField(L"the light palette again");
     });
     CHECK(ran);
 }

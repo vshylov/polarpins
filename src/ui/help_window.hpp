@@ -67,6 +67,7 @@ private:
     void BuildContents();
     void ScrollTreeToSelection();
     void RebuildTreeImages();
+    void GiveChildrenThePalette();
     void DrawPageAhead(const core::ScreenRect& area);
 
     void SelectTopic(std::wstring_view anchor);
@@ -94,6 +95,11 @@ private:
     HWND tree_ = nullptr;
     HWND searchBox_ = nullptr;
     win::UniqueImageList treeImages_;
+    // For the search box: what it stands on, and in the dark palette its field and its list,
+    // which have the colors of Windows in the light one.
+    win::UniqueBrush barBrush_;
+    win::UniqueBrush fieldBrush_;
+    win::UniqueBrush listBrush_;
     bool syncingTree_ = false;
     bool draggingSplitter_ = false;
 };

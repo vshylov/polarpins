@@ -61,9 +61,28 @@ the neutral grays of Windows 11, and a bluish one, after the night sky of the he
   `ImmersiveColorSet`, as of its accent color. `--theme=dark` and `--theme=light` on the
   command line name a palette that holds whatever Windows has. The Settings offer nothing: the
   owner chose that the program does as Windows does.
-- **Still light:** the page of the help with its contents and its search, the progress bar, and
-  the message boxes of Windows. The dialog for files follows the mode of Windows by itself, so
-  it agrees with the program unless the command line names the other palette.
+- **The page of the help has a dark sheet of its own colors.** The sheet is 28, 32, 49, as dark
+  and as bluish as the night sky of its cover, with the letters of the light sheet turned
+  around: the page has its own colors in the light look too, not those of the palette. The
+  cover, the desktop beside the sheet and what a search has found stay as they are. The owner
+  saw this sheet among the pictures that he chose from. The contents are a control of Windows
+  in the theme of a dark window, with the `field` of the palette.
+- **The program draws the search box of the help,** as one of its own text fields with an
+  arrow: the `field` with the quiet outline of its controls, the line of a text field along
+  the bottom, which has the control color while the keyboard is in the field, and a chevron.
+  Under the pointer, and while the list is open, the end of the box that takes a press for
+  the list has the tone of a button, at the whole height of the box: the owner found a tone
+  close around the chevron too small for a button. It was drawn for the dark palette first.
+  When the owner had seen it, he asked for the same in the light one, where Windows had drawn
+  the box until then. With a contrast theme Windows still draws it.
+- **The pictures of the help show the windows in the light look,** in both palettes. They stand
+  on the night sky of the page, in a frame, as pictures of something.
+- **The program draws the bar of the progress window in the dark palette,** as a field with an
+  edge, and in the green that the bar of Windows has. Windows still counts for it, and tells
+  screen readers how far the work is.
+- **Still light:** the two message boxes of Windows for an error. The dialog for files follows
+  the mode of Windows by itself, so it agrees with the program unless the command line names
+  the other palette.
 
 ## Why not the alternatives
 
@@ -83,6 +102,18 @@ the neutral grays of Windows 11, and a bluish one, after the night sky of the he
 - **Softer text in the menu bar,** as Total Commander has it, at 220 of 255. With the title
   bar dark and the line gone, the bar is as quiet as the toolbar under it, which has the same
   white text. Left as it is until someone has looked at it again.
+- **A sheet of the help in the gray of the fields.** The cover of the page is a night sky, and
+  its letters, links and notes are bluish. On a neutral gray they would be the only color of
+  the sheet, and the cover would end in another dark than its own.
+- **Dark pictures of the windows beside the light ones.** The help has 132 pictures of 7 MB, in
+  every language, and most of them show a window. A second set would nearly double them, and
+  each would have to be made and looked at for both palettes.
+- **A theme of Windows for the progress bar.** `DarkMode_Explorer` gives it a white bar.
+  `DarkMode_DarkTheme` has a green one on build 26300, and which builds have that class is not
+  known. A bar that the program draws is the same on all of them.
+- **The theme of Windows for the search box,** `DarkMode_CFD`, that of its dialog for files.
+  The owner tried it on 2026-12-25 and found its frame far too bright: 155 around a band of 56,
+  on bars of 32, where the lists of the Settings have an edge of 74 on 55.
 
 ## Consequences
 
@@ -96,5 +127,6 @@ the neutral grays of Windows 11, and a bluish one, after the night sky of the he
 - Whatever starts the program to look at its windows names a palette: the smoke tests and the
   pictures for the Store start it with `--theme=light`. The test programs and
   `polarpins_help_shots` do not ask Windows, and are light unless they turn the palette on.
-- What is left is in the [roadmap](../roadmap.md): the page of the help, the progress bar and
-  the message boxes of Windows.
+- The page of the help has two sets of colors besides those of a contrast theme, in
+  `render::HelpPageView`, which cannot ask the palette: its window tells it (`SetDark`).
+- What is left is in the [roadmap](../roadmap.md): the message boxes of Windows.

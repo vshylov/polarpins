@@ -86,6 +86,8 @@ public:
     // With a contrast theme the page has the colors of the theme. Call it again when the theme
     // has changed.
     void SetContrast(bool contrast);
+    // In a dark window the sheet of the page is dark, and so is the scroll bar of the pane.
+    void SetDark(bool dark);
 
     // Where the pane begins below the top of the page, and where it is going while it scrolls.
     float top() const { return top_; }
@@ -185,6 +187,7 @@ private:
     POINT pointer_{};  // where the pointer was last, while it is over the pane
     bool watchingLeave_ = false;
     bool contrast_ = false;
+    bool dark_ = false;
     Microsoft::WRL::ComPtr<HelpPaneAccess> access_;
 };
 

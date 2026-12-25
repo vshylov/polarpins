@@ -17,6 +17,7 @@
 #include "ui/toolkit/combo_box.hpp"
 #include "ui/toolkit/dialog_window.hpp"
 #include "win/content.hpp"
+#include "win/dark_mode.hpp"
 #include "win/file_io.hpp"
 
 namespace polarpins::ui {
@@ -205,10 +206,35 @@ void HelpWindow::CreateChildren() {
     // Its list holds the earlier searches, which the wheel would otherwise
     // run through under the pointer.
     TakeWheelOnlyWithFocus(searchBox_);
+    StyleComboBoxWithField(searchBox_);
 
     pane_ = std::make_unique<HelpPane>(*this, FileOfHelp);
     pane_->Create(hwnd());
-    pane_->SetContrast(palette().highContrast);
+    GiveChildrenThePalette();
+}
+
+// The contents are a control of Windows, which draws them in a theme of its own. The search
+// box asks the window for its colors, and the page is told which it has.
+void HelpWindow::GiveChildrenThePalette() {
+    const chrome::Palette& colors = palette();
+    // What Windows has for a tree, by its own number.
+    constexpr auto kOfWindows = static_cast<COLORREF>(-1);
+    win::UseDarkTheme(tree_, colors.dark, L"explorer");
+    TreeView_SetBkColor(tree_, colors.dark ? colors.field : kOfWindows);
+    TreeView_SetTextColor(tree_, colors.dark ? colors.fieldText : kOfWindows);
+    // A title that is longer than the tree is wide gets a hint.
+    win::UseDarkTheme(TreeView_GetToolTips(tree_), colors.dark);
+
+    // The list of earlier searches has a scroll bar when they are many.
+    if (COMBOBOXINFO info{sizeof(info)}; GetComboBoxInfo(searchBox_, &info)) {
+        win::UseDarkTheme(info.hwndList, colors.dark);
+    }
+    barBrush_.reset(CreateSolidBrush(colors.base));
+    fieldBrush_.reset(CreateSolidBrush(colors.field));
+    listBrush_.reset(CreateSolidBrush(chrome::OpenListColor(colors)));
+
+    pane_->SetContrast(colors.highContrast);
+    pane_->SetDark(colors.dark);
 }
 
 void HelpWindow::RebuildTreeImages() {
@@ -546,7 +572,10 @@ void HelpWindow::OnActivated(bool active) {
 
 void HelpWindow::OnPaletteChanged() {
     if (pane_) {
-        pane_->SetContrast(palette().highContrast);
+        GiveChildrenThePalette();
+        RedrawWindow(tree_, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME);
+        RedrawWindow(searchBox_, nullptr, nullptr,
+                     RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN);
     }
 }
 
@@ -629,6 +658,25 @@ LRESULT HelpWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             break;
         case WM_CAPTURECHANGED:
             draggingSplitter_ = false;
+            break;
+        case WM_CTLCOLORSTATIC:
+            // What shows around the rounded corners of the search box, which the program draws
+            // unless a contrast theme is on: the bar that it stands on.
+            if (!palette().highContrast && reinterpret_cast<HWND>(lParam) == searchBox_) {
+                return reinterpret_cast<LRESULT>(barBrush_.get());
+            }
+            break;
+        case WM_CTLCOLOREDIT:
+        case WM_CTLCOLORLISTBOX:
+            // The field of the search box and its list of earlier searches ask the window for
+            // their colors, and Windows answers with its white, also in its dark mode.
+            if (palette().dark) {
+                const bool list = message == WM_CTLCOLORLISTBOX;
+                const auto dc = reinterpret_cast<HDC>(wParam);
+                SetTextColor(dc, palette().fieldText);
+                SetBkColor(dc, list ? chrome::OpenListColor(palette()) : palette().field);
+                return reinterpret_cast<LRESULT>(list ? listBrush_.get() : fieldBrush_.get());
+            }
             break;
         default:
             break;

@@ -16,11 +16,16 @@ struct EditBoxFrame {
     COLORREF field = 0;   // the background of the text
     bool disabled = false;
     bool focused = false;
+    // A part of the field that has another color, as the arrow of a list with a field has
+    // under the pointer. Empty for a field of one color.
+    RECT toned{};
+    COLORREF tone = 0;
 };
 
 // Paints the frame over the whole rectangle of a field, as shapes, so that it
 // is sharp at any display scale: the field in its color with a rounded
-// outline, and the line along the bottom that the state calls for.
+// outline, and the line along the bottom that the state calls for. A toned
+// part is round where the field is, and lies under the outline and the line.
 void PaintEditBoxFrame(HDC dc, const RECT& bounds, const EditBoxFrame& frame,
                        const chrome::Palette& palette, UINT dpi);
 
