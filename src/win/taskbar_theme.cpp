@@ -32,6 +32,14 @@ bool TaskbarIsLight(const std::wstring& keyPath) {
            light != 0;
 }
 
+bool AppsAreDark(const std::wstring& keyPath) {
+    DWORD light = 1;
+    DWORD size = sizeof(light);
+    return RegGetValueW(HKEY_CURRENT_USER, keyPath.c_str(), L"AppsUseLightTheme", RRF_RT_REG_DWORD,
+                        nullptr, &light, &size) == ERROR_SUCCESS &&
+           light == 0;
+}
+
 UINT TaskbarDpi() {
     // The notification area is on the taskbar of the primary monitor, unless the user has
     // moved that taskbar elsewhere. FindWindow looks only on the desktop of this thread.

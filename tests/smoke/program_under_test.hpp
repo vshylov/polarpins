@@ -179,7 +179,8 @@ public:
             HasProfileIn(workingFolder_ /
                          arguments.substr(begin, arguments.find(L'"', begin) - begin));
         }
-        std::wstring command = L"\"" + exe_.wstring() + L"\" --no-sounds " + arguments;
+        std::wstring command =
+            L"\"" + exe_.wstring() + L"\" --no-sounds --theme=light " + arguments;
         std::wstring desktop = desktop_.name();
         STARTUPINFOW startup{};
         startup.cb = sizeof(startup);

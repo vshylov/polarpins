@@ -113,7 +113,8 @@ void PaintToolButton(HDC dc, const RECT& rect, const NMCUSTOMDRAW& draw, ToolIco
                        core::ShadeApart(background, 110), dpi);
     }
 
-    const COLORREF ink = GetSysColor(disabled ? COLOR_GRAYTEXT : COLOR_BTNTEXT);
+    const chrome::Palette palette = chrome::CurrentPalette();
+    const COLORREF ink = disabled ? chrome::GrayText(palette) : palette.ink;
     const int iconSize = Scaled(kIconSize, dpi);
     switch (icon) {
         case ToolIcon::Bold:
@@ -147,7 +148,7 @@ void PaintToolButton(HDC dc, const RECT& rect, const NMCUSTOMDRAW& draw, ToolIco
     // The same mark as on every other control the program draws.
     if ((draw.uItemState & CDIS_FOCUS) &&
         !(SendMessageW(draw.hdr.hwndFrom, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS)) {
-        chrome::DrawFocusRing(dc, rect, Scaled(kCornerRadius, dpi), chrome::CurrentPalette(), dpi);
+        chrome::DrawFocusRing(dc, rect, Scaled(kCornerRadius, dpi), palette, dpi);
     }
 }
 
@@ -208,8 +209,25 @@ SegmentLook LookOfSegment(const chrome::Palette& palette, COLORREF behind,
     }
     look.edge = palette.ink;
     look.edgeAlpha = 23;
-    look.lowerEdgeAlpha = 27;
     look.ink = palette.text;
+    if (palette.dark) {
+        // As a push button has it there: the ink over what lies behind, and no lower edge.
+        look.fill = palette.ink;
+        if (state.disabled) {
+            look.fillAlpha = 8;
+            look.ink = chrome::DisabledText(palette);
+        } else if (state.checked) {
+            // The control color shows through what is behind the segment, and the icon is
+            // of that color, lightened.
+            const int share = state.pressed ? 120 : state.hot ? 96 : 72;
+            look.fill = chrome::Mix(behind, palette.control, share);
+            look.ink = chrome::Mix(palette.control, palette.ink, 110);
+        } else {
+            look.fillAlpha = state.pressed ? BYTE{58} : state.hot ? BYTE{38} : BYTE{15};
+        }
+        return look;
+    }
+    look.lowerEdgeAlpha = 27;
     if (state.disabled) {
         look.fill = palette.disabledFace;
         look.fillAlpha = 77;

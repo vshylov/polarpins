@@ -158,6 +158,8 @@ private:
     void ShowMenuOfPhoto(core::PhotoId id, POINT screenPoint);
     // Windows has changed its accent color, which the palette may take.
     void OnSystemColorsChanged();
+    // Gives the palette the mode that Windows has now. Whether the palette has changed.
+    bool TakeModeOfWindows();
     void RunDeferredCommand(ui::Command command, std::optional<core::PhotoId> photo);
     ui::MenuState MenuStateFor(bool resizeAndRotate) const;
 

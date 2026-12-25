@@ -44,6 +44,31 @@ BoxLook LookOf(const CheckBoxStatus& status, COLORREF behind, const chrome::Pale
         }
         return look;
     }
+    if (palette.dark) {
+        if (status.disabled) {
+            look.mark = palette.base;
+            look.fill = palette.ink;
+            look.fillAlpha = marked ? BYTE{55} : BYTE{0};
+            look.edge = palette.ink;
+            look.edgeAlpha = marked ? BYTE{0} : BYTE{55};
+            return look;
+        }
+        if (marked) {
+            look.fill = chrome::Mix(palette.control, palette.paper,
+                                    status.pressed ? 56
+                                    : status.hot   ? 28
+                                                   : 0);
+            look.mark = palette.onControl;
+            return look;
+        }
+        // An empty box is darker than what it lies on, as Windows 11 has it in the dark,
+        // and its outline is lighter than that of a light box is dark.
+        look.fill = status.pressed ? palette.pressed : status.hot ? palette.hover : palette.paper;
+        look.fillAlpha = status.pressed || status.hot ? BYTE{255} : BYTE{40};
+        look.edge = palette.ink;
+        look.edgeAlpha = status.pressed ? BYTE{100} : status.hot ? BYTE{180} : BYTE{139};
+        return look;
+    }
     if (status.disabled) {
         look.mark = palette.paper;
         if (marked) {

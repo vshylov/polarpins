@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "core/color.hpp"
+#include "dark_palette.hpp"
 #include "screen_checks.hpp"
 #include "test_framework.hpp"
 #include "ui/toolkit/check_box.hpp"
@@ -49,7 +50,8 @@ std::optional<win::AccentColors> AccentFromTheRegistry() {
         return std::nullopt;
     }
     return win::AccentColors{RGB(shades[12], shades[13], shades[14]),
-                             RGB(shades[16], shades[17], shades[18])};
+                             RGB(shades[16], shades[17], shades[18]),
+                             RGB(shades[4], shades[5], shades[6])};
 }
 
 core::Color ToColor(COLORREF color) {
@@ -151,6 +153,94 @@ TEST(PaletteTakesTheAccentWhereTheProgramHasItsBlue) {
     CHECK(kept.control == contrast.control);
     CHECK(kept.accent == contrast.accent);
     CHECK(kept.onControl == contrast.onControl);
+}
+
+// The numbers are the dark look of the windows: the bars of a dark title bar of Windows 11,
+// its gray of a menu for a sheet, and its blue of a checked box. Whoever changes one changes
+// that look.
+TEST(DarkPaletteHasTheTonesOfADarkWindowOfWindows) {
+    if (chrome::CurrentPalette().highContrast) {
+        return;  // a contrast theme keeps its own colors
+    }
+    CHECK(!chrome::UsesDarkPalette());  // off until it is asked for
+    CHECK(!chrome::CurrentPalette().dark);
+    {
+        const test::DarkPalette dark;
+        CHECK(chrome::UsesDarkPalette());
+        const chrome::Palette palette = chrome::CurrentPalette();
+        CHECK(palette.dark && !palette.highContrast);
+        CHECK(palette.ink == RGB(255, 255, 255));
+        CHECK(palette.paper == RGB(0, 0, 0));
+        CHECK(palette.base == RGB(32, 32, 32));
+        CHECK(palette.divider == RGB(51, 51, 51));
+        CHECK(palette.text == RGB(255, 255, 255));
+        CHECK(palette.mutedText == RGB(176, 176, 176));
+        CHECK(palette.hover == RGB(49, 49, 49));
+        CHECK(palette.pressed == RGB(65, 65, 65));
+        CHECK(palette.track == RGB(128, 128, 128));
+        CHECK(palette.control == RGB(96, 205, 255));
+        CHECK(palette.onControl == RGB(0, 0, 0));
+        CHECK(palette.card == RGB(43, 43, 43));
+        CHECK(palette.cardEdge == RGB(60, 60, 60));
+        CHECK(palette.thumb == RGB(69, 69, 69));
+        CHECK(palette.field == RGB(25, 25, 25));
+        CHECK(palette.fieldText == palette.text);
+        CHECK(chrome::DisabledText(palette) == RGB(112, 112, 112));
+        // Where Windows keeps a light color in its dark mode, the palette has its own.
+        CHECK(chrome::GrayText(palette) == chrome::DisabledText(palette));
+        CHECK(chrome::OpenListColor(palette) == palette.card);
+        // A handle lies on a picture, on a white disc as ever.
+        CHECK(palette.handle == RGB(0, 95, 184));
+        // The selection is that of Windows in both palettes.
+        CHECK(palette.accent == GetSysColor(COLOR_HIGHLIGHT));
+    }
+    const chrome::Palette light = chrome::CurrentPalette();
+    CHECK(!light.dark && light.base == RGB(243, 243, 243));
+    CHECK(chrome::GrayText(light) == GetSysColor(COLOR_GRAYTEXT));
+    CHECK(chrome::OpenListColor(light) == light.field);
+}
+
+// Text at 4.5 to 1 at least, as a text of its size has to be to be read with ease, and a
+// text that says less at 3 to 1.
+TEST(DarkPaletteKeepsItsTextsReadable) {
+    const test::DarkPalette dark;
+    const chrome::Palette palette = chrome::CurrentPalette();
+    if (palette.highContrast) {
+        return;
+    }
+    const auto contrast = [](COLORREF first, COLORREF second) {
+        return core::ContrastRatio(ToColor(first), ToColor(second));
+    };
+    for (const COLORREF ground : {palette.base, palette.card, palette.field, palette.hover,
+                                  palette.pressed, chrome::OpenListColor(palette)}) {
+        CHECK(contrast(palette.text, ground) >= 7);
+        CHECK(contrast(palette.mutedText, ground) >= 4.5);
+    }
+    CHECK(contrast(palette.onControl, palette.control) >= 4.5);
+    CHECK(contrast(palette.onAccent, palette.accent) >= 3);
+    CHECK(contrast(palette.fieldText, palette.field) >= 7);
+    CHECK(contrast(chrome::DisabledText(palette), palette.base) >= 3);
+    // A control stands out from a sheet, and a sheet from the bars.
+    CHECK(contrast(palette.control, palette.card) >= 4.5);
+    CHECK(palette.card != palette.base && palette.field != palette.base);
+}
+
+TEST(DarkPaletteTakesTheLighterShadeOfTheAccentForItsControls) {
+    const test::DarkPalette dark;
+    chrome::Palette usual = chrome::CurrentPalette();
+    usual.highContrast = false;
+    usual.dark = true;
+    const win::AccentColors blue{RGB(0, 120, 212), RGB(0, 103, 192), RGB(76, 194, 255)};
+    const chrome::Palette accented = chrome::WithSystemAccent(usual, blue);
+    CHECK(accented.accent == blue.accent);
+    CHECK(accented.control == blue.lighter);
+    CHECK(accented.onControl == RGB(0, 0, 0));
+    CHECK(accented.handle == blue.darker);
+    CHECK(accented.base == usual.base && accented.card == usual.card);
+    // Without the dark palette, the darker one as before.
+    usual.dark = false;
+    CHECK(chrome::WithSystemAccent(usual, blue).control == blue.darker);
+    CHECK(chrome::WithSystemAccent(usual, blue).handle == blue.darker);
 }
 
 TEST(PaletteTakesTheAccentOfWindowsOnlyWhileTheSettingIsOn) {

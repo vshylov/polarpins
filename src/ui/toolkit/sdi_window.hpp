@@ -121,7 +121,8 @@ private:
     void ApplyToolbarMetrics(const Toolbar& bar);
     void LayoutToolbars();
     void DrawToolbarBackground(HDC dc, HWND bar) const;
-    LRESULT DrawToolButton(const NMTBCUSTOMDRAW& draw) const;
+    LRESULT DrawToolButton(NMTBCUSTOMDRAW& draw) const;
+    COLORREF DisabledToolColor() const;
     void DrawDisabledToolText(const NMTBCUSTOMDRAW& draw, const Toolbar& bar) const;
     void DrawToolSeparators(HDC dc, const Toolbar& bar) const;
     void ApplyPalette();

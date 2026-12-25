@@ -123,6 +123,7 @@ protected:
     void OnFilesDropped(const std::vector<std::wstring>& files, POINT clientPoint) override;
     void OnLanguageChanged() override;
     LRESULT OnMessage(UINT message, WPARAM wParam, LPARAM lParam) override;
+    void OnPaletteChanged() override;
 
 private:
     enum class Source { Stored, File, Pasted };

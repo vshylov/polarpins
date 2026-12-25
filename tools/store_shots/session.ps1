@@ -29,7 +29,7 @@ function Start-PolarPins([string]$Code, [string]$Arrangement) {
     New-Item $folder -ItemType Directory -Force | Out-Null
     Copy-Item "$in\profiles\$Code\$Arrangement\*.ini" $folder
     Copy-Item "$in\profiles\images" $folder -Recurse
-    $script:program = Start-Process "$in\PolarPins.exe" "--profile=$folder", '--no-sounds' -PassThru
+    $script:program = Start-Process "$in\PolarPins.exe" "--profile=$folder", '--no-sounds', '--theme=light' -PassThru
     [Desk]::WaitForPhotos($program.Id, $plan.photos.$Arrangement)
     Start-Sleep -Milliseconds 700
 }

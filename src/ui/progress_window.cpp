@@ -13,6 +13,7 @@
 #include "ui/toolkit/chrome.hpp"
 #include "ui/toolkit/hover.hpp"
 #include "ui/toolkit/push_button.hpp"
+#include "win/dark_mode.hpp"
 #include "win/desktop.hpp"
 
 namespace polarpins::ui {
@@ -45,6 +46,7 @@ ProgressWindow::~ProgressWindow() {
 void ProgressWindow::ApplyPalette() {
     faceBrush_.reset(CreateSolidBrush(chrome::CurrentPalette().base));
     if (hwnd()) {
+        win::UseDarkTitleBar(hwnd(), chrome::CurrentPalette().dark);
         RedrawWindow(hwnd(), nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
     }
 }

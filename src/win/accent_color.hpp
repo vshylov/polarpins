@@ -17,6 +17,8 @@ struct AccentColors {
     // Its first darker shade: what Windows 11 fills its controls with on a
     // light background, as a checked box or the main button of a dialog.
     COLORREF darker = 0;
+    // Its second lighter shade: what Windows 11 fills them with on a dark background.
+    COLORREF lighter = 0;
 
     bool operator==(const AccentColors&) const = default;
 };

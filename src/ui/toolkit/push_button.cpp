@@ -34,6 +34,21 @@ Face PlainFace(const chrome::Palette& palette, const ButtonState& state) {
     Face face;
     face.edge = palette.ink;
     face.text = palette.text;
+    if (palette.dark) {
+        // The ink over what lies behind the button, more of it in each state: the tones of
+        // the palette are those of the bars, and a button on a sheet would hardly show in
+        // them. No darker lower edge, which is the shadow of a light button.
+        face.fill = palette.ink;
+        if (state.disabled) {
+            face.fillAlpha = 8;
+            face.edgeAlpha = 14;
+            face.text = chrome::DisabledText(palette);
+            return face;
+        }
+        face.fillAlpha = state.pressed ? BYTE{58} : state.hot ? BYTE{38} : BYTE{15};
+        face.edgeAlpha = state.pressed ? BYTE{34} : BYTE{24};
+        return face;
+    }
     if (state.disabled) {
         face.fill = palette.disabledFace;
         face.fillAlpha = 77;
@@ -66,6 +81,22 @@ Face MainFace(const chrome::Palette& palette, const ButtonState& state) {
     constexpr int kDarker = 56;
     Face face;
     face.text = palette.onControl;
+    if (palette.dark) {
+        // A light button on the dark dialog: it darkens under the pointer, and more when
+        // pressed, as the main button of Windows 11 does there.
+        if (state.disabled) {
+            face.fill = palette.ink;
+            face.fillAlpha = 40;
+            face.text = chrome::Mix(palette.base, palette.ink, 120);
+            return face;
+        }
+        face.fillAlpha = 255;
+        face.fill = chrome::Mix(palette.control, palette.paper,
+                                state.pressed ? kDarker
+                                : state.hot   ? kDarker / 2
+                                              : 0);
+        return face;
+    }
     if (state.disabled) {
         face.fill = palette.ink;
         face.fillAlpha = 55;

@@ -165,7 +165,7 @@ A new file goes into the toolkit if several windows are made of it and it knows 
 | `top_level_window` | `TopLevelWindow`: shared base of `SdiWindow` and `DialogWindow` for DPI scaling, window icons, focus restoration, activation and close lifecycle |
 | `sdi_window` | `SdiWindow`: the base of the Photo Manager, the Crop Board and the help, with a menu, toolbars and a status bar. When a menu opens, an item of it that opens a submenu is gray if nothing in the submenu can be chosen |
 | `dialog_window` | `DialogWindow`: the base of the dialogs. Controls are placed in logical pixels, and `TextWidth` and `ButtonWidth` measure the room for their texts |
-| `chrome` | `Palette`, the colors that windows and controls share, shared drawing (`FillSolidRect`, `PaintOffScreen`), and `InterfaceFont`: the font of Windows, or the one that the language asks for |
+| `chrome` | `Palette`, the colors that windows and controls share, in a light set and a dark one (`UseDarkPalette`, which also asks Windows for its dark menus: `Application` turns it on while the applications of Windows are dark, or as `--theme=` says), shared drawing (`FillSolidRect`, `PaintOffScreen`), and `InterfaceFont`: the font of Windows, or the one that the language asks for |
 | `menu_bar`, `status_strip` | The menu bar and the status bar of `SdiWindow` |
 | `push_button`, `check_box`, `combo_box`, `edit_box`, `label`, `slider`, `tool_button`, `hover` | The look of standard controls, see [decision 0007](decisions/0007-own-chrome-and-controls.md). `StyleLabel` writes the text of a disabled label, which the system embosses. Lists take the wheel only with the focus. `DrawComboBoxItem` draws the lines of an owner-drawn list, and writes those that are each in a font of their own letter after letter (`ItemText::Plain`, [decision 0053](decisions/0053-the-names-in-the-lists-of-fonts-are-written-letter-after-letter.md)). `TrackHover` marks a control as under the pointer, and `KeepFingersFromHover` stands before a control of Windows that marks itself: neither takes a finger on a touch screen for a pointer |
 | `fugue_icons` | Image lists with the toolbar icons |
@@ -952,6 +952,6 @@ has none of them.
 | A picture format | `kPictureFormats` in `core/pixel_buffer.cpp`. Windows needs a WIC codec for it |
 | Something dragged on a picture | Draw it with `render::DrawHandle` and `chrome::HandleColorsOf` |
 | A window | A file beside the others in `src/ui`, on `DialogWindow` or `SdiWindow` of `ui/toolkit` |
-| A control | A file in `ui/toolkit`, which includes none of the windows. Take its colors from `chrome::Palette`, black and white too, which are its `ink` and its `paper`, and look at all of its states, also in a contrast theme |
+| A control | A file in `ui/toolkit`, which includes none of the windows. Take its colors from `chrome::Palette`, black and white too, which are its `ink` and its `paper`, and no system color that Windows keeps light in its dark mode. Look at all of its states, in the light palette, in the dark one and in a contrast theme |
 | Slow work | `PhotoLoader` for pictures, `BackgroundTask` for anything else |
 | A picture for the first start | A scene in `render/welcome_pictures.cpp`, its shape and place in `kPhotos` of `core/welcome.cpp`, `WelcomePicture` and `kWelcomeStack`, and a caption in `WelcomePhotoTask` of `app/photo_tasks.cpp` if it has one |

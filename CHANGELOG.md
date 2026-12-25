@@ -7,6 +7,14 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- A dark look. The windows of the program are dark while Windows has its applications dark
+  (Settings > Personalization > Colors > Choose your mode), in the tones of a dark window of
+  Windows 11, with dark title bars, menus and scroll bars, and they change when that choice
+  does. `--theme=dark` or `--theme=light` on the command line names one whatever Windows has.
+  It is unfinished: the page of the help is still light.
+
 ## [0.7.0] - 2026-12-25
 
 Polar Pins on a touch screen. Two fingers resize, turn and move a photo, and zoom and move the

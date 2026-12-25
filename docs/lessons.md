@@ -688,6 +688,40 @@ of it.
   last one. Reading it needs COM, or `RoActivateInstance` fails with `CO_E_NOTINITIALIZED`. If the
   main thread is in an STA, it works on any thread.
 - **The taskbar follows `SystemUsesLightTheme`,** not `AppsUseLightTheme`. The two can differ.
+- **The system colors stay light in the dark mode of Windows.** `COLOR_WINDOW`,
+  `COLOR_WINDOWTEXT`, `COLOR_GRAYTEXT` and `COLOR_BTNTEXT` are what they are in the light mode,
+  and Windows answers `WM_CTLCOLOREDIT` and `WM_CTLCOLORLISTBOX` with them. In the dark palette
+  a control takes `field`, `fieldText` and `chrome::GrayText` instead, and `DialogWindow`
+  answers the two messages itself.
+- **A toolbar writes the text of its buttons in `COLOR_BTNTEXT`.** It takes another color from
+  `clrText` when `CDDS_ITEMPREPAINT` is answered with `TBCDRF_USECDCOLORS` too. The text of a
+  disabled button it writes in the shadow color whatever it is told: that one is drawn over.
+- **A list view keeps the colors it was given** when the colors of Windows change. The Photo
+  Manager gives its list those of the palette again in `OnPaletteChanged`.
+- **A tone of the bars does not show on a sheet in the dark palette.** `hover` is 49 and a sheet
+  43. A control that lies on a sheet as well as on the bars lays the ink over what is behind it,
+  as the plain button does.
+- **Windows tells of a change of its mode as of its accent color:** `WM_SETTINGCHANGE` with
+  `ImmersiveColorSet`, several times. `Application` waits for the last one, reads
+  `AppsUseLightTheme` (`win::AppsAreDark`) and gives the palette the mode. A program that is
+  started to be looked at names its palette with `--theme=`, or it looks as the Windows of
+  whoever runs it.
+- **Windows draws a line under a menu bar,** in the row above the client area, in the color of a
+  light menu. No message asks a window to draw it. `SdiWindow` paints over it after
+  `WM_NCPAINT` and `WM_NCACTIVATE` have been handled, in the dark palette only.
+- **A menu keeps the look it had when the first window was made.** Number 135 of `uxtheme.dll`
+  alone changes the menus only before that. Later it needs number 136 after it
+  (`win::UseDarkMenus`).
+- **The dialog for files follows the mode of Windows,** not the program: dark while the
+  applications of Windows are dark, also for a program that asks for nothing. A message box of
+  Windows is light in either mode.
+- **`DarkMode_Explorer` gives a progress bar a white bar.** `DarkMode_DarkTheme` has a proper
+  one, on the builds of Windows 11 that have that class.
+- **What DWM shows of a window can be looked at in a test** with `PrintWindow` and
+  `PW_RENDERFULLCONTENT`, as `Composed` of `test_photo_manager.cpp` does: `WM_PRINT` draws the
+  frame anew and leaves out what the window painted over it.
+- **A palette made by hand in a test has no colors but those it is given.** The disc of a thumb
+  is `thumb`, the dot of a handle `handle`, and both are black in a `Palette{}`.
 - **The focus ring depends on the last input.** A new window shows it if the keyboard was used last,
   and a hidden desktop, where nobody uses the mouse, always does. Set it with `WM_UPDATEUISTATE`
   (`ShowKeyboardCues` in the tests) before you look at pixels near the ring.
@@ -1865,6 +1899,11 @@ a window before.
   `LoadImageW` with `LR_LOADFROMFILE`.
 - **MSBuild did not notice a changed `.inc` file** in a bench in the temporary folder. Touch the
   `.cpp` file that includes it.
+- **A source put back from a copy keeps the time of the copy,** with `Copy-Item` as with
+  Explorer, and the build takes it for unchanged. Six sources were broken on purpose to see the
+  tests fail, and put back from copies made before: the next build linked the objects of the
+  broken ones, and 29 checks failed in Windows Sandbox for code that was sound. Put a file back
+  with `git checkout` or by writing it, or give it the time of now.
 - **`rc.exe` reads all of a `.hpp` file.** From an included `.h` or `.c` file it takes only the
   lines of the preprocessor, but `resource.hpp` and `version.hpp` are read as resource scripts
   ([decision 0046](decisions/0046-headers-end-in-hpp.md)). A line such as

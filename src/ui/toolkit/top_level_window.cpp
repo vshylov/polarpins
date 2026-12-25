@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "ui/strings.hpp"
+#include "win/dark_mode.hpp"
 #include "win/taskbar_theme.hpp"
 
 namespace polarpins::ui {
@@ -57,6 +58,10 @@ void TopLevelWindow::GiveIcons() {
 
 void TopLevelWindow::RefreshPalette() {
     palette_ = chrome::CurrentPalette();
+    if (hwnd()) {
+        // The title bar is left to Windows, which has a dark one of the tone of the bars.
+        win::UseDarkTitleBar(hwnd(), palette_.dark);
+    }
 }
 
 void TopLevelWindow::Close() {
