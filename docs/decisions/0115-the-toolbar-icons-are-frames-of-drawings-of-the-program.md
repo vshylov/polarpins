@@ -3,8 +3,9 @@
 Accepted, 2026-12. The owner asked on 2026-12-25 whether icons of the program's own could take
 the place of the Fugue icons, as drawings, so that no display scale blurs them. He had a trial
 built that drew the drawings in the program, and chose after its measurements that the program
-reads frames of them. The model that wrote the code drew the icons: when this was written, the
-owner had not yet said that their look stays.
+reads frames of them. The model that wrote the code drew the icons. The owner looked at them on
+2026-12-26 and found them excellent, but for the book and the page of the contents of the help,
+which were drawn again as he asked.
 
 ## Context
 

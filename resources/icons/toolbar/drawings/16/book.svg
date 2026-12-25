@@ -2,12 +2,12 @@
   <!-- Polar Pins toolbar icon: book, the drawing for 16 px.
        tools/draw_toolbar_icons.py writes this file: change the icon there. -->
   <defs>
-    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="14"><stop offset="0" stop-color="#8CEBD0"/><stop offset="1" stop-color="#2BAA89"/></linearGradient>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="14"><stop offset="0" stop-color="#35D6A6"/><stop offset="1" stop-color="#0C9872"/></linearGradient>
     <linearGradient id="f2" gradientUnits="userSpaceOnUse" x1="0" y1="11" x2="0" y2="13"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D5DEEA"/></linearGradient>
   </defs>
-  <rect x="2" y="1" width="12" height="14" rx="1.5" ry="1.5" fill="#1A7B63"/>
+  <rect x="2" y="1" width="12" height="14" rx="1.5" ry="1.5" fill="#086A50"/>
   <rect x="3" y="2" width="10" height="12" rx="0.5" ry="0.5" fill="url(#f1)"/>
-  <rect x="3" y="2" width="2" height="12" fill-opacity="0.55" fill="#1A7B63"/>
+  <rect x="3" y="2" width="2" height="12" fill-opacity="0.55" fill="#086A50"/>
   <rect x="5" y="11" width="8" height="2" fill="url(#f2)"/>
   <rect x="7" y="4" width="4" height="2" rx="0.5" ry="0.5" fill-opacity="0.92" fill="#F2FFFA"/>
 </svg>

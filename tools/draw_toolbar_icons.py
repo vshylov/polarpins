@@ -55,6 +55,9 @@ ARC = ("#58ABF5", "#1B63C4")
 GREEN = ("#8AE8A4", "#1FA655", "#147C3E")
 RED = ("#FF9A8B", "#DC3A35", "#A32121")
 MINT = ("#8CEBD0", "#2BAA89", "#1A7B63")
+# The book of the contents of the help, and the bookmark of a page in it: as strong as the red
+# of the house beside them, which the lighter mint was not.
+BOOK = ("#35D6A6", "#0C9872", "#086A50")
 SLATE = ("#AEC1D9", "#6682A8", "#3F5A7F")
 STEEL = ("#F3F6FA", "#B7C1CF", "#6C7A8E")
 GLASS = ("#F4FBFF", "#A9D8FF")
@@ -371,10 +374,10 @@ def book(d: Drawing) -> None:
     """A closed book."""
     p = d.pick
     x, y, w, h = p((2, 1, 12, 14), (3, 1, 14, 18), (3, 2, 18, 21))
-    d.rect(x, y, w, h, MINT[2], p(1.5, 2, 2.5))
-    d.rect(x + 1, y + 1, w - 2, h - 2, d.fade(MINT, y + 1, y + h - 1), p(0.5, 1, 1.5))
+    d.rect(x, y, w, h, BOOK[2], p(1.5, 2, 2.5))
+    d.rect(x + 1, y + 1, w - 2, h - 2, d.fade(BOOK, y + 1, y + h - 1), p(0.5, 1, 1.5))
     spine = p(2, 3, 3)
-    d.rect(x + 1, y + 1, spine, h - 2, MINT[2], 0, 0.55)
+    d.rect(x + 1, y + 1, spine, h - 2, BOOK[2], 0, 0.55)
     pages = p(2, 3, 3)
     top = y + h - 2 - pages
     edges = d.fade(("#FFFFFF", "#D5DEEA"), top, top + pages)
@@ -383,7 +386,11 @@ def book(d: Drawing) -> None:
 
 
 def page(d: Drawing) -> None:
-    """A sheet with a folded corner and lines of text."""
+    """A sheet with a folded corner, a bookmark and lines of text.
+
+    In the contents of the help it stands for a place on the page, which is what a bookmark
+    marks, and the bookmark has the color of the book that the place belongs to.
+    """
     p = d.pick
     x0, y0, x1, y1, fold = p((3, 1, 13, 15, 3), (4, 1, 16, 19, 4), (5, 2, 19, 22, 5))
     outline = pts((x0, y0), (x1 - fold, y0), (x1, y0 + fold), (x1, y1), (x0, y1)) + "Z"
@@ -397,8 +404,26 @@ def page(d: Drawing) -> None:
         (x1 - fold - 0.5, y0 + 1), (x1 - fold - 0.5, y0 + fold + 0.5), (x1 - 1, y0 + fold + 0.5)
     ) + "Z"
     d.shape(corner, "#BAC6D9")
-    rows = p((7, 9, 11), (8, 11, 14), (10, 14, 18))
-    widths = p((6, 6, 4), (8, 8, 5), (8, 8, 5))
+    # The ribbon hangs over the top of the sheet by a pixel, and ends in two tips.
+    left, wide, top, bottom, notch = p((5, 3, 0, 8, 1.5), (6, 4, 0, 10, 2), (7, 5, 1, 13, 2.5))
+    right, middle = left + wide, left + wide / 2
+    ribbon = pts(
+        (left, top), (right, top), (right, bottom), (middle, bottom - notch), (left, bottom)
+    ) + "Z"
+    if wide < 4:
+        # Three pixels have no room for a rim, so the ribbon has a tone between rim and fill.
+        d.shape(ribbon, d.fade(("#22C194", "#0B8767"), top, bottom))
+    else:
+        d.shape(ribbon, BOOK[2])
+        tip = bottom - 1 - 2 * notch / wide
+        inner = pts(
+            (left + 1, top + 1), (right - 1, top + 1), (right - 1, tip),
+            (middle, bottom - notch - 1), (left + 1, tip),
+        ) + "Z"
+        d.shape(inner, d.fade(BOOK, top + 1, bottom - 1))
+    # The lines of text go on under the ribbon.
+    rows = p((10, 12), (12, 14, 16), (15, 18))
+    widths = p((6, 4), (8, 8, 5), (8, 5))
     for row, width in zip(rows, widths):
         d.rect(x0 + p(2, 2, 3), row, width, p(1, 1, 2), INK)
 

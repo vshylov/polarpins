@@ -2060,9 +2060,20 @@ made to take the drawing for 16 pixels for every frame.
 Measured on the computer of the owner: a list of five icons of 20 pixels in 0.17 ms, and in
 6 ms the first time in a process. Before the change that was 0.35 ms and 6 ms.
 
-Not looked at by the owner yet. Nobody has tried the icons on Windows 10, at another scale than
-125% in a window, across a change of the scale while the program runs, or in a contrast theme,
-where a disabled button shows the shape of its icon.
+**The owner** looked at the icons on 2026-12-26, on a Windows 11 and on a Windows 10, at scales
+from 100% to 200%, in the light look and in the dark one, and found them excellent. Which
+versions of Windows they were, whether he changed the scale while the program ran, and which
+windows he looked at for each scale, he did not say. His picture shows the help in the dark
+look at 100%, in a window with the square corners of Windows 10. Two icons of the contents of
+the help he did not like: the book was
+pale, most of all beside the red roof of "Home", and the page had no bookmark, although an
+entry there is a place on the page, which a bookmark marks. On the same day the book got a
+stronger green, and the page a ribbon in that green over its top. A model looked at both in the
+frames of 16 to 32 pixels, enlarged eight times, and in pictures of the help by
+`polarpins_help_shots` at 125% in both palettes. The owner has not seen them yet.
+
+Nobody has tried the icons in a contrast theme, where a disabled button shows the shape of its
+icon, or at a scale above 200%.
 
 ### Randomize in the Photo Manager
 
