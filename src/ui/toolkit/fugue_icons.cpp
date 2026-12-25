@@ -96,9 +96,9 @@ win::UniqueImageList EmptyList(int size, size_t count) {
         ImageList_Create(size, size, ILC_COLOR32, static_cast<int>(count), 1));
 }
 
-void Add(const win::UniqueImageList& list, core::PixelBuffer pixels, int size) {
+void Add(HIMAGELIST list, core::PixelBuffer pixels, int size) {
     if (const win::UniqueBitmap bitmap = ToBitmap(std::move(pixels), size)) {
-        ImageList_Add(list.get(), bitmap.get(), nullptr);
+        ImageList_Add(list, bitmap.get(), nullptr);
     }
 }
 
@@ -119,13 +119,13 @@ FugueLists BuildLists(std::span<const FugueIcon> icons, int size, bool colors,
     for (const FugueIcon icon : icons) {
         core::PixelBuffer pixels = codec.ok() ? RenderIcon(codec, icon, size) : core::PixelBuffer{};
         if (lists.disabled) {
-            Add(lists.disabled,
+            Add(lists.disabled.get(),
                 disabled == DisabledIcons::Shades ? core::MakeShade(pixels, ink)
                                                   : core::MakeSilhouette(pixels, ink),
                 size);
         }
         if (lists.images) {
-            Add(lists.images, std::move(pixels), size);
+            Add(lists.images.get(), std::move(pixels), size);
         }
     }
     return lists;

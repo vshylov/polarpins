@@ -551,27 +551,41 @@ def write_preview() -> None:
     print("preview: " + PREVIEW.relative_to(ROOT).as_posix())
 
 
+def bring_up_to_date(folder: Path, wanted: list[Path], check: bool) -> list[str]:
+    """Says which of the wanted files differ from those in the folder, where they were just
+    made, and puts them right unless only a check is asked for."""
+    said = []
+    for place in wanted:
+        if (TARGET / place).exists() and same_picture(folder / place, TARGET / place):
+            continue
+        said.append(("differs: " if check else "written: ") + place.as_posix())
+        if not check:
+            (TARGET / place).parent.mkdir(parents=True, exist_ok=True)
+            (TARGET / place).write_bytes((folder / place).read_bytes())
+    return said
+
+
+def clear_away(wanted: list[Path], check: bool) -> list[str]:
+    """Says which drawings and frames are of an icon that is no more, and removes them unless
+    only a check is asked for."""
+    said = []
+    for path in sorted([*TARGET.rglob("*.svg"), *TARGET.rglob("*.png")]):
+        place = path.relative_to(TARGET)
+        if place in wanted:
+            continue
+        said.append(("not wanted: " if check else "removed: ") + place.as_posix())
+        if not check:
+            path.unlink()
+    return said
+
+
 def main() -> int:
     check = "--check" in sys.argv[1:]
-    stale = []
     with tempfile.TemporaryDirectory() as made:
         folder = Path(made)
         wanted = write_drawings(folder) + paint_frames(folder)
-        for place in wanted:
-            if (TARGET / place).exists() and same_picture(folder / place, TARGET / place):
-                continue
-            stale.append(("differs: " if check else "written: ") + place.as_posix())
-            if not check:
-                (TARGET / place).parent.mkdir(parents=True, exist_ok=True)
-                (TARGET / place).write_bytes((folder / place).read_bytes())
-    # A drawing or a frame of an icon that is no more.
-    for path in sorted([*TARGET.rglob("*.svg"), *TARGET.rglob("*.png")]):
-        if path.relative_to(TARGET) not in wanted:
-            stale.append(
-                ("not wanted: " if check else "removed: ") + path.relative_to(TARGET).as_posix()
-            )
-            if not check:
-                path.unlink()
+        stale = bring_up_to_date(folder, wanted, check)
+    stale += clear_away(wanted, check)
     for line in stale:
         print(line)
     if check:

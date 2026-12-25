@@ -40,10 +40,16 @@ using Microsoft::WRL::ComPtr;
 
 namespace {
 
+// What went wrong, in words for whoever runs the script.
+class Failure : public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
+};
+
 std::string ReadAll(const std::filesystem::path& path) {
     std::ifstream file(path, std::ios::binary);
     if (!file) {
-        throw std::runtime_error("Cannot read " + path.string());
+        throw Failure("Cannot read " + path.string());
     }
     return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
 }
@@ -61,12 +67,12 @@ public:
                                     IID_PPV_ARGS(&wic_))) ||
             FAILED(
                 D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, direct2d_.GetAddressOf()))) {
-            throw std::runtime_error("WIC or Direct2D did not start");
+            throw Failure("WIC or Direct2D did not start");
         }
     }
 
     // The drawing in size x size premultiplied pixels, clear where it paints nothing.
-    core::PixelBuffer Draw(const std::string& svg, int size) const {
+    core::PixelBuffer Draw(std::string_view svg, int size) const {
         ComPtr<IWICStream> stream;
         ComPtr<IWICBitmap> bitmap;
         const auto side = static_cast<UINT>(size);
@@ -77,7 +83,7 @@ public:
                                              static_cast<DWORD>(svg.size()))) ||
             FAILED(wic_->CreateBitmap(side, side, GUID_WICPixelFormat32bppPBGRA,
                                       WICBitmapCacheOnLoad, &bitmap))) {
-            throw std::runtime_error("WIC gave no bitmap");
+            throw Failure("WIC gave no bitmap");
         }
         {
             // Direct2D draws into the bitmap of WIC, in which a unit of the target is a pixel.
@@ -91,18 +97,18 @@ public:
             ComPtr<ID2D1SvgDocument> drawing;
             if (FAILED(direct2d_->CreateWicBitmapRenderTarget(bitmap.Get(), properties, &target)) ||
                 FAILED(target.As(&context))) {
-                throw std::runtime_error("This Windows has no Direct2D that reads SVG");
+                throw Failure("This Windows has no Direct2D that reads SVG");
             }
             const auto extent = static_cast<float>(size);
             if (FAILED(context->CreateSvgDocument(stream.Get(), D2D1::SizeF(extent, extent),
                                                   &drawing))) {
-                throw std::runtime_error("Direct2D cannot read the drawing");
+                throw Failure("Direct2D cannot read the drawing");
             }
             context->BeginDraw();
             context->Clear(D2D1::ColorF(0, 0.0f));
             context->DrawSvgDocument(drawing.Get());
             if (FAILED(context->EndDraw())) {
-                throw std::runtime_error("Direct2D could not draw the drawing");
+                throw Failure("Direct2D could not draw the drawing");
             }
         }
         core::PixelBuffer image{size, size, {}};
@@ -110,7 +116,7 @@ public:
         const UINT stride = side * sizeof(std::uint32_t);
         if (FAILED(bitmap->CopyPixels(nullptr, stride, stride * side,
                                       reinterpret_cast<BYTE*>(image.pixels.data())))) {
-            throw std::runtime_error("WIC gave no pixels");
+            throw Failure("WIC gave no pixels");
         }
         return image;
     }
@@ -126,7 +132,7 @@ int MakeFrames(const std::filesystem::path& list) {
     const Painter painter;
     render::ImageCodec codec;
     if (!codec.ok()) {
-        throw std::runtime_error("WIC did not start");
+        throw Failure("WIC did not start");
     }
     const std::string lines = ReadAll(list);
     int made = 0;
@@ -143,14 +149,14 @@ int MakeFrames(const std::filesystem::path& list) {
         const size_t first = line.find('\t');
         const size_t second = line.find('\t', first == std::string_view::npos ? 0 : first + 1);
         if (first == std::string_view::npos || second == std::string_view::npos) {
-            throw std::runtime_error("A line of the list has no three parts");
+            throw Failure("A line of the list has no three parts");
         }
         int size = 0;
         const std::from_chars_result number =
             std::from_chars(line.data(), line.data() + first, size);
         if (number.ec != std::errc{} || number.ptr != line.data() + first || size < 1 ||
             size > kLargestFrame) {
-            throw std::runtime_error("A frame cannot have the size the list gives it");
+            throw Failure("A frame cannot have the size the list gives it");
         }
         const std::filesystem::path drawing = PathOf(line.substr(first + 1, second - first - 1));
         const std::filesystem::path frame = PathOf(line.substr(second + 1));
@@ -158,10 +164,10 @@ int MakeFrames(const std::filesystem::path& list) {
             const core::PixelBuffer image = painter.Draw(ReadAll(drawing), size);
             // The frames can be made again, so nothing waits for the disk.
             if (!codec.SavePng(frame, image, render::WaitForDisk::No)) {
-                throw std::runtime_error("Cannot save " + frame.string());
+                throw Failure("Cannot save " + frame.string());
             }
-        } catch (const std::exception& failure) {
-            throw std::runtime_error(drawing.string() + ": " + failure.what());
+        } catch (const Failure& failure) {
+            throw Failure(drawing.string() + ": " + failure.what());
         }
         ++made;
     }
@@ -181,7 +187,7 @@ int wmain(int argc, wchar_t** argv) {
     const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     try {
         if (FAILED(com)) {
-            throw std::runtime_error("COM did not start");
+            throw Failure("COM did not start");
         }
         std::printf("%d frames\n", MakeFrames(argv[1]));
         result = 0;
