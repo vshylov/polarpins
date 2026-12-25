@@ -1,15 +1,7 @@
 +++
 title = "Credits"
-description = "The icons, photos and code by others in Polar Pins and on this site."
+description = "The photos by others in Polar Pins and on this site, and how the other ones were made."
 +++
-
-## Icons
-
-The icons on the toolbars of Polar Pins are [Fugue Icons](https://p.yusukekamiyamane.com/) by Yusuke
-Kamiyamane, licensed under
-[Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Their larger
-versions were made by Chris Billington
-([fugue-2x-icons](https://github.com/chrisjbillington/fugue-2x-icons)).
 
 ## Photos
 
@@ -18,7 +10,7 @@ The Mona Lisa is
 from Wikimedia Commons, in the public domain. The other photos were made for Polar Pins
 with image models of Google and OpenAI, and show no real places, animals and people.
 
-The icons and the Mona Lisa are under the terms named here, not under
-[the license of Polar Pins](@/download.md#license).
+The Mona Lisa is under the terms named here, not under
+[the license of Polar Pins](@/download.md#license). The icons of Polar Pins were drawn for it.
 
 Windows is a trademark of the Microsoft group of companies. Polar Pins is not affiliated with Microsoft.

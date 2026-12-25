@@ -2070,7 +2070,18 @@ pale, most of all beside the red roof of "Home", and the page had no bookmark, a
 entry there is a place on the page, which a bookmark marks. On the same day the book got a
 stronger green, and the page a ribbon in that green over its top. A model looked at both in the
 frames of 16 to 32 pixels, enlarged eight times, and in pictures of the help by
-`polarpins_help_shots` at 125% in both palettes. The owner has not seen them yet.
+`polarpins_help_shots` at 125% in both palettes. The owner looked at the two on the same day
+and found them excellent too. On which Windows and at which scale, he did not say.
+
+The pictures of the help were made again on 2026-12-26 at 200% in Windows Sandbox, in all 14
+languages. Of the 130, the 28 of the Photo Manager and of the Crop Board changed, and the other
+102 packed into the same files as before. The model looked at the Photo Manager in English and
+at the Crop Board in Russian. The pictures for the page in the Store, which are not in the
+repository, still have to be made again before they are sent.
+
+Since then the help names no Fugue icons, and its credits name the photos of its pictures: the
+Mona Lisa, and that the other photos were made with image models. The model that wrote the
+English text put it into the other 13 languages. Nobody who speaks them has read it.
 
 Nobody has tried the icons in a contrast theme, where a disabled button shows the shape of its
 icon, or at a scale above 200%.

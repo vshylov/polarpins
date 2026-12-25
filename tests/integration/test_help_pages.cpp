@@ -181,7 +181,7 @@ TEST(HelpLinksToTheWebCanBeOpened) {
                 ++webLinks;
             }
         }
-        // The credits name the authors of the icons and the license.
+        // The license, the source code and the photo that the credits name.
         CHECK_FOR(webLinks >= 3, page.name);
     }
 }

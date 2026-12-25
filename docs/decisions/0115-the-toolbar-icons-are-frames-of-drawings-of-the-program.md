@@ -66,6 +66,12 @@ ones among them all but vanish. They are the work of others, under Creative Comm
 
 ## Consequences
 
+- The program has nothing of Fugue Icons anymore: their files are gone, and their authors and
+  their license are no longer named in `NOTICE.txt`, the README, the help, the site and the
+  texts for the Store. The credits of the help name the photos of its pictures now. What
+  [decision 0093](0093-the-files-are-signed-by-signpath-foundation-once-it-accepts-polar-pins.md)
+  left to ask SignPath Foundation, whether a part under Creative Commons Attribution 3.0 is in
+  the way of its terms, is no question anymore.
 - The repository has 170 frames that a script makes. Change an icon in
   `tools/draw_toolbar_icons.py` and run it: it writes the drawings and the frames, removes
   those of an icon that is no more, and shows every frame on a light and on a dark bar in

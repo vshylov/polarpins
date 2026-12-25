@@ -21,9 +21,9 @@
 #include <wrl/client.h>
 
 #include <algorithm>
+#include <charconv>
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
 #include <exception>
 #include <filesystem>
 #include <fstream>
@@ -145,12 +145,15 @@ int MakeFrames(const std::filesystem::path& list) {
         if (first == std::string_view::npos || second == std::string_view::npos) {
             throw std::runtime_error("A line of the list has no three parts");
         }
-        const int size = std::atoi(std::string(line.substr(0, first)).c_str());
-        const std::filesystem::path drawing = PathOf(line.substr(first + 1, second - first - 1));
-        const std::filesystem::path frame = PathOf(line.substr(second + 1));
-        if (size < 1 || size > kLargestFrame) {
+        int size = 0;
+        const std::from_chars_result number =
+            std::from_chars(line.data(), line.data() + first, size);
+        if (number.ec != std::errc{} || number.ptr != line.data() + first || size < 1 ||
+            size > kLargestFrame) {
             throw std::runtime_error("A frame cannot have the size the list gives it");
         }
+        const std::filesystem::path drawing = PathOf(line.substr(first + 1, second - first - 1));
+        const std::filesystem::path frame = PathOf(line.substr(second + 1));
         try {
             const core::PixelBuffer image = painter.Draw(ReadAll(drawing), size);
             // The frames can be made again, so nothing waits for the disk.

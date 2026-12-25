@@ -259,8 +259,8 @@ item here.
   another accent color or display scale.
 - **[The icons of the toolbars, drawn for the program](tried.md#the-icons-of-the-toolbars-drawn-for-the-program).**
   Not tried: a contrast theme, and a scale above 200%. Not known to be tried: a change of the
-  scale while the program runs. The owner has not yet seen the book and the page of the
-  contents of the help as they are since 2026-12-26.
+  scale while the program runs. The credits of the help in 13 languages have not been read by
+  anyone who speaks them.
 - **[Randomize in the Photo Manager](tried.md#randomize-in-the-photo-manager).** Not read by
   anyone who speaks the languages.
 - **[The size of a photo without its shadow, and upright photos on whole pixels](tried.md#the-size-of-a-photo-without-its-shadow-and-upright-photos-on-whole-pixels).**
@@ -536,12 +536,10 @@ terms do not measure
 ([decision 0093](decisions/0093-the-files-are-signed-by-signpath-foundation-once-it-accepts-polar-pins.md)).
 
 - [ ] Apply to [SignPath Foundation](https://signpath.org/) for free signing. Before that:
-      1. Ask whether Fugue Icons, under Creative Commons Attribution 3.0, are in the way of its
-         terms, which ask for a license approved by the OSI for all components.
-      2. Put a code signing policy on the site and in the README, with the words "Free code signing
+      1. Put a code signing policy on the site and in the README, with the words "Free code signing
          provided by SignPath.io, certificate by SignPath Foundation", who approves the signing,
          and what the program changes in Windows and how it is uninstalled.
-      3. Turn on two-factor authentication for the owner on GitHub and on SignPath.
+      2. Turn on two-factor authentication for the owner on GitHub and on SignPath.
 - [ ] Once it has accepted, let `release.yml` send the program to SignPath before it goes into the
       installer and the portable copy, and the installer after it is made. Then the download page
       and the README stop saying that the files are not signed, and `docs/releasing.md` says how a

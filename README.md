@@ -196,16 +196,9 @@ The license of Polar Pins does not cover these parts. They have their own terms.
 
 ### Icons
 
-The icons on the toolbars and in the contents of the help are
-[Fugue Icons](https://p.yusukekamiyamane.com/) 3.5.6 by **Yusuke Kamiyamane**, licensed under
-[Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Their 32-pixel
-versions were made by **Chris Billington**
-([fugue-2x-icons](https://github.com/chrisjbillington/fugue-2x-icons)). The program makes other
-sizes from these when it needs them. More in
-[resources/icons/fugue/README.txt](resources/icons/fugue/README.txt).
-
-The icon of the program and the one in the notification area were drawn for Polar Pins and are a
-part of it.
+None of the icons are by others. Those on the toolbars and in the contents of the help
+([resources/icons/toolbar/README.txt](resources/icons/toolbar/README.txt)), the icon of the
+program and the one in the notification area were drawn for Polar Pins and are a part of it.
 
 ### The C++ runtime
 
