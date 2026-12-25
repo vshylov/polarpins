@@ -14,8 +14,6 @@ namespace polarpins::ui {
 namespace {
 
 constexpr int kCornerRadius = kButtonCornerRadius;
-constexpr COLORREF kBlack = RGB(0, 0, 0);
-constexpr COLORREF kWhite = RGB(255, 255, 255);
 
 // How a button looks in one of its states. An alpha of 0 leaves that part out.
 struct Face {
@@ -23,7 +21,7 @@ struct Face {
     BYTE fillAlpha = 0;
     COLORREF edge = 0;  // the border on all sides
     BYTE edgeAlpha = 0;
-    BYTE lowerEdgeAlpha = 0;  // black, added along the bottom
+    BYTE lowerEdgeAlpha = 0;  // of the ink of the palette, added along the bottom
     COLORREF text = 0;
 };
 
@@ -34,13 +32,13 @@ struct Face {
 // toolbar buttons of the frame windows have under the pointer and when pressed.
 Face PlainFace(const chrome::Palette& palette, const ButtonState& state) {
     Face face;
-    face.edge = kBlack;
+    face.edge = palette.ink;
     face.text = palette.text;
     if (state.disabled) {
-        face.fill = RGB(249, 249, 249);
+        face.fill = palette.disabledFace;
         face.fillAlpha = 77;
         face.edgeAlpha = kButtonEdgeAlpha;
-        face.text = chrome::Mix(palette.base, kBlack, 92);
+        face.text = chrome::Mix(palette.base, palette.ink, 92);
         return face;
     }
     face.fillAlpha = 255;
@@ -56,7 +54,7 @@ Face PlainFace(const chrome::Palette& palette, const ButtonState& state) {
         face.edgeAlpha = 38;
         return face;
     }
-    face.fill = kWhite;
+    face.fill = palette.paper;
     face.fillAlpha = 179;
     face.edgeAlpha = kButtonEdgeAlpha;
     return face;
@@ -69,17 +67,17 @@ Face MainFace(const chrome::Palette& palette, const ButtonState& state) {
     Face face;
     face.text = palette.onControl;
     if (state.disabled) {
-        face.fill = kBlack;
+        face.fill = palette.ink;
         face.fillAlpha = 55;
         return face;
     }
     face.fillAlpha = 255;
     if (state.pressed) {
-        face.fill = chrome::Mix(palette.control, kBlack, kDarker);
+        face.fill = chrome::Mix(palette.control, palette.ink, kDarker);
         return face;
     }
-    face.fill = state.hot ? chrome::Mix(palette.control, kWhite, kLighter) : palette.control;
-    face.edge = kWhite;
+    face.fill = state.hot ? chrome::Mix(palette.control, palette.paper, kLighter) : palette.control;
+    face.edge = palette.paper;
     face.edgeAlpha = 20;
     face.lowerEdgeAlpha = 36;
     return face;
@@ -89,7 +87,8 @@ gp::Color ToGdi(COLORREF color, BYTE alpha) {
     return {alpha, GetRValue(color), GetGValue(color), GetBValue(color)};
 }
 
-void PaintFace(HDC dc, const RECT& rect, const Face& face, UINT dpi) {
+void PaintFace(HDC dc, const RECT& rect, const Face& face, const chrome::Palette& palette,
+               UINT dpi) {
     gp::Graphics graphics(dc);
     graphics.SetSmoothingMode(gp::SmoothingModeAntiAlias);
     graphics.SetPixelOffsetMode(gp::PixelOffsetModeHalf);
@@ -116,7 +115,7 @@ void PaintFace(HDC dc, const RECT& rect, const Face& face, UINT dpi) {
     }
     if (face.lowerEdgeAlpha != 0) {
         graphics.SetClip(gp::RectF(left, top + height - line, width, line));
-        const gp::Pen pen(ToGdi(kBlack, face.lowerEdgeAlpha), line);
+        const gp::Pen pen(ToGdi(palette.ink, face.lowerEdgeAlpha), line);
         graphics.DrawPath(&pen, &border);
         graphics.ResetClip();
     }
@@ -136,7 +135,7 @@ void PaintPushButton(HDC dc, const RECT& rect, const NMCUSTOMDRAW& draw,
                                                             reinterpret_cast<WPARAM>(dc),
                                                             reinterpret_cast<LPARAM>(button)));
     FillRect(dc, &rect, back ? back : GetSysColorBrush(COLOR_BTNFACE));
-    PaintFace(dc, rect, face, dpi);
+    PaintFace(dc, rect, face, palette, dpi);
 
     wchar_t caption[128]{};
     GetWindowTextW(button, caption, static_cast<int>(std::size(caption)));
@@ -173,7 +172,7 @@ void PaintPlainButtonBody(HDC dc, const RECT& rect, const ButtonState& state,
     Face face = PlainFace(palette, state);
     face.fill = chrome::Mix(behind, face.fill, face.fillAlpha);
     face.fillAlpha = 255;
-    PaintFace(dc, rect, face, dpi);
+    PaintFace(dc, rect, face, palette, dpi);
 }
 
 LRESULT DrawPushButton(const NMCUSTOMDRAW& draw, const chrome::Palette& palette, bool isMain) {

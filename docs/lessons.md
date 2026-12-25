@@ -657,6 +657,12 @@ of it.
   `tools/make_screenshots.ps1 -Scale 200` makes the pictures in a session that begins at 200% in
   Windows Sandbox, whatever the scale here
   ([decision 0024](decisions/0024-the-pictures-of-the-help-are-made-in-windows-sandbox.md)).
+- **The picture of the Crop Board depends on the clipboard.** Its button Paste is enabled while the
+  clipboard has a picture (`ClipboardHasBitmap`), and its icon is in color then. Windows Sandbox
+  shares no clipboard with the computer, so the pictures of the help have the button gray. Two
+  sets of pictures that are made on the desktop to be compared, as before and after a change of
+  the colors, have to be made one right after the other: 16 of 17 were the same, byte for byte,
+  and the one of the Crop Board differed in that button alone, until both sets were made again.
 - **A window taller than the screen** needs a larger `ptMaxTrackSize` after the window's own handler
   of `WM_GETMINMAXINFO` (`AllowAnySize`).
 - **Capturing the taskbar:** `PrintWindow` of the window `Shell_TrayWnd` with flag 2

@@ -109,23 +109,28 @@ Palette CurrentPalette() {
         // An outline alone, the way these themes set things apart.
         palette.card = palette.base;
         palette.cardEdge = palette.text;
+        palette.ink = palette.text;
+        palette.paper = palette.base;
+        palette.disabledFace = palette.base;
         return palette;
     }
-    constexpr COLORREF kBlack = RGB(0, 0, 0);
+    palette.ink = RGB(0, 0, 0);
+    palette.paper = RGB(255, 255, 255);
     // What Windows 11 gives a title bar that has no accent color.
     palette.base = RGB(243, 243, 243);
     palette.divider = RGB(229, 229, 229);
     palette.text = RGB(27, 27, 27);
     palette.mutedText = RGB(96, 96, 96);
-    palette.hover = Mix(palette.base, kBlack, 15);
-    palette.pressed = Mix(palette.base, kBlack, 28);
-    palette.track = Mix(palette.base, kBlack, 110);
+    palette.hover = Mix(palette.base, palette.ink, 15);
+    palette.pressed = Mix(palette.base, palette.ink, 28);
+    palette.track = Mix(palette.base, palette.ink, 110);
     // The blue of the checked boxes that Windows 11 draws, so that the
     // program's controls and the system's agree in one dialog.
     palette.control = RGB(0, 95, 184);
     palette.onControl = RGB(255, 255, 255);
-    palette.card = Mix(palette.base, RGB(255, 255, 255), 212);
+    palette.card = Mix(palette.base, palette.paper, 212);
     palette.cardEdge = palette.divider;
+    palette.disabledFace = RGB(249, 249, 249);
 
     std::optional<win::AccentColors> accent;
     {
@@ -245,9 +250,9 @@ COLORREF Mix(COLORREF under, COLORREF over, int alpha) {
 }
 
 COLORREF DisabledText(const Palette& palette) {
-    constexpr int kInk = 92;  // of 255, black over the bars
+    constexpr int kInk = 92;  // of 255, over the bars
     return palette.highContrast ? GetSysColor(COLOR_GRAYTEXT)
-                                : Mix(palette.base, RGB(0, 0, 0), kInk);
+                                : Mix(palette.base, palette.ink, kInk);
 }
 
 void DrawRoundedRect(HDC dc, const RECT& rect, int radius, const Paint& paint) {
@@ -315,8 +320,7 @@ void DrawRing(HDC dc, const RECT& rect, int radius, COLORREF thick, COLORREF thi
 }
 
 void DrawFocusRing(HDC dc, const RECT& rect, int radius, const Palette& palette, UINT dpi) {
-    DrawRing(dc, rect, radius, palette.text,
-             palette.highContrast ? palette.base : RGB(255, 255, 255), dpi);
+    DrawRing(dc, rect, radius, palette.text, palette.paper, dpi);
 }
 
 void DrawChevron(HDC dc, const RECT& rect, bool up, COLORREF color, UINT dpi) {
@@ -357,9 +361,9 @@ void DrawSliderThumb(HDC dc, const RECT& thumb, int dotSize, COLORREF dot, const
                      int hairline) {
     constexpr BYTE kBorderAlpha = 46;
     Paint disc;
-    disc.fill = palette.highContrast ? GetSysColor(COLOR_WINDOW) : RGB(255, 255, 255);
+    disc.fill = palette.highContrast ? GetSysColor(COLOR_WINDOW) : palette.paper;
     disc.fillAlpha = 255;
-    disc.border = palette.highContrast ? palette.text : RGB(0, 0, 0);
+    disc.border = palette.ink;
     disc.borderAlpha = palette.highContrast ? BYTE{255} : kBorderAlpha;
     disc.borderWidth = hairline;
     DrawEllipse(dc, thumb, disc);

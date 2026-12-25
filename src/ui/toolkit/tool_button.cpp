@@ -177,8 +177,8 @@ struct SegmentLook {
     BYTE fillAlpha = 255;
     COLORREF edge = 0;
     BYTE edgeAlpha = 0;
-    BYTE lowerEdgeAlpha = 0;  // black, added along the bottom
-    COLORREF ink = 0;
+    BYTE lowerEdgeAlpha = 0;  // of the ink of the palette, added along the bottom
+    COLORREF ink = 0;         // the icon
 };
 
 struct SegmentState {
@@ -192,8 +192,6 @@ struct SegmentState {
 // one differs from them all by its color.
 SegmentLook LookOfSegment(const chrome::Palette& palette, COLORREF behind,
                           const SegmentState& state) {
-    constexpr COLORREF kBlack = RGB(0, 0, 0);
-    constexpr COLORREF kWhite = RGB(255, 255, 255);
     SegmentLook look;
     if (palette.highContrast) {
         look.edge = palette.text;
@@ -208,24 +206,25 @@ SegmentLook LookOfSegment(const chrome::Palette& palette, COLORREF behind,
         }
         return look;
     }
-    look.edge = kBlack;
+    look.edge = palette.ink;
     look.edgeAlpha = 23;
     look.lowerEdgeAlpha = 27;
     look.ink = palette.text;
     if (state.disabled) {
-        look.fill = RGB(249, 249, 249);
+        look.fill = palette.disabledFace;
         look.fillAlpha = 77;
         look.lowerEdgeAlpha = 0;
         look.ink = chrome::DisabledText(palette);
     } else if (state.checked) {
-        look.fill = chrome::Mix(kWhite, palette.control, state.pressed ? 102 : state.hot ? 79 : 56);
-        look.ink = chrome::Mix(palette.control, kBlack, 90);
+        const int share = state.pressed ? 102 : state.hot ? 79 : 56;  // of the control color
+        look.fill = chrome::Mix(palette.paper, palette.control, share);
+        look.ink = chrome::Mix(palette.control, palette.ink, 90);
     } else if (state.pressed) {
         look.fill = palette.pressed;
     } else if (state.hot) {
         look.fill = palette.hover;
     } else {
-        look.fill = kWhite;
+        look.fill = palette.paper;
         look.fillAlpha = 179;
     }
     return look;
@@ -294,7 +293,9 @@ void PaintSegmentButton(HDC dc, const RECT& rect, const NMCUSTOMDRAW& draw, Tool
         if (look.lowerEdgeAlpha != 0) {
             graphics.SetClip(gp::RectF(static_cast<float>(rect.left), top + height - line,
                                        static_cast<float>(rect.right - rect.left), line));
-            const gp::Pen lower(gp::Color(look.lowerEdgeAlpha, 0, 0, 0), line);
+            const gp::Pen lower(gp::Color(look.lowerEdgeAlpha, GetRValue(palette.ink),
+                                          GetGValue(palette.ink), GetBValue(palette.ink)),
+                                line);
             graphics.DrawPath(&lower, &border);
             graphics.ResetClip();
         }
@@ -375,7 +376,7 @@ void DrawColorSwatch(const DRAWITEMSTRUCT& item, core::Color color, UINT dpi) {
         chrome::Paint paint;
         paint.fill = ToColorRef(color);
         paint.fillAlpha = 255;
-        paint.border = palette.highContrast ? palette.text : RGB(0, 0, 0);
+        paint.border = palette.ink;
         paint.borderAlpha = palette.highContrast ? BYTE{255}
                             : pressed            ? kSwatchPressedAlpha
                             : hot                ? kSwatchHotAlpha
@@ -388,7 +389,7 @@ void DrawColorSwatch(const DRAWITEMSTRUCT& item, core::Color color, UINT dpi) {
             RECT inside = rect;
             InflateRect(&inside, -line * 2, -line * 2);
             chrome::Paint inner;
-            inner.border = palette.highContrast ? palette.base : RGB(255, 255, 255);
+            inner.border = palette.paper;
             inner.borderAlpha = 255;
             inner.borderWidth = line;
             chrome::DrawRoundedRect(dc, inside, std::max(radius - line * 2, 0), inner);

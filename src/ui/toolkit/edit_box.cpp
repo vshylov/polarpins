@@ -27,8 +27,8 @@ constexpr int kSideInset = 2;
 // has a hairline there.
 constexpr int kFocusLine = 2;
 
-// The resting line: black of this opacity over the outline, which on a white
-// field comes to the gray that the system draws there.
+// The resting line: the ink of the palette at this opacity over the outline,
+// which on a white field comes to the gray that the system draws there.
 constexpr BYTE kRestLineAlpha = 111;
 
 // The program draws the frame unless the control has the border of the
@@ -111,8 +111,8 @@ COLORREF FieldColor(HWND edit, HDC dc) {
     return ColorOf(back, takesText ? COLOR_WINDOW : COLOR_BTNFACE);
 }
 
-gp::Color ToGdi(COLORREF color) {
-    return {255, GetRValue(color), GetGValue(color), GetBValue(color)};
+gp::Color ToGdi(COLORREF color, BYTE alpha = 255) {
+    return {alpha, GetRValue(color), GetGValue(color), GetBValue(color)};
 }
 
 // The whole control without its text: the client area is painted over this,
@@ -262,7 +262,7 @@ void PaintEditBoxFrame(HDC dc, const RECT& bounds, const EditBoxFrame& frame,
     gp::GraphicsPath outline;
     chrome::AddRoundedRect(outline, left + line / 2, top + line / 2, width - line, height - line,
                            radius - line / 2);
-    const gp::Pen edge(gp::Color(kButtonEdgeAlpha, 0, 0, 0), line);
+    const gp::Pen edge(ToGdi(palette.ink, kButtonEdgeAlpha), line);
     graphics.DrawPath(&edge, &outline);
 
     if (frame.disabled) {
@@ -276,7 +276,7 @@ void PaintEditBoxFrame(HDC dc, const RECT& bounds, const EditBoxFrame& frame,
         graphics.FillPath(&mark, &shape);
     } else {
         graphics.SetClip(gp::RectF(left, top + height - line, width, line));
-        const gp::Pen rest(gp::Color(kRestLineAlpha, 0, 0, 0), line);
+        const gp::Pen rest(ToGdi(palette.ink, kRestLineAlpha), line);
         graphics.DrawPath(&rest, &outline);
     }
 }

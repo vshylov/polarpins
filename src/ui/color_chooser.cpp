@@ -409,7 +409,7 @@ void ColorChooser::DrawQuickColor(const DRAWITEMSTRUCT& item, size_t index) {
         chrome::Paint paint;
         paint.fill = ToColorRef(quick_[index]);
         paint.fillAlpha = 255;
-        paint.border = palette().highContrast ? palette().text : RGB(0, 0, 0);
+        paint.border = palette().ink;
         paint.borderAlpha = palette().highContrast ? BYTE{255} : kOutlineAlpha;
         paint.borderWidth = chrome::HairlineWidth(dpi());
         chrome::DrawEllipse(dc, dot, paint);
@@ -442,7 +442,7 @@ void ColorChooser::OnPaintBackground(HDC dc, const RECT& client) {
 void ColorChooser::OnPaintContent(HDC dc) {
     const float line = static_cast<float>(chrome::HairlineWidth(dpi()));
     const gp::Color outline =
-        palette().highContrast ? ToGdi(palette().text) : gp::Color(kOutlineAlpha, 0, 0, 0);
+        ToGdi(palette().ink, palette().highContrast ? BYTE{255} : kOutlineAlpha);
     {
         gp::Graphics graphics(dc);
         graphics.SetSmoothingMode(gp::SmoothingModeAntiAlias);

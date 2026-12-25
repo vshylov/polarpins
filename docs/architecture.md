@@ -952,6 +952,6 @@ has none of them.
 | A picture format | `kPictureFormats` in `core/pixel_buffer.cpp`. Windows needs a WIC codec for it |
 | Something dragged on a picture | Draw it with `render::DrawHandle` and `chrome::HandleColorsOf` |
 | A window | A file beside the others in `src/ui`, on `DialogWindow` or `SdiWindow` of `ui/toolkit` |
-| A control | A file in `ui/toolkit`, which includes none of the windows. Take its colors from `chrome::Palette`, and look at all of its states, also in a contrast theme |
+| A control | A file in `ui/toolkit`, which includes none of the windows. Take its colors from `chrome::Palette`, black and white too, which are its `ink` and its `paper`, and look at all of its states, also in a contrast theme |
 | Slow work | `PhotoLoader` for pictures, `BackgroundTask` for anything else |
 | A picture for the first start | A scene in `render/welcome_pictures.cpp`, its shape and place in `kPhotos` of `core/welcome.cpp`, `WelcomePicture` and `kWelcomeStack`, and a caption in `WelcomePhotoTask` of `app/photo_tasks.cpp` if it has one |

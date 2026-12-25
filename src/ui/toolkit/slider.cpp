@@ -68,7 +68,7 @@ void Paint(HWND slider, HDC dc, const RECT& client, const SliderState& state) {
     const bool enabled = IsWindowEnabled(slider) != FALSE;
     const COLORREF disabled = palette.highContrast
                                   ? GetSysColor(COLOR_GRAYTEXT)
-                                  : chrome::Mix(palette.base, RGB(0, 0, 0), kDisabledShade);
+                                  : chrome::Mix(palette.base, palette.ink, kDisabledShade);
     const COLORREF fill = enabled ? palette.control : disabled;
 
     chrome::DrawSliderTrack(dc, ToRect(layout.track),

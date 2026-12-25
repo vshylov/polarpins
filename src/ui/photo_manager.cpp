@@ -49,7 +49,7 @@ constexpr int kTileRadius = 6;
 
 // How strongly the tile of a selected photo is filled, at rest and under the
 // pointer, and how strong the line around it is: alphas of the accent color,
-// or of black while the list has no focus.
+// or of the ink of the palette while the list has no focus.
 struct TileLook {
     BYTE fill;
     BYTE hotFill;
@@ -80,19 +80,21 @@ const TileLook& LookOf(const TileState& state) {
 }
 
 // The fill of a tile and the line around it. The line is so many hairlines wide.
-chrome::Paint PaintOfTile(const TileState& state, COLORREF accent, int hairline) {
+chrome::Paint PaintOfTile(const TileState& state, const chrome::Palette& colors, int hairline) {
     chrome::Paint paint;
+    paint.fill = colors.ink;
+    paint.border = colors.ink;
     paint.borderWidth = hairline * (state.lead ? kLeadLineWidth : 1);
     if (!state.selected) {
         paint.fillAlpha = state.hot ? 12 : 0;
-        paint.border = accent;
+        paint.border = colors.accent;
         paint.borderAlpha = state.keyboardFocus ? 255 : 0;
         return paint;
     }
     const TileLook& look = LookOf(state);
     if (state.active) {
-        paint.fill = accent;
-        paint.border = accent;
+        paint.fill = colors.accent;
+        paint.border = colors.accent;
     }
     paint.fillAlpha = state.hot ? look.hotFill : look.fill;
     paint.borderAlpha = state.keyboardFocus ? 255 : look.line;
@@ -947,9 +949,8 @@ LRESULT PhotoManagerWindow::DrawItem(const NMLVCUSTOMDRAW& draw) const {
     state.keyboardFocus = state.active && (itemState & LVIS_FOCUSED) != 0 &&
                           (SendMessageW(list_, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS) == 0;
     const chrome::Palette& colors = palette();
-    chrome::DrawRoundedRect(
-        dc, tile, Px(kTileRadius),
-        PaintOfTile(state, colors.accent, std::max(1, static_cast<int>(dpi()) / 96)));
+    chrome::DrawRoundedRect(dc, tile, Px(kTileRadius),
+                            PaintOfTile(state, colors, std::max(1, static_cast<int>(dpi()) / 96)));
 
     IMAGELISTDRAWPARAMS image{sizeof(image)};
     image.himl = images_.get();
