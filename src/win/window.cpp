@@ -143,4 +143,21 @@ void EndStartFeedback() {
         WS_POPUP | WS_VISIBLE, 0, 0, 0, 0, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr));
 }
 
+bool PaintWindowsOfThread() {
+    // Nearly always none waits, and the thread may have a window for each of hundreds of photos.
+    if ((HIWORD(GetQueueStatus(QS_PAINT)) & QS_PAINT) == 0) {
+        return false;
+    }
+    // Each window is told once, with its children. Taking the paint messages from the queue
+    // would do the same, and never end if a window left itself to be painted again.
+    EnumThreadWindows(
+        GetCurrentThreadId(),
+        [](HWND window, LPARAM) -> BOOL {
+            RedrawWindow(window, nullptr, nullptr, RDW_UPDATENOW | RDW_ALLCHILDREN);
+            return TRUE;
+        },
+        0);
+    return true;
+}
+
 }  // namespace polarpins::win

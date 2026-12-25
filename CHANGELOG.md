@@ -21,6 +21,13 @@ release.
 - The search box of the help looks like the text fields of the other windows: a quiet outline
   with a line along the bottom, which is blue while you type in it.
 
+### Fixed
+
+- A menu that is opened while the photos still come, as that of the icon in the notification
+  area right after the start, shows its items at once. It was an empty light rectangle until
+  the photos were there, which showed most in the dark look. So was a menu that was opened
+  while many photos were drawn again, after "Randomize" or "Make same" in the Photo Manager.
+
 ## [0.7.0] - 2026-12-25
 
 Polar Pins on a touch screen. Two fingers resize, turn and move a photo, and zoom and move the

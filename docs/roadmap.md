@@ -258,6 +258,10 @@ item here.
   this one has saved.
 - **[The first photos of a new profile](tried.md#the-first-photos-of-a-new-profile).** Not tried:
   the taskbar at another edge, and a screen too low for the usual sizes.
+- **[A menu that is opened while the photos come](tried.md#a-menu-that-is-opened-while-the-photos-come).**
+  The owner tried it on 2026-12-25 in the light and in the dark look, on Windows 10 and 11, at
+  100% and 125%. Not tried: other display scales, and a menu while the Photo Manager is open
+  and its photos still come. Not noted: which Windows 10 it was.
 - **[The memory while the photos come](tried.md#the-memory-while-the-photos-come).** The owner
   tried it on his desktop on 2026-12-20, also with Explorer started again and with the loader
   only 16 photos ahead, and with the pictures that the photo windows ask for counted too. Not
@@ -543,10 +547,7 @@ terms do not measure
   profile cannot be saved as the program closes. A window of the program in their place would
   have its buttons in the language of the program, where Windows has them in its own, and
   the second needs a text for "Try again" in every language, and a way to wait for the answer
-  while the program closes. The menu of
-  the icon in the notification area, which is a plain light rectangle for a moment when it is
-  opened while the photos still load: the owner found it, and it shows much more in the dark
-  ([tried.md](tried.md#the-dark-palette)). If the pictures of the
+  while the program closes. If the pictures of the
   help get dark ones beside them, that is when to decide how many pictures the help gets ready
   ahead: those up to two heights of its window away, as now (`kHelpReadyReach`), or all of a
   page, with which a page scrolled from end to end never waited

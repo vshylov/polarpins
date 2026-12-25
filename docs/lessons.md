@@ -438,6 +438,28 @@ of it.
   ask `GetUpdateRect`, also from another process. A window that paints as soon as something has
   changed owes it for less than a millisecond, and whoever asks from outside does not see it: a
   list that filled steadily seemed to stand still for 2.7 s. Lines in the log told the truth.
+- **A menu is painted like any window, by a message that comes after all the others.** When it
+  is shown, Windows fills its ground at once, with 240, 240, 240 also where the menu is a dark
+  one, and leaves its items to `WM_PAINT`. A thread that
+  goes on with its work by a message that it posts to itself gives Windows no moment for that:
+  the menu of the icon in the notification area was an empty rectangle until the last photo of
+  the profile had come, a second with 120 small photos. The work need not wait for a timer.
+  Have the windows of the thread painted before each part of it (`win::PaintWindowsOfThread`,
+  `app::PaintPace`,
+  [decision 0113](decisions/0113-the-windows-are-painted-between-the-parts-of-long-work.md)).
+  `GetQueueStatus` with `QS_PAINT` says whether any window of the thread waits, so the windows
+  of hundreds of photos are gone through only then. A test finds the menu of the program as a
+  visible window of the class `#32768` and asks `GetUpdateRect` about it, from its own process.
+  The fault shows only while the photos are drawn more slowly than their pictures are read.
+  Windows Sandbox reads large pictures more slowly than that, and showed nothing wrong with a
+  copy of a real profile until its pictures were made small.
+- **Many photos that change together are drawn in two ways, and a smoke test may see the wrong
+  one.** A photo of a profile has no pixels once it is drawn, so for the first command the
+  loader brings them. A photo that gets larger asks the loader for sharper ones also when it
+  has some. Only photos that have their pixels and need no others are drawn by
+  `PhotoDesk::DrawWaiting` alone: after a second "Randomize", "Angle" within ten seconds. A
+  test of that way that resized the photos, once and then twice, passed when the way was
+  broken: the results of the loader did what the test was looking for.
 - **A trackbar repaints only its own old and new thumb,** at once (`TBM_SETPOS` with redraw, keys).
   If you draw something else, bits of the old thumb stay. `slider.cpp` invalidates the whole control
   in every `WM_PAINT`. A drag sets the value without redrawing, then calls `UpdateWindow` **before**
