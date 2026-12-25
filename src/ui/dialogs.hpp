@@ -28,11 +28,4 @@ void ShowFilterNameOnly(HWND fileTypes, std::wstring_view name, std::wstring_vie
 std::optional<std::wstring> ShowSaveBackupDialog(HWND owner, const std::wstring& fileName);
 std::optional<std::wstring> ShowOpenBackupDialog(HWND owner);
 
-// For failures before the program's own windows can work.
-void ShowErrorMessage(HWND owner, const std::wstring& text);
-
-// An error after which the user may want to try again, while the program
-// closes. Waits for the answer, and no other window can be used meanwhile.
-bool AskToRetry(const std::wstring& text);
-
 }  // namespace polarpins::ui

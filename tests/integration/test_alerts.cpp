@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "app/alerts.hpp"
+#include "during_the_wait.hpp"
 #include "import_table.hpp"
 #include "muted_beeps.hpp"
 #include "scratch_folder.hpp"
@@ -205,6 +206,85 @@ TEST(SaveTroubleHasOneWindowThatGoesWhenTheTroubleIsOver) {
         // New trouble after that is said anew.
         bench.alerts.ShowSaveTrouble(L"Cannot save again.");
         CHECK(ShownAlerts().size() == 2);
+    });
+    CHECK(ran);
+}
+
+// What the program asks when it closes and cannot save. Windows had a message box for it, with
+// buttons in its own language and light in the dark look.
+TEST(QuestionAboutSavingWaitsForItsAnswerInPlaceOfTheSaveTrouble) {
+    const bool ran = OnHiddenDesktop([] {
+        const test::MutedBeeps beeps;
+        Bench bench;
+        bench.alerts.ShowSaveTrouble(L"Cannot save. Polar Pins will keep trying.");
+        bench.alerts.ShowError(L"A picture cannot be opened.");
+        REQUIRE(ShownAlerts().size() == 2);
+
+        // Try again, Cancel and closing the window.
+        for (const int action : {IDOK, IDCANCEL, 0}) {
+            HWND error = nullptr;
+            const test::DuringTheWait during([&] {
+                // The window that said the program keeps trying has gone: it no longer does.
+                // The other error stays, and cannot be used before the question is answered.
+                HWND question = nullptr;
+                for (const HWND window : ShownAlerts()) {
+                    (GetDlgItem(window, IDCANCEL) ? question : error) = window;
+                }
+                CHECK(ShownAlerts().size() == 2);
+                CHECK(question != nullptr && error != nullptr);
+                if (!question) {
+                    // Whatever waits has to end, or the test would never.
+                    for (const HWND window : ShownAlerts()) {
+                        SendMessageW(window, WM_CLOSE, 0, 0);
+                    }
+                    return;
+                }
+                CHECK(TextOf(question) == L"Error");
+                CHECK(MessageOf(question) == L"The latest changes have not been saved.");
+                CHECK(TextOf(GetDlgItem(question, IDOK)) == L"Try again");
+                CHECK(TextOf(GetDlgItem(question, IDCANCEL)) == L"Cancel");
+                CHECK(MessageOf(error) == L"A picture cannot be opened.");
+                CHECK(IsWindowEnabled(question) && !IsWindowEnabled(error));
+                if (action) {
+                    Click(question, action);
+                } else {
+                    SendMessageW(question, WM_CLOSE, 0, 0);
+                }
+            });
+            const bool again =
+                bench.alerts.AskToSaveAgain(L"The latest changes have not been saved.");
+            CHECK(during.ran());
+            CHECK_FOR(again == (action == IDOK), std::to_wstring(action));
+            // The question has gone with its answer, and the error can be used again.
+            REQUIRE(ShownAlerts().size() == 1);
+            CHECK(ShownAlerts().front() == error && IsWindowEnabled(error));
+            CHECK_EQ(bench.closed, 1);  // the window of the save trouble, the first time
+        }
+        if (beeps.placed()) {
+            CHECK_EQ(beeps.count(), 5);  // one for each window: the question came three times
+        }
+    });
+    CHECK(ran);
+}
+
+// Nothing would ever end a program that waits for an answer to a question nobody sees.
+TEST(QuestionAboutSavingThatCannotBeShownIsNotWaitedFor) {
+    const bool ran = OnHiddenDesktop([] {
+        const test::MutedBeeps beeps;
+        Bench bench;
+        {
+            const WindowsRefused refused;
+            REQUIRE(refused.placed());
+            const test::DuringTheWait during([] {});
+            CHECK(!bench.alerts.AskToSaveAgain(L"Unseen?"));
+            CHECK(!during.ran());
+            CHECK(ShownAlerts().empty());
+        }
+        CHECK(bench.Logged().find("Error window failed, error " +
+                                  std::to_string(ERROR_NOT_ENOUGH_MEMORY)) != std::string::npos);
+        if (beeps.placed()) {
+            CHECK_EQ(beeps.count(), 0);
+        }
     });
     CHECK(ran);
 }

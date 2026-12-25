@@ -110,6 +110,12 @@ item here.
 - **[Closing inside a menu, and saving after closing](tried.md#closing-inside-a-menu-and-saving-after-closing).**
   Not tried: Windows really shutting down, which a test only tells the program of.
 - **Windows shutting down** while the profile cannot be saved.
+- **[The messages that were boxes of Windows](tried.md#the-messages-that-were-boxes-of-windows).**
+  The owner tried both on a real desktop on 2026-12-25 and found them well. Not noted: on
+  which Windows, in which look and at which display scale. Not tried: a menu of the program
+  that is open when the question comes, the buttons in the taskbar of the windows behind the
+  question, and a contrast theme. A disk that is really full. Windows shutting down while the
+  question is there. Nobody who speaks them has read "Try again" in the thirteen languages.
 - **[The log off the thread of the photo windows](tried.md#the-log-off-the-thread-of-the-photo-windows).**
   Not tried: a disk that really takes seconds, such as a network drive that is gone, a memory stick
   or a disk that was asleep. The delays that were tried are made inside the test program. Nor
@@ -541,13 +547,10 @@ terms do not measure
 
 - The rest of the dark look. The program is dark while the applications of Windows are, with
   the dark title bars, menus and scroll bars of Windows, a dark page of the help and a dark
-  progress bar ([decision 0112](decisions/0112-a-dark-palette-in-the-tones-of-windows-11.md)).
-  Still to do: the two message boxes of Windows for an error, which stay light. One says that
-  the folder of the profile cannot be made, and the other asks whether to try again when the
-  profile cannot be saved as the program closes. A window of the program in their place would
-  have its buttons in the language of the program, where Windows has them in its own, and
-  the second needs a text for "Try again" in every language, and a way to wait for the answer
-  while the program closes. If the pictures of the
+  progress bar ([decision 0112](decisions/0112-a-dark-palette-in-the-tones-of-windows-11.md)),
+  and its messages are all windows of its own
+  ([decision 0114](decisions/0114-a-message-of-the-program-can-wait-for-its-answer.md)). The
+  dialog for files is drawn by Windows and follows its mode by itself. If the pictures of the
   help get dark ones beside them, that is when to decide how many pictures the help gets ready
   ahead: those up to two heights of its window away, as now (`kHelpReadyReach`), or all of a
   page, with which a page scrolled from end to end never waited

@@ -14,7 +14,6 @@
 #include <utility>
 
 #include "core/pixel_buffer.hpp"
-#include "ui/sounds.hpp"
 #include "ui/strings.hpp"
 #include "win/handles.hpp"
 
@@ -116,19 +115,6 @@ std::optional<std::wstring> ShowBackupDialog(IFileDialog* dialog, HWND owner) {
     return FileSystemPath(result.Get());
 }
 
-// A message box with the icon of an error. Windows makes the sound of an error for MB_ICONERROR,
-// and none for an icon that the program names, which can be the same one.
-int ShowErrorBox(HWND owner, const std::wstring& text, UINT style) {
-    const std::wstring title = strings::kError.str();
-    MSGBOXPARAMSW box{sizeof(box)};
-    box.hwndOwner = owner;
-    box.lpszText = text.c_str();
-    box.lpszCaption = title.c_str();
-    box.dwStyle = style | MB_SETFOREGROUND | (sounds::AreMuted() ? MB_USERICON : MB_ICONERROR);
-    box.lpszIcon = IDI_ERROR;
-    return MessageBoxIndirectW(&box);
-}
-
 }  // namespace
 
 std::vector<std::wstring> ShowOpenPicturesDialog(HWND owner) {
@@ -218,14 +204,6 @@ std::optional<std::wstring> ShowOpenBackupDialog(HWND owner) {
     const ComPtr<IFileOpenDialog> dialog =
         CreateOpenDialog(strings::kRestoreDialogTitle, FOS_FILEMUSTEXIST);
     return ShowBackupDialog(dialog.Get(), owner);
-}
-
-void ShowErrorMessage(HWND owner, const std::wstring& text) {
-    ShowErrorBox(owner, text, MB_OK);
-}
-
-bool AskToRetry(const std::wstring& text) {
-    return ShowErrorBox(nullptr, text, MB_RETRYCANCEL | MB_TASKMODAL) == IDRETRY;
 }
 
 }  // namespace polarpins::ui

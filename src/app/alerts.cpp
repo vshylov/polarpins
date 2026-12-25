@@ -69,6 +69,17 @@ void Alerts::DismissSaveTrouble() {
     }
 }
 
+bool Alerts::AskToSaveAgain(const std::wstring& text) {
+    DismissSaveTrouble();
+    bool again = false;
+    ui::MessageWindow question(ui::MessageIcon::Error, ui::MessageButtons::TryAgainCancel,
+                               [&again](bool accepted) { again = accepted; });
+    if (!question.OpenAndWait(ui::strings::kError, text)) {
+        log_.Write(std::format("Error window failed, error {}", GetLastError()));
+    }
+    return again;
+}
+
 void Alerts::ShowNotice(Notice notice, const std::wstring& text) {
     const bool ofBackup = notice == Notice::Backup;
     Window& window = ofBackup ? backupNotice_ : cropNotice_;

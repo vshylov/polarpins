@@ -148,7 +148,7 @@ A new file goes into the toolkit if several windows are made of it and it knows 
 | `crop_board`, `crop_canvas` | `CropBoardWindow`, and `CropCanvas` (talking back through `CropCanvasHost`) for the picture inside it. The canvas also tells what two fingers do on a touch screen: they zoom and move the picture. And it tells the board whether a finger or the mouse has come down, for the handle that is meant |
 | `properties_window`, `color_chooser` | The look of a photo or of the default style, which has a sample photo beside its rows, the list of fonts and that of font weights, each line in its own font, the color chooser |
 | `options_window` | The Settings window, `OptionsWindow`: the settings (`core::Settings`), in sections that can be collapsed. OK gives them back as a whole. In English the window and its item in the menu of the notification icon are called "Settings", and the names in the code keep the older word ([decision 0062](decisions/0062-the-window-of-the-settings-is-called-settings-in-english.md)) |
-| `message_window`, `confirm_delete_window`, `progress_window` | Messages, the question before deleting, progress. The bar of the progress window is a control of Windows, which the window draws itself in the dark palette |
+| `message_window`, `confirm_delete_window`, `progress_window` | Messages, the question before deleting, progress. A message can wait for its answer, with the other windows of the thread disabled (`OpenAndWait`). The bar of the progress window is a control of Windows, which the window draws itself in the dark palette |
 | `help_host`, `help_window` | The help on its own thread; its contents, its search box and its page, which get the colors of the palette from it: the tree is a control of Windows in a theme of its own, and the search box one that the program draws (`StyleComboBoxWithField`) |
 | `help_pane` | `HelpPane`: the page in the help window, a child window with a `render::HelpPageView`. It scrolls with the wheel, the keys and its bar, follows the links with the mouse and the keyboard, marks what a search has found, keeps the way back and forward, and stays at its place when the window gets another width or the page another language. Its window tells it of a contrast theme and of the dark palette, for the page and for its scroll bar. `DrawAhead` draws the page for a size that the pane is going to have, before its window is shown ([decision 0085](decisions/0085-the-help-shows-its-page-without-a-browser.md)) |
 | `help_pane_access` | `HelpPaneAccess`: the page of a `HelpPane` for screen readers, as a document of UI Automation that its window gives (`WM_GETOBJECT`), with a tree of parts and its text (`ui/help_pane_text`). The parts are those of `core::HelpAccessTree`, each where the pane shows it; a link can be clicked and takes the keyboard, and any part can be brought into the pane. It keeps the place where a screen reader has put the reader, until the reader moves about the page by hand (`ReaderMoved`, [decision 0109](decisions/0109-a-screen-reader-puts-the-reader-at-a-place-of-the-help.md)). A new page or a pane that is gone leaves the old parts answering nothing ([decision 0087](decisions/0087-screen-readers-get-the-help-page-as-a-tree-of-ui-automation.md)) |
@@ -177,7 +177,7 @@ A new file goes into the toolkit if several windows are made of it and it knows 
 | `main.cpp` | Starting, `--quit`, the single instance, COM and GDI+ |
 | `application` | `Application`: the hidden main window. It owns everything else and holds the flows of section 9 |
 | `main_window_messages.hpp` | The messages that the program sends to that window, in a header for the smoke tests, which post some of them |
-| `alerts` | `Alerts`: the message windows in which the program says why the profile cannot be opened, what has failed, what cannot be saved, and what a backup or a Crop Board has to tell. Each kind has one window. `FileErrorReason` words the errors of Windows for them |
+| `alerts` | `Alerts`: the message windows in which the program says why the profile cannot be opened or made, what has failed, what cannot be saved, and what a backup or a Crop Board has to tell. Each kind has one window. `AskToSaveAgain` is the question at exit, which waits for its answer. `FileErrorReason` words the errors of Windows for them |
 | `program_tray_icon` | `ProgramTrayIcon`: the icon beside the clock with the glyph for the taskbar as it is now, or with the icon of the program if the glyph cannot be loaded. It offers the icon again to a notification area that has refused it, and writes to the log what the notification area did |
 | `backup_coordinator` | `BackupCoordinator` and `BackupCoordinatorHost`: orchestrates saving and restoring backups, progress, confirmation and handoff of restored profiles |
 | `photo_intake` | `PhotoIntake`: tracks abandoned photos, batch progress windows and aggregated batch error messages |
@@ -448,7 +448,8 @@ If the profile cannot be opened, step 3 waits. See
   tried again every 500 ms. After 10 seconds a question appears. It closes by itself when the file
   can be read, and "No" ends the program.
 - **A profile of a newer version** gives a message, and then the program ends.
-- **Folders that cannot be made** give a message box, and the program ends with exit code 1.
+- **Folders that cannot be made** give a message, in English, since no language is known, and
+  then the program ends with exit code 1.
 
 Until `started_` is set, there are no photo windows, so these reads do not hold up the desktop.
 
@@ -611,14 +612,20 @@ nothing to save, and the startup entry stays as it is. Otherwise:
    3 seconds to close.
 4. The sizes of the windows are stored, and both files go to the writer.
 5. The tray icon and the photo windows go. From then on the desktop does not wait for the program.
-6. The writer is flushed. If something cannot be saved, a message box asks whether to try again.
-   When Windows is shutting down, the program does not ask and ends.
+6. The writer is flushed. If something cannot be saved, a message of the program asks whether
+   to try again, and waits for the answer (`Alerts::AskToSaveAgain`). When Windows is shutting
+   down, the program does not ask and ends.
 7. When Windows is shutting down, the lines of the log so far get up to two seconds to reach
    the file (`Logger::Flush`), because Windows may end the program without another word.
    Otherwise the log writes what is left when the program ends, with "Exit" as its last line.
 
-`WM_CLOSE` does all this before it destroys the main window. While the message box is open, it takes
-messages for that window. `shutDown_` keeps them from starting anything.
+`WM_CLOSE` does all this before it destroys the main window. The question of step 6 runs the
+messages of the thread itself until it is answered (`MessageWindow::OpenAndWait`), so the main
+window and the others still get theirs. `shutDown_` keeps them from starting anything, and the
+windows that are still open are disabled meanwhile: the photos are off the desk by then. If
+Windows needs the files of the program while it asks, the main window is destroyed inside that
+wait, which ends with the `WM_QUIT` and hands it on to the loop of the program
+([decision 0114](decisions/0114-a-message-of-the-program-can-wait-for-its-answer.md)).
 
 Closing can come while a menu of the program is open, and then it runs inside the menu, whose loop
 hands on every message: `--quit` posts `WM_CLOSE`, and Windows sends `WM_ENDSESSION` when it shuts
@@ -937,8 +944,9 @@ has none of them.
 - Menu commands that show a dialog or destroy a photo are posted in turn
   (`kDeferredCommandMessage`), so that the handler of the menu returns first. `dialogOpen_` keeps
   a second such command out.
-- The program's own dialogs are modeless. Only the file dialogs of Windows are modal, and the
-  message boxes about a profile folder that cannot be made and about unsaved changes at exit.
+- The program's own dialogs are modeless, but for one: the question about unsaved changes at
+  exit waits for its answer, with every other window of the thread disabled
+  (`MessageWindow::OpenAndWait`). The file dialogs of Windows are modal.
 
 ## 14. Where to change what
 

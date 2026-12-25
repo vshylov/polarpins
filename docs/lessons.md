@@ -139,8 +139,11 @@ holds.
   destroyed under the handler that waits for the menu, and closing the program cannot wait for
   it. So show a menu from the handler of a window that outlives it: a photo asks for its menu,
   and the main window shows it (`kPhotoMenuMessage`). Post commands that show a dialog or delete
-  a photo. A message box that opens meanwhile closes the menu. Windows shutting down does not,
-  so `Application::Shutdown` ends it (`EndMenu`).
+  a photo. Windows shutting down does not close the menu, so `Application::Shutdown` ends it
+  (`EndMenu`). That takes effect when the loop of the menu runs again. The question at exit
+  waits before that, and the menu goes because the question disables the windows of the
+  thread, as the message box of Windows did before it: tried with the windows left enabled,
+  the menu stayed beside the question.
 - **`GetForegroundWindow` can still name a window that has just been told that it is no longer
   the active one.** The photos are owned by the desktop window of Explorer, so the thread of the
   program shares its input queue with the thread of that window. When the desktop takes over, as
@@ -739,7 +742,9 @@ of it.
   (`win::UseDarkMenus`).
 - **The dialog for files follows the mode of Windows,** not the program: dark while the
   applications of Windows are dark, also for a program that asks for nothing. A message box of
-  Windows is light in either mode.
+  Windows is light in either mode, so the program shows none: a message that has to wait for
+  its answer is one of its own windows
+  ([decision 0114](decisions/0114-a-message-of-the-program-can-wait-for-its-answer.md)).
 - **`DarkMode_Explorer` gives a progress bar a white bar.** `DarkMode_DarkTheme` has a proper
   one, on the builds of Windows 11 that have that class. The progress window draws the bar
   itself in the dark palette, in the place of the control's `WM_PAINT`, and leaves the counting
@@ -1396,7 +1401,8 @@ a window before.
   start the program with `--no-sounds` (`ProgramCopy::Start`).
 - **`MessageBox` makes its sound inside Windows,** where `MutedBeeps` does not reach. With
   `MB_USERICON` and `IDI_ERROR` in `MSGBOXPARAMS::lpszIcon`, `MessageBoxIndirect` shows the same
-  icon as with `MB_ICONERROR`, and makes none. Whether a sound is heard can be asked of Windows:
+  icon as with `MB_ICONERROR`, and makes none. The program did so until its last message box
+  went (decision 0114). Whether a sound is heard can be asked of Windows:
   the meter (`IAudioMeterInformation`) of the session of the system sounds
   (`IAudioSessionControl2::IsSystemSoundsSession`) goes up with it.
 - **A photo window can be tested without the desktop:** give it a window of the test as its owner
@@ -1756,8 +1762,16 @@ a window before.
 - **To read what a message of the program says,** send `WM_GETTEXT` to its edit box.
   `GetWindowText` does not ask a window of another process, and gives an empty text there: a check
   that the text names something fails, and a check that it does not passes.
-- **To close a message box that has only OK,** post `WM_COMMAND` with `IDCANCEL`. That is the number
-  of its button, although `MessageBox` returns `IDOK`. Posting `IDOK` does nothing.
+- **The question at exit has the title of the window about trouble with saving,** "Error", and
+  both can be there. `FindWindow` gives the first window with a class and a title, also a
+  hidden one, so look for the question by its second button (`WaitForQuestionAboutSaving` in
+  `test_profile_errors.cpp`).
+- **A window that waits for its answer is answered from inside the wait.** In an integration
+  test the thread that waits is the thread of the test: a timer of the thread runs a task from
+  the loop of the wait (`test::DuringTheWait`). Windows calls the task, so a `REQUIRE` that
+  fails there cannot get out. If the task cannot answer, let it close the window, or the test
+  waits forever. A `WM_QUIT` that a test posts has to be taken from the queue again: one
+  thread serves all the tests on the hidden desktop.
 - **To click an item of a list view,** post the release of the button and then send the press
   (`Click` in `test_photo_manager.cpp`). The list waits inside the press for what the mouse does
   next, and without a release in the queue it never returns. `SetKeyboardState` holds Ctrl or

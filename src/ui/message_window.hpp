@@ -13,14 +13,15 @@
 namespace polarpins::ui {
 
 enum class MessageIcon { None, Information, Error, Question, Custom };
-enum class MessageButtons { Ok, YesNo };
+enum class MessageButtons { Ok, YesNo, TryAgainCancel };
 
 // A modeless message: an icon, the text beside it and the buttons on a strip
 // below. Further text can be added while it is open, which is how several
 // errors end up in one window.
 class MessageWindow : public DialogWindow {
 public:
-    // Receives true for OK or Yes, false for No or closing the window.
+    // Receives true for OK, Yes or Try again, false for No, Cancel or closing a window that
+    // has one of those two.
     using ResultHandler = std::function<void(bool accepted)>;
 
     MessageWindow(MessageIcon icon, MessageButtons buttons, ResultHandler onResult);
@@ -28,6 +29,11 @@ public:
     // Opens beside the subject, or centered on the monitor under the cursor.
     bool Open(const std::wstring& title, const std::wstring& text,
               const core::ScreenRect* subject = nullptr);
+    // Opens centered and returns when the window has closed, for an answer that the program
+    // cannot go on without. Meanwhile none of the other windows of the thread can be used, as
+    // with a message box of Windows, but they all get their messages. It also returns when the
+    // program is told to end. False if the window cannot be shown.
+    bool OpenAndWait(const std::wstring& title, const std::wstring& text);
     void AppendText(const std::wstring& text);
     void SetText(const std::wstring& text);
     // Closes the window without an answer, when its message no longer holds.
@@ -62,6 +68,7 @@ protected:
 private:
     void UpdateLayout();
     int MeasureTextHeight(int width) const;
+    int WidthOfButtons() const;
 
     MessageIcon icon_;
     MessageButtons buttons_;
