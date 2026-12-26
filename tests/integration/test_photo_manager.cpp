@@ -843,6 +843,10 @@ TEST(ManagerHasNoLineBesideTheUsualPlaceUnderItsMenuBar) {
                 CHECK_FOR(composed->At(middle, top + beside) == chrome::CurrentPalette().base,
                           where + L": " + std::to_wstring(beside));
             }
+            // Nor anything at the end of the menu bar.
+            CHECK_FOR(composed->At(client.right - frame.left - 1, top - manager.Px(8)) ==
+                          chrome::CurrentPalette().base,
+                      where);
         };
         for (const int row : {-2, 0}) {
             for (const UINT message : {WM_NCPAINT, WM_NCACTIVATE}) {

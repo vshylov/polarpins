@@ -1525,14 +1525,16 @@ owner looked at the help with these pictures on a real desktop the same day: the
     the windows themselves, in these at 200% only once they had lost the keyboard and got it back.
   - At 200% the same line lay under the title bar of the dialogs in the pictures.
 
-  The program had been started at 125%, and the scale was changed while it ran.
-  [The lessons](lessons.md#dwm-themes-and-contrast) have where Windows 10 draws that line then. A
-  script measured it for programs started at 100% to 225%, each at all six scales. With the fix it
-  was gone in the four pairs that were tried again, 125% to 175% and to 200%, and 225% to 150% and
-  to 200%. In the light look the same row was dark, and in the pictures of a light contrast theme
-  black, which the owner had not seen: both are fixed, too. The windows and the pictures of the
-  Photo Manager in them were then looked at in the dark and the light look and in "High Contrast
-  White", at 175% and at 200%. All the tests passed: 568 unit, 779 integration and 83 smoke tests.
+  The model saw the same with a program that was started at 125%, and the scale changed while it
+  ran. [The lessons](lessons.md#dwm-themes-and-contrast) have where Windows 10 draws that line
+  then. A script started the program at each of the six scales from 100% to 225% and changed it to
+  each of the six, in the dark look: with the fix, no light pixel was left in the rows around the
+  line, from end to end, nor at the ends of the menu bar, in any of the 36 pairs. The first fix,
+  which looked for the line in the last column alone, had left it in two of them. In the light look
+  the same row was dark, and in the pictures of a light contrast theme black, which the owner had
+  not written of: both are fixed, too. The windows and the pictures of the Photo Manager in them
+  were looked at in the dark and the light look and in "High Contrast White", at 175% and at 200%.
+  All the tests passed: 568 unit, 779 integration and 83 smoke tests.
 
 Not tried: see [the roadmap](roadmap.md#the-help).
 

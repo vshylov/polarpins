@@ -33,9 +33,10 @@ constexpr int kMinWindowHeight = 240;
 // In a program that was started at another display scale than the window has now, Windows 10
 // draws it a row higher or lower, on the menu bar or on the client area: it takes the place at
 // the scale of the program and makes it larger or smaller. Nothing is drawn in the usual row
-// then, and what was there before is seen, also on light bars. So every row near by that has not
-// the color of the bars gets it. The last column tells: the menu bar has no item there, nor the
-// room above the tools a tool.
+// then, and what was there before is seen, also on light bars. So that row gets the color in any
+// case, and the first rows of the client area with it, which are the room above the tools. On the
+// menu bar the line is looked for near the right end, where the bar has no item. It can end a
+// pixel or two before the last column.
 // The picture is that of the whole window: of the window itself, or one that it is printed
 // into.
 void CoverLineUnderMenuBar(HWND window, HDC dc, const chrome::Palette& palette) {
@@ -52,21 +53,27 @@ void CoverLineUnderMenuBar(HWND window, HDC dc, const chrome::Palette& palette) 
     const UINT dpi = GetDpiForWindow(window);
     const int usual = client.top - 1;
     const int reach = 1 + static_cast<int>(dpi) / USER_DEFAULT_SCREEN_DPI;
+    const int column = client.right - 1 - reach;
     if (palette.highContrast) {
         // The menu bar and its line are those of Windows here. Only the row without either gets
         // the color that the bar has above it.
-        const COLORREF ground = GetPixel(dc, client.right - 1, usual - reach - 1);
+        const COLORREF ground = GetPixel(dc, column, usual - reach - 1);
         if (dpi != GetDpiForSystem() && ground != CLR_INVALID) {
             chrome::FillSolidRect(dc, {client.left, usual, client.right, client.top}, ground);
         }
         return;
     }
-    for (int row = usual - reach; row <= usual + reach; ++row) {
+    chrome::FillSolidRect(dc, {client.left, usual, client.right, client.top + reach}, palette.base);
+    for (int row = usual - reach; row < usual; ++row) {
         // Where the pixel cannot be read, as beyond the edge of the screen, the line may be.
-        if (GetPixel(dc, client.right - 1, row) != palette.base) {
+        if (GetPixel(dc, column, row) != palette.base) {
             chrome::FillSolidRect(dc, {client.left, row, client.right, row + 1}, palette.base);
         }
     }
+    // The light ground that Windows gives the menu bar can end a pixel or two farther to the right
+    // than the bar that the program has filled (menu_bar.cpp). Last, or the line is not found.
+    chrome::FillSolidRect(dc, {column, bar.rcBar.top - frame.top, client.right, usual},
+                          palette.base);
 }
 
 void CoverLineUnderMenuBar(HWND window, const chrome::Palette& palette) {

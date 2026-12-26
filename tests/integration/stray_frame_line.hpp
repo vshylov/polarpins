@@ -71,9 +71,17 @@ private:
         OffsetRect(&client, -frame.left, -frame.top);
         const RECT usual{client.left, client.top - 1, client.right, client.top};
         FillRect(dc, &usual, static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
-        const RECT line{client.left, client.top + row_, client.right, client.top + row_ + 1};
+        // It is a pixel shorter at each end, too.
+        const RECT line{client.left + 1, client.top + row_, client.right - 1,
+                        client.top + row_ + 1};
         const HBRUSH brush = CreateSolidBrush(RGB(240, 240, 240));
         FillRect(dc, &line, brush);
+        // The ground of the menu bar, which is as light, reaches farther to the right than the bar.
+        if (MENUBARINFO bar{sizeof(bar)}; GetMenuBarInfo(window, OBJID_MENU, 0, &bar)) {
+            const RECT end{client.right - 2, bar.rcBar.top - frame.top, client.right,
+                           client.top - 1};
+            FillRect(dc, &end, brush);
+        }
         DeleteObject(brush);
         ++drawn_;
     }

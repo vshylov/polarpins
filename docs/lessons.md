@@ -813,7 +813,9 @@ of it.
   row of the client area it is at -1 while the two are the same, at -2 from 125% to 175% and from
   225% to 150%, and at 0 from 125% to 200%, from 150% to 200% and from 150% to 125%. At 0 it lies
   on the client area: painting the window hides it, and the next `WM_NCACTIVATE` brings it back.
-  The row at -1 is then not drawn at all, and shows what was there before, in a picture black. A
+  The row at -1 is then not drawn at all, and shows what was there before, in a picture black. The
+  line can end a pixel before the edges of the window, so it is not to be looked for in the last
+  column, and the light ground of the menu bar two pixels beyond the bar that Windows names. A
   window on a second monitor with another scale is such a case, too. To see it, start the program
   at one scale and change the scale while it runs: a program that was started at the new scale
   shows nothing. `StrayFrameLine` of the tests draws the line at another row.
