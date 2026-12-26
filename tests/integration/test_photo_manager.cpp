@@ -870,6 +870,54 @@ TEST(ManagerHasADarkTitleBarAndNoLightLineUnderItsMenuBarInTheDarkPalette) {
     CHECK(ran);
 }
 
+// Windows 10 draws the title bar of the window that is active anew only when it is told whether the
+// window is active: it kept the color of before until another window came to the front.
+TEST(ActiveManagerChangesTheColorOfItsTitleBarWithThePalette) {
+    const bool ran = WithManager(4, [](const Manager& manager) {
+        if (chrome::CurrentPalette().highContrast) {
+            return;
+        }
+        const HWND window = manager.window.hwnd();
+        RECT frame{};
+        RECT shown{};
+        GetWindowRect(window, &frame);
+        REQUIRE(SUCCEEDED(
+            DwmGetWindowAttribute(window, DWMWA_EXTENDED_FRAME_BOUNDS, &shown, sizeof(shown))));
+        // Between the title and the buttons, above the middle of the bar.
+        const int x = (shown.left + shown.right) / 2 - frame.left;
+        const int y = shown.top + manager.Px(8) - frame.top;
+        const auto isActive = [window] {
+            WINDOWINFO info{sizeof(info)};
+            return GetWindowInfo(window, &info) && (info.dwWindowStatus & WS_ACTIVECAPTION) != 0;
+        };
+        // Windows lets no window of a hidden desktop come to the foreground. It flashes the title
+        // bar of one that asks for it instead, twice a second.
+        FLASHWINFO calm{sizeof(calm), window, FLASHW_STOP, 0, 0};
+        FlashWindowEx(&calm);
+        SendMessageW(window, WM_NCACTIVATE, TRUE, 0);
+        // DWM may be behind with its pictures, so the color has a while to come.
+        const auto titleBecomes = [&](bool dark) {
+            return test::WaitUntil([&] {
+                const std::optional<Painted> composed = Composed(window);
+                return composed && (dark ? LightOf(composed->At(x, y)) < 3 * 80
+                                         : LightOf(composed->At(x, y)) > 3 * 200);
+            });
+        };
+        CHECK(isActive());
+        CHECK(titleBecomes(false));
+        {
+            const test::DarkPalette dark;
+            SendMessageW(window, WM_SYSCOLORCHANGE, 0, 0);
+            CHECK(titleBecomes(true));
+            CHECK(isActive());
+        }
+        SendMessageW(window, WM_SYSCOLORCHANGE, 0, 0);
+        CHECK(titleBecomes(false));
+        CHECK(isActive());
+    });
+    CHECK(ran);
+}
+
 // The scroll bar of the list is drawn by Windows, in the theme of a dark window of Explorer
 // while the palette is dark.
 TEST(ManagerHasADarkScrollBarInTheDarkPalette) {
