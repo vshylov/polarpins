@@ -15,6 +15,8 @@
 #include <exception>
 #include <filesystem>
 #include <optional>
+#include <ranges>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -158,8 +160,8 @@ void MakePictures(const Asked& asked) {
 int wmain(int argc, wchar_t** argv) {
     Asked asked;
     bool understood = argc >= 2;
-    for (int i = 1; i < argc && understood; ++i) {
-        const std::wstring_view word = argv[i];
+    const std::span<wchar_t*> words(argv, static_cast<size_t>(argc));
+    for (const std::wstring_view word : words | std::views::drop(1)) {
         if (word == L"--menu-fonts") {
             asked.menuFonts = true;
         } else if (word == L"--dark") {

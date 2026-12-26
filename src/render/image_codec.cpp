@@ -373,14 +373,13 @@ core::PixelBuffer ImageCodec::Resized(const core::PixelBuffer& image, int width,
         !made.has_value()) {
         return {};
     }
-    // WIC reads the pixels and changes none of them.
-    auto* pixels = reinterpret_cast<BYTE*>(const_cast<std::uint32_t*>(image.pixels.data()));
     ComPtr<IWICBitmap> bitmap;
     ComPtr<IWICBitmapScaler> scaler;
     if (FAILED(factory_->CreateBitmapFromMemory(
             static_cast<UINT>(image.width), static_cast<UINT>(image.height),
-            GUID_WICPixelFormat32bppPBGRA, static_cast<UINT>(image.width) * 4, *held, pixels,
-            &bitmap)) ||
+            GUID_WICPixelFormat32bppPBGRA, static_cast<UINT>(image.width) * 4, *held,
+            // WIC reads the pixels and changes none of them.
+            const_cast<BYTE*>(reinterpret_cast<const BYTE*>(image.pixels.data())), &bitmap)) ||
         FAILED(factory_->CreateBitmapScaler(&scaler)) ||
         FAILED(scaler->Initialize(bitmap.Get(), static_cast<UINT>(width), static_cast<UINT>(height),
                                   WICBitmapInterpolationModeFant))) {

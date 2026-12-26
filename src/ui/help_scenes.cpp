@@ -77,7 +77,7 @@ struct Studio {
     UINT dpi = USER_DEFAULT_SCREEN_DPI;
     POINT corner{};  // of the work area of the monitor that the windows are made on
     const HelpSceneSetting& setting;
-    render::ImageCodec codec;
+    render::ImageCodec& codec;  // decodes the photos; a scene changes nothing else
 
     float scale() const { return static_cast<float>(dpi) / USER_DEFAULT_SCREEN_DPI; }
     int Px(int logical) const {
@@ -103,7 +103,7 @@ core::PixelBuffer CopyOf(const win::LayerBitmap& layer) {
 }
 
 // The photo with its longer side no longer than `side`. No pixels if it cannot be read.
-render::DecodedImage Load(Studio& studio, const Photo& photo, int side) {
+render::DecodedImage Load(const Studio& studio, const Photo& photo, int side) {
     render::DecodedImage image;
     const std::optional<std::string_view> bytes = win::FindContent(photo.file);
     int width = 0;
@@ -115,8 +115,9 @@ render::DecodedImage Load(Studio& studio, const Photo& photo, int side) {
     const float smaller = std::min(1.0f, static_cast<float>(std::max(side, 1)) /
                                              static_cast<float>(std::max(part.width, part.height)));
     core::PixelBuffer whole =
-        smaller < 1 ? studio.codec.DecodeBytes(*bytes, std::max(Round(width * smaller), 1),
-                                               std::max(Round(height * smaller), 1))
+        smaller < 1 ? studio.codec.DecodeBytes(
+                          *bytes, std::max(Round(static_cast<float>(width) * smaller), 1),
+                          std::max(Round(static_cast<float>(height) * smaller), 1))
                     : studio.codec.DecodeBytes(*bytes);
     image.pixels = core::CropPixels(std::move(whole), photo.crop);
     image.fullWidth = part.width;
@@ -144,7 +145,7 @@ struct DeskPhoto {
 };
 
 // Draws the photos from the bottom one to the top one, over nothing.
-core::PixelBuffer DrawPhotos(Studio& studio, SIZE size, std::span<const DeskPhoto> photos) {
+core::PixelBuffer DrawPhotos(const Studio& studio, SIZE size, std::span<const DeskPhoto> photos) {
     const float scale = studio.scale();
     core::PixelBuffer result = core::BlankPicture(studio.Px(size.cx), studio.Px(size.cy));
     for (const DeskPhoto& photo : photos) {
@@ -184,7 +185,7 @@ core::PixelBuffer DrawPhotos(Studio& studio, SIZE size, std::span<const DeskPhot
     return result;
 }
 
-core::PixelBuffer PhotosOnDesktop(Studio& studio) {
+core::PixelBuffer PhotosOnDesktop(const Studio& studio) {
     const DeskPhoto photos[] = {
         {kMonaLisa, kMonaLisaSide, -7, {127.5f, 173.5f}, true},
         {kHouses, kHousesSide, 0.6f, {399, 181}},
@@ -194,7 +195,7 @@ core::PixelBuffer PhotosOnDesktop(Studio& studio) {
     return DrawPhotos(studio, {720, 360}, photos);
 }
 
-core::PixelBuffer PhotoWithGrip(Studio& studio) {
+core::PixelBuffer PhotoWithGrip(const Studio& studio) {
     const DeskPhoto photos[] = {{kMonaLisa, kMonaLisaSide, -10.6f, {160, 180}, true, true}};
     return DrawPhotos(studio, {320, 360}, photos);
 }
@@ -222,15 +223,15 @@ core::PixelBuffer MenuWithPointer(const Studio& studio, Menu which, Command poin
     return result;
 }
 
-core::PixelBuffer AddPhotosInMenu(Studio& studio) {
+core::PixelBuffer AddPhotosInMenu(const Studio& studio) {
     return MenuWithPointer(studio, Menu::Tray, Command::AddPhotos);
 }
 
-core::PixelBuffer DeleteInMenu(Studio& studio) {
+core::PixelBuffer DeleteInMenu(const Studio& studio) {
     return MenuWithPointer(studio, Menu::Photo, Command::Delete);
 }
 
-core::PixelBuffer CropInMenuOfPhoto(Studio& studio) {
+core::PixelBuffer CropInMenuOfPhoto(const Studio& studio) {
     constexpr POINT kMenu{105, 50};
     // What is left of the houses beside the menu still shows what they are.
     const DeskPhoto photos[] = {{kHouses, kHousesSide, kTurnedAngle, {130, 180}}};
@@ -318,7 +319,7 @@ core::PixelBuffer DrawTaskbar(const Studio& studio, int width, POINT& icon) {
     return core::MadeOpaque(CopyOf(layer));
 }
 
-core::PixelBuffer MenuOverTaskbar(Studio& studio) {
+core::PixelBuffer MenuOverTaskbar(const Studio& studio) {
     const core::PixelBuffer menu = MenuWithPointer(studio, Menu::Tray, Command::None);
     if (menu.empty()) {
         return {};
@@ -365,7 +366,8 @@ struct Tile {
 // A Photo Manager of the given size in logical pixels, with the photos in it.
 class StagedManager {
 public:
-    StagedManager(Studio& studio, SIZE size, std::span<const Tile> tiles) : window_({}, delegate_) {
+    StagedManager(const Studio& studio, SIZE size, std::span<const Tile> tiles)
+        : window_({}, delegate_) {
         std::vector<ManagerItem> items;
         for (const Tile& tile : tiles) {
             const auto id = static_cast<core::PhotoId>(items.size()) + 1;
@@ -436,7 +438,7 @@ private:
 // Wide enough for a row of four tiles, with some room left.
 constexpr SIZE kRowOfTiles{660, 420};
 
-core::PixelBuffer PhotoManager(Studio& studio) {
+core::PixelBuffer PhotoManager(const Studio& studio) {
     const Tile tiles[] = {
         {kHouses},   {kStaircase}, {kDog},  {kMonaLisa, kCaption, true},
         {kAntelope}, {kGourds},    {kRoad}, {kSloth},
@@ -444,7 +446,7 @@ core::PixelBuffer PhotoManager(Studio& studio) {
     return StagedManager(studio, {520, 400}, tiles).Picture();
 }
 
-core::PixelBuffer BlendedThumbnails(Studio& studio) {
+core::PixelBuffer BlendedThumbnails(const Studio& studio) {
     const Tile tiles[] = {
         {kHouses},
         {kGourds, L"", true, true},
@@ -455,7 +457,7 @@ core::PixelBuffer BlendedThumbnails(Studio& studio) {
 }
 
 // The selection rectangle is drawn here: a list draws its own only while the mouse drags it.
-core::PixelBuffer SelectedByMarquee(Studio& studio) {
+core::PixelBuffer SelectedByMarquee(const Studio& studio) {
     const Tile tiles[] = {
         {kGourds, L"", true},
         {kRoad, L"", true},
@@ -500,7 +502,7 @@ struct CropDelegate final : CropBoardDelegate {
     int needed = 0;
 };
 
-core::PixelBuffer CropBoard(Studio& studio) {
+core::PixelBuffer CropBoard(const Studio& studio) {
     // The part of the picture that is selected.
     constexpr core::CropRatio kSelected{0.093f, 0.058f, 0.852f, 0.638f};
     // The board makes itself as high as this area allows, whatever the screen.
@@ -538,7 +540,7 @@ struct StyleDelegate final : PropertiesDelegate {
     core::PhotoStyle style = CaptionedStyle();
 };
 
-core::PixelBuffer Properties(Studio& studio) {
+core::PixelBuffer Properties(const Studio& studio) {
     StyleDelegate delegate;
     PropertiesWindow window({1}, 1, delegate);
     const core::ScreenRect area = studio.Area(1000, 700);
@@ -551,7 +553,7 @@ core::PixelBuffer Properties(Studio& studio) {
 
 // The window of the default style as it first opens, with a photo of the user's in its
 // sample.
-core::PixelBuffer DefaultStyle(Studio& studio) {
+core::PixelBuffer DefaultStyle(const Studio& studio) {
     StyleDelegate delegate;
     delegate.style = {};
     PropertiesWindow window({kNoPhoto}, kNoPhoto, delegate, PropertiesSubject::DefaultStyle);
@@ -568,7 +570,7 @@ core::PixelBuffer DefaultStyle(Studio& studio) {
     return PictureOfWindow(window.hwnd());
 }
 
-core::PixelBuffer Options(Studio& studio) {
+core::PixelBuffer Options(const Studio& studio) {
     core::Settings settings;
     settings.language = studio.setting.language;
     OptionsWindow window(settings, {}, studio.setting.languages, true, {}, {});
@@ -584,7 +586,7 @@ core::PixelBuffer Options(Studio& studio) {
 
 struct Drawn {
     HelpScene scene;
-    core::PixelBuffer (*draw)(Studio& studio);
+    core::PixelBuffer (*draw)(const Studio& studio);
 };
 
 constexpr std::array kScenes{
@@ -629,10 +631,11 @@ core::PixelBuffer DrawHelpScene(std::wstring_view name, HWND beside,
                                     : MonitorFromPoint({0, 0}, MONITOR_DEFAULTTOPRIMARY);
     MONITORINFO info{sizeof(info)};
     GetMonitorInfoW(monitor, &info);
+    render::ImageCodec codec;
     Studio studio{beside ? GetDpiForWindow(beside) : GetDpiForSystem(),
                   {info.rcWork.left, info.rcWork.top},
                   setting,
-                  {}};
+                  codec};
     if (!beside) {
         // Without a window, the scale of that monitor: a window made there tells it.
         if (const HWND probe = CreateWindowExW(
@@ -642,7 +645,7 @@ core::PixelBuffer DrawHelpScene(std::wstring_view name, HWND beside,
             DestroyWindow(probe);
         }
     }
-    if (!studio.codec.ok()) {
+    if (!codec.ok()) {
         return {};
     }
     return core::TrimmedToLogicalPixels(found->draw(studio), studio.dpi);

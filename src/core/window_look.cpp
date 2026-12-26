@@ -228,11 +228,14 @@ std::vector<std::uint8_t> TitleSymbolMask(TitleSymbol symbol, int side, int mini
                     const float py =
                         static_cast<float>(y) + (static_cast<float>(j) + 0.5f) / kSamples;
                     if (symbol == TitleSymbol::Close) {
-                        covered += std::abs(px - py) <= half || std::abs(px + py - size) <= half;
+                        const bool onCross =
+                            std::abs(px - py) <= half || std::abs(px + py - size) <= half;
+                        covered += onCross ? 1 : 0;
                     } else {
-                        covered +=
+                        const bool onLine =
                             inRounded(px, py, 0, size, radius) &&
                             !inRounded(px, py, stroke, size, std::max(radius - stroke, 0.0f));
+                        covered += onLine ? 1 : 0;
                     }
                 }
             }
