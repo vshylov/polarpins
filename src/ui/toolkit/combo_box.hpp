@@ -18,14 +18,14 @@ namespace polarpins::ui {
 void StyleComboBox(HWND comboBox);
 
 // Makes a list with a field to type in one of the program's own controls: the frame of a text
-// field (see StyleEditBox) around the field and the arrow, a chevron. Under the pointer and for
-// as long as the list is open, the end of the box that takes a press for the list has the tones
-// of a button. The box that Windows draws looks like none of the program's fields, and the
-// theme that Windows has for it in the dark, that of its dialog for files, gives it a frame far
-// brighter than anything of the program, around a lighter band. What shows behind the rounded
-// corners comes from the parent's answer to WM_CTLCOLORSTATIC, and the color of the field from
-// its answer to WM_CTLCOLOREDIT. With a high contrast theme the control stays the way the
-// system draws it.
+// field (see StyleEditBox) around the field and the arrow, a chevron. While the pointer is over
+// the arrow, where a press opens the list, and for as long as the list is open, the end of the
+// box has the tones of a button. The box that Windows draws looks like none of the program's
+// fields, and the theme that Windows has for it in the dark, that of its dialog for files, gives
+// it a frame far brighter than anything of the program, around a lighter band. What shows behind
+// the rounded corners comes from the parent's answer to WM_CTLCOLORSTATIC, and the color of the
+// field from its answer to WM_CTLCOLOREDIT. With a high contrast theme the control stays the way
+// the system draws it.
 void StyleComboBoxWithField(HWND comboBox);
 
 // Lets the wheel change the choice of a list only while the focus is on it or

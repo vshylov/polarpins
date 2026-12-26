@@ -311,9 +311,9 @@ void PaintAroundField(HWND comboBox, HDC dc, const RECT& client, const chrome::P
     RestoreDC(dc, saved);
     frame.disabled = state.disabled;
     frame.focused = HasFocusWithin(comboBox);
-    // The arrow answers the pointer like a button, and stays pressed for as long as the list
-    // is open: the whole end of the box that takes the press, from where Windows has the
-    // arrow. At rest it is the chevron alone.
+    // The arrow answers the pointer over it like a button, and stays pressed for as long as the
+    // list is open. The tone goes from where Windows has the arrow to the end of the box, at its
+    // whole height. At rest the arrow is the chevron alone.
     if (!state.disabled && (state.hot || state.pressed)) {
         frame.toned = {parts.rcButton.left, client.top, client.right, client.bottom};
         frame.tone = PlainButtonColor(state, palette, frame.field);
@@ -408,7 +408,9 @@ void StyleComboBox(HWND comboBox) {
 
 void StyleComboBoxWithField(HWND comboBox) {
     SetWindowSubclass(comboBox, ComboBoxWithFieldProc, kSubclassId, 0);
-    TrackHover(comboBox);
+    // The field is a window of its own and keeps the pointer over it to itself. Marked as a
+    // whole, the box would light its arrow up around the text and not over it.
+    TrackHover(comboBox, HoverPart::Arrow);
     if (COMBOBOXINFO parts{sizeof(parts)}; GetComboBoxInfo(comboBox, &parts) && parts.hwndItem) {
         SetWindowSubclass(parts.hwndItem, FieldOfComboBoxProc, kSubclassId, 0);
     }

@@ -773,6 +773,10 @@ of it.
   it is 19 pixels wide and begins four pixels right of the field. A button drawn there is as
   large as that, at the whole height of the box: one drawn close around the chevron looked too
   small to the owner.
+- **Such a box hears of the pointer only around its field,** which is a window of its own: over
+  the frame, the gap before the arrow and the arrow. Marked as a whole, it lit its arrow up over
+  the frame and not over the text. A press on the frame or in the gap gives the keyboard to the
+  field and opens no list. `TrackHover` with `HoverPart::Arrow` marks it only over the arrow.
 - **A tree is told to go back to the colors of Windows with -1,** for `TreeView_SetBkColor` and
   `TreeView_SetTextColor`, and answers with -1 while it has them.
 - **`render` cannot ask the palette,** which is in `ui`. The page of the help is told that its

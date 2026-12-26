@@ -439,6 +439,13 @@ painted over.
 as they should be. On which Windows and at which scale, and which of the contrast themes, he
 did not say.
 
+**The arrow under the pointer.** On 2026-12-26 the owner found that the arrow lit up over the
+frame of the box and the line along its bottom, and not over its text. A plain box of Windows on
+a hidden desktop, on build 26300 at 125%, was sent a press at nine places: only those on the
+arrow opened the list, and one on the frame or in the gap before the arrow gave the keyboard to
+the field. The owner chose the tone for the arrow alone, tried it on the same day and found it
+well. In which look and at which scale, he did not say.
+
 Not looked at: the help in the dark palette in any language but English, the hint of a title
 that is longer than the contents are wide, and a page whose pictures cannot be read.
 

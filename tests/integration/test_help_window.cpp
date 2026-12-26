@@ -381,6 +381,28 @@ TEST(HelpDrawsItsSearchBoxAsATextField) {
             CHECK_FOR(test::StalePixels(searchBox, arrow) == 0, in);
             SendMessageW(searchBox, WM_MOUSELEAVE, 0, 0);
             CHECK_FOR(arrowIs(palette.field), in);
+            // Only there. A press on the frame, on the line along the bottom or in the gap before
+            // the arrow opens no list, whether the pointer comes from outside or from the arrow.
+            const auto moveTo = [&](const POINT& to) {
+                SendMessageW(searchBox, WM_MOUSEMOVE, 0, MAKELPARAM(to.x, to.y));
+            };
+            for (const POINT& beside :
+                 {POINT{middle, 0}, POINT{middle, height - 1}, POINT{0, height / 2},
+                  POINT{arrow.left - 1, height / 2}, POINT{onArrow.x, arrow.top - 1},
+                  POINT{onArrow.x, arrow.bottom}, POINT{arrow.right, height / 2}}) {
+                const std::wstring at =
+                    in + L", " + std::to_wstring(beside.x) + L"/" + std::to_wstring(beside.y);
+                moveTo(beside);
+                CHECK_FOR(arrowIs(palette.field), at);
+                moveTo(onArrow);
+                CHECK_FOR(arrowIs(hot), at);
+                UpdateWindow(searchBox);
+                moveTo(beside);
+                CHECK_FOR(arrowIs(palette.field), at);
+                UpdateWindow(searchBox);
+                CHECK_FOR(test::StalePixels(searchBox, arrow) == 0, at);
+            }
+            SendMessageW(searchBox, WM_MOUSELEAVE, 0, 0);
             SendMessageW(searchBox, CB_SHOWDROPDOWN, TRUE, 0);
             const COLORREF pressed =
                 ui::PlainButtonColor({.pressed = true}, palette, palette.field);
