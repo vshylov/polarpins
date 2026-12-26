@@ -4,7 +4,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
+#include <format>
 #include <functional>
 #include <map>
 #include <optional>
@@ -65,14 +67,70 @@ private:
 // What the program writes when another copy was started and it shows its Photo Manager for it.
 constexpr wchar_t kSecondStartLine[] = L"Started again: the Photo Manager is asked for";
 
-// From the top one down.
+// The top-level windows of the desktop of this thread from the top one down, as they lie at one
+// moment: Windows is asked once.
+std::vector<HWND> WindowsOfTheDesktop() {
+    std::vector<HWND> windows;
+    EnumWindows(
+        [](HWND window, LPARAM found) -> BOOL {
+            reinterpret_cast<std::vector<HWND>*>(found)->push_back(window);
+            return TRUE;
+        },
+        reinterpret_cast<LPARAM>(&windows));
+    return windows;
+}
+
+std::wstring ClassOf(HWND window) {
+    wchar_t name[64]{};
+    GetClassNameW(window, name, 64);
+    return name;
+}
+
+// The windows of the photos, from the top one down. Not with one FindWindowExW for each: a window
+// that the program moves between two of them is met twice or not at all. While a new photo was put
+// over the one before it, two photos were counted as three that way (docs/lessons.md, "Testing").
 std::vector<HWND> PhotoWindows() {
     std::vector<HWND> photos;
-    for (HWND photo = nullptr;
-         (photo = FindWindowExW(nullptr, photo, L"PolarPins.Photo", nullptr)) != nullptr;) {
-        photos.push_back(photo);
+    for (const HWND window : WindowsOfTheDesktop()) {
+        if (ClassOf(window) == L"PolarPins.Photo") {
+            photos.push_back(window);
+        }
     }
     return photos;
+}
+
+// The whole handle: a new window can have the end of the handle of one that is gone.
+std::wstring NameOf(HWND window) {
+    return std::format(L"{:X}", reinterpret_cast<std::uintptr_t>(window));
+}
+
+// For a check of the photo windows that has failed: the windows that the photos had, all the
+// windows of the desktop from the top one down, each with its owner, and what the program has
+// logged, where new windows for the photos are a line with "Attached". Without it, a failure
+// that comes once in some hundred runs on CI leaves the line of the check and nothing to go by.
+std::wstring WindowsAndLog(const std::vector<HWND>& before, const ProgramCopy& program) {
+    std::wstring text = L"the photos were";
+    for (const HWND photo : before) {
+        text += L" " + NameOf(photo);
+    }
+    text += L", and the desktop has";
+    for (const HWND window : WindowsOfTheDesktop()) {
+        const HWND owner = GetWindow(window, GW_OWNER);
+        text +=
+            std::format(L" {}{} {}{},", IsWindowVisible(window) ? L"" : L"hidden ", ClassOf(window),
+                        NameOf(window), owner ? L" of " + NameOf(owner) : std::wstring());
+    }
+    text += L" and the program has logged";
+    // Each line as far in as the line of a failed check, so that tools/coverage.ps1 prints it.
+    const std::wstring log = program.Log();
+    for (size_t at = 0; at < log.size();) {
+        const size_t end = std::min(log.find_first_of(L"\r\n", at), log.size());
+        if (end > at) {
+            text += L"\n    " + log.substr(at, end - at);
+        }
+        at = end + 1;
+    }
+    return text;
 }
 
 int PhotoWindowsShown() {
@@ -414,24 +472,13 @@ TEST(PhotoManagerDrawsThePhotosThatItChangesTogether) {
         CHECK(manager != nullptr);
         // This selects them all as well.
         CHECK(WaitUntil([&] { return HasLoadedPhotos(manager, 3); }, kStartMs));
-        const auto sizes = [] {
-            std::map<HWND, SIZE> shown;
-            for (HWND photo = nullptr;
-                 (photo = FindWindowExW(nullptr, photo, L"PolarPins.Photo", nullptr)) != nullptr;) {
-                RECT place{};
-                if (IsWindowVisible(photo) && GetWindowRect(photo, &place)) {
-                    shown[photo] = {place.right - place.left, place.bottom - place.top};
-                }
-            }
-            return shown;
-        };
-        CHECK(WaitUntil([&] { return sizes().size() == 3; }, kStartMs));
-        const std::map<HWND, SIZE> before = sizes();
+        CHECK(WaitUntil([] { return SizesOfShownPhotos().size() == 3; }, kStartMs));
+        const std::map<HWND, SIZE> before = SizesOfShownPhotos();
 
         SendMessageW(manager, WM_COMMAND, ui::CommandId(ui::Command::RandomizeSize), 0);
         CHECK(WaitUntil(
             [&] {
-                const std::map<HWND, SIZE> now = sizes();
+                const std::map<HWND, SIZE> now = SizesOfShownPhotos();
                 return now.size() == 3 && std::ranges::all_of(now, [&](const auto& photo) {
                            const auto was = before.find(photo.first);
                            return was != before.end() && was->second.cx != photo.second.cx &&
@@ -464,19 +511,8 @@ TEST(PropertiesDrawThePhotosWhoseLookTheyChange) {
         CHECK(manager != nullptr);
         // This selects them all as well.
         CHECK(WaitUntil([&] { return HasLoadedPhotos(manager, 3); }, kStartMs));
-        const auto sizes = [] {
-            std::map<HWND, SIZE> shown;
-            for (HWND photo = nullptr;
-                 (photo = FindWindowExW(nullptr, photo, L"PolarPins.Photo", nullptr)) != nullptr;) {
-                RECT place{};
-                if (IsWindowVisible(photo) && GetWindowRect(photo, &place)) {
-                    shown[photo] = {place.right - place.left, place.bottom - place.top};
-                }
-            }
-            return shown;
-        };
-        CHECK(WaitUntil([&] { return sizes().size() == 3; }, kStartMs));
-        const std::map<HWND, SIZE> before = sizes();
+        CHECK(WaitUntil([] { return SizesOfShownPhotos().size() == 3; }, kStartMs));
+        const std::map<HWND, SIZE> before = SizesOfShownPhotos();
 
         SendMessageW(manager, WM_COMMAND, ui::CommandId(ui::Command::Properties), 0);
         const HWND window = WaitForWindow(kDialogClass, L"Photo properties");
@@ -490,7 +526,7 @@ TEST(PropertiesDrawThePhotosWhoseLookTheyChange) {
                      reinterpret_cast<LPARAM>(shadow));
         CHECK(WaitUntil(
             [&] {
-                const std::map<HWND, SIZE> now = sizes();
+                const std::map<HWND, SIZE> now = SizesOfShownPhotos();
                 return now.size() == 3 && std::ranges::all_of(now, [&](const auto& photo) {
                            const auto was = before.find(photo.first);
                            return was != before.end() && was->second.cx != photo.second.cx &&
@@ -522,17 +558,7 @@ TEST(AllPhotosComeWhenTheyAreReadQuickerThanDrawn) {
         CHECK(explorer.root() != nullptr);
         const Process running = program.Start(ProfileArgument(profile));
         CHECK(program.WaitForMainWindow(running, kStartMs));
-        CHECK(WaitUntil(
-            [] {
-                int windows = 0;
-                for (HWND photo = nullptr;
-                     (photo = FindWindowExW(nullptr, photo, L"PolarPins.Photo", nullptr)) !=
-                     nullptr;) {
-                    ++windows;
-                }
-                return windows == 60;
-            },
-            kStartMs));
+        CHECK(WaitUntil([] { return PhotoWindows().size() == 60; }, kStartMs));
         Quit(program, running);
     });
     CHECK(PhotosOf(profile).size() == 60);
@@ -680,8 +706,17 @@ TEST(PhotosFollowTheIconsOfTheDesktopAtOnce) {
         }
         const ULONGLONG took = GetTickCount64() - started;
         CHECK_FOR(took < 5000, std::to_wstring(took) + L" ms");
-        // The same windows, and not new ones.
-        CHECK(PhotoWindows() == before);
+        // The same windows, and not new ones, in whatever order they lie at this moment.
+        const std::vector<HWND> after = PhotoWindows();
+        const bool same = std::ranges::is_permutation(after, before);
+        CHECK_FOR(same, WindowsAndLog(before, program));
+        // And in the order that they had, once the desk has seen to it. The photos have followed
+        // as soon as the last one has its new owner, which is before that: the desk puts them in
+        // order next, and looks again 30 ms later (PhotoDesk::EnsureAttached, KeepOrder).
+        if (same) {
+            CHECK_FOR(WaitUntil([&before] { return PhotoWindows() == before; }, kStartMs),
+                      WindowsAndLog(before, program));
+        }
         CHECK(PhotoWindowsShown() == 3);
         Quit(program, running);
     });
