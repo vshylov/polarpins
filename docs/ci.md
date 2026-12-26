@@ -164,6 +164,9 @@ How it works:
   [0097](decisions/0097-the-sonar-rule-about-pseudorandom-numbers-is-switched-off.md). Switch off a
   rule there, not in the settings of SonarQube Cloud. A rule ignored in one file has to follow
   that file when it is renamed.
-- The free plan analyzes `main` and the pull requests into `main`, but no other branches. It has a
-  limit of 50,000 lines for the code of all private projects together, and Polar Pins had 25,760 in
-  2026-12. Public projects do not count.
+- The project has been public since 2026-12, so everyone can read
+  [its results](https://sonarcloud.io/summary/new_code?id=vshylov_polarpins) without signing in, and
+  the README shows the quality gate of `main`. If the project is ever private again, that badge no
+  longer shows it.
+- The free plan analyzes `main` and the pull requests into `main`, but no other branches. Its limit
+  of 50,000 lines is for the code of private projects, and does not count Polar Pins.

@@ -1,6 +1,7 @@
 # Polar Pins
 
 [![CI](https://github.com/vshylov/polarpins/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vshylov/polarpins/actions/workflows/ci.yml?query=branch%3Amain)
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=vshylov_polarpins&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=vshylov_polarpins)
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue)](#license)
 
 Polar Pins puts your favorite photos on the Windows desktop, over the wallpaper. They look like
