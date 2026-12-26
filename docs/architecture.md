@@ -918,12 +918,17 @@ the selection between them. The tests walk the real menu bars of the Photo Manag
 and the help window in every language (`tests/integration/menu_letters.hpp`). The menus of a photo
 and of the notification icon have no access letters.
 
-**Icons.** `resources/icons` has the drawings, with a README for each set. The toolbar icons are PNG
-files of 16 and 32 pixels. The program resamples the larger one for any size other than 16. The icon
-of the program and those of the notification area are `.ico` files made by `tools/make_icon.ps1`.
-So are the notes in `resources/notes`, the icons of the test programs and the tools
-([decision 0078](decisions/0078-the-tests-and-the-tools-have-notes-for-icons.md)). `PolarPins.exe`
-has none of them.
+**Icons.** `resources/icons` has the drawings, with a README for each set. A toolbar icon is drawn
+three times, for a grid of 16, 20 and 24 pixels, and the program reads frames of the drawings: a
+PNG file of each icon at each of the ten sizes that an icon of 16 logical pixels has at the display
+scales of Windows from 100% to 400% (`core::kIconFrames`). `tools/draw_toolbar_icons.py` writes the
+drawings and has `polarpins_icon_frames` draw the frames. At a size that has no frame, as at a
+custom scale, the program makes the icon from the next larger one
+([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)). The
+icon of the program and those of the notification area are `.ico` files made by
+`tools/make_icon.ps1`. So are the notes in `resources/notes`, the icons of the test programs and
+the tools ([decision 0078](decisions/0078-the-tests-and-the-tools-have-notes-for-icons.md)).
+`PolarPins.exe` has none of them.
 
 ## 13. Windows: classes and lifetime
 
