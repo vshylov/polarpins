@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="128" viewBox="0 0 104 32">
+  <!-- The frames of the toolbar icons: a brush. Its edges are at 45 degrees, so the handle is as wide as whole pixels.
+     Four drawings side by side, for the same views as those of the paper under them. See README.txt. -->
+  <view id="for-16" viewBox="0 0 16 16"/>
+  <view id="for-20" viewBox="20 0 20 20"/>
+  <view id="for-24" viewBox="44 0 24 24"/>
+  <view id="for-32" viewBox="72 0 32 32"/>
+  <g fill="#5A3A06" fill-rule="evenodd">
+    <!-- 16 px -->
+    <path d="M12,4 L13.5,5.5 L9.25,9.75 L7.75,8.25Z M7,8.5 L9,10.5 C9.1,13.4 5.67,12.93 4,13.5 C4.57,11.83 4.1,8.4 7,8.5Z"/>
+    <!-- 20 px -->
+    <path transform="translate(20 0)" d="M15,5 L17,7 L11.5,12.5 L9.5,10.5Z M8.65,10.85 L11.15,13.35 C11.35,17.05 6.99,16.39 4.9,17.1 C5.61,15.01 4.95,10.65 8.65,10.85Z"/>
+    <!-- 24 px -->
+    <path transform="translate(44 0)" d="M18,6 L20,8 L13.5,14.5 L11.5,12.5Z M10.35,12.85 L13.15,15.65 C13.45,20.15 8.2,19.34 5.75,20.25 C6.66,17.8 5.85,12.55 10.35,12.85Z"/>
+    <!-- 32 px and more -->
+    <g transform="translate(88 5.2) rotate(-5) translate(-8 4)">
+      <path d="M13.8,1 A0.85,0.85 0 0 1 15,2.2 L9.1,8.7 L7.3,6.9Z M7.3,6.1 L9.9,8.7 L8.2,10.4 L5.6,7.8Z M5.2,8.4 L7.6,10.8 C7.52,14.08 3.9,14.02 1.9,14.7 C2.58,12.7 1.92,8.48 5.2,8.4Z"/>
+    </g>
+  </g>
+</svg>

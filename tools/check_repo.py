@@ -11,6 +11,10 @@
   analyzers take a .h file for C (docs/decisions/0046). A file of unit tests has
   the name of the source of the core that it tests, so that the tests of a
   source are found by its name (tests/README.md).
+- notes: every program that CMakeLists.txt builds, but for PolarPins itself, is
+  given a note for its icon, and resources/notes has it (docs/decisions/0078).
+  A program without one has the plain icon of Windows, and nothing else would
+  say so.
 - language: the sources and documents are in English. Other alphabets belong in
   the translations, the help and the data of the tests.
 - notices: every C++ source begins with the notice of the license. The license
@@ -67,6 +71,14 @@ C_HEADER_SUFFIXES = (".h", ".h.in")
 # The tests of src/core/photo_list.cpp are in tests/unit/test_photo_list.cpp. Other files of
 # the folder, as the headers that several of them share, have other names.
 UNIT_TESTS = re.compile(r"tests/unit/test_(\w+)\.cpp")
+
+# A program of the build, and the note that it is given for its icon. A name can have a variable
+# in it: the fuzz targets are made in a loop. A comment begins with a hash, so it is not found.
+PROGRAM = re.compile(r"^[ \t]*add_executable\(\s*([\w${}]+)", re.MULTILINE)
+NOTE = re.compile(r"^[ \t]*polarpins_note\(\s*([\w${}]+)\s+([\w-]+)\s*\)", re.MULTILINE)
+# Only the program itself has a photo for its icon.
+THE_PROGRAM = "PolarPins"
+NOTES = "resources/notes/"
 
 # The letters of the languages of the program that English does not share: Cyrillic ones, the
 # signs and the kana of Japanese, Chinese characters, Korean syllables, and the wide forms of
@@ -296,6 +308,21 @@ def check_build(root: Path, files: list[str]) -> list[str]:
     return problems
 
 
+def check_notes(root: Path, files: list[str]) -> list[str]:
+    build = read(root, "CMakeLists.txt")
+    notes = {match[1]: match for match in NOTE.finditer(build)}
+    problems = []
+    for match in PROGRAM.finditer(build):
+        if match[1] != THE_PROGRAM and match[1] not in notes:
+            where = f"CMakeLists.txt:{line_of(build, match.start(1))}"
+            problems.append(f"{where}: {match[1]} has no note for its icon")
+    for match in notes.values():
+        icon = f"{NOTES}{match[2]}.ico"
+        if icon not in files:
+            problems.append(f"CMakeLists.txt:{line_of(build, match.start(2))}: there is no {icon}")
+    return problems
+
+
 def check_language(root: Path, files: list[str]) -> list[str]:
     problems = []
     for name in files:
@@ -489,6 +516,7 @@ CHECKS = {
     "links": check_links,
     "layers": check_layers,
     "build": check_build,
+    "notes": check_notes,
     "language": check_language,
     "notices": check_notices,
     "actions": check_actions,
@@ -594,7 +622,17 @@ def self_test() -> int:
                           " src/ui/strings.hpp src/ui/toolkit/button.hpp src/ui/toolkit/good.cpp"
                           " src/ui/toolkit/bad.cpp src/ui/good.cpp"
                           " src/app/no_notice.rc tests/unit/test_good.cpp"
-                          " tests/unit/test_lost.cpp tests/unit/good_data.hpp\n",
+                          " tests/unit/test_lost.cpp tests/unit/good_data.hpp\n"
+                          # The program needs no note and the tests have theirs. The tool has
+                          # none, and the one of the fuzz targets is not there.
+                          "add_executable(PolarPins WIN32 src/app/good.cpp)\n"
+                          "add_executable(polarpins_tests\n    tests/unit/test_good.cpp)\n"
+                          "polarpins_note(polarpins_tests unit-tests)\n"
+                          "# add_executable(polarpins_old src/app/good.cpp)\n"
+                          "add_executable(polarpins_tool EXCLUDE_FROM_ALL src/app/good.cpp)\n"
+                          "    add_executable(polarpins_${name} ${source})\n"
+                          "    polarpins_note(polarpins_${name} fuzz-targets)\n",
+        NOTES + "unit-tests.ico": "",
         ".github/workflows/ci.yml": f"steps:\n  - {pinned}  # v7.0.1\n  - {pinned}\n"
                                     "  - uses: actions/cache@v5\n  - uses: ./.github/local\n",
     }
@@ -618,6 +656,8 @@ def self_test() -> int:
                   "tests/unit/test_lost.cpp: src/core has no lost.cpp or lost.hpp",
                   "src/ui/old.h: a header ends in .hpp",
                   "src/app/old.h.in: a header ends in .hpp"},
+        "notes": {"CMakeLists.txt:7: polarpins_tool has no note for its icon",
+                  f"CMakeLists.txt:9: there is no {NOTES}fuzz-targets.ico"},
         "language": {"tools/note.py:1: not in English"} |
                     {f"tools/{alphabet}.py:2: not in English" for alphabet in others},
         "notices": {"src/app/no_notice.hpp.in: does not begin with the notice of the license",

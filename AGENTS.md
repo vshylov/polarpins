@@ -61,9 +61,10 @@ knowing why, add a decision record.
   page of the help and `site/content/credits.md`.
 
 `python tools/check_repo.py` checks the layers, the build list, the names of headers and of the
-files of unit tests, the language, the notices, the links in the documents, the pinned actions, the
-languages that the package for the Store names, and that the site has nothing that its content
-security policy refuses. It needs nothing but Python.
+files of unit tests, the notes that the test programs and the tools have for icons, the language,
+the notices, the links in the documents, the pinned actions, the languages that the package for the
+Store names, and that the site has nothing that its content security policy refuses. It needs
+nothing but Python.
 
 `python tools/format.py` formats the C++ sources, and with `--check` it only says which are not
 formatted. It needs clang-format, which it finds in the path or in Visual Studio, in the component

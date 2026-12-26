@@ -68,6 +68,7 @@ $notes = [ordered]@{
     'fuzz-targets' = 'paper-tests'
     'help-shots' = 'paper-tools'
     'sandbox-session' = 'paper-tools'
+    'icon-frames' = 'paper-tools'
 }
 
 # Ink is the color every visible pixel gets, for a glyph of one color.
