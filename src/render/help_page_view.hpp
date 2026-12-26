@@ -328,7 +328,7 @@ private:
     std::map<int, Microsoft::WRL::ComPtr<ID2D1Bitmap>> wallpapers_;  // by their width
     bool onTheWay_ = false;               // the page as it is being drawn is gone in a moment
     bool standIn_ = false;                // one of them lay under a picture in place of another
-    mutable SIZE wallpaperSize_{};        // read from the file when it is first asked for
+    SIZE wallpaperSize_{};                // of its file; nothing if Windows cannot read it
     std::map<size_t, Picture> pictures_;  // by block
     Microsoft::WRL::ComPtr<ID2D1Bitmap> logo_;
 

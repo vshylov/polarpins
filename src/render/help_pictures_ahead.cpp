@@ -7,6 +7,7 @@
 #include <objbase.h>
 
 #include <algorithm>
+#include <memory>
 #include <utility>
 
 #include "win/failure.hpp"
@@ -35,7 +36,7 @@ bool HelpPicturesAhead::IsWanted(std::wstring_view name) const {
 const std::wstring* HelpPicturesAhead::Next() const {
     const auto next = std::ranges::find_if(
         wanted_, [this](const std::wstring& name) { return !made_.contains(name); });
-    return next == wanted_.end() ? nullptr : &*next;
+    return next == wanted_.end() ? nullptr : std::to_address(next);
 }
 
 void HelpPicturesAhead::Want(std::vector<std::wstring> names) {
@@ -93,33 +94,43 @@ void HelpPicturesAhead::Forget(Maker maker) {
     Forget();
 }
 
-void HelpPicturesAhead::Run(HDESK desktop) {
-    // Before the thread has a window: it cannot change its desktop after that.
-    SetThreadDesktop(desktop);
-    // The pictures are decoded with WIC, as on the thread of the page.
-    const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+// Waits for a picture that is wanted and not made, and notes that it is being made. Nothing
+// once the object goes.
+std::optional<HelpPicturesAhead::Job> HelpPicturesAhead::WaitForJob() {
     std::unique_lock lock(lock_);
-    for (;;) {
-        changed_.wait(lock, [this] { return stopping_ || Next() != nullptr; });
-        if (stopping_) {
-            break;
-        }
-        std::wstring name = *Next();
-        making_ = name;
-        makingForgotten_ = false;
-        // The maker may be another one before this picture is made.
-        const std::shared_ptr<const Maker> maker = maker_;
-        lock.unlock();
-        core::PixelBuffer picture = (*maker)(name);
-        lock.lock();
+    changed_.wait(lock, [this] { return stopping_ || Next() != nullptr; });
+    if (stopping_) {
+        return std::nullopt;
+    }
+    making_ = *Next();
+    makingForgotten_ = false;
+    // With the maker of now: it may be another one before this picture is made.
+    return Job{*making_, maker_};
+}
+
+// The picture is made. It is kept if it is still wanted and was not forgotten meanwhile.
+void HelpPicturesAhead::Keep(std::wstring name, core::PixelBuffer picture) {
+    {
+        const std::scoped_lock lock(lock_);
         making_.reset();
         if (!std::exchange(makingForgotten_, false) && IsWanted(name)) {
             made_.insert_or_assign(std::move(name), std::move(picture));
             PostMessageW(window_, message_, 0, 0);
         }
-        changed_.notify_all();
     }
-    lock.unlock();
+    changed_.notify_all();
+}
+
+void HelpPicturesAhead::Run(HDESK desktop) {
+    // Before the thread has a window: it cannot change its desktop after that.
+    SetThreadDesktop(desktop);
+    // The pictures are decoded with WIC, as on the thread of the page.
+    const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+    // The lock is not held while a picture is made: the thread of the page goes on.
+    for (std::optional<Job> job = WaitForJob(); job.has_value(); job = WaitForJob()) {
+        core::PixelBuffer picture = (*job->maker)(job->name);
+        Keep(std::move(job->name), std::move(picture));
+    }
     if (SUCCEEDED(com)) {
         CoUninitialize();
     }

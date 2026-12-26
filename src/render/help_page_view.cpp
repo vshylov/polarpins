@@ -112,6 +112,12 @@ HelpPageView::HelpPageView(core::HelpPage page, HelpFiles files, HelpScenePictur
             sizes_[i] = {width, height};
         }
     }
+    // The wallpaper as well: how wide it is decoded for a place depends on its own width.
+    int width = 0;
+    int height = 0;
+    if (files_ && codec_.SizeOfBytes(files_(kHelpWallpaperFile), width, height)) {
+        wallpaperSize_ = {width, height};
+    }
 
     ComPtr<ID2D1DCRenderTarget> target;
     // The page is drawn into a bitmap of the pane, which the window copies to the screen. The
@@ -775,13 +781,6 @@ ComPtr<ID2D1Bitmap> HelpPageView::BitmapOf(const core::PixelBuffer& pixels) cons
 // How wide the wallpaper is decoded for a drawing that is this many pixels wide: one of a row
 // of widths, each 1.41 times the one before. 0 if Windows cannot read it.
 int HelpPageView::WallpaperStep(float pixels) const {
-    if (wallpaperSize_.cx == 0) {
-        const std::string_view bytes = files_ ? files_(kHelpWallpaperFile) : std::string_view{};
-        int width = 0;
-        int height = 0;
-        wallpaperSize_ =
-            codec_.SizeOfBytes(bytes, width, height) ? SIZE{width, height} : SIZE{-1, -1};
-    }
     if (wallpaperSize_.cx <= 0) {
         return 0;
     }
@@ -1010,20 +1009,20 @@ bool HelpPageView::ReadyAPicture(float top) {
     if (ahead_) {
         ahead_->Want(AheadNamesOf(lacks));
     }
-    for (const Lack& lack : lacks) {
-        // What the other thread has not made yet is left to it.
-        if (const std::wstring name = ahead_ ? AheadNameOf(lack) : std::wstring();
-            !name.empty() && !ahead_->Has(name)) {
-            continue;
-        }
-        if (lack.wallpaper > 0) {
-            WallpaperFor(lack.wallpaper);
-        } else {
-            PictureOf(lack.block, lack.picture.cx, lack.picture.cy);
-        }
-        return true;
+    // The nearest that can be had now. What the other thread has not made yet is left to it.
+    const auto ready = std::ranges::find_if(lacks, [this](const Lack& lack) {
+        const std::wstring name = ahead_ ? AheadNameOf(lack) : std::wstring();
+        return name.empty() || ahead_->Has(name);
+    });
+    if (ready == lacks.end()) {
+        return false;
     }
-    return false;
+    if (ready->wallpaper > 0) {
+        WallpaperFor(ready->wallpaper);
+    } else {
+        PictureOf(ready->block, ready->picture.cx, ready->picture.cy);
+    }
+    return true;
 }
 
 // --- Drawing

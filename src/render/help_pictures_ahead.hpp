@@ -58,7 +58,15 @@ public:
     void Forget(Maker maker);
 
 private:
+    // A picture for the thread to make, and what makes it.
+    struct Job {
+        std::wstring name;
+        std::shared_ptr<const Maker> maker;
+    };
+
     void Run(HDESK desktop);
+    std::optional<Job> WaitForJob();
+    void Keep(std::wstring name, core::PixelBuffer picture);
     const std::wstring* Next() const;
     bool IsWanted(std::wstring_view name) const;
 
