@@ -776,7 +776,7 @@ of it.
 - **Such a box hears of the pointer only around its field,** which is a window of its own: over
   the frame, the gap before the arrow and the arrow. Marked as a whole, it lit its arrow up over
   the frame and not over the text. A press on the frame or in the gap gives the keyboard to the
-  field and opens no list. `TrackHover` takes the part of a control that answers the pointer.
+  field and opens no list. `TrackHover` with `HoverPart::Arrow` marks it only over the arrow.
 - **A tree is told to go back to the colors of Windows with -1,** for `TreeView_SetBkColor` and
   `TreeView_SetTextColor`, and answers with -1 while it has them.
 - **`render` cannot ask the palette,** which is in `ui`. The page of the help is told that its

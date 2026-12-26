@@ -294,13 +294,6 @@ COLORREF FieldColor(HWND comboBox, HWND field, HDC dc) {
     return back ? ColorOf(back) : GetSysColor(COLOR_WINDOW);
 }
 
-// What takes a press for the list, in a list with a field to type in. A press on the frame or
-// in the gap before the arrow puts the caret into the field, as one on the text does.
-RECT ArrowOf(HWND comboBox) {
-    COMBOBOXINFO parts{sizeof(parts)};
-    return GetComboBoxInfo(comboBox, &parts) ? parts.rcButton : RECT{};
-}
-
 // What a list with a field to type in has around that field, which is a window of its own:
 // the frame of a text field, and the arrow in it.
 void PaintAroundField(HWND comboBox, HDC dc, const RECT& client, const chrome::Palette& palette) {
@@ -415,9 +408,9 @@ void StyleComboBox(HWND comboBox) {
 
 void StyleComboBoxWithField(HWND comboBox) {
     SetWindowSubclass(comboBox, ComboBoxWithFieldProc, kSubclassId, 0);
-    // The field is a window of its own and keeps the pointer over it to itself. Without the
-    // part, the arrow would light up around the text and not over it.
-    TrackHover(comboBox, ArrowOf);
+    // The field is a window of its own and keeps the pointer over it to itself. Marked as a
+    // whole, the box would light its arrow up around the text and not over it.
+    TrackHover(comboBox, HoverPart::Arrow);
     if (COMBOBOXINFO parts{sizeof(parts)}; GetComboBoxInfo(comboBox, &parts) && parts.hwndItem) {
         SetWindowSubclass(parts.hwndItem, FieldOfComboBoxProc, kSubclassId, 0);
     }
