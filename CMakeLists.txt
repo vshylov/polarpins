@@ -266,8 +266,6 @@ add_library(polarpins_ui STATIC
     src/ui/toolkit/dialog_window.hpp
     src/ui/toolkit/edit_box.cpp
     src/ui/toolkit/edit_box.hpp
-    src/ui/toolkit/fugue_icons.cpp
-    src/ui/toolkit/fugue_icons.hpp
     src/ui/toolkit/hover.cpp
     src/ui/toolkit/hover.hpp
     src/ui/toolkit/label.cpp
@@ -284,6 +282,8 @@ add_library(polarpins_ui STATIC
     src/ui/toolkit/status_strip.hpp
     src/ui/toolkit/tool_button.cpp
     src/ui/toolkit/tool_button.hpp
+    src/ui/toolkit/toolbar_icons.cpp
+    src/ui/toolkit/toolbar_icons.hpp
     src/ui/toolkit/top_level_window.cpp
     src/ui/toolkit/top_level_window.hpp
 )

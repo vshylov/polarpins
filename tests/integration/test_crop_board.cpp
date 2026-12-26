@@ -28,7 +28,7 @@
 #include "ui/crop_board.hpp"
 #include "ui/strings.hpp"
 #include "ui/toolkit/chrome.hpp"
-#include "ui/toolkit/fugue_icons.hpp"
+#include "ui/toolkit/toolbar_icons.hpp"
 #include "win/desktop.hpp"
 
 using namespace polarpins;
@@ -1008,10 +1008,9 @@ TEST(CropBoardToolbarShadesTheIconsOfDisabledButtonsOnTheDarkBars) {
             int height = 0;
             ImageList_GetIconSize(disabled(), &width, &height);
             // The first buttons of the board: "Open picture", "Copy" and "Paste".
-            const ui::FugueIcon first[] = {ui::FugueIcon::FolderOpenSlide,
-                                           ui::FugueIcon::DocumentCopy,
-                                           ui::FugueIcon::ClipboardPasteImage};
-            const win::UniqueImageList shades = ui::CreateFugueShadeList(
+            const ui::ToolbarIcon first[] = {ui::ToolbarIcon::AddPhotos, ui::ToolbarIcon::Copy,
+                                             ui::ToolbarIcon::Paste};
+            const win::UniqueImageList shades = ui::CreateToolbarShadeList(
                 first, width, ui::chrome::DisabledText(ui::chrome::CurrentPalette()));
             const auto shown = test::ImagesOf(disabled());
             const auto expected = test::ImagesOf(shades.get());

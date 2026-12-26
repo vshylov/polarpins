@@ -106,16 +106,16 @@ bool HelpWindow::Open(std::wstring_view topic) {
     pendingTopic_ = topic.empty() ? std::wstring_view(core::kHelpHome) : topic;
     BuildMenu();
     const ToolButtonSpec tools[] = {
-        {kCmdBack, FugueIcon::Back, strings::kHelpToolBackward},
-        {kCmdForward, FugueIcon::Forward, strings::kHelpToolForward},
-        {kCmdHome, FugueIcon::Home, strings::kHelpToolHome},
+        {kCmdBack, ToolbarIcon::Back, strings::kHelpToolBackward},
+        {kCmdForward, ToolbarIcon::Forward, strings::kHelpToolForward},
+        {kCmdHome, ToolbarIcon::Home, strings::kHelpToolHome},
     };
     AddToolbar(tools);
     const ToolButtonSpec searchTools[] = {
-        {kCmdSearch, FugueIcon::Binocular},
-        {kCmdSearchBox, FugueIcon::None, {}, kSearchBoxWidth},
-        {kCmdFindNext, FugueIcon::FindNext},
-        {kCmdFindPrevious, FugueIcon::FindPrevious},
+        {kCmdSearch, ToolbarIcon::Search},
+        {kCmdSearchBox, ToolbarIcon::None, {}, kSearchBoxWidth},
+        {kCmdFindNext, ToolbarIcon::FindNext},
+        {kCmdFindPrevious, ToolbarIcon::FindPrevious},
     };
     AddTrailingToolbar(searchTools);
     AddStatusBar({});
@@ -239,8 +239,8 @@ void HelpWindow::GiveChildrenThePalette() {
 
 void HelpWindow::RebuildTreeImages() {
     // In the order of kImageBook and kImagePage.
-    const FugueIcon icons[] = {FugueIcon::Book, FugueIcon::Page};
-    win::UniqueImageList images = CreateFugueImageList(icons, Px(kTreeIconSize));
+    const ToolbarIcon icons[] = {ToolbarIcon::Book, ToolbarIcon::Page};
+    win::UniqueImageList images = CreateToolbarImageList(icons, Px(kTreeIconSize));
     TreeView_SetImageList(tree_, images.get(), TVSIL_NORMAL);
     // A tree makes its indent wider for wider pictures and keeps it for narrower ones, as a
     // smaller scale brings them: every level stood too far to the right then. Asked for no

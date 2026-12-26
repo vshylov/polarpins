@@ -21,20 +21,20 @@
 #include "icon_checks.hpp"
 #include "render/image_codec.hpp"
 #include "test_framework.hpp"
-#include "ui/toolkit/fugue_icons.hpp"
+#include "ui/toolkit/toolbar_icons.hpp"
 #include "win/content.hpp"
 
 using namespace polarpins;
 using test::ImagesOf;
-using ui::FugueIcon;
+using ui::ToolbarIcon;
 
 namespace {
 
-std::vector<FugueIcon> AllIcons() {
-    std::vector<FugueIcon> icons;
-    for (int i = static_cast<int>(FugueIcon::FolderOpenSlide);
-         i <= static_cast<int>(FugueIcon::Page); ++i) {
-        icons.push_back(static_cast<FugueIcon>(i));
+std::vector<ToolbarIcon> AllIcons() {
+    std::vector<ToolbarIcon> icons;
+    for (int i = static_cast<int>(ToolbarIcon::AddPhotos); i <= static_cast<int>(ToolbarIcon::Page);
+         ++i) {
+        icons.push_back(static_cast<ToolbarIcon>(i));
     }
     return icons;
 }
@@ -95,9 +95,9 @@ TEST(EveryToolbarIconHasAFrameOfEverySize) {
 
 TEST(ToolbarIconIsTheFrameOfItsSize) {
     render::ImageCodec codec;
-    const FugueIcon back[] = {FugueIcon::Back};
+    const ToolbarIcon back[] = {ToolbarIcon::Back};
     for (const int size : core::kIconFrames) {
-        const win::UniqueImageList list = ui::CreateFugueImageList(back, size);
+        const win::UniqueImageList list = ui::CreateToolbarImageList(back, size);
         REQUIRE(list != nullptr);
         const auto images = ImagesOf(list.get());
         const core::PixelBuffer frame =
@@ -110,10 +110,10 @@ TEST(ToolbarIconIsTheFrameOfItsSize) {
 TEST(ToolbarIconOfASizeWithoutAFrameIsMadeFromTheNextLargerOne) {
     // At a custom scale of Windows, and above 400%, where only the largest frame is left.
     render::ImageCodec codec;
-    const FugueIcon back[] = {FugueIcon::Back};
+    const ToolbarIcon back[] = {ToolbarIcon::Back};
     const std::pair<int, int> sizesAndFrames[] = {{18, 20}, {44, 48}, {80, 64}};
     for (const auto& [size, from] : sizesAndFrames) {
-        const win::UniqueImageList list = ui::CreateFugueImageList(back, size);
+        const win::UniqueImageList list = ui::CreateToolbarImageList(back, size);
         REQUIRE(list != nullptr);
         const auto images = ImagesOf(list.get());
         const core::PixelBuffer made = core::ResampleIcon(
@@ -128,9 +128,9 @@ TEST(ToolbarIconHasItsStraightEdgesOnWholePixels) {
     // into, each row of the shaft is wholly the rim, wholly the fill or wholly clear, so no row
     // is half covered: tools/draw_toolbar_icons.py took the drawing of the right grid. At 28
     // pixels, where no grid fits, the edges fall between the rows.
-    const FugueIcon back[] = {FugueIcon::Back};
+    const ToolbarIcon back[] = {ToolbarIcon::Back};
     const auto softRows = [&back](int size) {
-        const win::UniqueImageList list = ui::CreateFugueImageList(back, size);
+        const win::UniqueImageList list = ui::CreateToolbarImageList(back, size);
         const auto images = ImagesOf(list.get());
         // The column at three quarters of the width meets nothing but the shaft.
         const size_t column = static_cast<size_t>(size) * 3 / 4;
@@ -149,14 +149,14 @@ TEST(ToolbarIconHasItsStraightEdgesOnWholePixels) {
 }
 
 TEST(EveryToolbarIconIsDrawn) {
-    const std::vector<FugueIcon> icons = AllIcons();
+    const std::vector<ToolbarIcon> icons = AllIcons();
     for (const int size : {16, 20, 24, 28, 32, 40, 48, 64}) {
         // In its colors, as a silhouette and as a shade.
         for (int look = 0; look < 3; ++look) {
             const win::UniqueImageList list =
-                look == 0   ? ui::CreateFugueImageList(icons, size)
-                : look == 1 ? ui::CreateFugueSilhouetteList(icons, size, RGB(255, 255, 255))
-                            : ui::CreateFugueShadeList(icons, size, RGB(255, 255, 255));
+                look == 0   ? ui::CreateToolbarImageList(icons, size)
+                : look == 1 ? ui::CreateToolbarSilhouetteList(icons, size, RGB(255, 255, 255))
+                            : ui::CreateToolbarShadeList(icons, size, RGB(255, 255, 255));
             CHECK(list != nullptr);
             const auto images = ImagesOf(list.get());
             CHECK(images.size() == icons.size());
@@ -175,7 +175,7 @@ TEST(ShadeOfAnIconShowsWhatIsInItAndItsSilhouetteDoesNot) {
     // The clipboard of "Paste" at 20 pixels: its sheet, the board beside the sheet, and the sky
     // of the picture on the sheet. All three are opaque, so the silhouette is one blot there.
     constexpr int kSize = 20;
-    const FugueIcon paste[] = {FugueIcon::ClipboardPasteImage};
+    const ToolbarIcon paste[] = {ToolbarIcon::Paste};
     const auto opacities = [](HIMAGELIST list) {
         const auto images = ImagesOf(list);
         const auto at = [&images](int x, int y) {
@@ -190,8 +190,9 @@ TEST(ShadeOfAnIconShowsWhatIsInItAndItsSilhouetteDoesNot) {
         return Opacities{at(10, 16), at(3, 10), at(6, 7)};
     };
     const win::UniqueImageList silhouettes =
-        ui::CreateFugueSilhouetteList(paste, kSize, RGB(112, 112, 112));
-    const win::UniqueImageList shades = ui::CreateFugueShadeList(paste, kSize, RGB(112, 112, 112));
+        ui::CreateToolbarSilhouetteList(paste, kSize, RGB(112, 112, 112));
+    const win::UniqueImageList shades =
+        ui::CreateToolbarShadeList(paste, kSize, RGB(112, 112, 112));
     REQUIRE(silhouettes != nullptr && shades != nullptr);
     const auto blot = opacities(silhouettes.get());
     CHECK(blot.sheet == 255 && blot.board == 255 && blot.sky == 255);
@@ -205,8 +206,8 @@ TEST(ShadeOfAnIconShowsWhatIsInItAndItsSilhouetteDoesNot) {
 
 TEST(EveryBuiltInIconIsUsed) {
     // Every icon has a picture of its own, and there are as many as built-in files.
-    const std::vector<FugueIcon> icons = AllIcons();
-    const win::UniqueImageList list = ui::CreateFugueImageList(icons, 16);
+    const std::vector<ToolbarIcon> icons = AllIcons();
+    const win::UniqueImageList list = ui::CreateToolbarImageList(icons, 16);
     const auto images = ImagesOf(list.get());
     const std::set<std::vector<std::uint32_t>> distinct(images.begin(), images.end());
     CHECK(distinct.size() == icons.size());

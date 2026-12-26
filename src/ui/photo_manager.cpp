@@ -175,14 +175,14 @@ bool PhotoManagerWindow::Open(int logicalWidth, int logicalHeight, bool maximize
     }
     BuildMenu();
     const ToolButtonSpec tools[] = {
-        {CommandId(Command::AddPhotos), FugueIcon::FolderOpenSlide, strings::kToolOpen},
-        {CommandId(Command::PastePhotos), FugueIcon::ClipboardPasteImage, strings::kToolPaste},
+        {CommandId(Command::AddPhotos), ToolbarIcon::AddPhotos, strings::kToolOpen},
+        {CommandId(Command::PastePhotos), ToolbarIcon::Paste, strings::kToolPaste},
         {},
         // In the order that the menus have.
-        {CommandId(Command::Crop), FugueIcon::ImageCrop, strings::kToolCrop},
-        {CommandId(Command::Properties), FugueIcon::Property, strings::kToolProperties},
+        {CommandId(Command::Crop), ToolbarIcon::Crop, strings::kToolCrop},
+        {CommandId(Command::Properties), ToolbarIcon::Properties, strings::kToolProperties},
         {},
-        {CommandId(Command::Delete), FugueIcon::CrossScript, strings::kToolDelete},
+        {CommandId(Command::Delete), ToolbarIcon::Delete, strings::kToolDelete},
     };
     AddToolbar(tools);
     const int edges[] = {kStatusFirstPart};

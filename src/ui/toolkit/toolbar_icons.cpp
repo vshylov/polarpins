@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // NOTICE.txt has the additional permission and terms under section 7.
 
-#include "ui/toolkit/fugue_icons.hpp"
+#include "ui/toolkit/toolbar_icons.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -21,27 +21,27 @@ namespace {
 
 // The frames are TOOL<size>_<stem>, see resources/content.rc. A stem names the button that
 // the icon is for.
-const wchar_t* ResourceStem(FugueIcon icon) {
+const wchar_t* ResourceStem(ToolbarIcon icon) {
     // clang-format off: a table, with an icon in each line
     switch (icon) {
-        case FugueIcon::FolderOpenSlide: return L"ADD_PHOTOS";
-        case FugueIcon::ClipboardPasteImage: return L"PASTE";
-        case FugueIcon::Property: return L"PROPERTIES";
-        case FugueIcon::ImageCrop: return L"CROP";
-        case FugueIcon::CrossScript: return L"DELETE";
-        case FugueIcon::DocumentCopy: return L"COPY";
-        case FugueIcon::LayerRotateLeft: return L"ROTATE_LEFT";
-        case FugueIcon::LayerRotate: return L"ROTATE_RIGHT";
-        case FugueIcon::Tick: return L"APPLY";
-        case FugueIcon::Back: return L"BACK";
-        case FugueIcon::Forward: return L"FORWARD";
-        case FugueIcon::Home: return L"HOME";
-        case FugueIcon::Binocular: return L"SEARCH";
-        case FugueIcon::FindNext: return L"FIND_NEXT";
-        case FugueIcon::FindPrevious: return L"FIND_PREVIOUS";
-        case FugueIcon::Book: return L"BOOK";
-        case FugueIcon::Page: return L"PAGE";
-        case FugueIcon::None: break;
+        case ToolbarIcon::AddPhotos: return L"ADD_PHOTOS";
+        case ToolbarIcon::Paste: return L"PASTE";
+        case ToolbarIcon::Properties: return L"PROPERTIES";
+        case ToolbarIcon::Crop: return L"CROP";
+        case ToolbarIcon::Delete: return L"DELETE";
+        case ToolbarIcon::Copy: return L"COPY";
+        case ToolbarIcon::RotateLeft: return L"ROTATE_LEFT";
+        case ToolbarIcon::RotateRight: return L"ROTATE_RIGHT";
+        case ToolbarIcon::Apply: return L"APPLY";
+        case ToolbarIcon::Back: return L"BACK";
+        case ToolbarIcon::Forward: return L"FORWARD";
+        case ToolbarIcon::Home: return L"HOME";
+        case ToolbarIcon::Search: return L"SEARCH";
+        case ToolbarIcon::FindNext: return L"FIND_NEXT";
+        case ToolbarIcon::FindPrevious: return L"FIND_PREVIOUS";
+        case ToolbarIcon::Book: return L"BOOK";
+        case ToolbarIcon::Page: return L"PAGE";
+        case ToolbarIcon::None: break;
     }
     // clang-format on
     return nullptr;
@@ -49,7 +49,7 @@ const wchar_t* ResourceStem(FugueIcon icon) {
 
 // An icon is the frame of its size, which has its edges on whole pixels. At a size that has no
 // frame of its own, such as at a custom scale of Windows, it is made from the next larger one.
-core::PixelBuffer RenderIcon(render::ImageCodec& codec, FugueIcon icon, int size) {
+core::PixelBuffer RenderIcon(render::ImageCodec& codec, ToolbarIcon icon, int size) {
     const wchar_t* stem = ResourceStem(icon);
     if (!stem) {
         return {};
@@ -104,10 +104,10 @@ void Add(HIMAGELIST list, core::PixelBuffer pixels, int size) {
 
 // The lists of the icons in their colors, if they are wanted, and in one color as `disabled`
 // says. Each frame is decoded once for both.
-FugueLists BuildLists(std::span<const FugueIcon> icons, int size, bool colors,
-                      DisabledIcons disabled, COLORREF color) {
+ToolbarLists BuildLists(std::span<const ToolbarIcon> icons, int size, bool colors,
+                        DisabledIcons disabled, COLORREF color) {
     size = std::max(size, 1);
-    FugueLists lists;
+    ToolbarLists lists;
     if (colors) {
         lists.images = EmptyList(size, icons.size());
     }
@@ -116,7 +116,7 @@ FugueLists BuildLists(std::span<const FugueIcon> icons, int size, bool colors,
     }
     const core::Color ink{255, GetRValue(color), GetGValue(color), GetBValue(color)};
     render::ImageCodec codec;
-    for (const FugueIcon icon : icons) {
+    for (const ToolbarIcon icon : icons) {
         core::PixelBuffer pixels = codec.ok() ? RenderIcon(codec, icon, size) : core::PixelBuffer{};
         if (lists.disabled) {
             Add(lists.disabled.get(),
@@ -133,22 +133,22 @@ FugueLists BuildLists(std::span<const FugueIcon> icons, int size, bool colors,
 
 }  // namespace
 
-FugueLists CreateFugueLists(std::span<const FugueIcon> icons, int size, DisabledIcons disabled,
-                            COLORREF color) {
+ToolbarLists CreateToolbarLists(std::span<const ToolbarIcon> icons, int size,
+                                DisabledIcons disabled, COLORREF color) {
     return BuildLists(icons, size, true, disabled, color);
 }
 
-win::UniqueImageList CreateFugueImageList(std::span<const FugueIcon> icons, int size) {
+win::UniqueImageList CreateToolbarImageList(std::span<const ToolbarIcon> icons, int size) {
     return BuildLists(icons, size, true, DisabledIcons::GrayedByToolbar, 0).images;
 }
 
-win::UniqueImageList CreateFugueSilhouetteList(std::span<const FugueIcon> icons, int size,
-                                               COLORREF color) {
+win::UniqueImageList CreateToolbarSilhouetteList(std::span<const ToolbarIcon> icons, int size,
+                                                 COLORREF color) {
     return BuildLists(icons, size, false, DisabledIcons::Silhouettes, color).disabled;
 }
 
-win::UniqueImageList CreateFugueShadeList(std::span<const FugueIcon> icons, int size,
-                                          COLORREF color) {
+win::UniqueImageList CreateToolbarShadeList(std::span<const ToolbarIcon> icons, int size,
+                                            COLORREF color) {
     return BuildLists(icons, size, false, DisabledIcons::Shades, color).disabled;
 }
 
