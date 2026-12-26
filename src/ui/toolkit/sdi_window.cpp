@@ -284,7 +284,7 @@ void SdiWindow::AddToolbarButtons(const Toolbar& bar) {
         TBBUTTON item{};
         if (button.command == 0) {
             item.fsStyle = BTNS_SEP;
-        } else if (button.icon == FugueIcon::None) {
+        } else if (button.icon == ToolbarIcon::None) {
             item.iBitmap = I_IMAGENONE;
             item.idCommand = button.command;
             item.fsStyle = BTNS_BUTTON;  // disabled and empty, it draws nothing
@@ -303,7 +303,7 @@ void SdiWindow::AddToolbarButtons(const Toolbar& bar) {
 
 void SdiWindow::ApplyBlankWidths(const Toolbar& bar) {
     for (const ToolButtonSpec& button : bar.buttons) {
-        if (button.command != 0 && button.icon == FugueIcon::None) {
+        if (button.command != 0 && button.icon == ToolbarIcon::None) {
             TBBUTTONINFOW info{sizeof(info), TBIF_SIZE};
             info.cx = static_cast<WORD>(Px(button.blankWidth));
             SendMessageW(bar.hwnd, TB_SETBUTTONINFOW, static_cast<WPARAM>(button.command),
@@ -511,9 +511,9 @@ void SdiWindow::RebuildToolbarImages(Toolbar& bar) {
     if (!bar.hwnd) {
         return;
     }
-    std::vector<FugueIcon> icons;
+    std::vector<ToolbarIcon> icons;
     for (const ToolButtonSpec& button : bar.buttons) {
-        if (button.command != 0 && button.icon != FugueIcon::None) {
+        if (button.command != 0 && button.icon != ToolbarIcon::None) {
             icons.push_back(button.icon);
         }
     }
@@ -530,7 +530,8 @@ void SdiWindow::RebuildToolbarImages(Toolbar& bar) {
     } else if (palette().dark) {
         disabled = DisabledIcons::Shades;
     }
-    FugueLists lists = CreateFugueLists(icons, Px(kToolIconSize), disabled, DisabledToolColor());
+    ToolbarLists lists =
+        CreateToolbarLists(icons, Px(kToolIconSize), disabled, DisabledToolColor());
     SendMessageW(bar.hwnd, TB_SETIMAGELIST, 0, reinterpret_cast<LPARAM>(lists.images.get()));
     bar.images = std::move(lists.images);
     SendMessageW(bar.hwnd, TB_SETDISABLEDIMAGELIST, 0,

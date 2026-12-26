@@ -14,8 +14,8 @@
 
 #include "core/window_placement.hpp"
 #include "ui/strings.hpp"
-#include "ui/toolkit/fugue_icons.hpp"
 #include "ui/toolkit/status_strip.hpp"
+#include "ui/toolkit/toolbar_icons.hpp"
 #include "ui/toolkit/top_level_window.hpp"
 #include "win/handles.hpp"
 
@@ -25,7 +25,7 @@ namespace polarpins::ui {
 // but with blankWidth only reserves room for a control placed over it.
 struct ToolButtonSpec {
     int command = 0;
-    FugueIcon icon = FugueIcon::None;
+    ToolbarIcon icon = ToolbarIcon::None;
     strings::Text text;
     int blankWidth = 0;  // logical pixels
 };

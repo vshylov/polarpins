@@ -90,15 +90,15 @@ bool CropBoardWindow::Open(const core::ScreenRect& subject, const core::ScreenRe
     }
     BuildMenu();
     const ToolButtonSpec tools[] = {
-        {kCmdOpen, FugueIcon::FolderOpenSlide, strings::kCropToolOpen},
+        {kCmdOpen, ToolbarIcon::AddPhotos, strings::kCropToolOpen},
         {},
-        {kCmdCopy, FugueIcon::DocumentCopy, strings::kCropToolCopy},
-        {kCmdPaste, FugueIcon::ClipboardPasteImage, strings::kCropToolPaste},
+        {kCmdCopy, ToolbarIcon::Copy, strings::kCropToolCopy},
+        {kCmdPaste, ToolbarIcon::Paste, strings::kCropToolPaste},
         {},
-        {kCmdRotateLeft, FugueIcon::LayerRotateLeft, strings::kCropToolRotateLeft},
-        {kCmdRotateRight, FugueIcon::LayerRotate, strings::kCropToolRotateRight},
+        {kCmdRotateLeft, ToolbarIcon::RotateLeft, strings::kCropToolRotateLeft},
+        {kCmdRotateRight, ToolbarIcon::RotateRight, strings::kCropToolRotateRight},
         {},
-        {kCmdApply, FugueIcon::Tick, strings::kCropToolApply},
+        {kCmdApply, ToolbarIcon::Apply, strings::kCropToolApply},
     };
     AddToolbar(tools);
     const int edges[] = {kStatusRectWidth, kStatusRectWidth + kStatusZoomWidth};
