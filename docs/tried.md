@@ -2077,7 +2077,8 @@ The pictures of the help were made again on 2026-12-26 at 200% in Windows Sandbo
 languages. Of the 130, the 28 of the Photo Manager and of the Crop Board changed, and the other
 102 packed into the same files as before. The model looked at the Photo Manager in English and
 at the Crop Board in Russian. The pictures for the page in the Store, which are not in the
-repository, still have to be made again before they are sent.
+repository, were made again as well: see
+[the pictures for the page in the Microsoft Store](#the-pictures-for-the-page-in-the-microsoft-store).
 
 Since then the help names no Fugue icons, and its credits name the photos of its pictures: the
 Mona Lisa, and that the other photos were made with image models. The model that wrote the
@@ -3235,6 +3236,28 @@ files, in Windows Sandbox on build 26100, with the program as it was after
 A caption is fitted into its frame by the height of its letters, marks and all, so the Czech word
 for October came out half as large as the German one at the same size of the font. The script now
 gives each word a size at which the letters are equally large.
+
+On 2026-12-26 the 84 were made again, with the toolbar icons that the program has had since
+[decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md). A model
+looked at them all: the pictures 1 and 2 whole, eight to a sheet, and of the others every window at
+its full size in every language, which is the title, the menu, the toolbar and the status bar of
+the Crop Board and of the Photo Manager, the window of the properties and the menu of the icon. All
+28 toolbars had the new icons and every button, no text was cut off, and no letter was an empty
+box. What the words say was not read again.
+
+- **Four of the 14 pictures of the properties had the caret** in the field of the caption, and the
+  other ten did not. The owner asked for none to have it. The script now saves a picture without
+  the caret, see [the lessons](lessons.md#windows-sandbox-and-remote-desktop). In a run that kept
+  what it passed over, each of the 11 pictures that the script had refused for the caret did show
+  it, and each of the 14 that it saved did not.
+- **All 84 were then made once more,** with the program as it is after the names of the icons
+  changed, and compared with those that had been looked at. 18 were the same pixel for pixel. The
+  56 that show the taskbar differed in the clock only. Two of the properties differed in the caret
+  and nothing else: 32 pixels, one above the other. Eight of the grip differed in the photo that
+  the grip had turned, five in 2 to 12 pixels and three all over its picture, by 6 of 255 in a
+  color at the most.
+
+The owner has not seen this set.
 
 ## The site
 

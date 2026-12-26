@@ -2062,6 +2062,22 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   `WS_EX_TOOLWINDOW` and `WS_EX_NOACTIVATE`, and is shown with `SW_SHOWNOACTIVATE`.
 - **Redirect nothing to the session.** With the clipboard shared, a picture that the owner had
   copied made Paste available on the Crop Board, and two pictures of the help came out otherwise.
+- **A caret blinks, so a picture of the screen has it or has it not, by chance.** In 2026-12 four
+  of the 14 pictures of the properties for the Store had the caret in the field of the caption.
+  Waiting until two pictures in a row are the same does not help: the caret is there for half a
+  second and away for half a second. `HideCaret` is for the thread that owns the window, which
+  `polarpins_help_shots` is, as it makes its windows itself. A script that takes pictures of the
+  running program asks `GetGUIThreadInfo` where the window in front has its caret:
+  `tools/store_shots/desk.ps1` leaves that place out when it compares two pictures, and saves
+  one in which the place looks like the field beside it. The flag `GUI_CARETBLINKING` does not
+  say whether the caret is there at the moment: it was set in every answer.
+- **Pictures at even intervals can keep step with a caret.** The script first waited 250 ms
+  after each picture of the screen. In the sandbox one picture then came 330 ms after the last
+  and the next 720 ms, again and again, which together is the 1060 ms from one showing of the
+  caret to the next, and every picture but the first had the caret: 19 in a row, in four
+  languages of 14 in one run and in three in the next. Why every second picture took so long
+  was not found. With each wait 60 ms longer than the one before, every language had a picture
+  without the caret among its first three.
 - **A sign-out on the other side ends the session with an extended reason of 2 or 12**
   (`ExtendedDisconnectReason`). `GetErrorDescription` calls both "an internal error".
 - **A disconnected session can be had in the sandbox,** where it disturbs nobody. Never close,

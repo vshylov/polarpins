@@ -23,6 +23,14 @@ public static class Desk {
     [StructLayout(LayoutKind.Sequential)]
     struct Place { public int X, Y; }
 
+    // GUITHREADINFO
+    [StructLayout(LayoutKind.Sequential)]
+    struct GuiThread {
+        public int Size, Flags;
+        public IntPtr Active, Focus, Capture, MenuOwner, MoveSize, Caret;
+        public Rect CaretRect;
+    }
+
     // NOTIFYICONIDENTIFIER
     [StructLayout(LayoutKind.Sequential)]
     struct IconId {
@@ -69,6 +77,8 @@ public static class Desk {
     static extern IntPtr SendMessageTimeoutW(IntPtr window, uint message, IntPtr w, string l,
                                              uint flags, uint wait, out IntPtr result);
     [DllImport(User)] static extern IntPtr GetForegroundWindow();
+    [DllImport(User)] static extern bool GetGUIThreadInfo(uint thread, ref GuiThread info);
+    [DllImport(User)] static extern bool ClientToScreen(IntPtr window, ref Place place);
     [DllImport(User)]
     static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width,
                                     int height, uint flags);
@@ -365,13 +375,67 @@ public static class Desk {
         }
     }
 
-    // Saves the screen once it has stopped changing.
+    // Where on the screen the window in front has its caret. Empty if it has none.
+    static Rectangle Caret() {
+        var info = new GuiThread();
+        info.Size = Marshal.SizeOf(typeof(GuiThread));
+        // 0 is the thread of the window in front.
+        if (!GetGUIThreadInfo(0, ref info) || info.Caret == IntPtr.Zero) {
+            return Rectangle.Empty;
+        }
+        var corner = new Place();
+        corner.X = info.CaretRect.Left;
+        corner.Y = info.CaretRect.Top;
+        ClientToScreen(info.Caret, ref corner);
+        return new Rectangle(corner.X, corner.Y, info.CaretRect.Right - info.CaretRect.Left,
+                             info.CaretRect.Bottom - info.CaretRect.Top);
+    }
+
+    // Whether the picture has the caret in it. A caret is its place in the opposite colors, so
+    // with it the place differs from the field to the right of it.
+    static bool Shows(Bitmap picture, Rectangle caret) {
+        int beside = caret.Width + 2;
+        if (caret.Width <= 0 || caret.Height <= 0 || caret.Left < 0 || caret.Top < 0 ||
+            caret.Right + beside > picture.Width || caret.Bottom > picture.Height) {
+            return false;
+        }
+        int difference = 0;
+        for (int y = caret.Top; y < caret.Bottom; ++y) {
+            for (int x = caret.Left; x < caret.Right; ++x) {
+                Color here = picture.GetPixel(x, y);
+                Color there = picture.GetPixel(x + beside, y);
+                difference += Math.Abs(here.R - there.R) + Math.Abs(here.G - there.G) +
+                              Math.Abs(here.B - there.B);
+            }
+        }
+        // The opposite of a color differs by 255 in each of its three parts, at the most.
+        return difference > 255 * caret.Width * caret.Height;
+    }
+
+    // Takes the place of the caret out of the bytes of a picture, so that a picture with the
+    // caret and one without it are the same.
+    static void Blank(byte[] bytes, Bitmap picture, Rectangle caret) {
+        int row = bytes.Length / picture.Height;
+        caret.Intersect(new Rectangle(0, 0, picture.Width, picture.Height));
+        for (int y = caret.Top; y < caret.Bottom; ++y) {
+            Array.Clear(bytes, y * row + caret.Left * 3, caret.Width * 3);
+        }
+    }
+
+    // Saves the screen once it has stopped changing. A caret blinks without end, so it would be
+    // in some pictures and not in others: its place does not count as a change, and the picture
+    // that is saved is one without it. Each wait is longer than the one before: with waits of
+    // one length the pictures can keep step with the caret, and have it every time.
     public static void Save(string file, bool withPointer) {
         byte[] before = null;
+        bool still = false;
         for (int i = 0; i < 20; ++i) {
+            Rectangle caret = Caret();
             using (Bitmap picture = Screen()) {
                 byte[] now = BytesOf(picture);
-                if (Same(before, now)) {
+                Blank(now, picture, caret);
+                still = Same(before, now);
+                if (still && !Shows(picture, caret)) {
                     if (withPointer) {
                         DrawPointer(picture);
                     }
@@ -380,9 +444,9 @@ public static class Desk {
                 }
                 before = now;
             }
-            Thread.Sleep(250);
+            Thread.Sleep(250 + 60 * i);
         }
-        throw new Exception("The screen keeps changing");
+        throw new Exception(still ? "The caret does not go away" : "The screen keeps changing");
     }
 }
 '@
