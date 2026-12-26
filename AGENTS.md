@@ -43,8 +43,10 @@ knowing why, add a decision record.
   `resources/languages`. The tests compare them.
 - **The help has a page in every language**: `resources/help/help.htm` in English, and a
   `help_*.htm` for each file of `resources/languages`. Change them all, with the names of menus
-  and options as the language file has them, and make the pictures again if what they show has
-  changed (`tools/make_screenshots.ps1`). The tests compare the pages.
+  and options as the language file has them. The program draws the pictures of a page itself
+  (`src/ui/help_scenes.cpp`): if a window or a menu in them has changed its size, or the site
+  should show the program as it looks now, run `tools/make_screenshots.ps1`. The tests compare
+  the pages.
 - **The profile belongs to the user.** Older profiles must keep working. Change the format version
   only if an older program would misread the file. Never replace or delete a picture before the
   files that name it are safely written: see the decision on profiles and backups.
@@ -149,7 +151,7 @@ checked nothing. Say so.
   | What has changed | Update |
   | --- | --- |
   | Anything a user can notice | `CHANGELOG.md`, under `[Unreleased]`, in the user's words |
-  | What the help describes | every page of the help, and their pictures |
+  | What the help describes | every page of the help, and what its pictures show (`src/ui/help_scenes.cpp`) |
   | What the program does or needs, what has been tried, and where it stores things | `README.md`, the pages in `site/content`, and "Good to know" in `site/templates/index.html` |
   | Files, classes, threads or the profile format | `docs/architecture.md` |
   | A choice that someone could undo by mistake | a new record in `docs/decisions` |

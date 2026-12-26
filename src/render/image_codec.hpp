@@ -71,6 +71,9 @@ public:
     // How large a picture held in memory is, which takes no decoding. False if WIC cannot read
     // it.
     bool SizeOfBytes(std::string_view bytes, int& width, int& height) const;
+    // Pixels made `width` by `height`, with every pixel of them taken into account, as
+    // DecodeBytes does it for a file. Empty on failure, and for a size below one.
+    core::PixelBuffer Resized(const core::PixelBuffer& image, int width, int height);
 
     // Both write to a temporary file first, so a failure leaves no broken file, and wait
     // until it is on disk unless they are told not to. Being refused the memory for the

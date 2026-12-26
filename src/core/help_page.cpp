@@ -470,16 +470,23 @@ void Reader::HandlePicture(Tag& tag) {
     block.ground = ground_;
     block.picture = Take(tag, L"src");
     block.description = Take(tag, L"alt");
-    const std::wstring width = Take(tag, L"width");
-    // No more digits than a width can have: a longer number would not fit into an int.
-    if (!width.empty() && width.size() <= 5 &&
-        std::ranges::all_of(width, [](wchar_t c) { return c >= L'0' && c <= L'9'; })) {
-        for (const wchar_t digit : width) {
-            block.pictureWidth = block.pictureWidth * 10 + (digit - L'0');
+    // No more digits than a size can have: a longer number would not fit into an int.
+    const auto pixels = [](const std::wstring& number) {
+        int value = 0;
+        if (!number.empty() && number.size() <= 5 &&
+            std::ranges::all_of(number, [](wchar_t c) { return c >= L'0' && c <= L'9'; })) {
+            for (const wchar_t digit : number) {
+                value = value * 10 + (digit - L'0');
+            }
         }
-    }
+        return value;
+    };
+    block.pictureWidth = pixels(Take(tag, L"width"));
+    block.pictureHeight = pixels(Take(tag, L"height"));
     if (block.picture.empty() || block.description.empty() || block.pictureWidth <= 0) {
         Problem(LR"(<img> needs "src", "width" in pixels and "alt")");
+    } else if (!HelpSceneOf(block.picture).empty() && block.pictureHeight <= 0) {
+        Problem(LR"(<img> of a picture that the program draws needs "height" in pixels)");
     }
     RefuseTheRest(tag);
     CheckPlace(block.kind, L"img");
@@ -608,6 +615,11 @@ HelpPage Reader::Read() {
 
 HelpPage ReadHelpPage(std::wstring_view html) {
     return Reader(html).Read();
+}
+
+std::wstring_view HelpSceneOf(std::wstring_view picture) {
+    constexpr std::wstring_view kScene = L"scene:";
+    return picture.starts_with(kScene) ? picture.substr(kScene.size()) : std::wstring_view{};
 }
 
 }  // namespace polarpins::core

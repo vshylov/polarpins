@@ -221,9 +221,13 @@ OptionsWindow::~OptionsWindow() {
     Destroy();  // the panel must outlive its window's messages
 }
 
-bool OptionsWindow::Open() {
+bool OptionsWindow::Open(const POINT* at) {
     POINT cursor{};
-    GetCursorPos(&cursor);
+    if (at) {
+        cursor = *at;
+    } else {
+        GetCursorPos(&cursor);
+    }
     if (!CreateFrame(strings::kOptionsTitle, kStyle, cursor)) {
         return false;
     }

@@ -7,6 +7,7 @@
 #include <windows.h>
 
 #include "ui/commands.hpp"
+#include "win/handles.hpp"
 
 namespace polarpins::ui {
 
@@ -19,5 +20,10 @@ struct MenuState {
 // Both menus are modal and return the chosen command, or Command::None.
 Command ShowPhotoMenu(HWND owner, POINT screenPoint, const MenuState& state);
 Command ShowTrayMenu(HWND owner, POINT screenPoint, const MenuState& state);
+
+// The same menus without showing them, for a picture of one (ui/menu_picture.hpp). Null if
+// Windows makes none.
+win::UniqueMenu MakePhotoMenu(const MenuState& state);
+win::UniqueMenu MakeTrayMenu(const MenuState& state);
 
 }  // namespace polarpins::ui

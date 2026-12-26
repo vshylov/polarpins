@@ -664,8 +664,48 @@ of it.
   frame of Windows 11, and with 0 that of Windows 7. At times the client area comes out black, so
   wait for two equal captures in a row and drop those that are mostly black. Cut along
   `DWMWA_EXTENDED_FRAME_BOUNDS`. The outermost pixels are black. With `DWMWA_CAPTION_COLOR` set, so
-  is the top row. `tools/help_shots/stage.cpp` does all of this. For a quick look use 0 and keep
-  only the client area.
+  is the top row. The tool for the pictures of the help did all of this, until the program drew
+  them itself ([decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)):
+  `tools/help_shots/stage.cpp` of the commit before has the code. For a quick look use 0 and
+  keep only the client area.
+- **A window that is never shown draws itself into a picture, all but its title bar.**
+  `WM_PRINT` with `PRF_NONCLIENT | PRF_CLIENT | PRF_ERASEBKGND | PRF_CHILDREN` gave the client
+  area, the controls and the menu bar of every window of the program pixel for pixel as the
+  screen of a hidden desktop had them, at 125%, with nothing on the screen for a moment
+  (`ui/window_picture.cpp`). What it does not give:
+  - **The title bar of Windows 11.** It is drawn by DWM, for a window on the screen. The
+    classes of UxTheme that sound like it are no help: `Window` has the caption and the buttons
+    of Windows 7, and `DWMWindow` almost nothing. `DwmGetWindowAttribute` with
+    `DWMWA_CAPTION_BUTTON_BOUNDS` answers for a hidden window too, with numbers that do not fit
+    it. The program draws the bar from numbers measured on real windows (`core/window_look`).
+  - **A menu.** The window of a menu (`#32768`) lives only inside the loop of `TrackPopupMenu`.
+    Outside it every message goes to `DefWindowProc`, and one that was made hidden had a size
+    of 0 by 0. The program draws its menus for a picture itself (`ui/menu_picture.cpp`).
+  - **The first layout.** A window gets its first `WM_SIZE` when it is shown. One that never
+    is had a status bar of one pixel: `SdiWindow` lays its bars out by itself then.
+  - **The light line under a dark menu bar,** which the program covers when the window is
+    painted, comes back in the picture: `WM_PRINT` is another path. And with a contrast theme
+    Windows writes the names of the menu bar gray for it, as of a window that is not the
+    active one, whatever `WM_NCACTIVATE` said before. Both are put right for the picture.
+- **Nothing may get the focus in a window that is not shown.** The first `SetFocus` in a hidden
+  window, on a thread other than the one whose window the user worked in, took the foreground
+  from that window for 0.1 to 0.2 s, in each of three runs in Windows Sandbox at 150%: it lost
+  its active title, the keyboard and the mouse capture. The process had the last input, so
+  Windows let it. Without any activation or focus, three runs at 200% changed nothing in 567
+  to 595 looks at the foreground each. A window that is kept hidden only notes the control that would
+  have the keyboard, and the controls ask `HasKeyboard`, not `GetFocus`, when they draw
+  (`ui/toolkit/keyboard`).
+- **Windows begins the title of a window by the strokes of its first letter, not by the
+  origin of the text.** The strokes begin in the same column of pixels whatever the letter: a
+  "P", which has two pixels of room before its stem at 175%, begins a pixel earlier than a "C"
+  with one. For DirectWrite, which puts a text by its origin, the origin is that column plus
+  the left overhang of the laid out text (`IDWriteTextLayout::GetOverhangMetrics`, below zero
+  for room), rounded up to a whole pixel (`render/title_bar.cpp`). Measure the column on a
+  title whose first letter fills it: at 175% the "C" of "Crop Board" has 0.96 pixels of room,
+  its first column is a twentieth of a stroke, and a picture shows the title one pixel later.
+  With that number three of five titles came out a pixel to the right. "Settings" showed the
+  right one, and a small program that printed the overhangs of all five at the eight sizes
+  showed why.
 - **A window can lose its active frame while it is captured.** In a session that had just begun in
   Windows Sandbox, while a full build and the tests ran on the computer, the Photo Manager came
   out once in three runs with the gray title buttons of an inactive window, and its tiles as
@@ -678,9 +718,12 @@ of it.
   that was almost white, which did not come again.
 - **Capturing a menu:** a timer runs inside its modal loop. Message 0x01E5 selects an item, and
   `MF_HILITE` shows whether it worked. Use `PrintWindow` with 0, then `EndMenu`
-  (`tools/help_shots/scenes.cpp`).
-- **Make the pictures of the help in a session that was signed in at their scale.** After a change
-  of scale without signing out, menus were captured twice with too little room around their lines:
+  (`tools/help_shots/scenes.cpp` of the commit before decision 0116).
+- **A picture of a real menu is right only in a session that was signed in at its scale.** The
+  pictures of the help were captured from real menus until the program drew them itself, with
+  the rows that Windows 11 has in a session that began at each scale (`core/window_look.cpp`).
+  After a change of scale without signing out, menus were captured twice with too little room
+  around their lines:
   at 200%, in a session that began at 125%, a line was 40 px high and not 44, and the menu 12 px
   narrower. The theme of such a session has no pictures for the new scale. Its check mark of a
   menu, `MENU_POPUPCHECK` from `OpenThemeDataForDpi` with 192, was 25 px there, as for 150%, and
@@ -689,15 +732,13 @@ of it.
   measured. The selected tiles of the Photo Manager differed
   between the two sessions as well, by three steps of a color at most, which nobody sees: its
   four pictures were left as they were. The pictures of all the other windows were the same,
-  byte for byte. The script warns when a menu is lower than in the help. A menu that has got a
-  new item can hide that, so look for a warning about one that has not changed, such as
-  `delphotos_menu`. `AppliedDPI` in the registry does not tell the sessions apart.
-  `tools/make_screenshots.ps1 -Scale 200` makes the pictures in a session that begins at 200% in
-  Windows Sandbox, whatever the scale here
+  byte for byte. `AppliedDPI` in the registry does not tell the sessions apart. To measure a
+  real menu, or to take a picture of one, begin a session at its scale in Windows Sandbox, as
+  `tools/shots_in_sandbox.ps1` does
   ([decision 0024](decisions/0024-the-pictures-of-the-help-are-made-in-windows-sandbox.md)).
 - **The picture of the Crop Board depends on the clipboard.** Its button Paste is enabled while the
   clipboard has a picture (`ClipboardHasBitmap`), and its icon is in color then. Windows Sandbox
-  shares no clipboard with the computer, so the pictures of the help have the button gray. Two
+  shares no clipboard with the computer, so the pictures made there have the button gray. Two
   sets of pictures that are made on the desktop to be compared, as before and after a change of
   the colors, have to be made one right after the other: 16 of 17 were the same, byte for byte,
   and the one of the Crop Board differed in that button alone, until both sets were made again.
@@ -705,7 +746,7 @@ of it.
   that Windows smooths in a menu and in a list. For the older code, check it out into a folder
   of its own with `git worktree add` and build it there, so that both tools are at hand.
 - **A window taller than the screen** needs a larger `ptMaxTrackSize` after the window's own handler
-  of `WM_GETMINMAXINFO` (`AllowAnySize`).
+  of `WM_GETMINMAXINFO` (`AllowAnySize` in `ui/window_picture.cpp`).
 - **Capturing the taskbar:** `PrintWindow` of the window `Shell_TrayWnd` with flag 2
   (`PW_RENDERFULLCONTENT`), after making the thread Per-Monitor V2 aware. It worked where copying
   from the screen failed.
@@ -713,9 +754,20 @@ of it.
   `GetSysColorBrush` and `SystemParametersInfoW` (for `SPI_GETHIGHCONTRAST`) in the import table of
   a test tool. Keep the address of the real function and call that one, or the replacement calls
   itself. The controls of Windows keep the real theme. In a test, `SPI_GETHIGHCONTRAST` alone is
-  enough for what the program does differently (`ContrastTheme` in `test_photo_manager.cpp`). For
-  the help page, start Edge with `--force-high-contrast`. It shows what disappears and what gets a
-  border, but not the colors of the theme.
+  enough for what the program does differently (`ContrastTheme` in
+  `tests/integration/contrast_theme.hpp`).
+  For the help page, start Edge with `--force-high-contrast`. It shows what disappears and what
+  gets a border, but not the colors of the theme.
+- **A contrast theme can be light,** as "High Contrast White" of Windows 10 and "Desert" of
+  Windows 11 are. Choose a drawing for a dark or a light ground by the color of the ground
+  (`win::IsLightColor`), not by whether a contrast theme is on: the white icon of the program
+  could not be seen on the white taskbar of a picture of the help. And ask a control for its
+  color, not a pixel of it: with a contrast theme Windows 10 marks a selected item of a list up
+  to its edges.
+- **Windows 10 has no Segoe Fluent Icons.** Its font of symbols is Segoe MDL2 Assets, with the
+  same symbols under the same numbers. GDI+ says nothing about a font that is not there and
+  writes with another one, in which a symbol is the narrow box of a missing letter. Ask
+  `Gdiplus::FontFamily::IsAvailable` first, as `SymbolFont` in `ui/help_scenes.cpp` does.
 - **A pretended contrast theme shows where things are, not how well they are seen.** A real one
   fills a selected item of a list with its highlight, and the color of the text can be close to
   that: in "Desert" it is 32, 32, 32 on 144, 57, 9, and in "Night sky" 255, 238, 50 on
@@ -755,7 +807,22 @@ of it.
   and the fault does not show. To see it, tell only the window `PolarPins.Main`.
 - **Windows draws a line under a menu bar,** in the row above the client area, in the color of a
   light menu. No message asks a window to draw it. `SdiWindow` paints over it after
-  `WM_NCPAINT` and `WM_NCACTIVATE` have been handled, in the dark palette only.
+  `WM_NCPAINT` and `WM_NCACTIVATE` have been handled.
+- **On Windows 10 that line can be a row higher or lower.** It depends on the display scale at
+  which the program was started (`GetDpiForSystem`) and on that of the window: seen from the first
+  row of the client area it is at -1 while the two are the same, at -2 from 125% to 175% and from
+  225% to 150%, and at 0 from 125% to 200%, from 150% to 200% and from 150% to 125%. At 0 it lies
+  on the client area: painting the window hides it, and the next `WM_NCACTIVATE` brings it back.
+  The row at -1 is then not drawn at all, and shows what was there before, in a picture black. The
+  line can end a pixel before the edges of the window, so it is not to be looked for in the last
+  column, and the light ground of the menu bar two pixels beyond the bar that Windows names. A
+  window on a second monitor with another scale is such a case, too. To see it, start the program
+  at one scale and change the scale while it runs: a program that was started at the new scale
+  shows nothing. `StrayFrameLine` of the tests draws the line at another row.
+- **`WM_PRINT` without `PRF_NONCLIENT` puts the controls at other places than the window:** the
+  client area begins in the corner of the picture then, and the controls are as far from it as from
+  the corner of the whole window. All tests but the eye missed it in 2026-12. Now one compares the
+  picture of a window with what the window prints.
 - **A menu keeps the look it had when the first window was made.** Number 135 of `uxtheme.dll`
   alone changes the menus only before that. Later it needs number 136 after it
   (`win::UseDarkMenus`).
@@ -925,20 +992,30 @@ of it.
   test waits for the window to go.
 - **Windows reads no WebP file unless a program of the Store is there.** The codec is not a
   part of Windows: on the computers that the program was made on it was there, and in Windows
-  Sandbox WIC opened none of the pictures (`0x88982F8B`). Every Windows reads PNG and JPEG XR
-  files, with their transparency, and those are what the help has. The tests run in Windows
-  Sandbox, and `WindowsReadsEveryPictureOfTheHelp` decodes each one there.
-- **A picture stays a PNG file unless it is much smaller as a JPEG XR file.**
-  `tools/pack_help_pictures.py` packs each both ways. A picture with a photo in it is three to
-  twelve times smaller with losses, and a menu or a dialog is larger than its PNG file or
-  nearly as large: nothing is in between, so "less than half" tells them apart. Packed without
-  losses, a JPEG XR file of a menu is five times its PNG file.
-- **Keep the form `<img src="img/screenshots/NAME.png" width="N"`.** The script that makes the
-  pictures finds the tag by it, and sets the ending of the name and the width there. `kTaskbar`
-  in `src/render/help_page_view.cpp` is the color of the taskbar drawn in
-  `tools/help_shots/scenes.cpp` (238, 243, 250), and `kTaskbarHeight` its height in the picture
-  of the menu of the icon: the page goes on with the taskbar at both sides of that picture.
-  Change them together.
+  Sandbox WIC opened none of the pictures (`0x88982F8B`). Every Windows reads PNG, JPEG XR and
+  JPEG files, and those are what the help has: its logo, its wallpaper and the photos in its
+  pictures. The tests run in Windows Sandbox, and `WindowsReadsEveryPictureOfTheHelp` decodes
+  each one there.
+- **Keep the form `<img src="scene:NAME" width="W" height="H"`.** The script that has the
+  program draw its pictures into files finds the tag by it, and sets the sizes there.
+  `kTaskbar` and `kDarkTaskbar` in `src/render/help_page_view.cpp` are the colors of the
+  taskbar that `src/ui/help_scenes.cpp` draws, light (238, 243, 250) and dark (28, 32, 49), and
+  `kTaskbarHeight` its height in the picture of the menu of the icon: the page goes on with the
+  taskbar at both sides of that picture. Change them together.
+- **The taskbar beside a picture is measured from the last row of the picture,** not from the
+  bottom of its box, and in whole pixels of the screen (`HelpPageView::TaskbarIn`). The picture
+  ends with its taskbar, so the two begin in the same row at every scale. Measured from the box,
+  49 logical pixels up, it was a part of a pixel off at 125%, 175% and 225%.
+- **A picture that the program draws has a size in whole logical pixels,** at any scale
+  (`core::TrimmedToLogicalPixels`). At 125% a window of 836 pixels would be 668.8 logical ones,
+  and the page under it would lie between the pixels of the screen. The rows and columns of
+  nothing that make the size whole are added above and to the left, never below: the picture of
+  the menu of the icon ends with the taskbar, and with up to four rows of nothing under it at
+  125%, six at 175% and eight at 225%, its taskbar began that much above the one beside it. The
+  sizes that a page says are those at 200%, so at another scale most pictures come out a pixel
+  or two larger or smaller, and the pane lays the page out once more before it paints:
+  `SettleScenes`. A test that wants a page to keep its height gives it pictures of sizes that
+  can be divided by 4.
 - **The wallpaper and the logo of the help are pictures of two drawings.** The program reads no
   SVG file. After a change of `site/pictures/wallpaper.svg` or of
   `resources/icons/app/app-48.svg`, run `tools/make_help_ground.py`: nothing else notices.
@@ -1046,18 +1123,52 @@ of it.
   lines of text, how many have each tenth of the ink, and how many shades there are at all. The
   letters of the browser had a smooth row of tenths, and the page had nothing in six of the ten
   at 200%.
-- **A picture of the help costs its decoding when it is first shown, and a JPEG XR file costs
-  much more than a PNG file.** On the computer that it was measured on in 2026-12, the six PNG
-  pictures of a page took 0.4 to 2.7 ms each, the seven JPEG XR ones 8 to 41 ms, and the
-  wallpaper 100 ms at any size. A page that scrolls draws a picture every 10 ms, so each of them
-  was a picture that came late, and the owner saw that with a finger on a touch screen. The view
-  decodes those ahead that are near what the pane shows, while the page rests
-  (`HelpPageView::ReadyAPicture`, by a timer of the pane), one for each turn of the timer and
-  the nearest first, and the wallpaper at the size in which it lies under a picture too: that
-  one was still 115 ms in the middle of a scroll when only the pictures were ready. It never
-  decodes while the page moves: that would be the same wait, only for a picture that is not in
-  view yet. To see what a frame costs, draw the page from end to end in steps of 60 pixels and
-  time each drawing, with and without a rest now and then.
+- **A picture of the help costs its making when it is first shown, and the page stands still
+  that long.** As files, in 2026-12, the six PNG pictures of a page took 0.4 to 2.7 ms each,
+  the seven JPEG XR ones 8 to 41 ms, and the wallpaper 100 ms at any size. Drawn by the
+  program, a menu takes 3 ms and a window 40 to 60 ms. A page that scrolls draws a picture
+  every 10 ms, so each of them was a picture that came late, and the owner saw that twice: with
+  a finger on a touch screen, and with the wheel once the program drew the pictures. Getting
+  them ready on the thread of the page while it rests (`HelpPageView::ReadyAPicture`, by a
+  timer of the pane) helped only a reader who stops now and then: a wheel that is turned on and
+  on leaves the timer no turn. And the thread answers nothing while it makes one, also when
+  the page rests. So the pictures near the pane are made on a thread of their own
+  (`render::HelpPicturesAhead`), while the page moves too, and the view only takes what is
+  made: when the pane shows it, and by the timer while the page rests, since a picture of
+  another size than the page gave it has the page laid out again. What was found on the way:
+  - The wallpaper at the size in which it lies under a picture counts as well: it was still
+    115 ms in the middle of a scroll when only the pictures were ready.
+  - What is made first matters. The wallpaper takes longer than any picture, so a reader who
+    turned the wheel at once came to the second picture while the thread was still busy with
+    the wallpaper under the first. The pictures come first now, and under a picture a page on
+    its way has the wallpaper from another of its sizes until its own is made
+    (`ShowsAStandIn`). Only under a picture, and only on the way: behind the page nobody would
+    ever replace it, and a page that rests would show the change.
+  - A window is made on the desktop of its thread, and a thread begins on the desktop of the
+    program, not on the one that the thread of a test has moved to. So the thread moves
+    itself (`SetThreadDesktop`) before it makes anything.
+  - What such a thread draws from must be its own. It gets a function with a copy of the
+    setting of the pictures, and another function when the setting changes: the one that the
+    thread of the help had, which read a member of the help window, would have been read and
+    written at once.
+- **To see how long the thread of a window stands still, ask it from another program.** A
+  probe that is not kept turned the wheel over the help of the real program, on a hidden
+  desktop in Windows Sandbox, with a posted `WM_MOUSEWHEEL` every 25 or 50 ms, and sent the
+  pane `WM_NULL` with `SendMessageTimeout` every few milliseconds. A sent message is answered
+  between two messages of the thread, so the longest answer is the longest that the thread did
+  in one go, and the program is measured as it is built, with nothing added. To see what a
+  drawing alone costs, draw the page from end to end in steps of 60 pixels and time each
+  drawing, with and without a rest now and then. Not every long answer is a picture. On the
+  hidden desktop of that probe, the program of before and the changed one both had two more:
+  a window that cannot come to the foreground flashes its title once a second, and some of
+  those turns took half a second (`WM_SYSTIMER` with the number 0xFFF8, which `FlashWindowEx`
+  with `FLASHW_STOP` from the probe ended), and among the first steps of a scroll after a
+  rest, one took up to half a second now and then: in `BitBlt`, which copied the finished
+  page to the window, or in `SetScrollInfo`, where Windows draws the scroll bar. Lines that
+  wrote down every message which took over 30 ms, and where a drawing spent its time, told
+  them apart, in a copy of the program made for those runs alone. Such a copy is built from a
+  source that is put back afterwards: put it back with a new date, or the build keeps the
+  object that it made from the changed one.
 - **Draw the page before the window is shown.** The first drawing of a page takes 120 ms, 100
   of them for the wallpaper of 3200 by 2000 pixels, whatever size it is decoded to. Left to the
   first paint, that was while Windows let the window appear: the owner saw the frame, the
@@ -1416,6 +1527,10 @@ a window before.
   `SendMessageTimeout`, and ask `GetThreadWaitChain` about its thread meanwhile: it named the port
   `DwmApiPort`. `DwmGetWindowAttribute` with `DWMWA_CAPTION_BUTTON_BOUNDS` for a window of your own
   takes as long as DWM is behind.
+- **Two copies of the integration tests at a time disturb each other.** Their hidden desktop has
+  one name, `PolarPinsControlTests`, so both are on the same one and see the windows of the
+  other. In 2026-12 three of 773 tests failed so, and passed alone. Copies whose name for the
+  desktop was changed in the file, one letter in each, ran side by side.
 - **One thread serves all the tests** and keeps one window active. On a desktop without input,
   activating a window takes two seconds while the thread has no active one.
 - **A window that asks for the foreground there flashes.** `SetForegroundWindow` gets it no

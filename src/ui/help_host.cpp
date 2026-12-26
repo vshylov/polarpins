@@ -8,6 +8,7 @@
 
 #include <mutex>
 #include <string>
+#include <utility>
 
 #include "win/failure.hpp"
 
@@ -23,6 +24,7 @@ struct HelpHost::State {
     std::optional<std::wstring> pendingTopic;
     std::optional<HelpGeometry> closedGeometry;
     HelpGeometry geometry;
+    HelpSceneSetting scenes;
     HWND window = nullptr;
     bool running = false;
     bool stopping = false;
@@ -40,28 +42,36 @@ namespace {
 template <class State>
 void RunHelpWindow(State& state, const std::wstring& topic, HWND notifyWindow, UINT notifyMessage) {
     HelpGeometry geometry;
+    HelpSceneSetting scenes;
     {
         const std::scoped_lock guard(state.lock);
         geometry = state.geometry;
+        scenes = state.scenes;
     }
-    HelpWindow window(geometry);
+    HelpWindow window(geometry, std::move(scenes));
     window.SetClosedHandler([] { PostQuitMessage(0); });
     if (window.Open(topic)) {
         bool stopping = false;
         // What was asked for while the window was opening. Left where it is, it would stay
         // until the window has closed, and open the help again then.
         std::optional<std::wstring> asked;
+        HelpSceneSetting latest;
         {
             const std::scoped_lock guard(state.lock);
             state.window = window.hwnd();
             stopping = state.stopping;
             asked = std::move(state.pendingTopic);
             state.pendingTopic.reset();
+            latest = state.scenes;
         }
         if (stopping) {
             PostMessageW(window.hwnd(), WM_CLOSE, 0, 0);
-        } else if (asked) {
-            window.ShowTopic(*asked);
+        } else {
+            // What was set while the window was opening.
+            window.SetScenes(std::move(latest));
+            if (asked) {
+                window.ShowTopic(*asked);
+            }
         }
         MSG message{};
         while (GetMessageW(&message, nullptr, 0, 0) > 0) {
@@ -69,6 +79,15 @@ void RunHelpWindow(State& state, const std::wstring& topic, HWND notifyWindow, U
                 if (const auto next = state.TakeTopic()) {
                     window.ShowTopic(*next);
                 }
+                continue;
+            }
+            if (message.hwnd == window.hwnd() && message.message == kHelpScenesMessage) {
+                HelpSceneSetting changed;
+                {
+                    const std::scoped_lock guard(state.lock);
+                    changed = state.scenes;
+                }
+                window.SetScenes(std::move(changed));
                 continue;
             }
             if (window.HandleKey(message) || SdiWindow::RouteMessage(message)) {
@@ -145,6 +164,16 @@ void HelpHost::Show(std::wstring_view topic, const HelpGeometry& geometry) {
                 CoUninitialize();
             }
         });
+}
+
+void HelpHost::SetScenes(HelpSceneSetting scenes) {
+    const std::scoped_lock guard(state_->lock);
+    state_->scenes = std::move(scenes);
+    if (state_->window) {
+        PostMessageW(state_->window, kHelpScenesMessage, 0, 0);
+    }
+    // A window that is opening has taken the ones before. It is told of these once it is
+    // open: see RunHelpWindow.
 }
 
 std::optional<HelpGeometry> HelpHost::TakeGeometry() {

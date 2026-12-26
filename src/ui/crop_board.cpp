@@ -224,7 +224,7 @@ void CropBoardWindow::DeliverPicture(int token, core::PixelBuffer pixels, int fu
         SizeForPicture();
         ShowFrame(workArea_, false, centered_ ? nullptr : &subject_);
         ApplyFitZoom();
-        SetFocus(canvas_->hwnd());
+        GiveKeyboardTo(canvas_->hwnd());
     }
     UpdateCommands();
     UpdateStatus();

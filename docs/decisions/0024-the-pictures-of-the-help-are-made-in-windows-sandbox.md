@@ -1,6 +1,10 @@
 # 0024. The pictures of the help are made in Windows Sandbox, over Remote Desktop of our own
 
-Accepted, 2026-12.
+Accepted, 2026-12. Since
+[Decision 0116](0116-the-program-draws-the-pictures-of-its-help.md) the program draws the
+pictures of its help itself, when it shows them, and its menus by its own table. The sandbox
+still makes the pictures of the site, which are drawn at 200%, and the sizes that the pages
+say.
 
 ## Context
 

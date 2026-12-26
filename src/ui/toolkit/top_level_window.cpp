@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "ui/strings.hpp"
+#include "ui/toolkit/keyboard.hpp"
 #include "win/dark_mode.hpp"
 #include "win/taskbar_theme.hpp"
 
@@ -30,6 +31,14 @@ void TopLevelWindow::BringToForeground() {
         ShowWindow(hwnd(), SW_RESTORE);
     }
     SetForegroundWindow(hwnd());
+}
+
+void TopLevelWindow::GiveKeyboardTo(HWND control) {
+    if (keptHidden_) {
+        NoteKeyboard(hwnd(), control);
+    } else {
+        SetFocus(control);
+    }
 }
 
 void TopLevelWindow::SetActivationHandler(std::function<void()> handler) {

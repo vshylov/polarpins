@@ -5,8 +5,12 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
+#include <cstdint>
 #include <cwctype>
+#include <map>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -19,6 +23,7 @@
 #include "core/help_travel.hpp"
 #include "screen_checks.hpp"
 #include "test_framework.hpp"
+#include "test_pictures.hpp"
 #include "ui/help_pane.hpp"
 #include "win/content.hpp"
 
@@ -44,7 +49,15 @@ core::HelpPage PageOf(const wchar_t* name) {
     for (size_t at = text.find(kMark); at != std::wstring::npos; at = text.find(kMark, at)) {
         text.replace(at, kMark.size(), L"Polar Pins");
     }
-    return core::ReadHelpPage(text);
+    core::HelpPage page = core::ReadHelpPage(text);
+    // A picture that the program draws is whole logical pixels large at every scale of a
+    // screen. The pictures of the tests are as large as the page says, so the page says sizes
+    // that every scale from 125% on has whole pixels for.
+    for (core::HelpBlock& block : page.blocks) {
+        block.pictureWidth -= block.pictureWidth % 4;
+        block.pictureHeight -= block.pictureHeight % 4;
+    }
+    return page;
 }
 
 // What a pane has told its window, in the order that it was told.
@@ -58,6 +71,67 @@ struct Told final : ui::HelpPaneHost {
     int ways = 0;
 };
 
+// The pictures that the program draws for a page, each in one color and as large as the page
+// says, in the pixels of a screen at the given scale. The pane is tested with these: the real
+// ones take their time, and are as large as the windows of the day. The pane has them drawn on
+// its own thread and on the one that makes pictures ahead, so everything here is asked under a
+// lock.
+class PlainScenes {
+public:
+    void Take(const core::HelpPage& page, float scale) {
+        const std::scoped_lock lock(lock_);
+        scale_ = scale;
+        for (const core::HelpBlock& block : page.blocks) {
+            if (block.kind == core::HelpBlockKind::Picture) {
+                sizes_.insert_or_assign(std::wstring(core::HelpSceneOf(block.picture)),
+                                        SIZE{block.pictureWidth, block.pictureHeight});
+            }
+        }
+    }
+
+    core::PixelBuffer operator()(std::wstring_view name) {
+        SIZE size{};
+        {
+            const std::scoped_lock lock(lock_);
+            const auto found = sizes_.find(name);
+            if (found == sizes_.end()) {
+                return {};
+            }
+            size = found->second;
+            threads_.push_back(GetCurrentThreadId());
+        }
+        return test::SolidPicture(
+            static_cast<int>(std::lround(static_cast<float>(size.cx) * scale_)),
+            static_cast<int>(std::lround(static_cast<float>(size.cy) * scale_)), kPlainScene);
+    }
+
+    // Every picture comes out this much higher from now on, in logical pixels.
+    void Grow(int higher) {
+        const std::scoped_lock lock(lock_);
+        for (auto& [name, size] : sizes_) {
+            size.cy += higher;
+        }
+    }
+
+    // How many pictures were drawn, and how many of them on the thread that asks.
+    int drawn() {
+        const std::scoped_lock lock(lock_);
+        return static_cast<int>(threads_.size());
+    }
+    int drawnHere() {
+        const std::scoped_lock lock(lock_);
+        return static_cast<int>(std::ranges::count(threads_, GetCurrentThreadId()));
+    }
+
+    static constexpr std::uint32_t kPlainScene = 0xFFF0C814;
+
+private:
+    std::mutex lock_;
+    std::map<std::wstring, SIZE, std::less<>> sizes_;  // in logical pixels
+    std::vector<DWORD> threads_;                       // of each picture that was drawn
+    float scale_ = 1;
+};
+
 // A pane with a page of the program, in a window of the test. The sizes are in pixels.
 class Shown {
 public:
@@ -66,6 +140,7 @@ public:
         : frame_(CreateWindowExW(0, L"STATIC", L"", WS_POPUP | WS_VISIBLE, 0, 0, width, height,
                                  nullptr, nullptr, GetModuleHandleW(nullptr), nullptr)) {
         REQUIRE(frame_ != nullptr && pane.Create(frame_));
+        scenes.Take(PageOf(page), static_cast<float>(GetDpiForWindow(frame_)) / 96.0f);
         pane.SetPage(PageOf(page));
         if (startAt) {
             pane.StartAt(startAt);  // before the pane has a width, as the help window does
@@ -83,6 +158,13 @@ public:
     void Resize(int width, int height) {
         MoveWindow(pane.hwnd(), 0, 0, width, height, TRUE);
         PaintPending();
+    }
+
+    // The pane has the pictures drawn that are no farther away than two of its heights. As many
+    // pixels as at 100% are so few logical ones at a large scale that no picture is that near.
+    void TakeALogicalSize() {
+        const int dpi = static_cast<int>(GetDpiForWindow(pane.hwnd()));
+        Resize(MulDiv(900, dpi, 96), MulDiv(800, dpi, 96));
     }
 
     float Scale() const { return static_cast<float>(GetDpiForWindow(pane.hwnd())) / 96.0f; }
@@ -154,7 +236,9 @@ public:
     }
 
     Told told;
-    ui::HelpPane pane{told, FileOfTheProgram};
+    PlainScenes scenes;
+    ui::HelpPane pane{told, FileOfTheProgram,
+                      [this](std::wstring_view name) { return scenes(name); }};
 
 private:
     HWND frame_;
@@ -340,6 +424,7 @@ TEST(HelpPaneScrollsWithTheKeysTheWheelAndItsBar) {
 TEST(HelpPaneReadiesThePicturesNearItWhileThePageRests) {
     const bool ran = OnHiddenDesktop([] {
         Shown shown;
+        shown.TakeALogicalSize();
         ui::HelpPane& pane = shown.pane;
         const render::HelpPageView& view = *pane.view();
         // The pictures that are no farther from the pane than the view looks ahead.
@@ -387,6 +472,188 @@ TEST(HelpPaneReadiesThePicturesNearItWhileThePageRests) {
         const size_t atTheEnd = nearby();
         REQUIRE(atTheEnd >= 1);
         CHECK_EQ(rests(atFirst + atTheEnd), atFirst + atTheEnd);
+    });
+    CHECK(ran);
+}
+
+// A reader who turns the wheel on and on gives the page no rest. The program takes tens of
+// milliseconds to draw a picture, and the page stood still that long whenever it came to one:
+// the owner saw that. The pictures near where the page is going are drawn on another thread
+// now, while the page goes on, and it finds them there.
+TEST(HelpPaneScrollsOnWithoutARestAndFindsItsPicturesDrawnAhead) {
+    const bool ran = OnHiddenDesktop([] {
+        Shown shown;
+        shown.TakeALogicalSize();
+        ui::HelpPane& pane = shown.pane;
+        const render::HelpPageView& view = *pane.view();
+        const auto pictures = static_cast<int>(std::ranges::count(
+            view.page().blocks, core::HelpBlockKind::Picture, &core::HelpBlock::kind));
+        REQUIRE(pictures > 5);
+
+        // The other thread is as fast as it is, and the reader is not faster here: the page
+        // moves on when the pictures near it are made. It never rests meanwhile, which takes
+        // its messages: the test steps it and has it paint itself.
+        const auto made = [&] {
+            const ULONGLONG end = GetTickCount64() + 20000;
+            for (;;) {
+                const render::HelpPageView::Lacking lacking = view.LackingNear(pane.wanted());
+                if (lacking.made == lacking.all) {
+                    return true;
+                }
+                if (GetTickCount64() > end) {
+                    return false;
+                }
+                Sleep(2);
+            }
+        };
+        REQUIRE(made());
+        const int atFirst = shown.scenes.drawnHere();
+        const float last = pane.LastTop();
+        int steps = 0;
+        while (pane.wanted() < last - kNear) {
+            SendMessageW(pane.hwnd(), WM_VSCROLL, SB_PAGEDOWN, 0);
+            while (std::abs(pane.top() - pane.wanted()) >= kNear) {
+                REQUIRE(++steps < 20000);
+                SendMessageW(pane.hwnd(), WM_TIMER, 1, 0);  // a step of its scrolling
+                UpdateWindow(pane.hwnd());
+            }
+            REQUIRE(made());
+        }
+        CHECK_NEAR(pane.top(), last, kNear);
+        // The page has shown every picture, and has drawn none of them itself on the way.
+        CHECK_EQ(static_cast<int>(view.picturesHeld()), pictures);
+        CHECK_EQ(shown.scenes.drawnHere(), atFirst);
+        CHECK(shown.scenes.drawn() >= pictures);
+    });
+    CHECK(ran);
+}
+
+// A picture that the program draws may come out larger than the page said, as in a language
+// with longer words. The pane lays the page out again when it has such a picture drawn, also
+// one above what it shows, and the reader stays at the topic.
+TEST(HelpPaneGivesAPictureOfTheProgramItsOwnSizeAndStaysWhereItIs) {
+    const bool ran = OnHiddenDesktop([] {
+        const core::HelpPage page = PageOf(core::kHelpPageName);
+        // The topic after the third picture: what is above it gets higher.
+        size_t pictures = 0;
+        const auto topic = std::ranges::find_if(page.blocks, [&](const core::HelpBlock& block) {
+            pictures += block.kind == core::HelpBlockKind::Picture ? 1 : 0;
+            return pictures >= 3 && !block.anchor.empty();
+        });
+        REQUIRE(topic != page.blocks.end());
+        Shown shown(core::kHelpPageName, topic->anchor.c_str());
+        ui::HelpPane& pane = shown.pane;
+        const render::HelpPageView& view = *pane.view();
+        shown.TakeALogicalSize();
+        CHECK_NEAR(pane.top(), shown.TopFor(topic->anchor), kNear);
+        const float before = view.height();
+        const float topBefore = pane.top();
+
+        // Every picture comes out 30 pixels higher from now on.
+        shown.scenes.Grow(30);
+        pane.ForgetScenes();
+        // As the page rests, the pane has the pictures near it drawn again, those above the
+        // topic as well: the page grows above the pane, and the pane stays at its topic.
+        const ULONGLONG end = GetTickCount64() + 20000;
+        ULONGLONG quiet = GetTickCount64();
+        int drawn = shown.scenes.drawn();
+        while (GetTickCount64() < end && GetTickCount64() - quiet < 400) {
+            PaintPending();
+            Sleep(10);
+            if (shown.scenes.drawn() != drawn) {
+                drawn = shown.scenes.drawn();
+                quiet = GetTickCount64();
+            }
+        }
+        CHECK(view.height() >= before + 30 - kNear);
+        CHECK(!view.NeedsLayout());
+        CHECK(pane.top() >= topBefore + 30 - kNear);
+        CHECK_NEAR(pane.top(), shown.TopFor(topic->anchor), kNear);
+    });
+    CHECK(ran);
+}
+
+// What the pane shows of a picture is what the program has drawn for it, pixel for pixel.
+TEST(HelpPaneShowsThePicturesThatTheProgramDrawsForItsPage) {
+    const bool ran = OnHiddenDesktop([] {
+        Shown shown;
+        ui::HelpPane& pane = shown.pane;
+        const render::HelpPageView& view = *pane.view();
+        const core::HelpPage& page = view.page();
+        const auto figure = static_cast<size_t>(
+            std::ranges::find(page.blocks, core::HelpBlockKind::Picture, &core::HelpBlock::kind) -
+            page.blocks.begin());
+        REQUIRE(figure < page.blocks.size());
+        const core::RectF box = view.PictureBoxOf(figure);
+        pane.ShowBlock(figure);
+        shown.Settle();
+        REQUIRE(shown.Sees(box));
+        const float scale = shown.Scale();
+        const COLORREF plain = RGB(0xF0, 0xC8, 0x14);
+        const auto at = [&](float x, float y) {
+            return shown.ColorAt(static_cast<int>(x * scale),
+                                 static_cast<int>((y - pane.top()) * scale));
+        };
+        CHECK(test::Apart(at(box.x + box.width / 2, box.y + box.height / 2), plain) <= 2);
+        CHECK(test::Apart(at(box.x + 2, box.y + 2), plain) <= 2);
+        CHECK(test::Apart(at(box.right() - 3, box.bottom() - 3), plain) <= 2);
+        const int drawn = shown.scenes.drawn();
+        CHECK(drawn >= 1);
+
+        // Other colors of the program are other pictures.
+        pane.SetDark(true);
+        PaintPending();
+        CHECK(shown.scenes.drawn() > drawn);
+    });
+    CHECK(ran);
+}
+
+// The program speaks another language now, or has other icons: the help window gives the pane
+// what draws the pictures as they are then, and the page shows those, the ones that it is
+// near as well as the one in view.
+TEST(HelpPaneShowsThePicturesOfTheScenesThatItIsGiven) {
+    const bool ran = OnHiddenDesktop([] {
+        Shown shown;
+        shown.TakeALogicalSize();
+        ui::HelpPane& pane = shown.pane;
+        const render::HelpPageView& view = *pane.view();
+        const core::HelpPage& page = view.page();
+        const auto figure = static_cast<size_t>(
+            std::ranges::find(page.blocks, core::HelpBlockKind::Picture, &core::HelpBlock::kind) -
+            page.blocks.begin());
+        REQUIRE(figure < page.blocks.size());
+        pane.ShowBlock(figure);
+        shown.Settle();
+        const core::RectF box = view.PictureBoxOf(figure);
+        REQUIRE(shown.Sees(box));
+        const float scale = shown.Scale();
+        const auto inTheMiddle = [&] {
+            return shown.ColorAt(static_cast<int>((box.x + box.width / 2) * scale),
+                                 static_cast<int>((box.y + box.height / 2 - pane.top()) * scale));
+        };
+        CHECK(test::Apart(inTheMiddle(), RGB(0xF0, 0xC8, 0x14)) <= 2);
+
+        // Blue ones of the same sizes. Both threads of the pane ask for them.
+        constexpr COLORREF kBlue = RGB(0x1E, 0x3C, 0xC8);
+        std::atomic<int> drawn = 0;
+        pane.SetScenes([&drawn, &scenes = shown.scenes](std::wstring_view name) {
+            core::PixelBuffer picture = scenes(name);
+            std::ranges::fill(picture.pixels, 0xFF1E3CC8);
+            ++drawn;
+            return picture;
+        });
+        PaintPending();
+        CHECK(test::Apart(inTheMiddle(), kBlue) <= 2);
+        // The pictures near the pane are drawn again as well, by the same scenes.
+        const size_t nearby = view.picturesHeld() + view.LackingNear(pane.top()).all;
+        const ULONGLONG end = GetTickCount64() + 20000;
+        while (view.LackingNear(pane.top()).all > 0 && GetTickCount64() < end) {
+            PaintPending();
+            Sleep(10);
+        }
+        CHECK(view.LackingNear(pane.top()).all == 0);
+        CHECK(drawn.load() >= 1);
+        CHECK(view.picturesHeld() >= 1 && view.picturesHeld() <= nearby);
     });
     CHECK(ran);
 }

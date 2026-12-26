@@ -3,6 +3,9 @@
 Accepted, 2026-12. The owner chose it on 2026-12-19. It replaces what
 [decision 0020](0020-the-pictures-of-the-help-are-webp-files.md) says about WebP files. That
 every language stays in the program holds.
+[Decision 0116](0116-the-program-draws-the-pictures-of-its-help.md) replaces it but for the
+wallpaper and the logo, and for the copies of the site: the program draws the pictures of its
+help itself, and `tools/pack_help_pictures.py` is gone.
 
 ## Context
 

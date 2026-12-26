@@ -1,7 +1,9 @@
-The photos in the pictures of the help. tools/make_screenshots.ps1 gives them
-to polarpins_help_shots, which makes the pictures. They are not built into the
-program: it contains only the finished pictures. tools/help_shots/scenes.cpp
-names the files. The site has smaller copies of them in site/pictures.
+The photos in the pictures of the help, as they came. The program draws those
+pictures itself, and has smaller copies of the photos built in:
+tools/make_help_photos.py makes them, in resources/help/photos. Run it after a
+photo here has changed. src/ui/help_scenes.cpp names the files. The pictures
+for the Store are made from the photos here (tools/store_shots), and the site
+has smaller copies of them in site/pictures.
 
 Put no photo here that not everyone may share as it is: see
 docs/decisions/0072-the-photos-of-the-help-are-made-with-image-models.md.
@@ -28,7 +30,7 @@ dog.jpg, houses.jpg
   photos from Pexels that the pictures of the help had at first: see
   docs/decisions/0089-the-dog-and-the-houses-are-made-again-near-to-the-first-photos.md.
   The files are as they came, with the mark of their origin (C2PA) in them.
-  scenes.cpp crops the dog.
+  help_scenes.cpp crops the dog.
 
 sloth.jpg
   GPT Image 2.6 of OpenAI (gpt-image-2.6-sunburst, quality "high", 1248x1664)
