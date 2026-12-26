@@ -69,6 +69,14 @@ holds.
   message that the program has posted to itself is handled between two of them. So what has to
   be seen after the move waits for a timer (`PhotoDesk::Settle`): the desktop that Win+D raises
   comes after its windows.
+- **The window that a photo is to go under need not be part of the same move.** In 2026-12 a
+  temporary test on CI, which has Windows Server 2025, had the desktop raised while only the
+  lower photos were its own. Most times Windows asked the first of them to go under the photo
+  above it, which it did not ask at all. `PhotoDesk::HoldPlace` then gives the answer that this
+  photo got in its last move, which can be two seconds old (`kMovedTogetherMs`). Windows 11 in the
+  Sandbox named the window that stands in for the taskbar there, as it does for the top photo.
+  Every answer was to stay, and nothing came of it: but with many photos the desktop is often
+  raised while only some of them are its own.
 - **In `WM_WINDOWPOSCHANGED`, do nothing that grows with the number of photos.** One comes for
   every photo that Windows has moved. For a day the desk applied its order from inside it,
   which meant looking through all the windows of the desktop 154 times for one move. A message
@@ -791,6 +799,12 @@ of it.
   `AppsUseLightTheme` (`win::AppsAreDark`) and gives the palette the mode. A program that is
   started to be looked at names its palette with `--theme=`, or it looks as the Windows of
   whoever runs it.
+- **Windows 10 draws the title bar of the active window anew only with `WM_NCACTIVATE`.** After a
+  change of `DWMWA_USE_IMMERSIVE_DARK_MODE` it keeps its color, and neither `SWP_FRAMECHANGED` nor
+  `RDW_FRAME` helps, until another window comes to the front. `win::UseDarkTitleBar` hands
+  `DefWindowProc` the message with `FALSE` and then `TRUE`. When every window is told of a new mode,
+  something of Windows draws the frames anew too, at times after the program has changed its own,
+  and the fault does not show. To see it, tell only the window `PolarPins.Main`.
 - **Windows draws a line under a menu bar,** in the row above the client area, in the color of a
   light menu. No message asks a window to draw it. `SdiWindow` paints over it after
   `WM_NCPAINT` and `WM_NCACTIVATE` have been handled, in the dark palette only.
@@ -1408,6 +1422,35 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   200 half as large again. They passed here and in Windows Sandbox, and failed on CI, where the
   photo stopped at 256. A test that resizes a photo of a real window makes it smaller.
 
+- **A walk through the windows with `FindWindowExW` can meet a window twice.** Each call asks for
+  the next window after the one before, so the list is of no single moment: a window that the
+  program puts lower between two calls comes again, and one that it puts higher is left out. A new
+  photo gets its window under the top photo, and then the top one goes under it
+  (`PhotoDesk::AddPhoto`, `ApplyOrder`): a walk that has met the top window and the new one under
+  it meets the top one again, if that happens in between. In 2026-12
+  `PhotosFollowTheIconsOfTheDesktopAtOnce` counted three photos as shown that way while two had
+  windows. Its list of the windows from before then had two of them, the third photo came 18 ms
+  later, and the check at the end of the test, that the windows are the same as before, failed:
+  once in about 150 runs on CI. Take the windows from one `EnumWindows`, also to count them
+  (`PhotoWindows` in `tests/smoke/test_startup.cpp`, `WindowsOfTheDesk` in `test_photo_desk.cpp`).
+- **The check that fails need not be where the test went wrong, so have it print what it saw.**
+  The log of that run had the line of the check, at the end of the test, and nothing else. What
+  was wrong was the list that it compared with, from the start. A temporary test on a branch of
+  its own, run by hand on CI (`workflow_dispatch`), repeated the scenario and printed the windows
+  after every step: no failure in 386 starts of the program, and 2 in 603 of a second run, both
+  with two windows in the first list. In Windows Sandbox 200 starts showed none. There a program
+  that was made to wait 30 ms with the new window under the top one, and a walk that waited 5 ms
+  after each window, counted three too soon in 14 of 40 starts, and `EnumWindows` in none of 40.
+  The check now prints the windows of the desktop with their owners and the log of the program
+  (`WindowsAndLog`), where new windows for the photos are a line with `Attached`. It prints a
+  handle whole: a new window can have the last four digits of one that is gone.
+- **Which windows a program has, and how they lie, are two questions.** The same check asked both
+  with one comparison of two lists, at the moment when the last photo had its new owner. The desk
+  sees to the order of the photos after that (`PhotoDesk::EnsureAttached`), and again 30 ms later
+  (`KeepOrder`). No run showed another order at that moment, but nothing promises the old one
+  there. So the test asks whether the windows are the same without their order
+  (`std::ranges::is_permutation`), which holds at any moment, and waits for the order.
+
 ### Real windows on a hidden desktop
 
 `OnHiddenDesktop` (`tests/integration/screen_checks.hpp`) runs the body of a test on a thread that
@@ -1441,6 +1484,10 @@ a window before.
   desktop was changed in the file, one letter in each, ran side by side.
 - **One thread serves all the tests** and keeps one window active. On a desktop without input,
   activating a window takes two seconds while the thread has no active one.
+- **A window that asks for the foreground there flashes.** `SetForegroundWindow` gets it no
+  foreground, and Windows draws its title bar as active and as inactive in turn, twice a second.
+  For a test that needs an active title bar, `FlashWindowEx` with `FLASHW_STOP` ends that, and
+  `WM_NCACTIVATE` with `TRUE` makes the frame an active one, which it stays.
 - **What a body throws comes back to its test.** `REQUIRE` throws, and an exception that leaves a
   thread ends the whole program, so that no test after it runs. `OnHiddenDesktop` catches it on
   its thread and throws it again in the test. A thread that a test starts itself, such as the

@@ -446,6 +446,37 @@ arrow opened the list, and one on the frame or in the gap before the arrow gave 
 the field. The owner chose the tone for the arrow alone, tried it on the same day and found it
 well. In which look and at which scale, he did not say.
 
+**The title bar of the active window on Windows 10.** On 2026-12-26, on a Windows 10 Pro 22H2,
+build 19045.6466 in VMware, at 125%, the title bar of the window in the foreground kept its color
+when Windows changed its mode, until another window came to the front. A script started the
+program with a new profile, set `AppsUseLightTheme` and told of it with `WM_SETTINGCHANGE`, and
+read the title bar of the Photo Manager from the screen all the while:
+
+| Who was told | `main`: to light, to dark | With the fix: to light, to dark |
+| --- | --- | --- |
+| The program alone | stays black, stays white | right, right |
+| Every window, without waiting for it | stays black, stays white | right, right |
+| Every window, waiting up to 60 ms for each | right, right | right, right |
+
+In the last row the bar of `main` followed 0.3 seconds after DWM had the new value, and in another
+run it stayed black in one of four changes. Something of Windows draws the frames anew after such
+a message, before the program has changed its bar or after it, so one right change says little.
+With the fix the bar changed together with the value. The frame down to the toolbar was the same
+then, pixel for pixel, as after another window had been in front, and with `main` 28,758 of its
+68,310 pixels differed.
+
+Of the ways to have the bar drawn anew, tried on a plain window in the foreground, only
+`WM_NCACTIVATE` with `FALSE` and then `TRUE` worked, in both directions, with `lParam` 0 or -1.
+`SWP_FRAMECHANGED`, `RDW_FRAME`, a new title and `WM_NCACTIVATE` with `TRUE` alone changed
+nothing. In 60 changes of that window no color was seen between the two. In one change of the
+Photo Manager to dark, while no window of the program was in the foreground, the bar had the 43 of
+an inactive dark one for 38 ms on its way from white to black.
+
+A test looks at the bar of an active Photo Manager on a hidden desktop as the palette changes. It
+failed four times out of four without the fix. Not looked at: the other windows of the program,
+which change their bars with the same function, the choice in the Settings of Windows itself, title
+bars in the accent color, and Windows 11, where the fix does nothing.
+
 Not looked at: the help in the dark palette in any language but English, the hint of a title
 that is longer than the contents are wide, and a page whose pictures cannot be read.
 
@@ -1483,7 +1514,8 @@ owner looked at the help with these pictures on a real desktop the same day: the
   pane has a size in logical pixels now. Both pass at all six scales.
 
   Seen beside it, and not in the pictures: Windows was changed from dark to light while the help
-  was the active window, and its own title bar stayed black until another window was active.
+  was the active window, and its own title bar stayed black until another window was active. It
+  has been fixed since, see [the dark palette](#the-dark-palette).
 
 Not tried: see [the roadmap](roadmap.md#the-help).
 
