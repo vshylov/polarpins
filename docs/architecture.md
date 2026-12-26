@@ -934,12 +934,17 @@ the selection between them. The tests walk the real menu bars of the Photo Manag
 and the help window in every language (`tests/integration/menu_letters.hpp`). The menus of a photo
 and of the notification icon have no access letters.
 
-**Icons.** `resources/icons` has the drawings, with a README for each set. The toolbar icons are PNG
-files of 16 and 32 pixels. The program resamples the larger one for any size other than 16. The icon
-of the program and those of the notification area are `.ico` files made by `tools/make_icon.ps1`.
-So are the notes in `resources/notes`, the icons of the test programs and the tools
-([decision 0078](decisions/0078-the-tests-and-the-tools-have-notes-for-icons.md)). `PolarPins.exe`
-has none of them.
+**Icons.** `resources/icons` has the drawings, with a README for each set. A toolbar icon is drawn
+three times, for a grid of 16, 20 and 24 pixels, and the program reads frames of the drawings: a
+PNG file of each icon at each of the ten sizes that an icon of 16 logical pixels has at the display
+scales of Windows from 100% to 400% (`core::kIconFrames`). `tools/draw_toolbar_icons.py` writes the
+drawings and has `polarpins_icon_frames` draw the frames. At a size that has no frame, as at a
+custom scale, the program makes the icon from the next larger one
+([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)). The
+icon of the program and those of the notification area are `.ico` files made by
+`tools/make_icon.ps1`. So are the notes in `resources/notes`, the icons of the test programs and
+the tools ([decision 0078](decisions/0078-the-tests-and-the-tools-have-notes-for-icons.md)).
+`PolarPins.exe` has none of them.
 
 ## 13. Windows: classes and lifetime
 
@@ -977,7 +982,7 @@ has none of them.
 | A property of a photo | `PhotoStyle`, its line in `DescribeStyle` of `core/profile_format.cpp`, the renderer, `StyleSummary` and `PropertiesWindow`. The default style gets it with them |
 | A command of a menu | `Command` in `ui/commands.hpp`, for the menus of the photos and of the tray icon and for the Photo Manager alike ([decision 0060](decisions/0060-the-commands-have-one-list-and-each-place-does-them-its-own-way.md)). Then the item in `ui/menus.cpp`, or the item, the key and the case in `PhotoManagerWindow`, with the number that `CommandId` gives. Then what is done, in `ShowMenuOfPhoto`, `OnTrayEvent`, `RunDeferredCommand` or `OnManagerCommand` of `Application`. The smoke tests post the commands by their names, so the place in the list is free |
 | A toolbar icon | `ToolbarIcon` and `ResourceStem`, its drawing in `tools/draw_toolbar_icons.py`, which writes the drawings and the frames, and a line for each frame in `content.rc` |
-| A test program or a tool | `polarpins_note` in `CMakeLists.txt` gives it an icon. For a new one, a drawing in `resources/icons/notes` and its line in `tools/make_icon.ps1` |
+| A test program or a tool | `polarpins_note` in `CMakeLists.txt` gives it an icon. For a new one, a drawing in `resources/icons/notes` and its line in `tools/make_icon.ps1`. `tools/check_repo.py` refuses a program that has no note |
 | A help topic | The comment, and a heading that has its `id`, in the page of every language |
 | A help picture | A scene in `ui/help_scenes.cpp`, in `HelpScenes` and `DrawHelpScene`, and an `<img src="scene:...">` on the page of every language. `tools/make_screenshots.ps1` sets its size on the pages. A new photo in it goes through `tools/make_help_photos.py` into `content.rc` |
 | A picture for the page in the Store | Its photos and its part of the screen in `tools/store_shots/scenes.py`, what is done for it in `tools/store_shots/session.ps1`, and a caption in every file of `packaging/store/listing` |

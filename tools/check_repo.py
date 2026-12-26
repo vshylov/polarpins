@@ -11,6 +11,10 @@
   analyzers take a .h file for C (docs/decisions/0046). A file of unit tests has
   the name of the source of the core that it tests, so that the tests of a
   source are found by its name (tests/README.md).
+- notes: every program that CMakeLists.txt builds, but for PolarPins itself, is
+  given a note for its icon, and resources/notes has it (docs/decisions/0078).
+  A program without one has the plain icon of Windows, and nothing else would
+  say so.
 - language: the sources and documents are in English. Other alphabets belong in
   the translations, the help and the data of the tests.
 - notices: every C++ source begins with the notice of the license. The license
@@ -61,12 +65,22 @@ INCLUDE =re.compile(r'^\s*#\s*include\s+(?:"([^"]+)"|<([^>]+)>)', re.MULTILINE)
 # Headers of the C++ standard library have no extension. These are all the core may use.
 STANDARD_HEADER = re.compile(r"^[a-z_]+$")
 
+# The file that says what is built: the sources, the programs and their notes.
+BUILD_LIST = "CMakeLists.txt"
 SOURCE_FOLDERS = ("src", "tests", "tools")
 SOURCE_SUFFIXES = {".cpp", ".hpp", ".inc", ".rc", ".manifest"}
 C_HEADER_SUFFIXES = (".h", ".h.in")
 # The tests of src/core/photo_list.cpp are in tests/unit/test_photo_list.cpp. Other files of
 # the folder, as the headers that several of them share, have other names.
 UNIT_TESTS = re.compile(r"tests/unit/test_(\w+)\.cpp")
+
+# A program of the build, and the note that it is given for its icon. A name can have a variable
+# in it: the fuzz targets are made in a loop. A comment begins with a hash, so it is not found.
+PROGRAM = re.compile(r"^[ \t]*add_executable\(\s*([\w${}]+)", re.MULTILINE)
+NOTE = re.compile(r"^[ \t]*polarpins_note\(\s*([\w${}]+)\s+([\w-]+)\s*\)", re.MULTILINE)
+# Only the program itself has a photo for its icon.
+THE_PROGRAM = "PolarPins"
+NOTES = "resources/notes/"
 
 # The letters of the languages of the program that English does not share: Cyrillic ones, the
 # signs and the kana of Japanese, Chinese characters, Korean syllables, and the wide forms of
@@ -279,7 +293,7 @@ def check_layers(root: Path, files: list[str]) -> list[str]:
 
 
 def check_build(root: Path, files: list[str]) -> list[str]:
-    build = read(root, "CMakeLists.txt")
+    build = read(root, BUILD_LIST)
     named = set(re.findall(r"[\w./-]+", build))
     core = {Path(name).stem for name in files if name.startswith("src/core/")}
     problems = []
@@ -287,12 +301,27 @@ def check_build(root: Path, files: list[str]) -> list[str]:
         if not name.startswith(tuple(f"{folder}/" for folder in SOURCE_FOLDERS)):
             continue
         if Path(name).suffix in SOURCE_SUFFIXES and name not in named:
-            problems.append(f"{name}: not in CMakeLists.txt")
+            problems.append(f"{name}: not in {BUILD_LIST}")
         if name.endswith(C_HEADER_SUFFIXES):
             problems.append(f"{name}: a header ends in .hpp")
         tests = UNIT_TESTS.fullmatch(name)
         if tests and tests[1] not in core:
             problems.append(f"{name}: src/core has no {tests[1]}.cpp or {tests[1]}.hpp")
+    return problems
+
+
+def check_notes(root: Path, files: list[str]) -> list[str]:
+    build = read(root, BUILD_LIST)
+    notes = {match[1]: match for match in NOTE.finditer(build)}
+    problems = []
+    for match in PROGRAM.finditer(build):
+        if match[1] != THE_PROGRAM and match[1] not in notes:
+            where = f"{BUILD_LIST}:{line_of(build, match.start(1))}"
+            problems.append(f"{where}: {match[1]} has no note for its icon")
+    for match in notes.values():
+        icon = f"{NOTES}{match[2]}.ico"
+        if icon not in files:
+            problems.append(f"{BUILD_LIST}:{line_of(build, match.start(2))}: there is no {icon}")
     return problems
 
 
@@ -489,6 +518,7 @@ CHECKS = {
     "links": check_links,
     "layers": check_layers,
     "build": check_build,
+    "notes": check_notes,
     "language": check_language,
     "notices": check_notices,
     "actions": check_actions,
@@ -589,12 +619,22 @@ def self_test() -> int:
         LICENSE_TERMS: "The name of the author stays.\n",
         SUBMISSION: "The name of the author may go.\n",
         "docs/accents.md": f"A caf{chr(0xE9)} in M{chr(0xFC)}nchen.\n",
-        "CMakeLists.txt": "src/core/good.cpp src/core/good.hpp src/core/bad.cpp src/render/bad.cpp"
-                          " src/app/good.cpp src/ui/window.hpp src/ui/old.h src/extra/new.cpp"
-                          " src/ui/strings.hpp src/ui/toolkit/button.hpp src/ui/toolkit/good.cpp"
-                          " src/ui/toolkit/bad.cpp src/ui/good.cpp"
-                          " src/app/no_notice.rc tests/unit/test_good.cpp"
-                          " tests/unit/test_lost.cpp tests/unit/good_data.hpp\n",
+        BUILD_LIST: "src/core/good.cpp src/core/good.hpp src/core/bad.cpp src/render/bad.cpp"
+                    " src/app/good.cpp src/ui/window.hpp src/ui/old.h src/extra/new.cpp"
+                    " src/ui/strings.hpp src/ui/toolkit/button.hpp src/ui/toolkit/good.cpp"
+                    " src/ui/toolkit/bad.cpp src/ui/good.cpp"
+                    " src/app/no_notice.rc tests/unit/test_good.cpp"
+                    " tests/unit/test_lost.cpp tests/unit/good_data.hpp\n"
+                    # The program needs no note and the tests have theirs. The tool has none,
+                    # and the one of the fuzz targets is not there.
+                    "add_executable(PolarPins WIN32 src/app/good.cpp)\n"
+                    "add_executable(polarpins_tests\n    tests/unit/test_good.cpp)\n"
+                    "polarpins_note(polarpins_tests unit-tests)\n"
+                    "# add_executable(polarpins_old src/app/good.cpp)\n"
+                    "add_executable(polarpins_tool EXCLUDE_FROM_ALL src/app/good.cpp)\n"
+                    "    add_executable(polarpins_${name} ${source})\n"
+                    "    polarpins_note(polarpins_${name} fuzz-targets)\n",
+        NOTES + "unit-tests.ico": "",
         ".github/workflows/ci.yml": f"steps:\n  - {pinned}  # v7.0.1\n  - {pinned}\n"
                                     "  - uses: actions/cache@v5\n  - uses: ./.github/local\n",
     }
@@ -614,10 +654,12 @@ def self_test() -> int:
                    "src/ui/toolkit/bad.cpp:6: the toolkit cannot include ui/window.hpp",
                    "src/ui/toolkit/bad.cpp:7: ui cannot include app/good.hpp",
                    "src/extra/new.cpp: extra is not one of the layers"},
-        "build": {"tests/test_forgotten.cpp: not in CMakeLists.txt",
+        "build": {f"tests/test_forgotten.cpp: not in {BUILD_LIST}",
                   "tests/unit/test_lost.cpp: src/core has no lost.cpp or lost.hpp",
                   "src/ui/old.h: a header ends in .hpp",
                   "src/app/old.h.in: a header ends in .hpp"},
+        "notes": {f"{BUILD_LIST}:7: polarpins_tool has no note for its icon",
+                  f"{BUILD_LIST}:9: there is no {NOTES}fuzz-targets.ico"},
         "language": {"tools/note.py:1: not in English"} |
                     {f"tools/{alphabet}.py:2: not in English" for alphabet in others},
         "notices": {"src/app/no_notice.hpp.in: does not begin with the notice of the license",

@@ -10,6 +10,7 @@ smoke-tests.svg        polarpins_smoke_tests        a flame
 fuzz-targets.svg       polarpins_fuzz_*             a die
 help-shots.svg         polarpins_help_shots         a camera
 sandbox-session.svg    polarpins_sandbox_session    a castle of sand
+icon-frames.svg        polarpins_icon_frames        a brush
 
 paper-tests.svg and paper-tools.svg have the paper and the pin under them.
 
@@ -22,4 +23,5 @@ and writes resources\notes\*.ico. After changing a drawing, run it with
 -Name notes\* and look at out\icon\preview.png before committing the icons.
 
 resources\note.rc gives a program its note, and polarpins_note in
-CMakeLists.txt says which one.
+CMakeLists.txt says which one. tools\check_repo.py refuses a program that
+has none.

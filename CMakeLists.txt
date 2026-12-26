@@ -391,6 +391,7 @@ polarpins_note(polarpins_sandbox_session sandbox-session)
 # that breaks it is noticed, and the script finds it built.
 add_executable(polarpins_icon_frames tools/icon_frames/main.cpp)
 target_link_libraries(polarpins_icon_frames PRIVATE polarpins_render)
+polarpins_note(polarpins_icon_frames icon-frames)
 
 enable_testing()
 # The tests themselves are not optimized, also in Release: that took the compiler as long as the

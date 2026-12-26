@@ -6,7 +6,7 @@
 
 | Job | What it does |
 | --- | --- |
-| Repository | Runs `tools/check_repo.py`: links, layers, the build list, the names of headers and of the files of unit tests, language, the notices of the license, pinned actions, the languages that the package for the Store names, and what the policy of the site refuses. Runs `tools/format.py --check`: the C++ sources are formatted as `.clang-format` says. Checks these checks and the release guard, too. Finds out whether anything but documents has changed. |
+| Repository | Runs `tools/check_repo.py`: links, layers, the build list, the names of headers and of the files of unit tests, the notes that the test programs and the tools have for icons, language, the notices of the license, pinned actions, the languages that the package for the Store names, and what the policy of the site refuses. Runs `tools/format.py --check`: the C++ sources are formatted as `.clang-format` says. Checks these checks and the release guard, too. Finds out whether anything but documents has changed. |
 | Build and test | Builds Release with the presets of `CMakePresets.json`, which make warnings errors, and runs all the tests, the integration tests and the smoke tests side by side. Builds the tools that have the program draw the pictures of its help into files, too, and makes the installer, which can be downloaded for a week. `release.yml` builds with the same presets |
 | Coverage | Builds Debug and measures coverage against the minimums in `tools/coverage.ps1` |
 | Analysis | Sends the code and the coverage to SonarQube Cloud, after "Coverage" |
