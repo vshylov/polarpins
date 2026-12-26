@@ -1535,6 +1535,66 @@ owner looked at the help with these pictures on a real desktop the same day: the
   not written of: both are fixed, too. The windows and the pictures of the Photo Manager in them
   were looked at in the dark and the light look and in "High Contrast White", at 175% and at 200%.
   All the tests passed: 568 unit, 779 integration and 83 smoke tests.
+- **A page that is scrolled without a rest,** on 2026-12-27. The owner had seen the page stand
+  still for a moment before a picture when he scrolled it: the program drew each picture on the
+  thread of the help when the page came to it, and got those near the page ready only while it
+  rested. They are made on another thread now, while the page moves
+  ([decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)). A probe that
+  is not kept opened the help of the real program, maximized, on a hidden desktop in Windows
+  Sandbox, turned the wheel a notch every 50 ms from the beginning of the page to its end, back
+  and down again, and asked the thread of the pane for an answer every few milliseconds
+  ([the lessons](lessons.md#the-help-and-its-pages) say how). What counts is the first time
+  down, when no picture has been shown yet. Two runs each, the program of before and the
+  changed one in turn in one session, with the answers that took over 20 ms:
+
+  | The first time down the page | Before: how many | over 40 ms | the longest | all together | Now: how many | over 40 ms | the longest | all together |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | At 125%, the wheel 0.3 s after the help was there | 11 | 6 | 174 to 183 ms | 0.63 to 0.64 s | 1 to 2 | 0 | 22 to 24 ms | 22 to 45 ms |
+  | At 125%, after 3 s | 10 to 12 | 6 to 7 | 181 ms, once 483 ms | 0.55 to 1.06 s | 2 to 3 | 0 | 22 to 26 ms | 43 to 73 ms |
+  | At 125%, 0.3 s after, a notch every 25 ms | 10 to 11 | 6 to 8 | 163 to 167 ms | 0.61 to 0.70 s | 0 to 1 | 0 | 25 ms | 0 to 25 ms |
+  | At 125%, the wheel at once | 11 to 14 | 7 to 8 | 195 ms, once 439 ms | 0.85 to 1.31 s | 2 to 4 | 1 | 91 to 93 ms | 0.12 to 0.17 s |
+  | At 200%, 0.3 s after | 10 to 12 | 8 to 10 | 165 to 174 ms | 0.82 to 0.83 s | 0 | 0 | none | 0 |
+  | At 200%, after 3 s | 11 | 9 to 10 | 167 to 176 ms | 0.85 to 0.86 s | 0 | 0 | none | 0 |
+
+  The second and the third time over the page, with every picture shown before, no answer
+  took over 26 ms in either program.
+
+  Not counted anywhere above: the first steps of a scroll after a rest, within a notch of
+  where the page stood, which took up to 0.5 s now and then in both programs, at the
+  beginning of the page or at its end, where no picture is. A copy of the program that wrote
+  down where its long messages spent their time, made for these runs alone, told what they
+  were: Windows itself, drawing to the screen. Copying the finished page to the window
+  (`BitBlt`) took 0.47 to 0.49 s three times in six runs, after the page had been drawn in
+  13 to 17 ms, and `SetScrollInfo`, in which Windows draws the scroll bar, 0.07 to 0.32 s.
+  Nobody has said that a real desktop has this: the desktop of the probe is a hidden one in
+  a session of Remote Desktop. The title of a window that cannot come to the foreground
+  flashed there as well, half a second a turn, and the probe stops that.
+
+  What is left with the changed program: at 125% a drawing takes 15 to 17 ms there, and one
+  that takes a picture and lays the page out for its size 20 to 26 ms. At 200% the pictures
+  have the sizes that the pages say, nothing is laid out again, and the longest answer of a
+  whole pass was 16 to 19 ms. A wheel that is turned in
+  the moment in which the help appears still finds the second picture of the page not made,
+  once, with 0.09 s: the page waits for the rest of it, while a thread that has just begun
+  draws its first pictures more slowly. The pane was 2179 by 1245 pixels at 125% and 1950 by 1130 at 200%. On the
+  way to this, the wallpaper under a picture had still cost 0.4 to 0.5 s there once or twice
+  in a page, and the second picture 0.1 s while the thread was busy with the wallpaper under
+  the first.
+
+  With eight openings of the help in a row, each with every topic opened twice, the changed
+  program held what the one before held: 68 to 78 MB of private memory with every topic
+  shown, 393 to 396 handles, 64 GDI objects and 43 to 44 windows and menus after each closing,
+  in both. With the help open it has three handles more. Opening all 35 topics one after
+  another for the first time took 0.8 to 1.3 s where it took 1.2 to 2.2 s. Pictures of the
+  help window at each of its 35 topics, light and dark at 125%, were taken with both programs:
+  64 of the 70 are the same pixel for pixel, and the other six differ in the title bar of the
+  help window alone, which flashes on a hidden desktop.
+  The tests ran in Windows Sandbox at 125%: 568 unit tests, 793 integration tests and 83 smoke
+  tests passed, none was skipped. Each of the new tests failed with the code broken in the
+  place that it is about, in 14 places.
+  The owner tried the changed program on a real desktop the same day, where he had seen the
+  waits: the page scrolled as it should. He did not say at which scale or on which Windows,
+  nor how he scrolled it. Not tried: a computer with one processor, and a touch screen.
 
 Not tried: see [the roadmap](roadmap.md#the-help).
 

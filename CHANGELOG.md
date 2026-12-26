@@ -22,7 +22,10 @@ release.
   has, light or dark as its windows are, in the colors of a contrast theme, and sharp at every
   display scale. Polar Pins draws them itself now, when the help shows them. They were 130
   ready pictures made at a scale of 200%, a little soft at other scales and always light, and
-  without them the file of the program has 4.5 MB, where it had 10.6 MB.
+  without them the file of the program has 4.6 MB, where it had 10.6 MB.
+- The page of the help no longer stands still before a picture while it is scrolled, also when
+  it is scrolled on and on. The pictures near it are made ready beside the page while it
+  moves, and no longer only while it rests.
 - The toolbars and the contents of the help have new icons, drawn for Polar Pins. They are
   sharp at every display scale that Windows offers from 100% to 400%, where the icons of before
   were a little soft at 125% and at 150%, and they show as well on dark bars as on light ones.

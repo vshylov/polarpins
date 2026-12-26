@@ -197,6 +197,8 @@ add_library(polarpins_render STATIC
     src/render/handle.hpp
     src/render/help_page_view.cpp
     src/render/help_page_view.hpp
+    src/render/help_pictures_ahead.cpp
+    src/render/help_pictures_ahead.hpp
     src/render/image_codec.cpp
     src/render/image_codec.hpp
     src/render/photo_renderer.cpp
@@ -514,6 +516,7 @@ add_executable(polarpins_integration_tests
     tests/integration/test_help_pages.cpp
     tests/integration/test_help_pane.cpp
     tests/integration/test_help_pane_access.cpp
+    tests/integration/test_help_pictures_ahead.cpp
     tests/integration/test_help_scenes.cpp
     tests/integration/test_help_window.cpp
     tests/integration/test_icons.cpp

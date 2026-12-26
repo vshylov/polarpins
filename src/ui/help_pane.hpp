@@ -42,11 +42,14 @@ protected:
 // draws it. All places are in logical pixels of the page, as the view has them.
 //
 // It is made and used on the thread of the help window, which has COM. It decodes pictures
-// when it first shows them, so it is not for the thread of the photo windows.
+// when it first shows them, so it is not for the thread of the photo windows. The pictures
+// that take long are made ahead on one more thread (render::HelpPicturesAhead), so that a page
+// that scrolls does not wait for them.
 class HelpPane final : public win::Window {
 public:
     // The files are those of the page, and the scenes the pictures that the program draws for
-    // it: see render::HelpFiles and render::HelpScenePictures.
+    // it: see render::HelpFiles and render::HelpScenePictures. Both are asked on the thread
+    // that makes pictures ahead as well, so they hold what they need themselves.
     HelpPane(HelpPaneHost& host, render::HelpFiles files, render::HelpScenePictures scenes = {});
     ~HelpPane() override;
 
@@ -90,8 +93,9 @@ public:
     // In a dark window the sheet of the page is dark, and so is the scroll bar of the pane.
     void SetDark(bool dark);
     // The program looks otherwise now, as with another accent color: its pictures in the page
-    // are drawn again.
+    // are drawn again. With scenes, by those from now on: what they show has changed.
     void ForgetScenes();
+    void SetScenes(render::HelpScenePictures scenes);
 
     // Where the pane begins below the top of the page, and where it is going while it scrolls.
     float top() const { return top_; }

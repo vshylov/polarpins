@@ -50,10 +50,16 @@ Tried on 2026-12-26, on Windows 11 build 26300 and in Windows Sandbox:
 
 ## Decision
 
-- **The program draws a picture when a page of the help shows it** (`ui::DrawHelpScene`), on
-  the thread of the help: in the language, the palette and the contrast colors that it has
-  then, and at the scale of the monitor that the help is on. The palette or the language
-  changes, and the pictures are drawn again.
+- **The program draws a picture when a page of the help shows it** (`ui::DrawHelpScene`): in
+  the language, the palette and the contrast colors that it has then, and at the scale of the
+  monitor that the help is on. The palette or the language changes, and the pictures are drawn
+  again.
+- **The pictures that the page is near are drawn ahead, on a thread of their own**
+  (`render::HelpPicturesAhead`), up to two heights of the pane away, also while the page
+  scrolls. The thread of the help draws only the picture that it has to show at once and that
+  nobody has begun. The owner had seen the page stand still before a picture when he scrolled
+  it: drawn on the thread of the help while the page rested, as the files had been decoded, a
+  picture was not there for a page that was scrolled on without a rest.
 - **A window in a picture is a window of the program that is never shown.** It is told so
   before it opens (`TopLevelWindow::KeepHidden`), made and laid out as ever, and sent
   `WM_PRINT`. It is not activated and gets no focus: it notes the control that would have the
@@ -101,7 +107,7 @@ Tried on 2026-12-26, on Windows 11 build 26300 and in Windows Sandbox:
 
 ## Consequences
 
-- The file of the program has 4.5 MB, where it had 10.6 MB.
+- The file of the program has 4.6 MB, where it had 10.6 MB.
 - Nothing in this way is unusual for a program: it makes windows of its own, sends them
   `WM_PRINT` and draws. It makes no desktop, captures no screen, sets no hook and sends no
   input.
@@ -113,10 +119,11 @@ Tried on 2026-12-26, on Windows 11 build 26300 and in Windows Sandbox:
   bars differed in at most 104 pixels by more than 16 of 255 levels and in none by more than
   64, and the drawn menus in none by more than 16, at the eight scales in the light and the
   dark palette.
-- **A picture takes longer the first time a page shows it** than reading its file did: 3 ms
-  for a menu, and 40 to 60 ms for a window or the photos on the desktop, at 100% on the
-  computer of the owner. Most of that is making the window. The page waits that long when a
-  topic is opened whose picture was not near the last one, once for each look of the program.
+- **A picture takes longer to make** than reading its file did: 3 ms for a menu, and 40 to
+  60 ms for a window or the photos on the desktop, at 100% on the computer of the owner. Most
+  of that is making the window. A page that scrolls does not wait for it, since the picture is
+  made on another thread before the page is there. The page waits that long when a topic is
+  opened whose picture was not near the last one, once for each look of the program.
   In Windows Sandbox all 35 topics, opened one after another for the first time, took 1.0 to
   1.4 s where they took 0.4 to 0.6 s, and a topic with a window in it 0.2 to 0.3 s where it
   took 0.1 to 0.2 s. The help opens as fast as before, and so does a topic that was shown
@@ -133,6 +140,12 @@ Tried on 2026-12-26, on Windows 11 build 26300 and in Windows Sandbox:
   in the controls, and three places where a printed window differs from a painted one
   ([lessons](../lessons.md#dwm-themes-and-contrast)). A new window that the help shows has
   to be tried hidden.
+- **Windows of the program are made on three threads now,** two of them for the help. What a
+  window reads that another thread changes is still only the texts and the palette, and the
+  thread of the pictures gets everything else as copies. A window that begins to share
+  anything else, or to send a message to a window of another thread, can no longer be in a
+  picture: the thread of the help waits for a picture that is being made, and takes no
+  message meanwhile.
 - The picture of the Crop Board has its button Paste as the clipboard of the reader has it,
   and the pictures have the accent color of the reader. They are no longer the same for
   everybody.

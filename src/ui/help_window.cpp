@@ -95,8 +95,16 @@ HelpWindow::~HelpWindow() {
 void HelpWindow::SetScenes(HelpSceneSetting scenes) {
     scenes_ = std::move(scenes);
     if (pane_) {
-        pane_->ForgetScenes();
+        pane_->SetScenes(ScenePictures());
     }
+}
+
+// The page shows the program as it is now: it draws the pictures of its windows when the page
+// comes near them, for the screen that this window is on. They are drawn on another thread as
+// well (render::HelpPicturesAhead), so what draws them has the setting with it.
+render::HelpScenePictures HelpWindow::ScenePictures() const {
+    return [beside = hwnd(), setting = std::make_shared<const HelpSceneSetting>(scenes_)](
+               std::wstring_view name) { return DrawHelpScene(name, beside, *setting); };
 }
 
 void HelpWindow::SetLinkOpener(LinkOpener opener) {
@@ -215,11 +223,7 @@ void HelpWindow::CreateChildren() {
     TakeWheelOnlyWithFocus(searchBox_);
     StyleComboBoxWithField(searchBox_);
 
-    // The page shows the program as it is now: it draws the pictures of its windows when the
-    // page comes to them, for the screen that this window is on.
-    pane_ = std::make_unique<HelpPane>(*this, FileOfHelp, [this](std::wstring_view name) {
-        return DrawHelpScene(name, hwnd(), scenes_);
-    });
+    pane_ = std::make_unique<HelpPane>(*this, FileOfHelp, ScenePictures());
     pane_->Create(hwnd());
     GiveChildrenThePalette();
 }

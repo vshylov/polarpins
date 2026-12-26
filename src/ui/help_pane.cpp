@@ -19,8 +19,11 @@ namespace {
 
 constexpr wchar_t kClassName[] = L"PolarPins.HelpPane";
 
+// Posted by the thread that makes pictures ahead, when it has made one.
+constexpr UINT kPictureMadeMessage = WM_APP + 1;
+
 constexpr UINT_PTR kScrollTimer = 1;
-// Decodes the pictures that the page has not shown yet, one at a time, while the page rests.
+// Takes the pictures that the page has not shown yet, one at a time, while the page rests.
 constexpr UINT_PTR kReadyTimer = 2;
 // As long after the page was last drawn. A page that scrolls is drawn more often than that.
 constexpr UINT kReadyDelayMs = 40;
@@ -123,6 +126,11 @@ void HelpPane::SetPage(core::HelpPage page) {
     view_ = std::make_unique<render::HelpPageView>(std::move(page), files_, scenes_);
     view_->SetContrast(contrast_);
     view_->SetDark(dark_);
+    // The thread that makes the pictures ahead tells the window of each, so a pane that has
+    // none yet makes them all itself.
+    if (hwnd()) {
+        view_->MakeAhead(hwnd(), kPictureMadeMessage);
+    }
     if (!alike) {
         history_ = {};
         focused_.reset();
@@ -370,6 +378,7 @@ void HelpPane::DrawAhead(int width, int height) {
     // A higher pane cannot begin as far down the page as the pane does now.
     const float last = std::max(view_->height() - static_cast<float>(height) / scale, 0.0f);
     Draw(width, height, std::min(top_, last));
+    view_->LookAhead(std::min(wanted_, last));
 }
 
 void HelpPane::ApplyScale() {
@@ -390,6 +399,14 @@ void HelpPane::SetContrast(bool contrast) {
 void HelpPane::ForgetScenes() {
     if (view_) {
         view_->ForgetScenes();
+        Redraw();
+    }
+}
+
+void HelpPane::SetScenes(render::HelpScenePictures scenes) {
+    scenes_ = std::move(scenes);
+    if (view_) {
+        view_->SetScenes(scenes_);
         Redraw();
     }
 }
@@ -472,7 +489,8 @@ bool HelpPane::Draw(int width, int height, float top) {
     if (!view_ || !view_->ok() || blocks_.empty() || !surface_.Resize(width, height)) {
         return false;
     }
-    view_->Paint(surface_.dc(), width, height, top);
+    // On its way, the page is drawn again in ten milliseconds.
+    view_->Paint(surface_.dc(), width, height, top, std::abs(wanted_ - top_) >= kArrived);
     return true;
 }
 
@@ -652,11 +670,19 @@ LRESULT HelpPane::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             PAINTSTRUCT paint{};
             PaintInto(BeginPaint(hwnd(), &paint));
             EndPaint(hwnd(), &paint);
-            // The page waits for a picture that it shows for the first time. Once it rests,
-            // it gets the others ready, those nearest to what it shows first.
+            // The pictures near where the page is going are made on the other thread from now
+            // on, while the page goes on. Once it rests, it takes those that are made, the
+            // nearest to what it shows first: that may lay it out again.
+            if (view_) {
+                view_->LookAhead(wanted_);
+            }
             SetTimer(hwnd(), kReadyTimer, kReadyDelayMs, nullptr);
             return 0;
         }
+        case kPictureMadeMessage:
+            // For the page to take it when it rests, if the timer has stopped meanwhile.
+            SetTimer(hwnd(), kReadyTimer, kReadyDelayMs, nullptr);
+            return 0;
         case WM_PRINTCLIENT:
             PaintInto(reinterpret_cast<HDC>(wParam));
             return 0;
@@ -711,8 +737,12 @@ LRESULT HelpPane::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             }
             break;
         case WM_DESTROY:
-            // With its window, when the help window closes before the pane is gone.
+            // With its window, when the help window closes before the pane is gone. No picture
+            // is made ahead from now on: they are drawn beside the help window, which goes next.
             ForgetAccess();
+            if (view_) {
+                view_->StopMakingAhead();
+            }
             break;
         case WM_SETCURSOR:
             if (LOWORD(lParam) == HTCLIENT && pointed_) {

@@ -9,7 +9,9 @@
 #include <cwctype>
 #include <functional>
 #include <map>
+#include <mutex>
 #include <optional>
+#include <ranges>
 #include <set>
 #include <string>
 #include <string_view>
@@ -148,13 +150,14 @@ private:
 // asked in the logical pixels of the page.
 class Pane {
 public:
-    Pane(render::HelpPageView& view, float width, float height, float top, float scale = 1)
+    Pane(render::HelpPageView& view, float width, float height, float top, float scale = 1,
+         bool onTheWay = false)
         : canvas_(static_cast<int>(std::lround(width * scale)),
                   static_cast<int>(std::lround(height * scale))),
           top_(top),
           scale_(scale) {
         const RECT rect = canvas_.rect();
-        view.Paint(canvas_.dc(), rect.right, rect.bottom, top);
+        view.Paint(canvas_.dc(), rect.right, rect.bottom, top, onTheWay);
         pixels_ = canvas_.Pixels();
     }
 
@@ -1160,6 +1163,287 @@ TEST(HelpPageViewReadiesThePicturesNearItsPaneTheNearestFirst) {
     view.Layout(pane, kBar);
     { const Pane drawn(view, pane - kBar, height, first, 2); }
     CHECK(view.ReadyAPicture(first));
+}
+
+// A page that is scrolled on and on has no rest in which its view could get a picture ready,
+// and stood still for every picture that it came to. With MakeAhead, another thread makes the
+// pictures that the pane is near, and the wallpaper at the sizes in which it lies under them:
+// the view only takes them, when the pane shows them or rests.
+TEST(HelpPageViewHasThePicturesNearItsPaneMadeOnAnotherThread) {
+    constexpr UINT kMadeMessage = WM_APP + 5;
+    const core::HelpPage page = PageOf(core::kHelpPageName);
+    Pictures pictures(page, {1600, 1000});
+    // What the view asked for, and on which thread. The view asks on two threads, so what it
+    // is given to ask is under a lock.
+    struct Asked {
+        std::wstring name;
+        DWORD thread;
+    };
+    std::mutex lock;
+    std::vector<Asked> asked;
+    const DWORD own = GetCurrentThreadId();
+    const HWND told =
+        CreateWindowExW(0, L"STATIC", L"", 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, nullptr, nullptr);
+    REQUIRE(told != nullptr);
+    {
+        render::HelpPageView view(
+            page,
+            [&, given = pictures.files()](std::wstring_view name) -> std::string_view {
+                const std::scoped_lock guard(lock);
+                asked.push_back({std::wstring(name), GetCurrentThreadId()});
+                return given(name);
+            },
+            [&, given = pictures.scenes()](std::wstring_view name) {
+                const std::scoped_lock guard(lock);
+                asked.push_back({L"scene:" + std::wstring(name), GetCurrentThreadId()});
+                return given(name);
+            });
+        REQUIRE(view.ok());
+        view.MakeAhead(told, kMadeMessage);
+        const float pane = 1000;
+        const float height = 500;
+        const float reach = render::kHelpReadyReach * height;
+        view.Layout(pane, kBar);
+        std::vector<size_t> figures;
+        for (size_t i = 0; i < page.blocks.size(); ++i) {
+            if (page.blocks[i].kind == core::HelpBlockKind::Picture) {
+                figures.push_back(i);
+            }
+        }
+        REQUIRE(figures.size() > 5);
+        // How many of the names that begin so were asked for on this thread, or on another.
+        const auto askedOn = [&](bool thisThread, std::wstring_view beginning = {}) {
+            const std::scoped_lock guard(lock);
+            return static_cast<size_t>(std::ranges::count_if(asked, [&](const Asked& one) {
+                return (one.thread == own) == thisThread && one.name.starts_with(beginning);
+            }));
+        };
+        // Lets the other thread make what is near a pane that begins there, and the view take
+        // it as a pane that rests does. False if that does not come to an end.
+        const auto rests = [&](float top) {
+            const ULONGLONG end = GetTickCount64() + 20000;
+            while (view.LackingNear(top).all > 0) {
+                if (GetTickCount64() > end) {
+                    return false;
+                }
+                if (!view.ReadyAPicture(top)) {
+                    MsgWaitForMultipleObjects(0, nullptr, FALSE, 20, QS_POSTMESSAGE);
+                }
+                MSG message;
+                while (PeekMessageW(&message, told, kMadeMessage, kMadeMessage, PM_REMOVE)) {}
+            }
+            return true;
+        };
+
+        // Not before the page has been drawn: the view does not know how high its pane is.
+        view.LookAhead(0);
+        CHECK(view.LackingNear(0).all == 0);
+
+        // The pane goes down the page in steps that are as long as the view looks ahead. What
+        // it shows first is made on its own thread: nothing was ahead of that. After that, the
+        // view asks for nothing on its own thread, neither when it draws the page nor when it
+        // takes what is made.
+        size_t here = 0;
+        size_t scenesHere = 0;
+        for (float top = 0; top < view.height(); top += reach) {
+            {
+                const Pane drawn(view, pane - kBar, height, top);
+            }
+            if (top == 0) {
+                here = askedOn(true);
+                scenesHere = askedOn(true, L"scene:");
+                CHECK(here >= 1);  // the wallpaper behind the page, at least
+            }
+            view.LookAhead(top);
+            REQUIRE(rests(top));
+        }
+        CHECK(askedOn(true) == here);
+        CHECK(view.picturesHeld() == figures.size());
+        CHECK(askedOn(false, L"scene:") == figures.size() - scenesHere);
+        CHECK(askedOn(false, render::kHelpWallpaperFile) >= 1);
+        for (const size_t figure : figures) {
+            const core::RectF box = view.PictureBoxOf(figure);
+            const Pane drawn(view, pane - kBar, height, box.y - 20);
+            CHECK_FOR(drawn.Has(box, kPicture, 2), Where(core::kHelpPageName, pane, figure));
+        }
+        CHECK(askedOn(true) == here);
+
+        // Other pictures of the program, as in another language: the view forgets those that
+        // it has, and those near the pane are made ahead again, by the new ones.
+        constexpr COLORREF kOther = RGB(30, 60, 200);
+        const core::RectF box = view.PictureBoxOf(figures.back());
+        const float top = box.y - reach;
+        { const Pane drawn(view, pane - kBar, height, top); }
+        view.SetScenes([&, given = pictures.scenes()](std::wstring_view name) {
+            const std::scoped_lock guard(lock);
+            asked.push_back({L"other:" + std::wstring(name), GetCurrentThreadId()});
+            core::PixelBuffer picture = given(name);
+            std::ranges::fill(picture.pixels, Pixel(kOther));
+            return picture;
+        });
+        CHECK(view.LackingNear(top).all >= 1);
+        view.LookAhead(top);
+        REQUIRE(rests(top));
+        CHECK(askedOn(false, L"other:") >= 1);
+        const Pane drawn(view, pane - kBar, height, box.y - 20);
+        CHECK(drawn.Has(box, kOther, 2));
+        CHECK(!drawn.Has(box, kPicture, 2));
+        CHECK(askedOn(true) == here);
+    }
+    DestroyWindow(told);
+}
+
+// The wallpaper takes longer than any picture. A reader who turned the wheel as soon as the
+// help was there came to the second picture while the other thread was still busy with the
+// wallpaper under the first, and the page stood still for the picture. So the pictures are
+// made first.
+TEST(HelpPageViewHasThePicturesMadeAheadBeforeTheWallpaperUnderThem) {
+    constexpr UINT kMadeMessage = WM_APP + 5;
+    const core::HelpPage page = PageOf(core::kHelpPageName);
+    Pictures pictures(page, {1600, 1000});
+    std::mutex lock;
+    std::vector<std::wstring> asked;  // on the other thread, in that order
+    const DWORD own = GetCurrentThreadId();
+    const HWND told =
+        CreateWindowExW(0, L"STATIC", L"", 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, nullptr, nullptr);
+    REQUIRE(told != nullptr);
+    {
+        render::HelpPageView view(
+            page,
+            [&, given = pictures.files()](std::wstring_view name) -> std::string_view {
+                const std::scoped_lock guard(lock);
+                if (GetCurrentThreadId() != own) {
+                    asked.emplace_back(name);
+                }
+                return given(name);
+            },
+            [&, given = pictures.scenes()](std::wstring_view name) {
+                const std::scoped_lock guard(lock);
+                if (GetCurrentThreadId() != own) {
+                    asked.push_back(L"scene:" + std::wstring(name));
+                }
+                return given(name);
+            });
+        REQUIRE(view.ok());
+        view.MakeAhead(told, kMadeMessage);
+        const float pane = 1000;
+        const float height = 500;
+        const float reach = render::kHelpReadyReach * height;
+        view.Layout(pane, kBar);
+        // Drawn where it shows no picture, the view has the wallpaper at one size: the one
+        // behind the page.
+        const size_t first = FirstOf(page, core::HelpBlockKind::Picture);
+        REQUIRE(view.BoxOf(first).y > height);
+        { const Pane drawn(view, pane - kBar, height, 0); }
+        // A place of the page with two pictures or more near it, and a size of the wallpaper
+        // under them that the view does not have.
+        std::optional<float> place;
+        size_t nearby = 0;
+        for (size_t i = first; i < page.blocks.size() && !place; ++i) {
+            if (page.blocks[i].kind != core::HelpBlockKind::Picture) {
+                continue;
+            }
+            const float top = view.BoxOf(i).y - height;
+            nearby = static_cast<size_t>(std::ranges::count_if(
+                std::views::iota(size_t{0}, page.blocks.size()), [&](size_t j) {
+                    const core::RectF box = view.BoxOf(j);
+                    return page.blocks[j].kind == core::HelpBlockKind::Picture &&
+                           box.bottom() >= top - reach && box.y <= top + height + reach;
+                }));
+            if (nearby >= 2 && view.LackingNear(top).all > nearby) {
+                place = top;
+            }
+        }
+        REQUIRE(place.has_value());
+
+        view.LookAhead(*place);
+        const ULONGLONG end = GetTickCount64() + 20000;
+        while (view.LackingNear(*place).made < view.LackingNear(*place).all &&
+               GetTickCount64() < end) {
+            Sleep(5);
+        }
+        const std::scoped_lock guard(lock);
+        const auto firstWallpaper = std::ranges::find(asked, render::kHelpWallpaperFile);
+        REQUIRE(firstWallpaper != asked.end());
+        CHECK(static_cast<size_t>(firstWallpaper - asked.begin()) == nearby);
+        CHECK(std::ranges::none_of(firstWallpaper, asked.end(), [](const std::wstring& name) {
+            return name.starts_with(L"scene:");
+        }));
+    }
+    DestroyWindow(told);
+}
+
+// The wallpaper lies under a picture at a size of its own, which takes a tenth of a second to
+// decode. A page that is on its way does not wait for a size that is to be made ahead: it has
+// the wallpaper from another size meanwhile, and its own when it has arrived.
+TEST(HelpPageViewHasTheWallpaperUnderAPictureFromAnotherSizeWhileThePageIsOnItsWay) {
+    constexpr UINT kMadeMessage = WM_APP + 5;
+    const core::HelpPage page = PageOf(core::kHelpPageName);
+    Pictures pictures(page, {1600, 1000});
+    int wallpapers = 0;  // how often the view asked for the file
+    const auto files = [&wallpapers, given = pictures.files()](std::wstring_view name) {
+        wallpapers += name == render::kHelpWallpaperFile ? 1 : 0;
+        return given(name);
+    };
+    const float pane = 1000;
+    const float height = 500;
+    const HWND told =
+        CreateWindowExW(0, L"STATIC", L"", 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, nullptr, nullptr);
+    REQUIRE(told != nullptr);
+    {
+        render::HelpPageView view(page, files, pictures.scenes());
+        REQUIRE(view.ok());
+        // Nothing is named to the other thread here, so it makes nothing: what the view lacks
+        // stays for the view.
+        view.MakeAhead(told, kMadeMessage);
+        view.Layout(pane, kBar);
+        { const Pane drawn(view, pane - kBar, height, 0); }
+        CHECK(!view.ShowsAStandIn());
+        // The first picture under which the wallpaper has another size than behind the page.
+        bool found = false;
+        for (size_t figure = 0; figure < page.blocks.size() && !found; ++figure) {
+            if (page.blocks[figure].kind != core::HelpBlockKind::Picture) {
+                continue;
+            }
+            const core::RectF box = view.BoxOf(figure);
+            const float top = view.PictureBoxOf(figure).y - 20;
+            const int before = wallpapers;
+            {
+                const Pane onTheWay(view, pane - kBar, height, top, 1, true);
+                if (!view.ShowsAStandIn()) {
+                    continue;
+                }
+                found = true;
+                CHECK(wallpapers == before);
+                CHECK(onTheWay.Has(box, kWallpaper, 2));
+            }
+            // Arrived, the page has the wallpaper at the size that belongs there, and keeps it.
+            {
+                const Pane arrived(view, pane - kBar, height, top);
+                CHECK(!view.ShowsAStandIn());
+                CHECK(wallpapers > before);
+                CHECK(arrived.Has(box, kWallpaper, 2));
+            }
+            const int decoded = wallpapers;
+            const Pane again(view, pane - kBar, height, top, 1, true);
+            CHECK(!view.ShowsAStandIn());
+            CHECK(wallpapers == decoded);
+        }
+        CHECK(found);
+    }
+    DestroyWindow(told);
+
+    // A view that has nothing made ahead decodes what it lacks at once, also on its way: no
+    // other size would ever be replaced.
+    render::HelpPageView alone(page, files, pictures.scenes());
+    alone.Layout(pane, kBar);
+    for (size_t figure = 0; figure < page.blocks.size(); ++figure) {
+        if (page.blocks[figure].kind == core::HelpBlockKind::Picture) {
+            const Pane onTheWay(alone, pane - kBar, height, alone.PictureBoxOf(figure).y - 20, 1,
+                                true);
+            CHECK_FOR(!alone.ShowsAStandIn(), Where(core::kHelpPageName, pane, figure));
+        }
+    }
 }
 
 // A picture that the program draws is as large as it comes out, in the language and at the

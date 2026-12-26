@@ -24,6 +24,7 @@
 #include "core/help_search.hpp"
 #include "core/help_text.hpp"
 #include "core/help_travel.hpp"
+#include "render/help_pictures_ahead.hpp"
 #include "render/image_codec.hpp"
 
 namespace polarpins::render {
@@ -55,10 +56,10 @@ using HelpMark = core::HelpMark;
 // One thread makes and uses a view, after COM has been initialized there. Laying a page out
 // takes some milliseconds, and a picture is decoded when it is first drawn, so this is not for
 // the thread of the photo windows.
-// How far from what a pane shows the pictures of a page are decoded ahead, in heights of the
-// pane, above it and below. The pictures farther away are decoded when the reader comes near
+// How far from what a pane shows the pictures of a page are made ahead, in heights of the
+// pane, above it and below. The pictures farther away are made when the reader comes near
 // them, so the help does not hold a whole page of pictures that nobody has scrolled to. Whether
-// it should is to be decided with the pictures for a dark theme: see the roadmap.
+// it should is the owner's to decide: see the roadmap.
 inline constexpr float kHelpReadyReach = 2;
 
 class HelpPageView {
@@ -97,6 +98,24 @@ public:
     // after a change of its colors. They are drawn again when they are shown, and keep their
     // places.
     void ForgetScenes();
+    // The same with other pictures of the program, as in another language.
+    void SetScenes(HelpScenePictures scenes);
+
+    // Has the pictures that take long made ahead from now on, on a thread of their own
+    // (HelpPicturesAhead): those that the program draws, and the wallpaper at the sizes in
+    // which it lies under a picture. The files and the scenes of the view are asked on that
+    // thread as well then, so they hold what they need themselves. `window` gets `message`
+    // posted whenever a picture is made, for ReadyAPicture to take it.
+    void MakeAhead(HWND window, UINT message);
+    // No longer: before the window goes that the pictures are drawn beside.
+    void StopMakingAhead();
+    // Says which pictures a pane is near that begins `top` below the beginning of the page,
+    // for them to be made ahead. A pane calls it whenever it has drawn the page: a page that
+    // scrolls then finds the pictures made that it comes to. Nothing without MakeAhead.
+    void LookAhead(float top);
+    // Whether the page as it was last drawn, on its way, has the wallpaper under a picture
+    // from another of its sizes.
+    bool ShowsAStandIn() const { return standIn_; }
     float height() const { return height_; }
 
     // Where a pane has to begin for a topic to open: with the text of its heading 20 px below
@@ -107,8 +126,10 @@ public:
     std::wstring_view TopicAt(float top) const;
 
     // Draws the part of the page that begins `top` below its beginning into the bitmap of
-    // `dc`, which is `width` by `height` pixels of the screen.
-    void Paint(HDC dc, int width, int height, float top);
+    // `dc`, which is `width` by `height` pixels of the screen. A page that is `onTheWay` to
+    // another place shows this for a moment only: the wallpaper under a picture is then not
+    // waited for at a size that is still being made ahead, and comes from another size.
+    void Paint(HDC dc, int width, int height, float top, bool onTheWay = false);
 
     std::optional<HelpLinkPlace> LinkAt(float x, float y) const;
     const core::HelpLink* Link(HelpLinkPlace place) const;
@@ -138,7 +159,18 @@ public:
     // the page has been drawn, as the height of its pane is not known then. A picture takes up
     // to some tens of milliseconds and the wallpaper a hundred, and a page that is scrolled
     // fast stood still for each. A pane calls this while its page rests.
+    //
+    // With MakeAhead, the pictures are made on the other thread, and this only takes one that
+    // is made: false also while those that are left are still being made. The window is told
+    // when one is.
     bool ReadyAPicture(float top);
+    // What ReadyAPicture has left near a pane that begins there: how many pictures and sizes of
+    // the wallpaper, and how many of them are made ahead by now and only to be taken.
+    struct Lacking {
+        size_t all = 0;
+        size_t made = 0;
+    };
+    Lacking LackingNear(float top) const;
 
     // How many decoded pictures the view holds: at most one for each picture of the page,
     // however often the pane has changed its width.
@@ -209,11 +241,24 @@ private:
     void UseColors();
 
     Microsoft::WRL::ComPtr<ID2D1Bitmap> BitmapOf(const core::PixelBuffer& pixels) const;
-    int WallpaperStep(float pixels);
-    ID2D1Bitmap* WallpaperFor(float pixels);
+    int WallpaperStep(float pixels) const;
+    ID2D1Bitmap* WallpaperFor(float pixels, bool mayStandIn = false);
     ID2D1Bitmap* PictureOf(size_t block, int width, int height);
     Microsoft::WRL::ComPtr<ID2D1Bitmap> SceneOf(size_t block, std::wstring_view scene, int& width,
                                                 int height);
+
+    // What a picture near a pane still lacks: itself at the size of now, or the wallpaper
+    // under it at that one.
+    struct Lack {
+        size_t block = 0;
+        SIZE picture{};
+        float wallpaper = 0;  // how many pixels wide the whole drawing would be
+        float away = 0;       // from what the pane shows
+    };
+    std::vector<Lack> LacksNear(float top) const;
+    std::wstring AheadNameOf(const Lack& lack) const;
+    std::vector<std::wstring> AheadNamesOf(const std::vector<Lack>& lacks) const;
+    HelpPicturesAhead::Maker MakerOfPictures() const;
 
     // The part of the wallpaper that lies under a picture, as Wallpaper is asked for it.
     struct Ground {
@@ -232,7 +277,7 @@ private:
     D2D1_RECT_F Snapped(const core::RectF& box) const;
     ID2D1SolidColorBrush* Brush(const D2D1_COLOR_F& color, float alpha = 1.0f);
     void Wallpaper(const D2D1_RECT_F& area, const D2D1_RECT_F& view, bool cover, float atX,
-                   float atY);
+                   float atY, bool underPicture = false);
     void Rounded(const D2D1_RECT_F& box, float radius, const D2D1_COLOR_F& color);
     void Outlined(const D2D1_RECT_F& box, float radius, const D2D1_COLOR_F& color);
     void PushRounded(const D2D1_RECT_F& box, float radius);
@@ -281,7 +326,9 @@ private:
     std::vector<D2D1_SIZE_F> sceneSizes_;
     bool needsLayout_ = false;
     std::map<int, Microsoft::WRL::ComPtr<ID2D1Bitmap>> wallpapers_;  // by their width
-    SIZE wallpaperSize_{};
+    bool onTheWay_ = false;               // the page as it is being drawn is gone in a moment
+    bool standIn_ = false;                // one of them lay under a picture in place of another
+    mutable SIZE wallpaperSize_{};        // read from the file when it is first asked for
     std::map<size_t, Picture> pictures_;  // by block
     Microsoft::WRL::ComPtr<ID2D1Bitmap> logo_;
 
@@ -299,6 +346,9 @@ private:
     std::optional<HelpLinkPlace> focused_;
     std::vector<HelpMark> marks_;
     std::optional<size_t> currentMark_;
+
+    // The last, so that its thread ends before anything else of the view goes.
+    std::unique_ptr<HelpPicturesAhead> ahead_;
 };
 
 }  // namespace polarpins::render

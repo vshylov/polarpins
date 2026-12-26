@@ -147,7 +147,7 @@ item here.
   as in the item above. A contrast theme, a change of the language while a topic is open, and
   the scales of 100% and 200% were tried by the owner with the help that has no browser. Not
   tried: whether the owner still sees the page wait before a picture when he scrolls it fast
-  with a finger, now that [the pictures near it are ready before they show](tried.md#a-touch-screen).
+  with a finger, now that [the pictures near it are made on another thread while it moves](tried.md#the-pictures-of-the-help-that-the-program-draws).
 - **[The pictures of the help that the program draws](tried.md#the-pictures-of-the-help-that-the-program-draws).**
   The owner looked at the help with these pictures on Windows 11 at several display scales, and
   a model on Windows 10. Not tried, or not said to be: on Windows 11 on a real desktop, the dark
@@ -156,7 +156,11 @@ item here.
   Korean, whose menus have a font of that language. A touch screen. Two monitors at different
   scales on Windows 11, and the help dragged from one to the other with the mouse. A display
   scale that is none of the eight that were measured, such as 110% or 350%. Whether a slow
-  computer makes the reader wait for a picture. An antivirus program.
+  computer or one with a single processor makes the reader wait for a picture when the page
+  is scrolled: the owner no longer saw it wait on his, with the pictures made on another
+  thread. Whether the first step of a scroll after a rest is ever slow on a real
+  desktop, as it was now and then on the hidden one of the measurements, where Windows took
+  up to half a second to copy the page to the window. An antivirus program.
 - **[The pictures of the help as WebP files](tried.md#the-pictures-of-the-help-as-webp-files).** Not
   tried: a person's look at the pictures of the site, which Zola packs once more.
 - **[The pictures of the help as PNG and JPEG XR files](tried.md#the-pictures-of-the-help-as-png-and-jpeg-xr-files).**
@@ -553,11 +557,14 @@ terms do not measure
   progress bar ([decision 0112](decisions/0112-a-dark-palette-in-the-tones-of-windows-11.md)),
   and its messages are all windows of its own
   ([decision 0114](decisions/0114-a-message-of-the-program-can-wait-for-its-answer.md)). The
-  dialog for files is drawn by Windows and follows its mode by itself. If the pictures of the
-  help get dark ones beside them, that is when to decide how many pictures the help gets ready
-  ahead: those up to two heights of its window away, as now (`kHelpReadyReach`), or all of a
-  page, with which a page scrolled from end to end never waited
-  ([tried.md](tried.md#a-touch-screen)).
+  dialog for files is drawn by Windows and follows its mode by itself.
+- How many pictures the help makes ahead: those up to two heights of its window away, as now
+  (`kHelpReadyReach`), or all of a page. The owner chose the nearer ones on 2026-12-24, when
+  the pictures were files ([tried.md](tried.md#a-touch-screen)). A page that scrolls no longer
+  waits for either: the pictures are made on another thread while it moves. With all of a
+  page, a reader who jumps to a topic far away would not wait for its picture either, once
+  half a second or so has passed, and the help would hold every picture of the page from then
+  on, as it does now after the page has been read to its end.
 - Someone who speaks each of the twelve languages that an AI model translated, the ten of
   decision 0031, Polish and Czech, reads its file, its help page and its text for the Store. Until then the README and
   the site say that nobody has.

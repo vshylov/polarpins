@@ -673,7 +673,8 @@ core::PixelBuffer DrawHelpScene(std::wstring_view name, HWND beside,
             DestroyWindow(probe);
         }
     }
-    if (!codec.ok()) {
+    // No scale for a window that is gone meanwhile: the thread that draws ahead may ask then.
+    if (!codec.ok() || studio.dpi == 0) {
         return {};
     }
     return core::TrimmedToLogicalPixels(found->draw(studio), studio.dpi);

@@ -6,9 +6,12 @@
 #include <commctrl.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
@@ -21,6 +24,7 @@
 #include "core/help_page.hpp"
 #include "core/screen_picture.hpp"
 #include "core/window_look.hpp"
+#include "render/help_pictures_ahead.hpp"
 #include "render/title_bar.hpp"
 #include "scratch_folder.hpp"
 #include "screen_checks.hpp"
@@ -146,14 +150,17 @@ std::set<HWND> SeenWindows() {
     return seen;
 }
 
-// Counts the top-level windows of this thread that Windows shows while it lives. Windows tells
-// of them when the thread next looks at its messages.
+// Counts the top-level windows of this thread that Windows shows while it lives, or those of
+// every thread of the program. Windows tells of them when the thread next looks at its
+// messages.
 class ShownWindows {
 public:
-    ShownWindows()
-        : hook_(SetWinEventHook(EVENT_OBJECT_SHOW, EVENT_OBJECT_SHOW, nullptr, OnShown,
-                                GetCurrentProcessId(), GetCurrentThreadId(),
-                                WINEVENT_OUTOFCONTEXT)) {
+    enum class Of { ThisThread, EveryThread };
+
+    explicit ShownWindows(Of threads = Of::ThisThread)
+        : hook_(SetWinEventHook(
+              EVENT_OBJECT_SHOW, EVENT_OBJECT_SHOW, nullptr, OnShown, GetCurrentProcessId(),
+              threads == Of::ThisThread ? GetCurrentThreadId() : 0, WINEVENT_OUTOFCONTEXT)) {
         count_ = 0;
     }
     ~ShownWindows() { UnhookWinEvent(hook_); }
@@ -254,6 +261,77 @@ TEST(HelpScenesShowNoWindowAndTakeNothingFromTheWindowInUse) {
         }
         CHECK_EQ(shown.count(), 0);
         CHECK(working.StillWorks());
+    });
+    CHECK(ran);
+}
+
+// The help has the pictures near its page drawn on another thread, while the reader scrolls
+// (render::HelpPicturesAhead). Windows are made there then, which are never shown either: the
+// pictures are the same, and the window that the user works in on this thread keeps what it
+// has.
+TEST(HelpScenesDrawnOnAnotherThreadAreTheSameAndTakeNothingFromTheWindowInUse) {
+    const bool ran = OnHiddenDesktop([] {
+        constexpr UINT kMadeMessage = WM_APP + 6;
+        const Working working;
+        REQUIRE(working.StillWorks());
+        const std::set<HWND> seenBefore = SeenWindows();
+        const ShownWindows shown(ShownWindows::Of::EveryThread);
+        REQUIRE(shown.ok());
+        std::vector<std::wstring> names;
+        for (const ui::HelpScene& scene : ui::HelpScenes()) {
+            names.emplace_back(scene.name);
+        }
+        const DWORD own = GetCurrentThreadId();
+        std::atomic<int> drawnHere = 0;
+        render::HelpPicturesAhead ahead(
+            [&drawnHere, own, beside = working.hwnd(),
+             setting =
+                 std::make_shared<const ui::HelpSceneSetting>(Setting())](std::wstring_view name) {
+                drawnHere += GetCurrentThreadId() == own ? 1 : 0;
+                return ui::DrawHelpScene(name, beside, *setting);
+            },
+            working.hwnd(), kMadeMessage);
+        ahead.Want(names);
+        // The thread of the window goes on meanwhile, as that of the help does.
+        const ULONGLONG end = GetTickCount64() + 60000;
+        const auto allMade = [&] {
+            return std::ranges::all_of(names,
+                                       [&](const std::wstring& name) { return ahead.Has(name); });
+        };
+        while (!allMade() && GetTickCount64() < end) {
+            PaintPending();
+            CHECK(working.StillWorks());
+            Sleep(5);
+        }
+        REQUIRE(allMade());
+        CHECK_EQ(drawnHere.load(), 0);
+        CHECK(working.StillWorks());
+        CHECK(SeenWindows() == seenBefore);
+        CHECK_EQ(shown.count(), 0);
+        for (const std::wstring& name : names) {
+            const std::optional<core::PixelBuffer> made = ahead.Take(name);
+            REQUIRE(made.has_value());
+            const core::PixelBuffer here = ui::DrawHelpScene(name, working.hwnd(), Setting());
+            CHECK_FOR(!made->empty() && made->width == here.width && made->pixels == here.pixels,
+                      name);
+        }
+    });
+    CHECK(ran);
+}
+
+// The thread that draws the pictures ahead may be asked for one more while the help window
+// closes. A window that is gone has no scale to draw a picture at: there is none then.
+TEST(HelpSceneIsNotDrawnBesideAWindowThatIsGone) {
+    const bool ran = OnHiddenDesktop([] {
+        const HWND gone = CreateWindowExW(WS_EX_TOOLWINDOW, L"Static", L"", WS_POPUP, 0, 0, 10, 10,
+                                          nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+        REQUIRE(gone != nullptr);
+        const ui::HelpSceneSetting setting = Setting();
+        CHECK(!ui::DrawHelpScene(L"addphotos_menu", gone, setting).empty());
+        DestroyWindow(gone);
+        for (const ui::HelpScene& scene : ui::HelpScenes()) {
+            CHECK_FOR(ui::DrawHelpScene(scene.name, gone, setting).empty(), scene.name);
+        }
     });
     CHECK(ran);
 }

@@ -1123,18 +1123,52 @@ of it.
   lines of text, how many have each tenth of the ink, and how many shades there are at all. The
   letters of the browser had a smooth row of tenths, and the page had nothing in six of the ten
   at 200%.
-- **A picture of the help costs its decoding when it is first shown, and a JPEG XR file costs
-  much more than a PNG file.** On the computer that it was measured on in 2026-12, the six PNG
-  pictures of a page took 0.4 to 2.7 ms each, the seven JPEG XR ones 8 to 41 ms, and the
-  wallpaper 100 ms at any size. A page that scrolls draws a picture every 10 ms, so each of them
-  was a picture that came late, and the owner saw that with a finger on a touch screen. The view
-  decodes those ahead that are near what the pane shows, while the page rests
-  (`HelpPageView::ReadyAPicture`, by a timer of the pane), one for each turn of the timer and
-  the nearest first, and the wallpaper at the size in which it lies under a picture too: that
-  one was still 115 ms in the middle of a scroll when only the pictures were ready. It never
-  decodes while the page moves: that would be the same wait, only for a picture that is not in
-  view yet. To see what a frame costs, draw the page from end to end in steps of 60 pixels and
-  time each drawing, with and without a rest now and then.
+- **A picture of the help costs its making when it is first shown, and the page stands still
+  that long.** As files, in 2026-12, the six PNG pictures of a page took 0.4 to 2.7 ms each,
+  the seven JPEG XR ones 8 to 41 ms, and the wallpaper 100 ms at any size. Drawn by the
+  program, a menu takes 3 ms and a window 40 to 60 ms. A page that scrolls draws a picture
+  every 10 ms, so each of them was a picture that came late, and the owner saw that twice: with
+  a finger on a touch screen, and with the wheel once the program drew the pictures. Getting
+  them ready on the thread of the page while it rests (`HelpPageView::ReadyAPicture`, by a
+  timer of the pane) helped only a reader who stops now and then: a wheel that is turned on and
+  on leaves the timer no turn. And the thread answers nothing while it makes one, also when
+  the page rests. So the pictures near the pane are made on a thread of their own
+  (`render::HelpPicturesAhead`), while the page moves too, and the view only takes what is
+  made: when the pane shows it, and by the timer while the page rests, since a picture of
+  another size than the page gave it has the page laid out again. What was found on the way:
+  - The wallpaper at the size in which it lies under a picture counts as well: it was still
+    115 ms in the middle of a scroll when only the pictures were ready.
+  - What is made first matters. The wallpaper takes longer than any picture, so a reader who
+    turned the wheel at once came to the second picture while the thread was still busy with
+    the wallpaper under the first. The pictures come first now, and under a picture a page on
+    its way has the wallpaper from another of its sizes until its own is made
+    (`ShowsAStandIn`). Only under a picture, and only on the way: behind the page nobody would
+    ever replace it, and a page that rests would show the change.
+  - A window is made on the desktop of its thread, and a thread begins on the desktop of the
+    program, not on the one that the thread of a test has moved to. So the thread moves
+    itself (`SetThreadDesktop`) before it makes anything.
+  - What such a thread draws from must be its own. It gets a function with a copy of the
+    setting of the pictures, and another function when the setting changes: the one that the
+    thread of the help had, which read a member of the help window, would have been read and
+    written at once.
+- **To see how long the thread of a window stands still, ask it from another program.** A
+  probe that is not kept turned the wheel over the help of the real program, on a hidden
+  desktop in Windows Sandbox, with a posted `WM_MOUSEWHEEL` every 25 or 50 ms, and sent the
+  pane `WM_NULL` with `SendMessageTimeout` every few milliseconds. A sent message is answered
+  between two messages of the thread, so the longest answer is the longest that the thread did
+  in one go, and the program is measured as it is built, with nothing added. To see what a
+  drawing alone costs, draw the page from end to end in steps of 60 pixels and time each
+  drawing, with and without a rest now and then. Not every long answer is a picture. On the
+  hidden desktop of that probe, the program of before and the changed one both had two more:
+  a window that cannot come to the foreground flashes its title once a second, and some of
+  those turns took half a second (`WM_SYSTIMER` with the number 0xFFF8, which `FlashWindowEx`
+  with `FLASHW_STOP` from the probe ended), and among the first steps of a scroll after a
+  rest, one took up to half a second now and then: in `BitBlt`, which copied the finished
+  page to the window, or in `SetScrollInfo`, where Windows draws the scroll bar. Lines that
+  wrote down every message which took over 30 ms, and where a drawing spent its time, told
+  them apart, in a copy of the program made for those runs alone. Such a copy is built from a
+  source that is put back afterwards: put it back with a new date, or the build keeps the
+  object that it made from the changed one.
 - **Draw the page before the window is shown.** The first drawing of a page takes 120 ms, 100
   of them for the wallpaper of 3200 by 2000 pixels, whatever size it is decoded to. Left to the
   first paint, that was while Windows let the window appear: the owner saw the frame, the

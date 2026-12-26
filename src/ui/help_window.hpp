@@ -76,6 +76,7 @@ private:
     void RebuildTreeImages();
     void GiveChildrenThePalette();
     void DrawPageAhead(const core::ScreenRect& area);
+    render::HelpScenePictures ScenePictures() const;
 
     void SelectTopic(std::wstring_view anchor);
     std::wstring SelectedAnchor() const;
