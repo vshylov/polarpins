@@ -747,6 +747,12 @@ of it.
   `AppsUseLightTheme` (`win::AppsAreDark`) and gives the palette the mode. A program that is
   started to be looked at names its palette with `--theme=`, or it looks as the Windows of
   whoever runs it.
+- **Windows 10 draws the title bar of the active window anew only with `WM_NCACTIVATE`.** After a
+  change of `DWMWA_USE_IMMERSIVE_DARK_MODE` it keeps its color, and neither `SWP_FRAMECHANGED` nor
+  `RDW_FRAME` helps, until another window comes to the front. `win::UseDarkTitleBar` hands
+  `DefWindowProc` the message with `FALSE` and then `TRUE`. When every window is told of a new mode,
+  something of Windows draws the frames anew too, at times after the program has changed its own,
+  and the fault does not show. To see it, tell only the window `PolarPins.Main`.
 - **Windows draws a line under a menu bar,** in the row above the client area, in the color of a
   light menu. No message asks a window to draw it. `SdiWindow` paints over it after
   `WM_NCPAINT` and `WM_NCACTIVATE` have been handled, in the dark palette only.
@@ -1412,6 +1418,10 @@ a window before.
   takes as long as DWM is behind.
 - **One thread serves all the tests** and keeps one window active. On a desktop without input,
   activating a window takes two seconds while the thread has no active one.
+- **A window that asks for the foreground there flashes.** `SetForegroundWindow` gets it no
+  foreground, and Windows draws its title bar as active and as inactive in turn, twice a second.
+  For a test that needs an active title bar, `FlashWindowEx` with `FLASHW_STOP` ends that, and
+  `WM_NCACTIVATE` with `TRUE` makes the frame an active one, which it stays.
 - **What a body throws comes back to its test.** `REQUIRE` throws, and an exception that leaves a
   thread ends the whole program, so that no test after it runs. `OnHiddenDesktop` catches it on
   its thread and throws it again in the test. A thread that a test starts itself, such as the

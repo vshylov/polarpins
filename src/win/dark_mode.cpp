@@ -13,6 +13,7 @@ namespace {
 // Version 1903 of Windows 10. From it on, number 135 of uxtheme.dll takes a mode. In version
 // 1809 it took a yes or a no, and before that the number belonged to something else.
 constexpr DWORD kFirstBuildWithAppModes = 18362;
+constexpr DWORD kFirstBuildOfWindows11 = 22000;
 
 bool WindowsIsAtLeast(DWORD build) {
     OSVERSIONINFOEXW wanted{sizeof(wanted)};
@@ -22,6 +23,20 @@ bool WindowsIsAtLeast(DWORD build) {
     VER_SET_CONDITION(conditions, VER_MAJORVERSION, VER_GREATER_EQUAL);
     VER_SET_CONDITION(conditions, VER_BUILDNUMBER, VER_GREATER_EQUAL);
     return VerifyVersionInfoW(&wanted, VER_MAJORVERSION | VER_BUILDNUMBER, conditions) != FALSE;
+}
+
+// Windows 10 draws the title bar of the active window anew only when it hears that the window is
+// active or not: whatever else is asked of the frame, the bar keeps its color until another window
+// comes to the front. So it is told both, one right after the other. The window itself hears
+// nothing of it, and with -1 the menu bar and the rest of the frame are left as they are.
+void DrawActiveTitleBarAnew(HWND window) {
+    WINDOWINFO info{sizeof(info)};
+    if (WindowsIsAtLeast(kFirstBuildOfWindows11) || !GetWindowInfo(window, &info) ||
+        !(info.dwWindowStatus & WS_ACTIVECAPTION)) {
+        return;
+    }
+    DefWindowProcW(window, WM_NCACTIVATE, FALSE, -1);
+    DefWindowProcW(window, WM_NCACTIVATE, TRUE, -1);
 }
 
 // A function that uxtheme.dll exports by number alone.
@@ -54,6 +69,7 @@ bool UseDarkTitleBar(HWND window, bool dark) {
         // The frame takes the color when it is drawn anew.
         SetWindowPos(window, nullptr, 0, 0, 0, 0,
                      SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        DrawActiveTitleBarAnew(window);
     }
     return true;
 }
