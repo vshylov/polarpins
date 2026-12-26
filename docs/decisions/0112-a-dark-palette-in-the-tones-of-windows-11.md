@@ -70,11 +70,12 @@ the neutral grays of Windows 11, and a bluish one, after the night sky of the he
 - **The program draws the search box of the help,** as one of its own text fields with an
   arrow: the `field` with the quiet outline of its controls, the line of a text field along
   the bottom, which has the control color while the keyboard is in the field, and a chevron.
-  Under the pointer, and while the list is open, the end of the box that takes a press for
-  the list has the tone of a button, at the whole height of the box: the owner found a tone
-  close around the chevron too small for a button. It was drawn for the dark palette first.
-  When the owner had seen it, he asked for the same in the light one, where Windows had drawn
-  the box until then. With a contrast theme Windows still draws it.
+  While the pointer is over the arrow, and while the list is open, the end of the box that
+  takes a press for the list has the tone of a button, at the whole height of the box: the
+  owner found a tone close around the chevron too small for a button. The frame and the text
+  bring no tone, by the choice of the owner: a press there opens no list. It was drawn for the
+  dark palette first. When the owner had seen it, he asked for the same in the light one, where
+  Windows had drawn the box until then. With a contrast theme Windows still draws it.
 - **The pictures of the help show the windows in the light look,** in both palettes. They stand
   on the night sky of the page, in a frame, as pictures of something.
 - **The program draws the bar of the progress window in the dark palette,** as a field with an

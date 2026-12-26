@@ -29,31 +29,41 @@ void SetHovered(HWND control, bool hovered) {
     InvalidateRect(control, nullptr, FALSE);
 }
 
-bool IsOver(HWND control, LPARAM position) {
-    RECT client{};
-    GetClientRect(control, &client);
+bool IsOver(HWND control, HoverPart part, LPARAM position) {
+    RECT area{};
+    if (part) {
+        area = part(control);
+    } else {
+        GetClientRect(control, &area);
+    }
     const POINT point{GET_X_LPARAM(position), GET_Y_LPARAM(position)};
-    return PtInRect(&client, point) != FALSE;
+    return PtInRect(&area, point) != FALSE;
 }
 
 LRESULT CALLBACK HoverProc(HWND control, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR,
-                           DWORD_PTR) noexcept try {
+                           DWORD_PTR data) noexcept try {
     // A finger is no pointer, and where it left the screen nothing is under one.
     if (win::MouseIsAFinger(control, message, lParam)) {
         SetHovered(control, false);
         return DefSubclassProc(control, message, wParam, lParam);
     }
     switch (message) {
-        case WM_MOUSEMOVE:
+        case WM_MOUSEMOVE: {
             // A control that holds the mouse, as a list does while it is open,
             // hears of the pointer wherever it is.
-            if (!IsHovered(control) && IsOver(control, lParam)) {
+            const auto part = reinterpret_cast<HoverPart>(data);
+            const bool over = IsOver(control, part, lParam);
+            if (over && !IsHovered(control)) {
                 TRACKMOUSEEVENT track{sizeof(track), TME_LEAVE, control, 0};
                 if (TrackMouseEvent(&track)) {
                     SetHovered(control, true);
                 }
+            } else if (part && !over) {
+                // Windows tells when the pointer leaves the control, not when it leaves a part.
+                SetHovered(control, false);
             }
             break;
+        }
         case WM_MOUSELEAVE:
             SetHovered(control, false);
             break;
@@ -105,8 +115,8 @@ LRESULT CALLBACK FingerProc(HWND control, UINT message, WPARAM wParam, LPARAM lP
 
 }  // namespace
 
-void TrackHover(HWND control) {
-    SetWindowSubclass(control, HoverProc, kSubclassId, 0);
+void TrackHover(HWND control, HoverPart part) {
+    SetWindowSubclass(control, HoverProc, kSubclassId, reinterpret_cast<DWORD_PTR>(part));
 }
 
 void KeepFingersFromHover(HWND control) {

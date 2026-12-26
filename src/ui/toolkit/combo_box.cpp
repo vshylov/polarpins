@@ -294,6 +294,13 @@ COLORREF FieldColor(HWND comboBox, HWND field, HDC dc) {
     return back ? ColorOf(back) : GetSysColor(COLOR_WINDOW);
 }
 
+// What takes a press for the list, in a list with a field to type in. A press on the frame or
+// in the gap before the arrow puts the caret into the field, as one on the text does.
+RECT ArrowOf(HWND comboBox) {
+    COMBOBOXINFO parts{sizeof(parts)};
+    return GetComboBoxInfo(comboBox, &parts) ? parts.rcButton : RECT{};
+}
+
 // What a list with a field to type in has around that field, which is a window of its own:
 // the frame of a text field, and the arrow in it.
 void PaintAroundField(HWND comboBox, HDC dc, const RECT& client, const chrome::Palette& palette) {
@@ -311,9 +318,9 @@ void PaintAroundField(HWND comboBox, HDC dc, const RECT& client, const chrome::P
     RestoreDC(dc, saved);
     frame.disabled = state.disabled;
     frame.focused = HasFocusWithin(comboBox);
-    // The arrow answers the pointer like a button, and stays pressed for as long as the list
-    // is open: the whole end of the box that takes the press, from where Windows has the
-    // arrow. At rest it is the chevron alone.
+    // The arrow answers the pointer over it like a button, and stays pressed for as long as the
+    // list is open. The tone goes from where Windows has the arrow to the end of the box, at its
+    // whole height. At rest the arrow is the chevron alone.
     if (!state.disabled && (state.hot || state.pressed)) {
         frame.toned = {parts.rcButton.left, client.top, client.right, client.bottom};
         frame.tone = PlainButtonColor(state, palette, frame.field);
@@ -408,7 +415,9 @@ void StyleComboBox(HWND comboBox) {
 
 void StyleComboBoxWithField(HWND comboBox) {
     SetWindowSubclass(comboBox, ComboBoxWithFieldProc, kSubclassId, 0);
-    TrackHover(comboBox);
+    // The field is a window of its own and keeps the pointer over it to itself. Without the
+    // part, the arrow would light up around the text and not over it.
+    TrackHover(comboBox, ArrowOf);
     if (COMBOBOXINFO parts{sizeof(parts)}; GetComboBoxInfo(comboBox, &parts) && parts.hwndItem) {
         SetWindowSubclass(parts.hwndItem, FieldOfComboBoxProc, kSubclassId, 0);
     }

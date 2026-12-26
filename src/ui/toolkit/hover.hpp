@@ -14,7 +14,11 @@ namespace polarpins::ui {
 //
 // A finger on a touch screen is no pointer, though Windows moves its pointer there and leaves
 // it: see core::FingerTrace. A control is not marked for one.
-void TrackHover(HWND control);
+//
+// A control that answers the pointer in a part of itself alone names that part, in its client
+// area. It is asked for at every move of the pointer, so it may change with the control.
+using HoverPart = RECT (*)(HWND control);
+void TrackHover(HWND control, HoverPart part = nullptr);
 bool IsHovered(HWND control);
 
 // For a control of Windows that marks itself as under the pointer, as a button, a toolbar or
