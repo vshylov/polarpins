@@ -96,6 +96,12 @@ int Round(float value) {
     return static_cast<int>(std::lround(value));
 }
 
+// An opaque pixel of this color.
+std::uint32_t PixelOf(COLORREF color) {
+    return 0xFF000000u | static_cast<std::uint32_t>(GetRValue(color)) << 16 |
+           static_cast<std::uint32_t>(GetGValue(color)) << 8 | GetBValue(color);
+}
+
 core::PixelBuffer CopyOf(const win::LayerBitmap& layer) {
     GdiFlush();
     const auto* bits = static_cast<const std::uint32_t*>(layer.bits());
@@ -215,8 +221,9 @@ core::PixelBuffer MenuWithPointer(const Studio& studio, Menu which, Command poin
     if (drawn.pixels.empty()) {
         return {};
     }
-    core::PixelBuffer result = core::WithShadow(std::move(drawn.pixels), studio.scale(),
-                                                {core::FrameLineFor(studio.dpi), kMenuOutline});
+    core::PixelBuffer result =
+        core::WithShadow(std::move(drawn.pixels), studio.scale(),
+                         {core::FrameLineFor(studio.dpi), kMenuOutline, PixelOf(drawn.edge)});
     if (drawn.pointed) {
         const int margin = core::ShadowMargin(studio.scale());
         DrawPointer(result, {margin + studio.Px(kPointerX), margin + drawn.pointed->y},
@@ -494,11 +501,8 @@ core::PixelBuffer SelectedByMarquee(const Studio& studio) {
     }
     // The list goes on below its tiles, in its own color. No pixel of the tiles is sure to have
     // it: with a contrast theme Windows 10 marks a selected one up to its edges.
-    const COLORREF ground = manager.Ground();
-    core::PixelBuffer result = core::BlankPicture(
-        row.width, row.height + studio.Px(30),
-        0xFF000000u | static_cast<std::uint32_t>(GetRValue(ground)) << 16 |
-            static_cast<std::uint32_t>(GetGValue(ground)) << 8 | GetBValue(ground));
+    core::PixelBuffer result =
+        core::BlankPicture(row.width, row.height + studio.Px(30), PixelOf(manager.Ground()));
     core::DrawOver(result, row, 0, 0);
     const core::PixelRect marquee{
         Round(static_cast<float>(row.width) * 0.2f), Round(static_cast<float>(row.height) * 0.5f),

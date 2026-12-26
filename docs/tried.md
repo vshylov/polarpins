@@ -1516,6 +1516,23 @@ owner looked at the help with these pictures on a real desktop the same day: the
   Seen beside it, and not in the pictures: Windows was changed from dark to light while the help
   was the active window, and its own title bar stayed black until another window was active. It
   has been fixed since, see [the dark palette](#the-dark-palette).
+- **On Windows 10, by the owner,** on the same computer and day, in the dark look. He found three
+  faults, and a model saw the same on the screen and fixed them:
+  - The round corners of a menu were darker than its sides: 0.83 to 0.86 of the light of a side, as
+    a test measures it, and the corners of the windows 0.83 to 0.95. The line that a menu draws
+    itself was square, and the corner cut it off. Both are within 3% of the sides now.
+  - At 175% and 200% a light line lay between the menu bar and the tools, in the pictures and in
+    the windows themselves, in these at 200% only once they had lost the keyboard and got it back.
+  - At 200% the same line lay under the title bar of the dialogs in the pictures.
+
+  The program had been started at 125%, and the scale was changed while it ran.
+  [The lessons](lessons.md#dwm-themes-and-contrast) have where Windows 10 draws that line then. A
+  script measured it for programs started at 100% to 225%, each at all six scales. With the fix it
+  was gone in the four pairs that were tried again, 125% to 175% and to 200%, and 225% to 150% and
+  to 200%. In the light look the same row was dark, and in the pictures of a light contrast theme
+  black, which the owner had not seen: both are fixed, too. The windows and the pictures of the
+  Photo Manager in them were then looked at in the dark and the light look and in "High Contrast
+  White", at 175% and at 200%. All the tests passed: 568 unit, 779 integration and 83 smoke tests.
 
 Not tried: see [the roadmap](roadmap.md#the-help).
 

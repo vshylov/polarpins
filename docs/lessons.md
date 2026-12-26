@@ -807,7 +807,20 @@ of it.
   and the fault does not show. To see it, tell only the window `PolarPins.Main`.
 - **Windows draws a line under a menu bar,** in the row above the client area, in the color of a
   light menu. No message asks a window to draw it. `SdiWindow` paints over it after
-  `WM_NCPAINT` and `WM_NCACTIVATE` have been handled, in the dark palette only.
+  `WM_NCPAINT` and `WM_NCACTIVATE` have been handled.
+- **On Windows 10 that line can be a row higher or lower.** It depends on the display scale at
+  which the program was started (`GetDpiForSystem`) and on that of the window: seen from the first
+  row of the client area it is at -1 while the two are the same, at -2 from 125% to 175% and from
+  225% to 150%, and at 0 from 125% to 200%, from 150% to 200% and from 150% to 125%. At 0 it lies
+  on the client area: painting the window hides it, and the next `WM_NCACTIVATE` brings it back.
+  The row at -1 is then not drawn at all, and shows what was there before, in a picture black. A
+  window on a second monitor with another scale is such a case, too. To see it, start the program
+  at one scale and change the scale while it runs: a program that was started at the new scale
+  shows nothing. `StrayFrameLine` of the tests draws the line at another row.
+- **`WM_PRINT` without `PRF_NONCLIENT` puts the controls at other places than the window:** the
+  client area begins in the corner of the picture then, and the controls are as far from it as from
+  the corner of the whole window. All tests but the eye missed it in 2026-12. Now one compares the
+  picture of a window with what the window prints.
 - **A menu keeps the look it had when the first window was made.** Number 135 of `uxtheme.dll`
   alone changes the menus only before that. Later it needs number 136 after it
   (`win::UseDarkMenus`).

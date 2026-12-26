@@ -60,6 +60,27 @@ core::PixelBuffer Printed(HWND window) {
     layer.Clear();
     SendMessageW(window, WM_PRINT, reinterpret_cast<WPARAM>(layer.dc()),
                  PRF_NONCLIENT | PRF_CLIENT | PRF_ERASEBKGND | PRF_CHILDREN);
+
+    // Windows 10 can print the light line of the frame over the first rows of the client area
+    // (sdi_window.cpp says when). So they are printed once more, without the frame, and without
+    // the controls, which Windows puts at other places then. None lies so near the edge.
+    RECT client{};
+    GetClientRect(window, &client);
+    const int rows = std::min<int>(
+        1 + static_cast<int>(GetDpiForWindow(window)) / USER_DEFAULT_SCREEN_DPI, client.bottom);
+    if (client.right > 0 && rows > 0) {
+        win::LayerBitmap first;
+        if (!first.Resize(client.right, rows)) {
+            return {};
+        }
+        first.Clear();
+        SendMessageW(window, WM_PRINT, reinterpret_cast<WPARAM>(first.dc()),
+                     PRF_CLIENT | PRF_ERASEBKGND);
+        POINT corner{};
+        ClientToScreen(window, &corner);
+        BitBlt(layer.dc(), corner.x - rect.left, corner.y - rect.top, client.right, rows,
+               first.dc(), 0, 0, SRCCOPY);
+    }
     return core::MadeOpaque(CopyOf(layer));
 }
 

@@ -183,6 +183,7 @@ MenuPicture DrawMenu(HMENU menu, UINT pointed, UINT dpi) {
     FrameRect(picture, &all, edge.get());
 
     MenuPicture result;
+    result.edge = colors.edge;
     SetBkMode(picture, TRANSPARENT);
     const HGDIOBJ old = SelectObject(picture, usual.get());
     for (size_t i = 0; i < items.size() && i < parts.items.size(); ++i) {

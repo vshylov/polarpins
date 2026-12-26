@@ -490,6 +490,7 @@ add_executable(polarpins_integration_tests
     tests/integration/stand_in_desktop.hpp
     tests/integration/stand_in_displays.hpp
     tests/integration/stand_in_startup_task.hpp
+    tests/integration/stray_frame_line.hpp
     tests/integration/test_accent.cpp
     tests/integration/test_alerts.cpp
     tests/integration/test_async_file_writer.cpp

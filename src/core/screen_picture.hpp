@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 
 #include "core/pixel_buffer.hpp"
 
@@ -49,6 +50,9 @@ void ReplaceEdges(PixelBuffer& image, const Edges& edges);
 struct Outline {
     int width = 1;  // pixels
     float opacity = 0;
+    // The color, as 0xRRGGBB, of a line of one pixel that the window has along its edges itself,
+    // as a menu does. It is drawn on around the corners, which cut off what the window drew.
+    std::optional<std::uint32_t> edge = std::nullopt;
 };
 
 // Rounds the corners of a window or a menu and puts an outline and a soft shadow around it,

@@ -27,6 +27,7 @@
 #include "icon_checks.hpp"
 #include "menu_letters.hpp"
 #include "screen_checks.hpp"
+#include "stray_frame_line.hpp"
 #include "test_framework.hpp"
 #include "test_pictures.hpp"
 #include "ui/photo_manager.hpp"
@@ -755,7 +756,8 @@ TEST(MenusOfWindowsAreDarkOnlyWhileTheDarkPaletteIsAskedFor) {
 }
 
 // The title bar is that of Windows, dark with the dark palette. Under the menu bar Windows
-// draws a line in the color of its light menus, which the window covers with that of its bars.
+// draws a line in the color of its light menus, which the window covers with that of its bars: on
+// light bars nobody would see the line.
 TEST(ManagerHasADarkTitleBarAndNoLightLineUnderItsMenuBarInTheDarkPalette) {
     const bool ran = WithManager(4, [](const Manager& manager) {
         if (chrome::CurrentPalette().highContrast) {
@@ -797,9 +799,59 @@ TEST(ManagerHasADarkTitleBarAndNoLightLineUnderItsMenuBarInTheDarkPalette) {
         CHECK(!titleIsDark());
         CHECK(composed.has_value());
         if (composed) {
-            // The line of Windows is back, and nothing covers it.
-            CHECK(composed->At(middle, line) != chrome::CurrentPalette().base);
+            CHECK(composed->At(middle, line) == chrome::CurrentPalette().base);
         }
+    });
+    CHECK(ran);
+}
+
+// In a program that was started at another display scale than the window has now, Windows 10 draws
+// that line a row higher or lower, and only the row where it usually is was covered: at 175% it
+// lay on the menu bar, and at 200% on the client area as soon as the window became active. In the
+// light palette the usual row kept what it had before, which was dark after a change from it.
+TEST(ManagerHasNoLineBesideTheUsualPlaceUnderItsMenuBar) {
+    const bool ran = WithManager(4, [](const Manager& manager) {
+        if (chrome::CurrentPalette().highContrast) {
+            return;
+        }
+        const HWND window = manager.window.hwnd();
+        RECT frame{};
+        RECT client{};
+        GetWindowRect(window, &frame);
+        GetClientRect(window, &client);
+        MapWindowPoints(window, nullptr, reinterpret_cast<POINT*>(&client), 2);
+        const int top = client.top - frame.top;
+        const int middle = (frame.right - frame.left) / 2;
+        const auto look = [&](int row, UINT message, const wchar_t* palette) {
+            const std::wstring where =
+                std::to_wstring(row) + L", " + std::to_wstring(message) + L", " + palette;
+            SendMessageW(window, WM_SYSCOLORCHANGE, 0, 0);
+            RedrawWindow(window, nullptr, nullptr,
+                         RDW_FRAME | RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
+            const test::StrayFrameLine line(row);
+            REQUIRE(line.on());
+            if (message == WM_NCACTIVATE) {
+                SendMessageW(window, message, FALSE, 0);
+                SendMessageW(window, message, TRUE, 0);
+            } else {
+                SendMessageW(window, message, 1, 0);  // the whole frame
+            }
+            CHECK_FOR(line.drawn() > 0, where);
+            const std::optional<Painted> composed = Composed(window);
+            REQUIRE(composed.has_value());
+            for (int beside = -4; beside < 4; ++beside) {
+                CHECK_FOR(composed->At(middle, top + beside) == chrome::CurrentPalette().base,
+                          where + L": " + std::to_wstring(beside));
+            }
+        };
+        for (const int row : {-2, 0}) {
+            for (const UINT message : {WM_NCPAINT, WM_NCACTIVATE}) {
+                look(row, message, L"light");
+                const test::DarkPalette dark;
+                look(row, message, L"dark");
+            }
+        }
+        SendMessageW(window, WM_SYSCOLORCHANGE, 0, 0);
     });
     CHECK(ran);
 }

@@ -205,6 +205,44 @@ TEST(ShadowOfALargeWindowIsThatOfASmallOneDrawnOut) {
     CHECK(Alpha(At(narrow, narrow.width / 2, 150)) == 255);
 }
 
+// Around a corner the line of a window and the edge that a menu draws itself are as strong as
+// along a side. The edge of a menu was square, and nothing of it was left where the corner is cut
+// round: the contour was darker there than beside it.
+TEST(OutlineIsAsStrongAroundACornerAsAlongASide) {
+    constexpr int kSide = 200;
+    constexpr double kQuarter = 3.14159265358979 / 2;
+    for (const float scale : {1.0f, 1.25f, 1.75f, 2.0f, 3.0f}) {
+        const int line = std::max(1, static_cast<int>(scale));
+        for (const Outline& outline : {Outline{line, 0.6f}, Outline{line, 0.0f, 0xFFFFFFu}}) {
+            const PixelBuffer result =
+                WithShadow(BlankPicture(kSide, kSide, 0xFF000000), scale, outline);
+            // On a black window over a black shadow all the light there is comes from the line.
+            const auto light = [&](int x, int y, int width, int height) {
+                double sum = 0;
+                for (int row = y; row < y + height; ++row) {
+                    for (int column = x; column < x + width; ++column) {
+                        sum += At(result, column, row) & 0xFF;
+                    }
+                }
+                return sum;
+            };
+            const int margin = ShadowMargin(scale);
+            const double radius = 8.0 * scale;
+            const int corner = static_cast<int>(std::ceil(radius));
+            const double ofAPixel = light(margin + kSide / 2, margin, 1, corner);
+            CHECK_FOR(ofAPixel > 50, std::to_wstring(scale));
+            const double thick = outline.edge ? 1.0 : line;
+            // The quarter of a circle through the middle of the line, and what is left of the
+            // two sides in the pixels that the corner ends in.
+            const double expected =
+                ofAPixel * (kQuarter * (radius - thick / 2) + 2 * (corner - radius));
+            const double found = light(margin, margin, corner, corner);
+            CHECK_FOR(std::abs(found / expected - 1) < 0.03,
+                      std::to_wstring(scale) + L": " + std::to_wstring(found / expected));
+        }
+    }
+}
+
 TEST(MarqueeHasAnEdgeOfOnePixelAndAThinFill) {
     PixelBuffer image = BlankPicture(8, 6, kWhite);
     DrawMarquee(image, {1, 1, 5, 4});

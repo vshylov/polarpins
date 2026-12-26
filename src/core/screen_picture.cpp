@@ -267,12 +267,22 @@ PixelBuffer WithShadow(PixelBuffer window, float scale, const Outline& outline) 
                 continue;
             }
             const float inside = Coverage(window, x, y, radius, 0);
-            const float line =
-                (inside - Coverage(window, x, y, radius, static_cast<float>(outline.width))) *
-                outline.opacity;
+            if (inside <= 0) {
+                pixel = 0;
+                continue;
+            }
+            // How much of what is left of the pixel lies on a line of this width.
+            const auto onLine = [&](int width) {
+                return 1 - Coverage(window, x, y, radius, static_cast<float>(width)) / inside;
+            };
+            const float edge = outline.edge ? onLine(1) : 0;
+            const float line = onLine(outline.width) * outline.opacity;
             auto shaped = static_cast<std::uint32_t>(std::lround(inside * 255)) << 24;
             for (int shift = 0; shift < 24; shift += 8) {
-                const auto value = static_cast<float>(Channel(pixel, shift));
+                auto value = static_cast<float>(Channel(pixel, shift));
+                if (outline.edge) {
+                    value += (static_cast<float>(Channel(*outline.edge, shift)) - value) * edge;
+                }
                 shaped |= static_cast<std::uint32_t>(
                               std::lround((value + (kOutlineGray - value) * line) * inside))
                           << shift;

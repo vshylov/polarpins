@@ -24,6 +24,7 @@
 #include "render/title_bar.hpp"
 #include "scratch_folder.hpp"
 #include "screen_checks.hpp"
+#include "stray_frame_line.hpp"
 #include "test_framework.hpp"
 #include "test_pictures.hpp"
 #include "ui/commands.hpp"
@@ -487,6 +488,23 @@ TEST(PictureOfAWindowHasItsTitleBarAndItsShadowAndTheWindowIsNeverSeen) {
                                       2 * parts.close.symbol.width, titleHeight - 6};
         CHECK(PixelsUnlike(picture, inBar(between), palette.base) == 0);
 
+        // Below the title bar the picture is what the window prints of itself, each control at its
+        // place. Its edges, where the corners are cut round and the line lies, are left out.
+        const test::Canvas canvas(outer.right - outer.left, outer.bottom - outer.top);
+        SendMessageW(window.hwnd(), WM_PRINT, reinterpret_cast<WPARAM>(canvas.dc()),
+                     PRF_NONCLIENT | PRF_CLIENT | PRF_ERASEBKGND | PRF_CHILDREN);
+        const std::vector<DWORD> printed = canvas.Pixels();
+        const int edge = static_cast<int>(std::ceil(8 * scale)) + line + 1;
+        int unlike = 0;
+        for (int y = titleHeight + edge; y < height - edge; ++y) {
+            for (int x = edge; x < width - edge; ++x) {
+                const DWORD pixel = printed[static_cast<size_t>(y) * canvas.width() + x + unseen];
+                unlike +=
+                    ((pixel ^ test::PixelAt(picture, margin + x, margin + y)) & 0xFFFFFF) != 0;
+            }
+        }
+        CHECK_EQ(unlike, 0);
+
         // A part of a control of the window is what the window draws there.
         const HWND child = GetWindow(window.hwnd(), GW_CHILD);
         REQUIRE(child != nullptr);
@@ -497,6 +515,64 @@ TEST(PictureOfAWindowHasItsTitleBarAndItsShadowAndTheWindowIsNeverSeen) {
         CHECK(ui::PictureOfPart(window.hwnd(), nullptr, {0, 0, 30, 20}).empty());
         CHECK(ui::PictureOfWindow(nullptr).empty());
         CHECK(working.StillWorks());
+    });
+    CHECK(ran);
+}
+
+// Windows prints a light line with the frame of a window. In a program that was started at another
+// display scale it lies a row higher or lower, and it was seen in the pictures: under the menu bar
+// of a window, and at 200% under the title bar of a dialog, on the first row of its client area.
+// The row where it usually is stayed black in the light palette and in a contrast theme.
+TEST(PictureOfAWindowHasNoLineOfTheFrameThatWindowsPrints) {
+    const bool ran = OnHiddenDesktop([] {
+        const ui::HelpSceneSetting setting = Setting();
+        const Working working;
+        const auto draw = [&](const wchar_t* scene) {
+            return ui::DrawHelpScene(scene, working.hwnd(), setting);
+        };
+        constexpr const wchar_t* kWithAMenuBar[] = {L"photomanager_wnd", L"cropboard_wnd"};
+        if (!chrome::CurrentPalette().highContrast) {
+            for (const bool dark : {false, true}) {
+                const Palette palette(dark);
+                for (const wchar_t* scene : {kWithAMenuBar[0], kWithAMenuBar[1], L"properties_wnd",
+                                             L"defaultstyle_wnd", L"options_wnd"}) {
+                    const core::PixelBuffer usual = draw(scene);
+                    REQUIRE(!usual.empty());
+                    for (const int row : {-2, 0}) {
+                        const test::StrayFrameLine line(row);
+                        REQUIRE(line.on());
+                        const core::PixelBuffer picture = draw(scene);
+                        CHECK(line.drawn() > 0);
+                        CHECK_FOR(picture.width == usual.width && picture.pixels == usual.pixels,
+                                  std::wstring(scene) + L", " + std::to_wstring(row) +
+                                      (dark ? L", dark" : L", light"));
+                    }
+                }
+            }
+        }
+        // In a contrast theme Windows draws the menu bar. The usual row has the color of the bar,
+        // which is asked some rows higher: without a real theme its last row is a shade darker.
+        const test::ContrastTheme theme;
+        REQUIRE(theme.on());
+        for (const wchar_t* scene : kWithAMenuBar) {
+            const core::PixelBuffer usual = draw(scene);
+            const test::StrayFrameLine line(0);
+            const core::PixelBuffer picture = draw(scene);
+            REQUIRE(!usual.empty() && picture.width == usual.width &&
+                    picture.height == usual.height);
+            const int x =
+                picture.width -
+                core::ShadowMargin(static_cast<float>(GetDpiForWindow(working.hwnd())) / 96.0f) -
+                30;
+            int unlike = 0;
+            for (int y = 0; y < picture.height; ++y) {
+                if (ColorAt(picture, x, y) != ColorAt(usual, x, y)) {
+                    ++unlike;
+                    CHECK_FOR(ColorAt(picture, x, y) == ColorAt(picture, x, y - 6), scene);
+                }
+            }
+            CHECK_FOR(unlike <= 1, scene);
+        }
     });
     CHECK(ran);
 }

@@ -15,6 +15,7 @@ namespace polarpins::ui {
 // A menu as the program draws it for a picture.
 struct MenuPicture {
     core::PixelBuffer pixels;  // opaque, without the shadow and the round corners
+    COLORREF edge = 0;         // the line of one pixel around it, which has square corners there
     // The middle of the item that the pointer is on, in the picture: nothing if it is on none.
     std::optional<POINT> pointed;
 };
