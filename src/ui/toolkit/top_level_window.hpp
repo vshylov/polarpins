@@ -20,6 +20,13 @@ class TopLevelWindow : public win::Window {
 public:
     void BringToForeground();
     bool closed() const { return closed_; }
+
+    // For a picture of the window (ui/window_picture.hpp). Call it before the window opens: it
+    // is made and laid out as ever, but it is never shown, brought to the foreground or given
+    // the keyboard, so it takes nothing from the window that the user works in. The control
+    // that would have the keyboard is drawn as if it had it (HasKeyboard).
+    void KeepHidden() { keptHidden_ = true; }
+    bool keptHidden() const { return keptHidden_; }
     // Whether Windows last told the window that it is the active one. For a moment after it
     // has told the window that it is not, GetForegroundWindow can still name the window: the
     // thread of the window that takes over notes it only when this one has answered, and
@@ -47,6 +54,9 @@ protected:
     // Hides the window and reports it as closed.
     void Close();
 
+    // Gives a control of the window the keyboard. A window that is kept hidden only notes it.
+    void GiveKeyboardTo(HWND control);
+
     // The control that gets the keyboard when the window is shown.
     void SetInitialFocus(HWND control) { lastFocus_ = control; }
     HWND lastFocus() const { return lastFocus_; }
@@ -70,6 +80,7 @@ private:
     UINT dpi_ = USER_DEFAULT_SCREEN_DPI;
     win::WindowIcons icons_;
     bool closed_ = false;
+    bool keptHidden_ = false;
     bool active_ = false;
     bool minimized_ = false;
 };

@@ -3,7 +3,8 @@
 Accepted, 2026-12.
 [Decision 0086](0086-the-pictures-of-the-help-are-png-and-jpeg-xr-files.md) replaces the WebP
 files with PNG and JPEG XR files, which every Windows reads. That every language stays in the
-program holds.
+program holds. Since [Decision 0116](0116-the-program-draws-the-pictures-of-its-help.md)
+the program draws the pictures itself, and has no files of them.
 
 ## Context
 

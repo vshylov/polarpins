@@ -101,6 +101,8 @@ add_library(polarpins_core STATIC
     src/core/profile_format.cpp
     src/core/profile_format.hpp
     src/core/scaling.hpp
+    src/core/screen_picture.cpp
+    src/core/screen_picture.hpp
     src/core/color_field.cpp
     src/core/color_field.hpp
     src/core/recent_colors.cpp
@@ -121,6 +123,8 @@ add_library(polarpins_core STATIC
     src/core/vector_path.hpp
     src/core/welcome.cpp
     src/core/welcome.hpp
+    src/core/window_look.cpp
+    src/core/window_look.hpp
     src/core/window_order.cpp
     src/core/window_order.hpp
     src/core/window_placement.cpp
@@ -199,6 +203,8 @@ add_library(polarpins_render STATIC
     src/render/photo_renderer.hpp
     src/render/picture.cpp
     src/render/picture.hpp
+    src/render/title_bar.cpp
+    src/render/title_bar.hpp
     src/render/welcome_pictures.cpp
     src/render/welcome_pictures.hpp
 )
@@ -227,8 +233,12 @@ add_library(polarpins_ui STATIC
     src/ui/help_pane_access.hpp
     src/ui/help_pane_text.cpp
     src/ui/help_pane_text.hpp
+    src/ui/help_scenes.cpp
+    src/ui/help_scenes.hpp
     src/ui/help_window.cpp
     src/ui/help_window.hpp
+    src/ui/menu_picture.cpp
+    src/ui/menu_picture.hpp
     src/ui/menus.cpp
     src/ui/menus.hpp
     src/ui/message_window.cpp
@@ -268,6 +278,8 @@ add_library(polarpins_ui STATIC
     src/ui/toolkit/edit_box.hpp
     src/ui/toolkit/hover.cpp
     src/ui/toolkit/hover.hpp
+    src/ui/toolkit/keyboard.cpp
+    src/ui/toolkit/keyboard.hpp
     src/ui/toolkit/label.cpp
     src/ui/toolkit/label.hpp
     src/ui/toolkit/menu_bar.cpp
@@ -286,6 +298,8 @@ add_library(polarpins_ui STATIC
     src/ui/toolkit/toolbar_icons.hpp
     src/ui/toolkit/top_level_window.cpp
     src/ui/toolkit/top_level_window.hpp
+    src/ui/window_picture.cpp
+    src/ui/window_picture.hpp
 )
 target_link_libraries(polarpins_ui PUBLIC polarpins_render comctl32 uxtheme shlwapi
     uiautomationcore)
@@ -352,25 +366,17 @@ function(polarpins_note target note)
     target_compile_definitions(${target} PRIVATE POLARPINS_NOTE="notes/${note}.ico")
 endfunction()
 
-# Makes the screenshots of the help, see tools/make_screenshots.ps1. It must not
-# need the pictures it makes, so it is built without them. Not a part of the
-# usual build.
+# Writes the pictures of the help into files, see tools/make_screenshots.ps1: the program
+# draws them itself, and this tool has it draw them all. Not a part of the usual build.
 add_executable(polarpins_help_shots EXCLUDE_FROM_ALL
     ${CMAKE_CURRENT_BINARY_DIR}/generated/app.manifest
     src/app/resource.hpp
-    tools/help_shots/canvas.cpp
-    tools/help_shots/canvas.hpp
     tools/help_shots/help_shots.rc
     tools/help_shots/main.cpp
-    tools/help_shots/scenes.cpp
-    tools/help_shots/scenes.hpp
-    tools/help_shots/stage.cpp
-    tools/help_shots/stage.hpp
 )
-target_compile_definitions(polarpins_help_shots PRIVATE POLARPINS_WITHOUT_HELP_PICTURES)
 target_include_directories(polarpins_help_shots PRIVATE
     resources ${CMAKE_CURRENT_BINARY_DIR}/generated)
-target_link_libraries(polarpins_help_shots PRIVATE polarpins_app dwmapi)
+target_link_libraries(polarpins_help_shots PRIVATE polarpins_app)
 polarpins_note(polarpins_help_shots help-shots)
 
 # Keeps a Remote Desktop session at a display scale of its own, so that the help pictures can be
@@ -431,6 +437,7 @@ add_executable(polarpins_tests
     tests/unit/test_profile_format.cpp
     tests/unit/test_recent_colors.cpp
     tests/unit/test_scaling.cpp
+    tests/unit/test_screen_picture.cpp
     tests/unit/test_shading.cpp
     tests/unit/test_status_columns.cpp
     tests/unit/test_status_slider.cpp
@@ -439,6 +446,7 @@ add_executable(polarpins_tests
     tests/unit/test_value_slider.cpp
     tests/unit/test_vector_path.cpp
     tests/unit/test_welcome.cpp
+    tests/unit/test_window_look.cpp
     tests/unit/test_window_order.cpp
     tests/unit/test_window_placement.cpp
     tests/unit/test_zip_format.cpp
@@ -503,6 +511,7 @@ add_executable(polarpins_integration_tests
     tests/integration/test_help_pages.cpp
     tests/integration/test_help_pane.cpp
     tests/integration/test_help_pane_access.cpp
+    tests/integration/test_help_scenes.cpp
     tests/integration/test_help_window.cpp
     tests/integration/test_icons.cpp
     tests/integration/test_image_codec.cpp

@@ -487,9 +487,13 @@ void DialogWindow::ApplyClientSize() {
 void DialogWindow::Present(core::ScreenPoint position) {
     SetWindowPos(hwnd(), nullptr, position.x, position.y, 0, 0,
                  SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+    const HWND focus = lastFocus() ? lastFocus() : GetNextDlgTabItem(hwnd(), nullptr, FALSE);
+    if (keptHidden()) {
+        GiveKeyboardTo(focus);
+        return;
+    }
     ShowFramed(SW_SHOWNORMAL);
     SetForegroundWindow(hwnd());
-    const HWND focus = lastFocus() ? lastFocus() : GetNextDlgTabItem(hwnd(), nullptr, FALSE);
     if (focus) {
         SetFocus(focus);
     }

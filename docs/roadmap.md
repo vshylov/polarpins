@@ -148,6 +148,15 @@ item here.
   the scales of 100% and 200% were tried by the owner with the help that has no browser. Not
   tried: whether the owner still sees the page wait before a picture when he scrolls it fast
   with a finger, now that [the pictures near it are ready before they show](tried.md#a-touch-screen).
+- **[The pictures of the help that the program draws](tried.md#the-pictures-of-the-help-that-the-program-draws).**
+  The owner looked at the help with these pictures on Windows 11 at several display scales.
+  Not tried, or not said to be: the dark look and a contrast theme, where the text of a title
+  bar has the color that Windows names and nothing real to compare it with, and each language.
+  Windows 10, where the title bars and the menus of the pictures are still those of Windows 11. A Windows in Japanese,
+  Chinese or Korean, whose menus have a font of that language. A touch screen. Two monitors
+  at different scales, with the help moved from one to the other. A display scale that is
+  none of the eight that were measured, such as 110% or 350%. Whether a slow computer makes
+  the reader wait for a picture. An antivirus program.
 - **[The pictures of the help as WebP files](tried.md#the-pictures-of-the-help-as-webp-files).** Not
   tried: a person's look at the pictures of the site, which Zola packs once more.
 - **[The pictures of the help as PNG and JPEG XR files](tried.md#the-pictures-of-the-help-as-png-and-jpeg-xr-files).**
@@ -415,14 +424,6 @@ item here.
 - An emoji in a caption has the flat colors of Segoe UI Emoji, not the gradients that Windows 11
   shows in other places. Windows has no flags: a flag shows as its two letters. The field where
   the caption is typed shows emoji in black and white.
-- The pictures of the help are made at 200%, and a screen at a lower scale shows them
-  reduced. A text in them is softer there than in the window itself, which Windows draws for
-  that size. It shows most where a letter has many strokes: on 2026-12-07 the owner saw some
-  letters of the Korean pictures run together a little at 100% and 125%, while a picture of
-  the Korean menu made at 100% is sharp. A second set of pictures made at 100% would add about
-  1.7 MB to the program. It should help at 100% only, as a browser takes the larger picture
-  for 125%, which was not tried. The owner decided on the same day to leave the pictures as
-  they are.
 - A Windows in Traditional Chinese gets English. A translation that is added as a file has the
   help in English, unless its file names the page of another language.
 - A photo whose picture cannot be read keeps the number that it had in the order on the desktop,

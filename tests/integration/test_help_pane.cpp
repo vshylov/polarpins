@@ -6,7 +6,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cwctype>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -19,6 +21,7 @@
 #include "core/help_travel.hpp"
 #include "screen_checks.hpp"
 #include "test_framework.hpp"
+#include "test_pictures.hpp"
 #include "ui/help_pane.hpp"
 #include "win/content.hpp"
 
@@ -44,7 +47,15 @@ core::HelpPage PageOf(const wchar_t* name) {
     for (size_t at = text.find(kMark); at != std::wstring::npos; at = text.find(kMark, at)) {
         text.replace(at, kMark.size(), L"Polar Pins");
     }
-    return core::ReadHelpPage(text);
+    core::HelpPage page = core::ReadHelpPage(text);
+    // A picture that the program draws is whole logical pixels large at every scale of a
+    // screen. The pictures of the tests are as large as the page says, so the page says sizes
+    // that every scale from 125% on has whole pixels for.
+    for (core::HelpBlock& block : page.blocks) {
+        block.pictureWidth -= block.pictureWidth % 4;
+        block.pictureHeight -= block.pictureHeight % 4;
+    }
+    return page;
 }
 
 // What a pane has told its window, in the order that it was told.
@@ -58,6 +69,37 @@ struct Told final : ui::HelpPaneHost {
     int ways = 0;
 };
 
+// The pictures that the program draws for a page, each in one color and as large as the page
+// says, in the pixels of a screen at the given scale. The pane is tested with these: the real
+// ones take their time, and are as large as the windows of the day.
+struct PlainScenes {
+    void Take(const core::HelpPage& page) {
+        for (const core::HelpBlock& block : page.blocks) {
+            if (block.kind == core::HelpBlockKind::Picture) {
+                sizes.insert_or_assign(std::wstring(core::HelpSceneOf(block.picture)),
+                                       SIZE{block.pictureWidth, block.pictureHeight});
+            }
+        }
+    }
+
+    core::PixelBuffer operator()(std::wstring_view name) {
+        const auto found = sizes.find(name);
+        if (found == sizes.end()) {
+            return {};
+        }
+        ++drawn;
+        return test::SolidPicture(
+            static_cast<int>(std::lround(static_cast<float>(found->second.cx) * scale)),
+            static_cast<int>(std::lround(static_cast<float>(found->second.cy) * scale)),
+            kPlainScene);
+    }
+
+    static constexpr std::uint32_t kPlainScene = 0xFFF0C814;
+    std::map<std::wstring, SIZE, std::less<>> sizes;  // in logical pixels
+    float scale = 1;
+    int drawn = 0;
+};
+
 // A pane with a page of the program, in a window of the test. The sizes are in pixels.
 class Shown {
 public:
@@ -66,6 +108,8 @@ public:
         : frame_(CreateWindowExW(0, L"STATIC", L"", WS_POPUP | WS_VISIBLE, 0, 0, width, height,
                                  nullptr, nullptr, GetModuleHandleW(nullptr), nullptr)) {
         REQUIRE(frame_ != nullptr && pane.Create(frame_));
+        scenes.scale = static_cast<float>(GetDpiForWindow(frame_)) / 96.0f;
+        scenes.Take(PageOf(page));
         pane.SetPage(PageOf(page));
         if (startAt) {
             pane.StartAt(startAt);  // before the pane has a width, as the help window does
@@ -154,7 +198,9 @@ public:
     }
 
     Told told;
-    ui::HelpPane pane{told, FileOfTheProgram};
+    PlainScenes scenes;
+    ui::HelpPane pane{told, FileOfTheProgram,
+                      [this](std::wstring_view name) { return scenes(name); }};
 
 private:
     HWND frame_;
@@ -387,6 +433,87 @@ TEST(HelpPaneReadiesThePicturesNearItWhileThePageRests) {
         const size_t atTheEnd = nearby();
         REQUIRE(atTheEnd >= 1);
         CHECK_EQ(rests(atFirst + atTheEnd), atFirst + atTheEnd);
+    });
+    CHECK(ran);
+}
+
+// A picture that the program draws may come out larger than the page said, as in a language
+// with longer words. The pane lays the page out again when it has such a picture drawn, also
+// one above what it shows, and the reader stays at the topic.
+TEST(HelpPaneGivesAPictureOfTheProgramItsOwnSizeAndStaysWhereItIs) {
+    const bool ran = OnHiddenDesktop([] {
+        const core::HelpPage page = PageOf(core::kHelpPageName);
+        // The topic after the third picture: what is above it gets higher.
+        size_t pictures = 0;
+        const auto topic = std::ranges::find_if(page.blocks, [&](const core::HelpBlock& block) {
+            pictures += block.kind == core::HelpBlockKind::Picture ? 1 : 0;
+            return pictures >= 3 && !block.anchor.empty();
+        });
+        REQUIRE(topic != page.blocks.end());
+        Shown shown(core::kHelpPageName, topic->anchor.c_str());
+        ui::HelpPane& pane = shown.pane;
+        const render::HelpPageView& view = *pane.view();
+        CHECK_NEAR(pane.top(), shown.TopFor(topic->anchor), kNear);
+        const float before = view.height();
+        const float topBefore = pane.top();
+
+        // Every picture comes out 30 pixels higher from now on.
+        for (auto& [name, size] : shown.scenes.sizes) {
+            size.cy += 30;
+        }
+        pane.ForgetScenes();
+        // As the page rests, the pane has the pictures near it drawn again, those above the
+        // topic as well: the page grows above the pane, and the pane stays at its topic.
+        const ULONGLONG end = GetTickCount64() + 20000;
+        ULONGLONG quiet = GetTickCount64();
+        int drawn = shown.scenes.drawn;
+        while (GetTickCount64() < end && GetTickCount64() - quiet < 400) {
+            PaintPending();
+            Sleep(10);
+            if (shown.scenes.drawn != drawn) {
+                drawn = shown.scenes.drawn;
+                quiet = GetTickCount64();
+            }
+        }
+        CHECK(view.height() >= before + 30 - kNear);
+        CHECK(!view.NeedsLayout());
+        CHECK(pane.top() >= topBefore + 30 - kNear);
+        CHECK_NEAR(pane.top(), shown.TopFor(topic->anchor), kNear);
+    });
+    CHECK(ran);
+}
+
+// What the pane shows of a picture is what the program has drawn for it, pixel for pixel.
+TEST(HelpPaneShowsThePicturesThatTheProgramDrawsForItsPage) {
+    const bool ran = OnHiddenDesktop([] {
+        Shown shown;
+        ui::HelpPane& pane = shown.pane;
+        const render::HelpPageView& view = *pane.view();
+        const core::HelpPage& page = view.page();
+        const auto figure = static_cast<size_t>(
+            std::ranges::find(page.blocks, core::HelpBlockKind::Picture, &core::HelpBlock::kind) -
+            page.blocks.begin());
+        REQUIRE(figure < page.blocks.size());
+        const core::RectF box = view.PictureBoxOf(figure);
+        pane.ShowBlock(figure);
+        shown.Settle();
+        REQUIRE(shown.Sees(box));
+        const float scale = shown.Scale();
+        const COLORREF plain = RGB(0xF0, 0xC8, 0x14);
+        const auto at = [&](float x, float y) {
+            return shown.ColorAt(static_cast<int>(x * scale),
+                                 static_cast<int>((y - pane.top()) * scale));
+        };
+        CHECK(test::Apart(at(box.x + box.width / 2, box.y + box.height / 2), plain) <= 2);
+        CHECK(test::Apart(at(box.x + 2, box.y + 2), plain) <= 2);
+        CHECK(test::Apart(at(box.right() - 3, box.bottom() - 3), plain) <= 2);
+        const int drawn = shown.scenes.drawn;
+        CHECK(drawn >= 1);
+
+        // Other colors of the program are other pictures.
+        pane.SetDark(true);
+        PaintPending();
+        CHECK(shown.scenes.drawn > drawn);
     });
     CHECK(ran);
 }

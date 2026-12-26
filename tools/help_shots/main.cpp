@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // NOTICE.txt has the additional permission and terms under section 7.
 
-// Makes the screenshots of the help out of the program's own windows, menus and
-// photos. Run it through tools\make_screenshots.ps1.
+// Writes the pictures of the help into files: the program draws them itself when a page shows
+// them (ui/help_scenes.hpp), and this tool has it draw them all, in every language. The site
+// and the README show some of them, and the pages of the help say how large they are. Run it
+// through tools\make_screenshots.ps1.
 
 #include <windows.h>
 #include <objbase.h>
 
+#include <chrono>
 #include <cstdio>
 #include <exception>
 #include <filesystem>
@@ -18,14 +21,11 @@
 
 #include "app/language_catalog.hpp"
 #include "app/resource.hpp"
-#include "canvas.hpp"
 #include "render/gdiplus_session.hpp"
 #include "render/image_codec.hpp"
-#include "scenes.hpp"
-#include "stage.hpp"
+#include "ui/help_scenes.hpp"
 #include "ui/strings.hpp"
 #include "ui/toolkit/chrome.hpp"
-#include "ui/toolkit/sdi_window.hpp"
 #include "win/window_icons.hpp"
 
 using namespace polarpins;
@@ -78,58 +78,77 @@ private:
     NONCLIENTMETRICSW usual_{sizeof(usual_)};
 };
 
-void MakePictures(const shots::Stage& stage, const std::filesystem::path& photos,
-                  const std::filesystem::path& output, bool menusInFontsOfLanguages) {
-    if (ui::chrome::CurrentPalette().highContrast) {
-        throw std::runtime_error("Turn off the contrast theme of Windows first");
+struct Asked {
+    std::filesystem::path output;
+    bool menuFonts = false;
+    bool dark = false;
+    bool english = false;   // the pictures of the English page alone
+    bool contrast = false;  // also with a contrast theme of Windows
+};
+
+void MakePictures(const Asked& asked) {
+    if (ui::chrome::CurrentPalette().highContrast && !asked.contrast) {
+        throw std::runtime_error(
+            "Turn off the contrast theme of Windows first, or ask for --contrast");
     }
     // Each window loads the icon in the sizes for its own scale.
     if (!FindResourceW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDI_APP), RT_GROUP_ICON)) {
         throw std::runtime_error("The icon of the program is missing");
     }
     win::WindowIcons::SetSource(GetModuleHandleW(nullptr), IDI_APP);
+    ui::chrome::UseDarkPalette(asked.dark);
 
     // Only the languages built into the program.
-    const app::LanguageCatalog catalog(output / L"no languages here");
-    shots::Studio studio{stage, photos, {}, catalog.List()};
+    const app::LanguageCatalog catalog(asked.output / L"no languages here");
+    ui::HelpSceneSetting setting;
+    setting.languages = catalog.List();
+    setting.trayIconOnLight = IDI_TRAY_ON_LIGHT;
+    setting.trayIconOnDark = IDI_TRAY_ON_DARK;
     render::ImageCodec codec;
     std::optional<MenuFonts> menuFonts;
-    if (menusInFontsOfLanguages) {
+    if (asked.menuFonts) {
         menuFonts.emplace();
     }
 
-    // A table in CSV for the script. A width is shown in the help in logical pixels.
-    std::printf("Name,Width,Height,ShownWidth,Scale\n");
-    for (const ui::strings::LanguageChoice& language : catalog.List()) {
-        studio.language = language.id;
+    // A table in CSV for the script. A picture is shown in the help at its size in logical
+    // pixels. The last column is how long the program took to draw it: the help waits that
+    // long for a picture that it shows for the first time.
+    std::printf("Name,Width,Height,ShownWidth,ShownHeight,Scale,Milliseconds\n");
+    for (const ui::strings::LanguageChoice& language : setting.languages) {
+        if (asked.english && !language.id.empty()) {
+            continue;
+        }
+        setting.language = language.id;
         catalog.Activate(language.id);
         if (menuFonts) {
             menuFonts->FollowLanguage();
         }
         const std::wstring suffix = LanguageSuffix();
-        // A language without a help page of its own shows the English one, with its
-        // pictures: its own would take their names.
+        // A language without a help page of its own shows the English one.
         if (suffix.empty() && !language.id.empty()) {
             continue;
         }
-        for (const shots::Scene& scene : shots::Scenes()) {
+        for (const ui::HelpScene& scene : ui::HelpScenes()) {
             if (!scene.hasText && !suffix.empty()) {
                 continue;  // the English one serves every language
             }
-            const std::filesystem::path name = scene.name + suffix + L".png";
-            core::PixelBuffer picture;
-            try {
-                picture = shots::Finished(scene.draw(studio), stage.dpi());
-            } catch (const std::exception& failure) {
-                throw std::runtime_error(name.string() + ": " + failure.what());
+            const std::filesystem::path name = std::wstring(scene.name) + suffix + L".png";
+            const auto began = std::chrono::steady_clock::now();
+            const core::PixelBuffer picture = ui::DrawHelpScene(scene.name, nullptr, setting);
+            const auto took = std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now() - began);
+            if (picture.empty()) {
+                throw std::runtime_error(name.string() + ": the program draws no such picture");
             }
-            if (!codec.SavePng(output / name, picture)) {
+            if (!codec.SavePng(asked.output / name, picture)) {
                 throw std::runtime_error("Cannot save " + name.string());
             }
-            std::printf(
-                "%ls,%d,%d,%d,%d\n", name.c_str(), picture.width, picture.height,
-                MulDiv(picture.width, USER_DEFAULT_SCREEN_DPI, static_cast<int>(stage.dpi())),
-                MulDiv(100, static_cast<int>(stage.dpi()), USER_DEFAULT_SCREEN_DPI));
+            const int dpi = static_cast<int>(GetDpiForSystem());
+            std::printf("%ls,%d,%d,%d,%d,%d,%lld\n", name.c_str(), picture.width, picture.height,
+                        MulDiv(picture.width, USER_DEFAULT_SCREEN_DPI, dpi),
+                        MulDiv(picture.height, USER_DEFAULT_SCREEN_DPI, dpi),
+                        MulDiv(100, dpi, USER_DEFAULT_SCREEN_DPI),
+                        static_cast<long long>(took.count()));
         }
     }
 }
@@ -137,28 +156,45 @@ void MakePictures(const shots::Stage& stage, const std::filesystem::path& photos
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
-    constexpr std::wstring_view kMenuFonts = L"--menu-fonts";
-    const bool menuFonts = argc == 4 && argv[1] == kMenuFonts;
-    if (argc != 3 && !menuFonts) {
+    Asked asked;
+    bool understood = argc >= 2;
+    for (int i = 1; i < argc && understood; ++i) {
+        const std::wstring_view word = argv[i];
+        if (word == L"--menu-fonts") {
+            asked.menuFonts = true;
+        } else if (word == L"--dark") {
+            asked.dark = true;
+        } else if (word == L"--english") {
+            asked.english = true;
+        } else if (word == L"--contrast") {
+            asked.contrast = true;
+        } else if (!word.starts_with(L"--") && asked.output.empty()) {
+            asked.output = word;
+        } else {
+            understood = false;
+        }
+    }
+    if (!understood || asked.output.empty()) {
         std::fprintf(
             stderr,
-            "Usage: polarpins_help_shots [--menu-fonts] <folder of photos> <output folder>\n"
+            "Usage: polarpins_help_shots [--dark] [--english] [--contrast] [--menu-fonts]\n"
+            "       <output folder>\n"
+            "--dark makes the pictures in the dark palette, and --english those of the\n"
+            "English page alone. With --contrast they are also made while Windows has a\n"
+            "contrast theme, in its colors.\n"
             "--menu-fonts gives the menus of Windows the font of each language while its\n"
             "pictures are made. It changes a setting of the whole session of Windows:\n"
             "use it in Windows Sandbox only.\n");
         return 2;
     }
     int result = 1;
-    HRESULT com = E_FAIL;
+    const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     try {
-        // COM makes a window of its own, and the stage needs a thread without any.
-        const shots::Stage stage;
-        com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
         const render::GdiplusSession gdiplus;
         if (FAILED(com) || !gdiplus.ok()) {
             throw std::runtime_error("COM or GDI+ did not start");
         }
-        MakePictures(stage, argv[argc - 2], argv[argc - 1], menuFonts);
+        MakePictures(asked);
         result = 0;
     } catch (const std::exception& failure) {
         std::fprintf(stderr, "%s\n", failure.what());

@@ -99,6 +99,10 @@ public:
 
     core::PhotoId id() const { return id_; }
     void DeliverPicture(int token, core::PixelBuffer pixels, int fullWidth, int fullHeight);
+    // Makes the picture as the board shows it once it rests, which it otherwise does a moment
+    // after the picture or its zoom has changed: for a picture of the board, which cannot
+    // wait.
+    void FinishDrawing() { BuildScaledCache(); }
     void SetOptions(const CropBoardOptions& options);
     void Dismiss();
 

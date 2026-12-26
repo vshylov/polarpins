@@ -32,6 +32,12 @@ namespace polarpins::render {
 // below. Nothing for a name that has no file.
 using HelpFiles = std::function<std::string_view(std::wstring_view name)>;
 
+// The pictures of the program that a page names as "scene:" and a name (core::HelpSceneOf):
+// the program draws them when they are shown, as it looks then. They come in pixels of the
+// screen at the scale of the view, with clear pixels around what they show, and are as large
+// as they come out. Nothing for a name that has no picture, and if it cannot be drawn.
+using HelpScenePictures = std::function<core::PixelBuffer(std::wstring_view name)>;
+
 // The wallpaper that the page stands on, 16 by 10, and the logo beside the name of the program,
 // a square with clear pixels around its shape.
 inline constexpr wchar_t kHelpWallpaperFile[] = L"wallpaper.jxr";
@@ -57,7 +63,7 @@ inline constexpr float kHelpReadyReach = 2;
 
 class HelpPageView {
 public:
-    HelpPageView(core::HelpPage page, HelpFiles files);
+    HelpPageView(core::HelpPage page, HelpFiles files, HelpScenePictures scenes = {});
     ~HelpPageView();
     HelpPageView(const HelpPageView&) = delete;
     HelpPageView& operator=(const HelpPageView&) = delete;
@@ -78,6 +84,19 @@ public:
 
     // Lays the page out for a pane this wide, its scroll bar of the width `bar` counted in.
     void Layout(float pane, float bar);
+    // A picture that the program draws has its place by what the page says of its size, until
+    // it is drawn. Whether one has come out in another size since the page was laid out: the
+    // page is to be laid out again then, with the picture as large as it is.
+    bool NeedsLayout() const { return needsLayout_; }
+    // Draws the pictures of the program that a pane shows which begins `top` below the
+    // beginning of the page and is `viewHeight` high, those that are not drawn yet. True if
+    // one of them needs the page laid out again: a pane does that before it draws the page,
+    // so that no picture is seen in a place of another size.
+    bool DrawScenesFor(float top, float viewHeight);
+    // Forgets the pictures that the program has drawn: they would look otherwise now, as
+    // after a change of its colors. They are drawn again when they are shown, and keep their
+    // places.
+    void ForgetScenes();
     float height() const { return height_; }
 
     // Where a pane has to begin for a topic to open: with the text of its heading 20 px below
@@ -193,6 +212,8 @@ private:
     int WallpaperStep(float pixels);
     ID2D1Bitmap* WallpaperFor(float pixels);
     ID2D1Bitmap* PictureOf(size_t block, int width, int height);
+    Microsoft::WRL::ComPtr<ID2D1Bitmap> SceneOf(size_t block, std::wstring_view scene, int& width,
+                                                int height);
 
     // The part of the wallpaper that lies under a picture, as Wallpaper is asked for it.
     struct Ground {
@@ -205,6 +226,7 @@ private:
     std::optional<Ground> GroundOf(size_t index) const;
     float WallpaperWidth(const D2D1_RECT_F& area, bool cover) const;
     float WallpaperPixels(const Ground& ground) const;
+    float TaskbarIn(size_t index) const;
 
     float Snap(float value) const;
     D2D1_RECT_F Snapped(const core::RectF& box) const;
@@ -225,6 +247,7 @@ private:
 
     core::HelpPage page_;
     HelpFiles files_;
+    HelpScenePictures scenes_;
     ImageCodec codec_;
     std::wstring locale_;
     float scale_ = 1;
@@ -253,6 +276,10 @@ private:
     std::map<std::wstring, Face, std::less<>> faces_;
 
     std::vector<SIZE> sizes_;  // of the pictures in their own pixels, by block
+    // Of the pictures that the program draws, in logical pixels: as the page says until one
+    // is drawn, and as it came out after that.
+    std::vector<D2D1_SIZE_F> sceneSizes_;
+    bool needsLayout_ = false;
     std::map<int, Microsoft::WRL::ComPtr<ID2D1Bitmap>> wallpapers_;  // by their width
     SIZE wallpaperSize_{};
     std::map<size_t, Picture> pictures_;  // by block

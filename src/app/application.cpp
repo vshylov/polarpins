@@ -353,9 +353,16 @@ void Application::ApplyOptionsToDesk() {
     desk_.SetLocked(options_.photosLocked);
 }
 
+// What the pictures of the help show of this run: the languages of the Settings window, and
+// the icons of the notification area.
+ui::HelpSceneSetting Application::HelpScenes() const {
+    return {languages_.List(), options_.settings.language, IDI_TRAY_ON_LIGHT, IDI_TRAY_ON_DARK};
+}
+
 void Application::ShowHelp(const wchar_t* topic) {
     if (!help_) {
         help_ = std::make_unique<ui::HelpHost>(hwnd(), kHelpClosedMessage);
+        help_->SetScenes(HelpScenes());
     }
     help_->Show(topic, options_.help);
 }
@@ -842,6 +849,9 @@ void Application::ApplySettings(const core::Settings& settings) {
     if (settings.language != before.language) {
         languages_.Activate(settings.language);
         ui::strings::NotifyLanguageChanged();
+        if (help_) {
+            help_->SetScenes(HelpScenes());
+        }
     }
     if (settings.systemAccentColor != before.systemAccentColor) {
         ui::chrome::UseSystemAccent(settings.systemAccentColor);

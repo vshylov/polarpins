@@ -1340,6 +1340,108 @@ its scan mode, and its keys for headings and links, on Windows 11 and on Windows
 Windows 11. That screen readers are told when Tab takes the keyboard to another link, when the
 page changes its language and when its text changes: no test listens for these events.
 
+### The pictures of the help that the program draws
+
+[Decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md). Tried on
+2026-12-26, on Windows 11 build 26300, on the computer that it was written on at 100% and
+125%, and in Windows Sandbox of the same build, in sessions that began at each scale. The
+owner looked at the help with these pictures on a real desktop the same day: the last item.
+
+- **Windows that are never shown, before anything was written.** A copy of the tool for the
+  pictures sent `WM_PRINT` to windows of the program that it never showed. At 125% the client
+  area and the menu bar of all nine windows were the pictures that the tool took of the real
+  windows on a hidden desktop, pixel for pixel, but for the tile that is selected in the Photo
+  Manager and the line under the field that is typed in, which go with the keyboard. In
+  Windows Sandbox a window of a second thread was in the foreground meanwhile, with the
+  keyboard and the mouse captured, and was asked every few milliseconds what it still had.
+  At 150%, with the focus set in the hidden windows: in each of three runs it lost its active
+  title, the keyboard and the capture once, and was not the foreground window in 15 to 17 of
+  516 to 537 looks. At 200%, with nothing activated or focused: nothing lost and no look
+  elsewhere, in 567 to 595 looks of each of three runs. The program does it the second way.
+- **The table of a title bar and of a menu.** The tool as it was took the real pictures in
+  sessions that began at 100, 125, 150, 175, 200, 225, 250 and 300%, in the light and the dark
+  palette and with a contrast theme, the dark one that Windows 11 turned on when the script
+  asked for high contrast, and scripts read the places from them.
+- **The drawn pictures against the real ones.** `polarpins_help_shots` of the branch drew the
+  13 English pictures in sessions of the same eight scales, three ways each. All 312 have the
+  size of the real picture. In the light and the dark palette the title bars differ from the
+  real ones in at most 104 pixels by more than 16 of 255 levels, and in none by more than 64:
+  the edges of the letters and of the three symbols. The menus differ in none by more than
+  16. The rest of a window is the window itself. With the contrast theme the menus and the
+  windows agree but for two things in the title bar. Its text is black here, in the color that
+  Windows names for it, and white in the real pictures: the tool gave its windows a color for
+  that text, which the program does not. And the three symbols are within a pixel of the real
+  ones. Nobody has compared a title bar with that of a window of the program on a real
+  desktop with a contrast theme.
+- **At 200%, in all 14 languages.** `tools/make_screenshots.ps1 -Scale 200` had the program
+  draw the 130 pictures in Windows Sandbox. Their sizes in logical pixels were those of the
+  real pictures of 2026-12-26 in twelve languages, and the Korean and the Chinese menus came
+  out one pixel narrower. A model looked at the pictures of the Crop Board, the Photo Manager,
+  a Japanese, a Chinese and a Korean menu and the Russian Settings window. The six copies for
+  the site were made from them: the picture of the menu of the icon differs from the one that
+  the site had in no pixel by more than 16 levels.
+- **The real help window.** The program was started on a hidden desktop in Windows Sandbox
+  at 125%, with a profile of its own and a maximized help, with `--theme=light` and with
+  `--theme=dark`, and every one of its 35 topics was opened and a picture of the window taken.
+  Each picture of the program is in its place, the taskbar goes on at both sides of the menu
+  of the icon in both looks, and in the dark look the windows and the menus in the pictures
+  are dark. A model looked at all 70 as small pictures and at four of them closely, and did
+  not see that the taskbar of that picture began four pixels above the one beside it: the
+  owner did, in the last item.
+- **How long the help takes.** A program opened the help of the real program on a hidden
+  desktop in Windows Sandbox, and then every topic, one after another, each as soon as the
+  pane had painted the one before, so that no picture was made ahead. Three times each, the
+  program of `main` and that of the branch in turn:
+
+  | | `main` | The branch |
+  | --- | --- | --- |
+  | The help opens, the first time | 199 to 231 ms | 162 to 217 ms |
+  | All 35 topics, each for the first time, at 125% | 425 to 624 ms | 1151 to 1428 ms |
+  | The topic that takes longest, at 125% | 100 to 155 ms | 283 to 314 ms |
+  | All 35 topics once more, at 125% | 67 to 87 ms | 51 to 89 ms |
+  | All 35 topics, each for the first time, at 200% | 379 to 442 ms | 1026 to 1338 ms |
+  | The topic that takes longest, at 200% | 120 to 170 ms | 180 to 219 ms |
+  | Private memory with every topic shown, at 125% | 66 to 68 MB | 70 to 73 MB |
+  | The same at 200% | 90 to 92 MB | 91 to 99 MB |
+  | Private memory five seconds after the help has closed | 10.3 to 11.9 MB | 12.0 to 14.2 MB, once 16.8 MB |
+
+  So the help opens as fast as before, a topic that was shown before comes as fast, and the
+  13 pictures together take 0.7 s longer the first time, in the sandbox: 50 to 60 ms each, and
+  a topic with a window in it 0.2 to 0.3 s where it took 0.1 to 0.2 s. A page that rests makes
+  the pictures near it ahead, as it read them ahead before, so a reader who scrolls waits for
+  none of this, and one who jumps to a topic far away waits once. About 2 MB more stay with
+  the program after the help has closed, the same after one opening and after three: what
+  they are was not looked for. A second opening of the help took about 2.2 s in both, as a
+  window on a new thread does on a hidden desktop.
+
+  On the computer itself, at 100%, the tool drew a menu in 3 ms, the menu of the icon on its
+  taskbar in 16 ms, a window in 37 to 57 ms and the four photos on the desktop in 57 to 60 ms:
+  385 ms for all 13. Up to a third of the time of a window was its shadow, until that was made
+  for a small window and drawn out: for 80 windows of every size and scale, 0.6 s where it
+  took 3.1 s, with no pixel changed. In the sandbox the topics came only a tenth sooner for
+  it. What is left is mostly making the window and its controls.
+- **The tests** run in Windows Sandbox at 125%: 567 unit tests, 773 integration tests and 83
+  smoke tests passed, none was skipped. They have every picture drawn in both palettes, with a
+  window of their own in the foreground that counts what it loses, and with Windows telling
+  of every window that is shown: none was. With the code broken on purpose in nine places,
+  among them a window that is shown after all, a title bar with another symbol, a menu
+  without its mark, and a page that names a picture which is not drawn, every test that is
+  about the place failed.
+- **On a real desktop, by the owner,** on Windows 11 at several display scales, on
+  2026-12-26. Everything was as it should be but the taskbar under the menu of the notification
+  icon at 125%, 175% and 225%: in the picture it began a few pixels above the taskbar that the
+  page draws on at both sides. The picture ended with rows of nothing, which made its size
+  whole in logical pixels, and the page measured its taskbar from the bottom of the box, which
+  is not at a whole pixel at these scales. The rows of nothing are above the picture now, and
+  the page measures from the last row of the picture. Pictures of the real help window, taken
+  as in the item above at 125, 150, 175, 225 and 250% in both looks, were measured by a
+  script: the two taskbars begin in the same row, with the wallpaper right above it, where
+  the program of before had a step of four pixels at 125%. The owner looked again, and it was
+  right. The three tests about it each failed with the old code. He did not say which scales
+  he looked at besides the three, nor in which languages and looks.
+
+Not tried: see [the roadmap](roadmap.md#the-help).
+
 ### The pictures of the help as PNG and JPEG XR files
 
 [Decision 0086](decisions/0086-the-pictures-of-the-help-are-png-and-jpeg-xr-files.md). On

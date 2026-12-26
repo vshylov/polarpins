@@ -13,12 +13,14 @@
 #include "core/help_contents.hpp"
 #include "core/profile_format.hpp"
 #include "ui/help_pane.hpp"
+#include "ui/help_scenes.hpp"
 #include "ui/toolkit/sdi_window.hpp"
 
 namespace polarpins::ui {
 
-// Posted to HelpWindow by HelpHost.
+// Posted to HelpWindow by HelpHost: a topic to show, and what its pictures show has changed.
 inline constexpr UINT kHelpShowTopicMessage = WM_APP + 1;
+inline constexpr UINT kHelpScenesMessage = WM_APP + 2;
 
 using HelpGeometry = core::HelpGeometry;
 
@@ -29,8 +31,13 @@ public:
     // Opens a link to the web.
     using LinkOpener = std::function<void(const std::wstring& url)>;
 
-    explicit HelpWindow(const HelpGeometry& geometry);
+    // The scenes are what the pictures of the page show that the program around the help
+    // knows: see HelpSceneSetting.
+    explicit HelpWindow(const HelpGeometry& geometry, HelpSceneSetting scenes = {});
     ~HelpWindow() override;
+
+    // The pictures show something else now: they are drawn again.
+    void SetScenes(HelpSceneSetting scenes);
 
     // Builds and shows the window with its contents, its search and the page at the topic.
     bool Open(std::wstring_view topic);
@@ -85,6 +92,7 @@ private:
     void PaintFrame(HDC dc) const;
 
     HelpGeometry geometry_;
+    HelpSceneSetting scenes_;
     std::unique_ptr<HelpPane> pane_;
     LinkOpener openLink_;
     std::vector<core::HelpTopic> topics_;

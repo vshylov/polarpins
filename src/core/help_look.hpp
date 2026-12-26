@@ -90,4 +90,10 @@ struct HelpFigure {
 HelpFigure HelpFigureOf(const HelpBlock& block, const HelpLook& look, float column, int pixels,
                         int pixelRows);
 
+// The same for a picture that is `width` by `height` logical pixels where the column has the
+// room for it, whatever width the block names: one that the program draws is as large as it
+// comes out.
+HelpFigure HelpFigureOfSize(const HelpBlock& block, const HelpLook& look, float column, float width,
+                            float height);
+
 }  // namespace polarpins::core

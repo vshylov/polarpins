@@ -7,7 +7,7 @@
 | Job | What it does |
 | --- | --- |
 | Repository | Runs `tools/check_repo.py`: links, layers, the build list, the names of headers and of the files of unit tests, language, the notices of the license, pinned actions, the languages that the package for the Store names, and what the policy of the site refuses. Runs `tools/format.py --check`: the C++ sources are formatted as `.clang-format` says. Checks these checks and the release guard, too. Finds out whether anything but documents has changed. |
-| Build and test | Builds Release with the presets of `CMakePresets.json`, which make warnings errors, and runs all the tests, the integration tests and the smoke tests side by side. Builds the tools for the pictures of the help, too, and makes the installer, which can be downloaded for a week. `release.yml` builds with the same presets |
+| Build and test | Builds Release with the presets of `CMakePresets.json`, which make warnings errors, and runs all the tests, the integration tests and the smoke tests side by side. Builds the tools that have the program draw the pictures of its help into files, too, and makes the installer, which can be downloaded for a week. `release.yml` builds with the same presets |
 | Coverage | Builds Debug and measures coverage against the minimums in `tools/coverage.ps1` |
 | Analysis | Sends the code and the coverage to SonarQube Cloud, after "Coverage" |
 | Fuzzing | Runs `tools/fuzz.ps1 -Seconds 30`: builds the fuzz targets and runs each for half a minute. If one stops, the inputs that stopped it and the logs can be downloaded for a week (`fuzz-crashes`) |
@@ -31,11 +31,13 @@
   [decision 0075](decisions/0075-the-tests-are-built-for-speed-of-building-and-run-side-by-side.md).
   "Build and test" does without those headers, so that it notices a missing `#include`.
 - **The tools for the pictures of the help** (`polarpins_help_shots` and `polarpins_sandbox_session`)
-  are built, not run: only a person can say whether a picture is right. The usual build leaves them
-  out, so in 2026-12 a change of the Photo Manager broke the first one and nobody noticed. The two
-  took 13 seconds on the computer of the owner, after everything else was built. After a change
-  of what a picture shows, somebody still has to make the pictures and look at them, with
-  `tools/make_screenshots.ps1`.
+  are built, not run. The usual build leaves them out, so in 2026-12 a change of the Photo
+  Manager broke the first one and nobody noticed. The program draws the pictures itself now
+  ([decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)), and the
+  integration tests have it draw each one (`test_help_scenes.cpp`): that it is there, in both
+  palettes and near the size that the pages say. Only a person can say whether a picture looks
+  right. After a change of what the site shows, or of the size of a window or a menu in the
+  help, somebody still has to run `tools/make_screenshots.ps1` and look at the pictures.
 - **Fuzzing is random.** Each run starts from the same inputs, but libFuzzer changes them in
   another way every time, so it can stop at a fault that the pull request did not bring, and pass
   when it runs again. Do not run it again until it passes: download `fuzz-crashes`, see the fault

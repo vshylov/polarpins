@@ -656,8 +656,48 @@ of it.
   frame of Windows 11, and with 0 that of Windows 7. At times the client area comes out black, so
   wait for two equal captures in a row and drop those that are mostly black. Cut along
   `DWMWA_EXTENDED_FRAME_BOUNDS`. The outermost pixels are black. With `DWMWA_CAPTION_COLOR` set, so
-  is the top row. `tools/help_shots/stage.cpp` does all of this. For a quick look use 0 and keep
-  only the client area.
+  is the top row. The tool for the pictures of the help did all of this, until the program drew
+  them itself ([decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)):
+  `tools/help_shots/stage.cpp` of the commit before has the code. For a quick look use 0 and
+  keep only the client area.
+- **A window that is never shown draws itself into a picture, all but its title bar.**
+  `WM_PRINT` with `PRF_NONCLIENT | PRF_CLIENT | PRF_ERASEBKGND | PRF_CHILDREN` gave the client
+  area, the controls and the menu bar of every window of the program pixel for pixel as the
+  screen of a hidden desktop had them, at 125%, with nothing on the screen for a moment
+  (`ui/window_picture.cpp`). What it does not give:
+  - **The title bar of Windows 11.** It is drawn by DWM, for a window on the screen. The
+    classes of UxTheme that sound like it are no help: `Window` has the caption and the buttons
+    of Windows 7, and `DWMWindow` almost nothing. `DwmGetWindowAttribute` with
+    `DWMWA_CAPTION_BUTTON_BOUNDS` answers for a hidden window too, with numbers that do not fit
+    it. The program draws the bar from numbers measured on real windows (`core/window_look`).
+  - **A menu.** The window of a menu (`#32768`) lives only inside the loop of `TrackPopupMenu`.
+    Outside it every message goes to `DefWindowProc`, and one that was made hidden had a size
+    of 0 by 0. The program draws its menus for a picture itself (`ui/menu_picture.cpp`).
+  - **The first layout.** A window gets its first `WM_SIZE` when it is shown. One that never
+    is had a status bar of one pixel: `SdiWindow` lays its bars out by itself then.
+  - **The light line under a dark menu bar,** which the program covers when the window is
+    painted, comes back in the picture: `WM_PRINT` is another path. And with a contrast theme
+    Windows writes the names of the menu bar gray for it, as of a window that is not the
+    active one, whatever `WM_NCACTIVATE` said before. Both are put right for the picture.
+- **Nothing may get the focus in a window that is not shown.** The first `SetFocus` in a hidden
+  window, on a thread other than the one whose window the user worked in, took the foreground
+  from that window for 0.1 to 0.2 s, in each of three runs in Windows Sandbox at 150%: it lost
+  its active title, the keyboard and the mouse capture. The process had the last input, so
+  Windows let it. Without any activation or focus, three runs at 200% changed nothing in 567
+  to 595 looks at the foreground each. A window that is kept hidden only notes the control that would
+  have the keyboard, and the controls ask `HasKeyboard`, not `GetFocus`, when they draw
+  (`ui/toolkit/keyboard`).
+- **Windows begins the title of a window by the strokes of its first letter, not by the
+  origin of the text.** The strokes begin in the same column of pixels whatever the letter: a
+  "P", which has two pixels of room before its stem at 175%, begins a pixel earlier than a "C"
+  with one. For DirectWrite, which puts a text by its origin, the origin is that column plus
+  the left overhang of the laid out text (`IDWriteTextLayout::GetOverhangMetrics`, below zero
+  for room), rounded up to a whole pixel (`render/title_bar.cpp`). Measure the column on a
+  title whose first letter fills it: at 175% the "C" of "Crop Board" has 0.96 pixels of room,
+  its first column is a twentieth of a stroke, and a picture shows the title one pixel later.
+  With that number three of five titles came out a pixel to the right. "Settings" showed the
+  right one, and a small program that printed the overhangs of all five at the eight sizes
+  showed why.
 - **A window can lose its active frame while it is captured.** In a session that had just begun in
   Windows Sandbox, while a full build and the tests ran on the computer, the Photo Manager came
   out once in three runs with the gray title buttons of an inactive window, and its tiles as
@@ -670,9 +710,12 @@ of it.
   that was almost white, which did not come again.
 - **Capturing a menu:** a timer runs inside its modal loop. Message 0x01E5 selects an item, and
   `MF_HILITE` shows whether it worked. Use `PrintWindow` with 0, then `EndMenu`
-  (`tools/help_shots/scenes.cpp`).
-- **Make the pictures of the help in a session that was signed in at their scale.** After a change
-  of scale without signing out, menus were captured twice with too little room around their lines:
+  (`tools/help_shots/scenes.cpp` of the commit before decision 0116).
+- **A picture of a real menu is right only in a session that was signed in at its scale.** The
+  pictures of the help were captured from real menus until the program drew them itself, with
+  the rows that Windows 11 has in a session that began at each scale (`core/window_look.cpp`).
+  After a change of scale without signing out, menus were captured twice with too little room
+  around their lines:
   at 200%, in a session that began at 125%, a line was 40 px high and not 44, and the menu 12 px
   narrower. The theme of such a session has no pictures for the new scale. Its check mark of a
   menu, `MENU_POPUPCHECK` from `OpenThemeDataForDpi` with 192, was 25 px there, as for 150%, and
@@ -681,15 +724,13 @@ of it.
   measured. The selected tiles of the Photo Manager differed
   between the two sessions as well, by three steps of a color at most, which nobody sees: its
   four pictures were left as they were. The pictures of all the other windows were the same,
-  byte for byte. The script warns when a menu is lower than in the help. A menu that has got a
-  new item can hide that, so look for a warning about one that has not changed, such as
-  `delphotos_menu`. `AppliedDPI` in the registry does not tell the sessions apart.
-  `tools/make_screenshots.ps1 -Scale 200` makes the pictures in a session that begins at 200% in
-  Windows Sandbox, whatever the scale here
+  byte for byte. `AppliedDPI` in the registry does not tell the sessions apart. To measure a
+  real menu, or to take a picture of one, begin a session at its scale in Windows Sandbox, as
+  `tools/shots_in_sandbox.ps1` does
   ([decision 0024](decisions/0024-the-pictures-of-the-help-are-made-in-windows-sandbox.md)).
 - **The picture of the Crop Board depends on the clipboard.** Its button Paste is enabled while the
   clipboard has a picture (`ClipboardHasBitmap`), and its icon is in color then. Windows Sandbox
-  shares no clipboard with the computer, so the pictures of the help have the button gray. Two
+  shares no clipboard with the computer, so the pictures made there have the button gray. Two
   sets of pictures that are made on the desktop to be compared, as before and after a change of
   the colors, have to be made one right after the other: 16 of 17 were the same, byte for byte,
   and the one of the Crop Board differed in that button alone, until both sets were made again.
@@ -697,7 +738,7 @@ of it.
   that Windows smooths in a menu and in a list. For the older code, check it out into a folder
   of its own with `git worktree add` and build it there, so that both tools are at hand.
 - **A window taller than the screen** needs a larger `ptMaxTrackSize` after the window's own handler
-  of `WM_GETMINMAXINFO` (`AllowAnySize`).
+  of `WM_GETMINMAXINFO` (`AllowAnySize` in `ui/window_picture.cpp`).
 - **Capturing the taskbar:** `PrintWindow` of the window `Shell_TrayWnd` with flag 2
   (`PW_RENDERFULLCONTENT`), after making the thread Per-Monitor V2 aware. It worked where copying
   from the screen failed.
@@ -911,20 +952,30 @@ of it.
   test waits for the window to go.
 - **Windows reads no WebP file unless a program of the Store is there.** The codec is not a
   part of Windows: on the computers that the program was made on it was there, and in Windows
-  Sandbox WIC opened none of the pictures (`0x88982F8B`). Every Windows reads PNG and JPEG XR
-  files, with their transparency, and those are what the help has. The tests run in Windows
-  Sandbox, and `WindowsReadsEveryPictureOfTheHelp` decodes each one there.
-- **A picture stays a PNG file unless it is much smaller as a JPEG XR file.**
-  `tools/pack_help_pictures.py` packs each both ways. A picture with a photo in it is three to
-  twelve times smaller with losses, and a menu or a dialog is larger than its PNG file or
-  nearly as large: nothing is in between, so "less than half" tells them apart. Packed without
-  losses, a JPEG XR file of a menu is five times its PNG file.
-- **Keep the form `<img src="img/screenshots/NAME.png" width="N"`.** The script that makes the
-  pictures finds the tag by it, and sets the ending of the name and the width there. `kTaskbar`
-  in `src/render/help_page_view.cpp` is the color of the taskbar drawn in
-  `tools/help_shots/scenes.cpp` (238, 243, 250), and `kTaskbarHeight` its height in the picture
-  of the menu of the icon: the page goes on with the taskbar at both sides of that picture.
-  Change them together.
+  Sandbox WIC opened none of the pictures (`0x88982F8B`). Every Windows reads PNG, JPEG XR and
+  JPEG files, and those are what the help has: its logo, its wallpaper and the photos in its
+  pictures. The tests run in Windows Sandbox, and `WindowsReadsEveryPictureOfTheHelp` decodes
+  each one there.
+- **Keep the form `<img src="scene:NAME" width="W" height="H"`.** The script that has the
+  program draw its pictures into files finds the tag by it, and sets the sizes there.
+  `kTaskbar` and `kDarkTaskbar` in `src/render/help_page_view.cpp` are the colors of the
+  taskbar that `src/ui/help_scenes.cpp` draws, light (238, 243, 250) and dark (28, 32, 49), and
+  `kTaskbarHeight` its height in the picture of the menu of the icon: the page goes on with the
+  taskbar at both sides of that picture. Change them together.
+- **The taskbar beside a picture is measured from the last row of the picture,** not from the
+  bottom of its box, and in whole pixels of the screen (`HelpPageView::TaskbarIn`). The picture
+  ends with its taskbar, so the two begin in the same row at every scale. Measured from the box,
+  49 logical pixels up, it was a part of a pixel off at 125%, 175% and 225%.
+- **A picture that the program draws has a size in whole logical pixels,** at any scale
+  (`core::TrimmedToLogicalPixels`). At 125% a window of 836 pixels would be 668.8 logical ones,
+  and the page under it would lie between the pixels of the screen. The rows and columns of
+  nothing that make the size whole are added above and to the left, never below: the picture of
+  the menu of the icon ends with the taskbar, and with up to four rows of nothing under it at
+  125%, six at 175% and eight at 225%, its taskbar began that much above the one beside it. The
+  sizes that a page says are those at 200%, so at another scale most pictures come out a pixel
+  or two larger or smaller, and the pane lays the page out once more before it paints:
+  `SettleScenes`. A test that wants a page to keep its height gives it pictures of sizes that
+  can be divided by 4.
 - **The wallpaper and the logo of the help are pictures of two drawings.** The program reads no
   SVG file. After a change of `site/pictures/wallpaper.svg` or of
   `resources/icons/app/app-48.svg`, run `tools/make_help_ground.py`: nothing else notices.

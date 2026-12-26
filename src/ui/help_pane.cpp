@@ -65,8 +65,8 @@ int ClientWidth(HWND window) {
 
 }  // namespace
 
-HelpPane::HelpPane(HelpPaneHost& host, render::HelpFiles files)
-    : host_(host), files_(std::move(files)) {}
+HelpPane::HelpPane(HelpPaneHost& host, render::HelpFiles files, render::HelpScenePictures scenes)
+    : host_(host), files_(std::move(files)), scenes_(std::move(scenes)) {}
 
 HelpPane::~HelpPane() {
     ForgetAccess();
@@ -120,7 +120,7 @@ void HelpPane::SetPage(core::HelpPage page) {
     currentMark_.reset();
     pointed_.reset();
     pressed_.reset();
-    view_ = std::make_unique<render::HelpPageView>(std::move(page), files_);
+    view_ = std::make_unique<render::HelpPageView>(std::move(page), files_, scenes_);
     view_->SetContrast(contrast_);
     view_->SetDark(dark_);
     if (!alike) {
@@ -344,6 +344,20 @@ void HelpPane::ShowPart(size_t block, core::HelpRange range, bool middle, bool s
     }
 }
 
+// A picture that the program draws is as large as it comes out, and the page knows that only
+// once it is drawn. So the pictures that a pane of this size shows are drawn before the page
+// is, and the page is laid out again if one has another size than the page expected: the
+// reader stays where they are, and no picture is seen in a place that does not fit it.
+void HelpPane::SettleScenes(int width, int height) {
+    constexpr int kMostTimes = 8;  // every time brings the size of one picture or more
+    const float scale = Scale();
+    for (int i = 0; i < kMostTimes && view_ && !blocks_.empty() &&
+                    view_->DrawScenesFor(top_, static_cast<float>(height) / scale);
+         ++i) {
+        LayOut(width, Keeping());
+    }
+}
+
 void HelpPane::DrawAhead(int width, int height) {
     if (!view_ || !hwnd() || width <= 0 || height <= 0) {
         return;
@@ -352,6 +366,7 @@ void HelpPane::DrawAhead(int width, int height) {
     if (static_cast<float>(width) / scale != laidOutFor_ || scale != laidOutAt_) {
         LayOut(width, blocks_.empty() ? std::nullopt : std::optional(Keeping()));
     }
+    SettleScenes(width, height);
     // A higher pane cannot begin as far down the page as the pane does now.
     const float last = std::max(view_->height() - static_cast<float>(height) / scale, 0.0f);
     Draw(width, height, std::min(top_, last));
@@ -368,6 +383,13 @@ void HelpPane::SetContrast(bool contrast) {
     if (view_) {
         view_->SetContrast(contrast);
         Relayout();
+        Redraw();
+    }
+}
+
+void HelpPane::ForgetScenes() {
+    if (view_) {
+        view_->ForgetScenes();
         Redraw();
     }
 }
@@ -623,6 +645,10 @@ LRESULT HelpPane::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         case WM_ERASEBKGND:
             return 1;
         case WM_PAINT: {
+            // Before the painting begins: laying the page out again asks for another one.
+            if (RECT client{}; GetClientRect(hwnd(), &client)) {
+                SettleScenes(client.right, client.bottom);
+            }
             PAINTSTRUCT paint{};
             PaintInto(BeginPaint(hwnd(), &paint));
             EndPaint(hwnd(), &paint);
@@ -650,6 +676,10 @@ LRESULT HelpPane::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             if (wParam == kReadyTimer) {
                 if (!view_ || !view_->ReadyAPicture(top_)) {
                     KillTimer(hwnd(), kReadyTimer);
+                } else if (view_->NeedsLayout()) {
+                    // A picture that the program has drawn ahead is larger or smaller than
+                    // its place was.
+                    Relayout();
                 }
                 return 0;
             }

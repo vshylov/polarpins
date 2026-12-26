@@ -16,6 +16,7 @@
 #include "ui/toolkit/chrome.hpp"
 #include "ui/toolkit/edit_box.hpp"
 #include "ui/toolkit/hover.hpp"
+#include "ui/toolkit/keyboard.hpp"
 #include "ui/toolkit/push_button.hpp"
 #include "win/failure.hpp"
 
@@ -100,7 +101,7 @@ bool WritesPlain(HDC dc, std::wstring_view text, int room) {
 }
 
 bool ShowsFocus(HWND comboBox) {
-    return GetFocus() == comboBox &&
+    return HasKeyboard(comboBox) &&
            !(SendMessageW(comboBox, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS);
 }
 
@@ -147,7 +148,7 @@ void DrawField(HWND comboBox, HDC dc, const RECT& field, const ButtonState& stat
     if (state.disabled) {
         item.itemState |= ODS_DISABLED;
     }
-    if (GetFocus() == comboBox) {
+    if (HasKeyboard(comboBox)) {
         item.itemState |= ODS_FOCUS;
     }
     item.hwndItem = comboBox;
@@ -202,6 +203,31 @@ bool ChangesRing(UINT message) {
     }
 }
 
+// Has the window of the list draw the chosen item into its field, as Windows asks it to when
+// it paints the control.
+void PrintChosenItem(HWND comboBox, HDC dc) {
+    COMBOBOXINFO parts{sizeof(parts)};
+    if (!GetComboBoxInfo(comboBox, &parts)) {
+        return;
+    }
+    DRAWITEMSTRUCT item{};
+    item.CtlType = ODT_COMBOBOX;
+    item.CtlID = static_cast<UINT>(GetDlgCtrlID(comboBox));
+    item.itemID = static_cast<UINT>(SendMessageW(comboBox, CB_GETCURSEL, 0, 0));
+    item.itemAction = ODA_DRAWENTIRE;
+    item.itemState = ODS_COMBOBOXEDIT | (IsWindowEnabled(comboBox) ? 0U : ODS_DISABLED);
+    item.hwndItem = comboBox;
+    item.hDC = dc;
+    item.rcItem = parts.rcItem;
+    if (item.itemID != static_cast<UINT>(CB_ERR)) {
+        item.itemData =
+            static_cast<ULONG_PTR>(SendMessageW(comboBox, CB_GETITEMDATA, item.itemID, 0));
+    }
+    const int saved = SaveDC(dc);
+    SendMessageW(GetParent(comboBox), WM_DRAWITEM, item.CtlID, reinterpret_cast<LPARAM>(&item));
+    RestoreDC(dc, saved);
+}
+
 LRESULT CALLBACK ComboBoxProc(HWND comboBox, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR,
                               DWORD_PTR) noexcept try {
     switch (message) {
@@ -232,7 +258,13 @@ LRESULT CALLBACK ComboBoxProc(HWND comboBox, UINT message, WPARAM wParam, LPARAM
         case WM_PRINTCLIENT: {
             const chrome::Palette palette = chrome::CurrentPalette();
             if (palette.highContrast) {
-                break;
+                // Windows prints the control. Of one that is not on the screen it leaves the
+                // chosen item out, which its window draws.
+                const LRESULT result = DefSubclassProc(comboBox, message, wParam, lParam);
+                if (!IsWindowVisible(comboBox)) {
+                    PrintChosenItem(comboBox, reinterpret_cast<HDC>(wParam));
+                }
+                return result;
             }
             RECT client{};
             GetClientRect(comboBox, &client);
@@ -260,7 +292,7 @@ LRESULT CALLBACK ComboBoxProc(HWND comboBox, UINT message, WPARAM wParam, LPARAM
 // the control.
 bool HasFocusWithin(HWND comboBox) {
     const HWND focus = GetFocus();
-    return focus == comboBox || (focus && IsChild(comboBox, focus));
+    return HasKeyboard(comboBox) || (focus && IsChild(comboBox, focus));
 }
 
 // Windows gives the wheel to the window under the pointer, whether it has the

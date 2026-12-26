@@ -30,7 +30,9 @@ constexpr int kMinWindowHeight = 240;
 
 // Under a menu bar, in the row above the client area, Windows draws a line in the color of
 // its light menus. On dark bars it is a bright stripe, so it gets the color of the bars.
-void CoverLineUnderMenuBar(HWND window, COLORREF color) {
+// The picture is that of the whole window: of the window itself, or one that it is printed
+// into.
+void CoverLineUnderMenuBar(HWND window, HDC dc, COLORREF color) {
     MENUBARINFO bar{sizeof(bar)};
     if (!GetMenuBarInfo(window, OBJID_MENU, 0, &bar)) {
         return;  // no menu bar
@@ -42,8 +44,12 @@ void CoverLineUnderMenuBar(HWND window, COLORREF color) {
     MapWindowPoints(window, nullptr, reinterpret_cast<POINT*>(&client), 2);
     OffsetRect(&client, -frame.left, -frame.top);
     const RECT line{client.left, client.top - 1, client.right, client.top};
-    const HDC dc = GetWindowDC(window);
     chrome::FillSolidRect(dc, line, color);
+}
+
+void CoverLineUnderMenuBar(HWND window, COLORREF color) {
+    const HDC dc = GetWindowDC(window);
+    CoverLineUnderMenuBar(window, dc, color);
     ReleaseDC(window, dc);
 }
 
@@ -159,6 +165,12 @@ void SdiWindow::PlaceFrame(const core::ScreenRect& area, const core::ScreenRect*
 }
 
 void SdiWindow::ShowPlacedFrame(bool maximized) {
+    if (keptHidden()) {
+        // A window lays its bars out when it is told its size, and the size that it was made
+        // with it is told when it is first shown.
+        LayoutBars();
+        return;
+    }
     ShowFramed(maximized ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL);
     SetForegroundWindow(hwnd());
 }
@@ -690,6 +702,15 @@ LRESULT SdiWindow::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
                 // Windows draws the frame with its line first.
                 const LRESULT result = TopLevelWindow::OnMessage(message, wParam, lParam);
                 CoverLineUnderMenuBar(hwnd(), palette().base);
+                return result;
+            }
+            break;
+        case WM_PRINT:
+            // A window that is printed is not told to paint its frame, so the line is covered
+            // in what it is printed into.
+            if (palette().dark && (lParam & PRF_NONCLIENT)) {
+                const LRESULT result = TopLevelWindow::OnMessage(message, wParam, lParam);
+                CoverLineUnderMenuBar(hwnd(), reinterpret_cast<HDC>(wParam), palette().base);
                 return result;
             }
             break;

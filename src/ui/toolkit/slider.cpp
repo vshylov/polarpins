@@ -11,6 +11,7 @@
 
 #include "core/value_slider.hpp"
 #include "ui/toolkit/chrome.hpp"
+#include "ui/toolkit/keyboard.hpp"
 #include "win/failure.hpp"
 #include "win/touch.hpp"
 
@@ -82,7 +83,7 @@ void Paint(HWND slider, HDC dc, const RECT& client, const SliderState& state) {
                                      : chrome::kSliderDot;
     chrome::DrawSliderThumb(dc, thumb, px(dot), fill, palette, chrome::HairlineWidth(dpi));
 
-    if (GetFocus() == slider && !(SendMessageW(slider, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS)) {
+    if (HasKeyboard(slider) && !(SendMessageW(slider, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS)) {
         RECT ring = thumb;
         InflateRect(&ring, layout.focusReach, layout.focusReach);
         chrome::Paint paint;

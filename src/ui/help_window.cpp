@@ -83,13 +83,20 @@ void OpenInTheDefaultBrowser(const std::wstring& url) {
 
 }  // namespace
 
-HelpWindow::HelpWindow(const HelpGeometry& geometry)
-    : geometry_(geometry), openLink_(OpenInTheDefaultBrowser) {}
+HelpWindow::HelpWindow(const HelpGeometry& geometry, HelpSceneSetting scenes)
+    : geometry_(geometry), scenes_(std::move(scenes)), openLink_(OpenInTheDefaultBrowser) {}
 
 HelpWindow::~HelpWindow() {
     // The page is a child of this window, and goes before it.
     pane_.reset();
     Destroy();
+}
+
+void HelpWindow::SetScenes(HelpSceneSetting scenes) {
+    scenes_ = std::move(scenes);
+    if (pane_) {
+        pane_->ForgetScenes();
+    }
 }
 
 void HelpWindow::SetLinkOpener(LinkOpener opener) {
@@ -208,7 +215,11 @@ void HelpWindow::CreateChildren() {
     TakeWheelOnlyWithFocus(searchBox_);
     StyleComboBoxWithField(searchBox_);
 
-    pane_ = std::make_unique<HelpPane>(*this, FileOfHelp);
+    // The page shows the program as it is now: it draws the pictures of its windows when the
+    // page comes to them, for the screen that this window is on.
+    pane_ = std::make_unique<HelpPane>(*this, FileOfHelp, [this](std::wstring_view name) {
+        return DrawHelpScene(name, hwnd(), scenes_);
+    });
     pane_->Create(hwnd());
     GiveChildrenThePalette();
 }
@@ -573,6 +584,8 @@ void HelpWindow::OnActivated(bool active) {
 void HelpWindow::OnPaletteChanged() {
     if (pane_) {
         GiveChildrenThePalette();
+        // Another accent color changes the pictures of the page as well.
+        pane_->ForgetScenes();
         RedrawWindow(tree_, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME);
         RedrawWindow(searchBox_, nullptr, nullptr,
                      RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN);

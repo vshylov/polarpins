@@ -77,7 +77,9 @@ the neutral grays of Windows 11, and a bluish one, after the night sky of the he
   dark palette first. When the owner had seen it, he asked for the same in the light one, where
   Windows had drawn the box until then. With a contrast theme Windows still draws it.
 - **The pictures of the help show the windows in the light look,** in both palettes. They stand
-  on the night sky of the page, in a frame, as pictures of something.
+  on the night sky of the page, in a frame, as pictures of something. Since
+  [Decision 0116](0116-the-program-draws-the-pictures-of-its-help.md) the program draws them
+  when it shows them, dark in the dark palette.
 - **The program draws the bar of the progress window in the dark palette,** as a field with an
   edge, and in the green that the bar of Windows has. Windows still counts for it, and tells
   screen readers how far the work is.

@@ -54,16 +54,25 @@ core::HelpPage PageOf(const std::wstring& name) {
     for (size_t at = text.find(kMark); at != std::wstring::npos; at = text.find(kMark, at)) {
         text.replace(at, kMark.size(), L"Polar Pins");
     }
-    return core::ReadHelpPage(text);
+    core::HelpPage page = core::ReadHelpPage(text);
+    // A picture that the program draws is whole logical pixels large at every scale of a
+    // screen. The pictures of the tests are as large as the page says, so the page says sizes
+    // that every scale from 125% on has whole pixels for.
+    for (core::HelpBlock& block : page.blocks) {
+        block.pictureWidth -= block.pictureWidth % 4;
+        block.pictureHeight -= block.pictureHeight % 4;
+    }
+    return page;
 }
 
 std::vector<std::wstring> PageNames() {
     return test::BuiltInNamesEndingWith(L".htm");
 }
 
-// The files of a page for a view: every picture in one color, with two pixels for each that
-// it is shown with and half as high as wide, the wallpaper and the logo. The pictures of the
-// program have every color, and so say nothing of what the view drew.
+// What a view is given to draw a page with: the wallpaper and the logo as files, and the
+// pictures that the program draws for the page, every one in one color and as large as the
+// page says. The pictures of the program have every color, and so say nothing of what the view
+// drew.
 class Pictures {
 public:
     // The wallpaper is small unless a test asks for one that is decoded at several sizes, as
@@ -76,11 +85,9 @@ public:
         files_.emplace(render::kHelpLogoFile,
                        Packed(codec, test::SolidPicture(88, 88, Pixel(kLogo))));
         for (const core::HelpBlock& block : page.blocks) {
-            if (block.kind == core::HelpBlockKind::Picture && !files_.contains(block.picture)) {
-                files_.emplace(
-                    block.picture,
-                    Packed(codec, test::SolidPicture(block.pictureWidth * 2, block.pictureWidth,
-                                                     Pixel(kPicture))));
+            if (block.kind == core::HelpBlockKind::Picture) {
+                sizes_.insert_or_assign(std::wstring(core::HelpSceneOf(block.picture)),
+                                        SIZE{block.pictureWidth, block.pictureHeight});
             }
         }
     }
@@ -92,7 +99,36 @@ public:
         };
     }
 
-    void Lose(std::wstring_view name) { files_.erase(std::wstring(name)); }
+    // A page may also show a picture that is a file.
+    void AddFile(const std::wstring& name, const core::PixelBuffer& image) {
+        render::ImageCodec codec;
+        files_.insert_or_assign(name, Packed(codec, image));
+    }
+
+    // The pictures in the pixels of a screen at the scale that was last set.
+    render::HelpScenePictures scenes() {
+        return [this](std::wstring_view name) -> core::PixelBuffer {
+            const auto found = sizes_.find(name);
+            if (found == sizes_.end()) {
+                return {};
+            }
+            ++drawn_;
+            return test::SolidPicture(
+                static_cast<int>(std::lround(static_cast<float>(found->second.cx) * scale_)),
+                static_cast<int>(std::lround(static_cast<float>(found->second.cy) * scale_)),
+                Pixel(kPicture));
+        };
+    }
+
+    void SetScale(float scale) { scale_ = scale; }
+    // A picture comes out in this size from now on, in logical pixels, whatever the page says.
+    void Resize(std::wstring_view picture, SIZE size) {
+        sizes_.insert_or_assign(std::wstring(core::HelpSceneOf(picture)), size);
+    }
+    // How many pictures the view has had drawn.
+    int drawn() const { return drawn_; }
+
+    void Lose(std::wstring_view picture) { sizes_.erase(std::wstring(core::HelpSceneOf(picture))); }
 
 private:
     std::string Packed(render::ImageCodec& codec, const core::PixelBuffer& image) {
@@ -103,6 +139,9 @@ private:
 
     test::ScratchFolder folder_;
     std::map<std::wstring, std::string, std::less<>> files_;
+    std::map<std::wstring, SIZE, std::less<>> sizes_;
+    float scale_ = 1;
+    int drawn_ = 0;
 };
 
 // What a view drew into a pane: `top` is where the pane begins on the page, and everything is
@@ -123,6 +162,11 @@ public:
     COLORREF At(float x, float y) const {
         return ColorOf(static_cast<int>(x * scale_), static_cast<int>((y - top_) * scale_));
     }
+
+    // The color of a pixel of the screen, in a column of the page and one of the rows of the
+    // pane.
+    COLORREF InRow(float x, int row) const { return ColorOf(static_cast<int>(x * scale_), row); }
+    int rows() const { return canvas_.rect().bottom; }
 
     // Whether a box of the page, made larger by `around`, has a pixel of about this color.
     bool Has(const core::RectF& box, COLORREF color, int tolerance, float around = 0) const {
@@ -235,7 +279,7 @@ TEST(HelpPageViewPutsTheBlocksOfEveryPageOneUnderTheOther) {
     for (const std::wstring& name : PageNames()) {
         const core::HelpPage page = PageOf(name);
         Pictures pictures(page);
-        render::HelpPageView view(page, pictures.files());
+        render::HelpPageView view(page, pictures.files(), pictures.scenes());
         REQUIRE(view.ok());
         // From the narrowest pane that the help window has to a wide screen, and at the widths
         // where the page changes.
@@ -265,8 +309,11 @@ TEST(HelpPageViewPutsTheBlocksOfEveryPageOneUnderTheOther) {
                     CHECK_FOR(picture.x >= box.x && picture.right() <= box.right() + kClose &&
                                   picture.y >= box.y && picture.bottom() <= box.bottom() + kClose,
                               where);
-                    // Half as high as wide, as the test made it.
-                    CHECK_FOR(std::abs(picture.height - picture.width / 2) < 0.6f, where);
+                    // In the shape that the page says, also where it is made smaller.
+                    CHECK_FOR(std::abs(picture.height -
+                                       picture.width * static_cast<float>(block.pictureHeight) /
+                                           static_cast<float>(block.pictureWidth)) < 0.01f,
+                              where);
                 } else {
                     CHECK_FOR(view.LinesOf(i) >= 1, where);
                 }
@@ -425,7 +472,7 @@ TEST(HelpPageViewEndsALinkOnALineWithItsLastWord) {
 TEST(HelpPageViewDrawsTheSheetOnTheDesktopOfAWidePane) {
     const core::HelpPage page = PageOf(core::kHelpPageName);
     Pictures pictures(page);
-    render::HelpPageView view(page, pictures.files());
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
     REQUIRE(view.ok());
     const float pane = 1000;
     view.Layout(pane, kBar);
@@ -456,7 +503,7 @@ TEST(HelpPageViewDrawsTheSheetOnTheDesktopOfAWidePane) {
 TEST(HelpPageViewDrawsEveryPictureOnItsGround) {
     const core::HelpPage page = PageOf(core::kHelpPageName);
     Pictures pictures(page);
-    render::HelpPageView view(page, pictures.files());
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
     REQUIRE(view.ok());
     const float pane = 1000;
     view.Layout(pane, kBar);
@@ -588,7 +635,7 @@ TEST(HelpPageViewMarksWhatASearchHasFound) {
 TEST(HelpPageViewHasTheSkyBehindTheNameInANarrowPane) {
     const core::HelpPage page = PageOf(core::kHelpPageName);
     Pictures pictures(page);
-    render::HelpPageView view(page, pictures.files());
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
     REQUIRE(view.ok());
     for (const float pane : {440.0f, 280.0f}) {
         view.Layout(pane, kBar);
@@ -610,7 +657,7 @@ TEST(HelpPageViewHasTheSkyBehindTheNameInANarrowPane) {
 TEST(HelpPageViewHasTheColorsOfAContrastTheme) {
     const core::HelpPage page = PageOf(core::kHelpPageName);
     Pictures pictures(page);
-    render::HelpPageView view(page, pictures.files());
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
     REQUIRE(view.ok());
     const float pane = 1000;
     view.Layout(pane, kBar);
@@ -653,7 +700,7 @@ TEST(HelpPageViewHasTheColorsOfAContrastTheme) {
 TEST(HelpPageViewHasADarkSheetWithLightLettersInADarkWindow) {
     const core::HelpPage page = PageOf(core::kHelpPageName);
     Pictures pictures(page);
-    render::HelpPageView view(page, pictures.files());
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
     REQUIRE(view.ok());
     const float pane = 1000;
     view.Layout(pane, kBar);
@@ -784,7 +831,7 @@ TEST(HelpPageViewDrawsKeysNotesAndStepsInTheirColors) {
 TEST(HelpPageViewDrawsAtEveryScaleOfTheScreen) {
     const core::HelpPage page = PageOf(core::kHelpPageName);
     Pictures pictures(page);
-    render::HelpPageView view(page, pictures.files());
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
     REQUIRE(view.ok());
     const float pane = 1000;
     view.Layout(pane, kBar);
@@ -795,6 +842,9 @@ TEST(HelpPageViewDrawsAtEveryScaleOfTheScreen) {
     for (const float scale : {1.0f, 1.25f, 1.5f, 2.0f, 0.0f}) {
         // A scale that no screen has changes nothing.
         view.SetScale(scale);
+        if (scale > 0) {
+            pictures.SetScale(scale);
+        }
         view.Layout(pane, kBar);
         const std::wstring where = std::to_wstring(static_cast<int>(scale * 100));
         // The page is laid out in its own pixels, whatever the screen has for each.
@@ -810,13 +860,87 @@ TEST(HelpPageViewDrawsAtEveryScaleOfTheScreen) {
     }
 }
 
+// The picture of the menu of the notification icon ends with a taskbar of 48 logical pixels,
+// which the page draws on at both sides of the picture. The page measured it from the bottom
+// of the box: at 125% that was a part of a pixel away from where the picture has it, and the
+// taskbar had a step at each side of the picture.
+TEST(HelpPageViewDrawsTheTaskbarOnBesideAPictureFromTheRowThatItBeginsIn) {
+    const core::HelpPage page = PageOf(core::kHelpPageName);
+    const auto onTaskbar = std::ranges::find_if(page.blocks, [](const core::HelpBlock& block) {
+        return block.kind == core::HelpBlockKind::Picture &&
+               block.ground == core::HelpGround::Taskbar;
+    });
+    REQUIRE(onTaskbar != page.blocks.end());
+    const auto figure = static_cast<size_t>(onTaskbar - page.blocks.begin());
+    Pictures pictures(page);
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
+    REQUIRE(view.ok());
+    const COLORREF taskbar = RGB(238, 243, 250);
+
+    // The rows of the screen after the last one of the picture, and the first one of the
+    // taskbar beside it.
+    struct Rows {
+        int afterPicture = 0;
+        int firstOfTaskbar = 0;
+        COLORREF aboveTaskbar = CLR_INVALID;
+    };
+    const auto rowsAt = [&](float pane, float scale) {
+        const core::RectF box = view.BoxOf(figure);
+        const core::RectF picture = view.PictureBoxOf(figure);
+        const Pane drawn(view, pane - kBar, box.height + 60, box.y - 30, scale);
+        Rows rows{0, drawn.rows()};
+        for (int row = drawn.rows() - 1; row >= 0; --row) {
+            if (rows.afterPicture == 0 &&
+                test::Apart(drawn.InRow(picture.x + picture.width / 2, row), kPicture) <= 2) {
+                rows.afterPicture = row + 1;
+            }
+            if (test::Apart(drawn.InRow(box.x + 8, row), taskbar) <= 2) {
+                rows.firstOfTaskbar = row;
+            }
+        }
+        rows.aboveTaskbar = drawn.InRow(box.x + 8, rows.firstOfTaskbar - 1);
+        return rows;
+    };
+
+    const float pane = 1000;
+    for (const float scale : {1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.25f, 2.5f, 3.0f}) {
+        view.SetScale(scale);
+        pictures.SetScale(scale);
+        view.Layout(pane, kBar);
+        const Rows rows = rowsAt(pane, scale);
+        const std::wstring where = std::to_wstring(static_cast<int>(scale * 100));
+        CHECK_FOR(rows.afterPicture > 0, where);
+        CHECK_FOR(
+            rows.firstOfTaskbar == rows.afterPicture - static_cast<int>(std::lround(48 * scale)),
+            where + L": " + std::to_wstring(rows.afterPicture - rows.firstOfTaskbar));
+        // No row has a part of the taskbar: the wallpaper is right above it.
+        CHECK_FOR(test::Apart(rows.aboveTaskbar, kWallpaper) <= 2, where);
+    }
+
+    // A pane that is narrower than the picture shows all of it smaller, its taskbar too.
+    view.SetScale(1);
+    pictures.SetScale(1);
+    const SIZE wide{800, 400};
+    pictures.Resize(onTaskbar->picture, wide);
+    view.ForgetScenes();
+    const float narrow = 500;
+    view.Layout(narrow, kBar);
+    const core::RectF place = view.PictureBoxOf(figure);
+    REQUIRE(view.DrawScenesFor(place.y - 10, place.height + 20));
+    view.Layout(narrow, kBar);
+    const float smaller = view.PictureBoxOf(figure).width / static_cast<float>(wide.cx);
+    REQUIRE(smaller > 0.3f && smaller < 0.7f);
+    const Rows rows = rowsAt(narrow, 1);
+    CHECK_NEAR(rows.afterPicture - rows.firstOfTaskbar, 48 * smaller, 1.0f);
+}
+
 // The gray smoothing of Direct2D has 17 shades for the edges of a letter, and at 200 % only 5:
 // the letters had steps where a browser draws a curve. The page has its letters in gray, as the
 // browser had them, and in many more shades.
 TEST(HelpPageViewSmoothsItsLettersInManyShadesOfGray) {
     const core::HelpPage page = PageOf(core::kHelpPageName);
     Pictures pictures(page);
-    render::HelpPageView view(page, pictures.files());
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
     REQUIRE(view.ok());
     const float pane = 1000;
     // A text of some lines without a link or a bold word: one ink on one paper.
@@ -840,7 +964,7 @@ TEST(HelpPageViewDrawsThePageDownToItsEnd) {
     for (const std::wstring& name : PageNames()) {
         const core::HelpPage page = PageOf(name);
         Pictures pictures(page);
-        render::HelpPageView view(page, pictures.files());
+        render::HelpPageView view(page, pictures.files(), pictures.scenes());
         REQUIRE(view.ok());
         for (const float pane : {360.0f, 900.0f}) {
             view.Layout(pane, kBar);
@@ -864,14 +988,15 @@ TEST(HelpPageViewShowsWhatAPictureIsWhereItCannotBeRead) {
     const size_t figure = FirstOf(page, core::HelpBlockKind::Picture);
     Pictures pictures(page);
     pictures.Lose(page.blocks[figure].picture);
-    render::HelpPageView view(page, pictures.files());
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
     REQUIRE(view.ok());
     const float pane = 1000;
     view.Layout(pane, kBar);
-    // The picture keeps a place of a usual shape, with its description in it.
+    // The picture keeps the place that the page gives it, with its description in it.
     const core::RectF box = view.BoxOf(figure);
     const core::RectF picture = view.PictureBoxOf(figure);
-    CHECK(std::abs(picture.height - picture.width * 0.6f) < 0.01f);
+    CHECK(picture.width == static_cast<float>(page.blocks[figure].pictureWidth) &&
+          picture.height == static_cast<float>(page.blocks[figure].pictureHeight));
     const Pane drawn(view, pane - kBar, box.height + 60, box.y - 30);
     CHECK(!drawn.Has(picture, kPicture, 30));
     CHECK(drawn.Has(picture, kWhite, 2));
@@ -897,7 +1022,7 @@ TEST(HelpPageViewKeepsOnePictureOfABlockHoweverOftenThePaneChanges) {
     REQUIRE(wide != page.blocks.end());
     const size_t figure = static_cast<size_t>(wide - page.blocks.begin());
     Pictures pictures(page);
-    render::HelpPageView view(page, pictures.files());
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
     REQUIRE(view.ok());
     CHECK(view.picturesHeld() == 0);
     float last = 0;
@@ -929,8 +1054,13 @@ TEST(HelpPageViewReadiesThePicturesNearItsPaneTheNearestFirst) {
     Pictures pictures(page, {1600, 1000});
     std::vector<std::wstring> asked;
     render::HelpPageView view(
-        page, [&asked, given = pictures.files()](std::wstring_view name) -> std::string_view {
+        page,
+        [&asked, given = pictures.files()](std::wstring_view name) -> std::string_view {
             asked.emplace_back(name);
+            return given(name);
+        },
+        [&asked, given = pictures.scenes()](std::wstring_view name) {
+            asked.push_back(L"scene:" + std::wstring(name));
             return given(name);
         });
     REQUIRE(view.ok());
@@ -1026,16 +1156,139 @@ TEST(HelpPageViewReadiesThePicturesNearItsPaneTheNearestFirst) {
 
     // Another scale has other sizes, and what is near is decoded anew.
     view.SetScale(2);
+    pictures.SetScale(2);
     view.Layout(pane, kBar);
     { const Pane drawn(view, pane - kBar, height, first, 2); }
     CHECK(view.ReadyAPicture(first));
+}
+
+// A picture that the program draws is as large as it comes out, in the language and at the
+// scale of the moment. The page says how large that is about, and the view gives the picture
+// that place until it is drawn: then it knows better, and asks to be laid out again.
+TEST(HelpPageViewGivesAPictureOfTheProgramTheSizeThatItCameOutIn) {
+    const core::HelpPage page = PageOf(core::kHelpPageName);
+    const size_t figure = FirstOf(page, core::HelpBlockKind::Picture);
+    const core::HelpBlock& block = page.blocks[figure];
+    REQUIRE(!core::HelpSceneOf(block.picture).empty());
+    Pictures pictures(page);
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
+    REQUIRE(view.ok());
+    const float pane = 1000;
+    view.Layout(pane, kBar);
+    const core::RectF expected = view.PictureBoxOf(figure);
+    CHECK_NEAR(expected.width, block.pictureWidth, 0.01);
+    CHECK_NEAR(expected.height, block.pictureHeight, 0.01);
+    const float height = view.height();
+    CHECK(!view.NeedsLayout());
+
+    // As large as the page says: nothing moves.
+    CHECK(!view.DrawScenesFor(expected.y - 10, expected.height + 20));
+    CHECK(pictures.drawn() == 1 && view.picturesHeld() == 1);
+    CHECK(!view.NeedsLayout());
+    // And it is not drawn a second time for the same place.
+    CHECK(!view.DrawScenesFor(expected.y - 10, expected.height + 20));
+    { const Pane drawn(view, pane - kBar, expected.height + 20, expected.y - 10); }
+    CHECK(pictures.drawn() == 1);
+
+    // Another language has a wider and higher window: the picture comes out larger.
+    const SIZE larger{block.pictureWidth + 40, block.pictureHeight + 24};
+    pictures.Resize(block.picture, larger);
+    view.ForgetScenes();
+    CHECK(view.picturesHeld() == 0);
+    CHECK(view.PictureBoxOf(figure).width == expected.width);  // its place stays until then
+    CHECK(view.DrawScenesFor(expected.y - 10, expected.height + 20));
+    CHECK(view.NeedsLayout());
+    CHECK(pictures.drawn() == 2);
+    view.Layout(pane, kBar);
+    CHECK(!view.NeedsLayout());
+    const core::RectF now = view.PictureBoxOf(figure);
+    CHECK_NEAR(now.width, larger.cx, 0.01);
+    CHECK_NEAR(now.height, larger.cy, 0.01);
+    CHECK_NEAR(view.height(), height + 24, 0.01);
+    // The page is drawn with the picture that was made, in its new place.
+    const Pane drawn(view, pane - kBar, now.height + 20, now.y - 10);
+    CHECK(pictures.drawn() == 2);
+    CHECK(test::Apart(drawn.At(now.x + 2, now.y + 2), kPicture) <= 2);
+    CHECK(test::Apart(drawn.At(now.right() - 3, now.bottom() - 3), kPicture) <= 2);
+
+    // A picture that the pane does not show is not drawn for it.
+    CHECK(!view.DrawScenesFor(0, 10));
+    CHECK(pictures.drawn() == 2);
+}
+
+// A page can show a picture that is a file, as the first help did: it has the shape of the file
+// and the width that the page says, and nothing has to be drawn for it.
+TEST(HelpPageViewShowsAPictureThatIsAFileInTheShapeOfTheFile) {
+    const core::HelpPage page = core::ReadHelpPage(
+        L"<html lang=\"en\">\n<body>\n<header class=\"cover\">\n<p class=\"eyebrow\">Help</p>"
+        L"<h1 id=\"home\">Name</h1>\n</header>\n<main class=\"sheet\">\n"
+        L"<figure><img src=\"img/part.png\" width=\"60\" alt=\"A part\" /></figure>\n"
+        L"<figure><img src=\"img/lost.png\" width=\"60\" alt=\"Lost\" /></figure>\n"
+        L"</main>\n</body>\n</html>\n");
+    REQUIRE(page.problems.empty() && page.blocks.size() == 4);
+    Pictures pictures(page);
+    // Twice the pixels of its place, as a picture for a screen at 200%.
+    pictures.AddFile(L"img/part.png", test::SolidPicture(120, 80, Pixel(kPicture)));
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
+    REQUIRE(view.ok());
+    const float pane = 1000;
+    view.Layout(pane, kBar);
+    const core::RectF picture = view.PictureBoxOf(2);
+    CHECK_NEAR(picture.width, 60, 0.01);
+    CHECK_NEAR(picture.height, 40, 0.01);
+    const Pane drawn(view, pane - kBar, picture.height + 20, picture.y - 10);
+    CHECK(test::Apart(drawn.At(picture.x + 2, picture.y + 2), kPicture) <= 2);
+    CHECK(test::Apart(drawn.At(picture.right() - 3, picture.bottom() - 3), kPicture) <= 2);
+    CHECK(pictures.drawn() == 0 && !view.NeedsLayout());
+    // A file that cannot be read keeps a place of a usual shape.
+    CHECK_NEAR(view.PictureBoxOf(3).width, 60, 0.01);
+    CHECK_NEAR(view.PictureBoxOf(3).height, 36, 0.01);
+}
+
+// The pictures show the program as it looks, so other colors of the program are other
+// pictures: they are drawn again, and keep their places meanwhile.
+TEST(HelpPageViewDrawsThePicturesOfTheProgramAgainWhenItsColorsChange) {
+    const core::HelpPage page = PageOf(core::kHelpPageName);
+    const size_t figure = FirstOf(page, core::HelpBlockKind::Picture);
+    Pictures pictures(page);
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
+    REQUIRE(view.ok());
+    const float pane = 1000;
+    view.Layout(pane, kBar);
+    const core::RectF picture = view.PictureBoxOf(figure);
+    const auto draw = [&] { const Pane drawn(view, pane - kBar, picture.height, picture.y); };
+    draw();
+    CHECK(pictures.drawn() == 1);
+    draw();
+    CHECK(pictures.drawn() == 1);
+
+    view.SetDark(true);
+    CHECK(view.picturesHeld() == 0);
+    CHECK(view.PictureBoxOf(figure).height == picture.height);
+    draw();
+    CHECK(pictures.drawn() == 2);
+    view.SetDark(true);  // the same colors again: the pictures stay
+    draw();
+    CHECK(pictures.drawn() == 2);
+
+    view.SetContrast(true);
+    draw();
+    CHECK(pictures.drawn() == 3);
+    view.SetContrast(false);
+    view.SetDark(false);
+    draw();
+    CHECK(pictures.drawn() == 4);
+
+    view.ForgetScenes();
+    draw();
+    CHECK(pictures.drawn() == 5);
 }
 
 // A screen reader reads a page line by line, as the pane shows it.
 TEST(HelpPageViewSaysWhereTheLinesOfABlockBegin) {
     const core::HelpPage page = PageOf(core::kHelpPageName);
     Pictures pictures(page);
-    render::HelpPageView view(page, pictures.files());
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
     REQUIRE(view.ok());
     size_t narrowLines = 0;
     size_t wideLines = 0;
@@ -1068,7 +1321,7 @@ TEST(HelpPageViewSaysWhereTheLinesOfABlockBegin) {
 TEST(HelpPageViewFindsThePlaceOfTheTextUnderAPoint) {
     const core::HelpPage page = PageOf(core::kHelpPageName);
     Pictures pictures(page);
-    render::HelpPageView view(page, pictures.files());
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
     REQUIRE(view.ok());
     view.Layout(700, kBar);
     const size_t block = FirstOf(page, core::HelpBlockKind::Paragraph);

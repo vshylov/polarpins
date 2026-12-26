@@ -45,8 +45,9 @@ protected:
 // when it first shows them, so it is not for the thread of the photo windows.
 class HelpPane final : public win::Window {
 public:
-    // The files are those of the page: see render::HelpFiles.
-    HelpPane(HelpPaneHost& host, render::HelpFiles files);
+    // The files are those of the page, and the scenes the pictures that the program draws for
+    // it: see render::HelpFiles and render::HelpScenePictures.
+    HelpPane(HelpPaneHost& host, render::HelpFiles files, render::HelpScenePictures scenes = {});
     ~HelpPane() override;
 
     bool Create(HWND parent);
@@ -88,6 +89,9 @@ public:
     void SetContrast(bool contrast);
     // In a dark window the sheet of the page is dark, and so is the scroll bar of the pane.
     void SetDark(bool dark);
+    // The program looks otherwise now, as with another accent color: its pictures in the page
+    // are drawn again.
+    void ForgetScenes();
 
     // Where the pane begins below the top of the page, and where it is going while it scrolls.
     float top() const { return top_; }
@@ -135,6 +139,7 @@ private:
     Kept Keeping() const;
     void LayOut(int width, const std::optional<Kept>& kept);
     void Relayout();
+    void SettleScenes(int width, int height);
     bool Draw(int width, int height, float top);
     void UpdateScrollBar();
     void ScrollTo(float position, bool smooth);
@@ -166,6 +171,7 @@ private:
 
     HelpPaneHost& host_;
     render::HelpFiles files_;
+    render::HelpScenePictures scenes_;
     std::unique_ptr<render::HelpPageView> view_;
     win::LayerBitmap surface_;
     std::vector<core::HelpSpan> blocks_;  // of the page as it is laid out
