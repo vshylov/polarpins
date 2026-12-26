@@ -465,6 +465,7 @@ set_tests_properties(polarpins_tests PROPERTIES RUN_SERIAL TRUE)
 add_executable(polarpins_integration_tests
     ${CMAKE_CURRENT_BINARY_DIR}/generated/app.manifest
     tests/integration/built_in_files.hpp
+    tests/integration/contrast_theme.hpp
     tests/integration/dark_palette.hpp
     tests/integration/disk_calls.cpp
     tests/integration/disk_calls.hpp

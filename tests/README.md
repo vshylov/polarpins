@@ -117,6 +117,7 @@ files are in `tests/integration`.
 | `test_pictures.hpp` | Pictures in one color or in two, and pixels compared within a tolerance, for lossy formats and smoothing |
 | `vast_picture.hpp` | A small PNG file that is quickly written, for a picture of any size |
 | `built_in_files.hpp` | The names and the texts of the files built into the program, as `resources/content.rc` lists them |
+| `contrast_theme.hpp` | A contrast theme that only the program believes in: no setting of Windows is touched, and its colors stay as they are |
 | `help_checks.hpp` | Where a topic is in the contents of the help, and which one a help window shows as chosen |
 | `icon_checks.hpp` | Whether a window has the small and the big icon for its scale, which icon Explorer shows for a program file, and the sizes that an icon has. The smoke tests use it, too |
 | `notification_area.hpp` | A notification area that answers as that of Explorer does, in place of `Shell_NotifyIconW`, and the size and the ink of the picture that it was given |

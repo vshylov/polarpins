@@ -746,9 +746,20 @@ of it.
   `GetSysColorBrush` and `SystemParametersInfoW` (for `SPI_GETHIGHCONTRAST`) in the import table of
   a test tool. Keep the address of the real function and call that one, or the replacement calls
   itself. The controls of Windows keep the real theme. In a test, `SPI_GETHIGHCONTRAST` alone is
-  enough for what the program does differently (`ContrastTheme` in `test_photo_manager.cpp`). For
-  the help page, start Edge with `--force-high-contrast`. It shows what disappears and what gets a
-  border, but not the colors of the theme.
+  enough for what the program does differently (`ContrastTheme` in
+  `tests/integration/contrast_theme.hpp`).
+  For the help page, start Edge with `--force-high-contrast`. It shows what disappears and what
+  gets a border, but not the colors of the theme.
+- **A contrast theme can be light,** as "High Contrast White" of Windows 10 and "Desert" of
+  Windows 11 are. Choose a drawing for a dark or a light ground by the color of the ground
+  (`win::IsLightColor`), not by whether a contrast theme is on: the white icon of the program
+  could not be seen on the white taskbar of a picture of the help. And ask a control for its
+  color, not a pixel of it: with a contrast theme Windows 10 marks a selected item of a list up
+  to its edges.
+- **Windows 10 has no Segoe Fluent Icons.** Its font of symbols is Segoe MDL2 Assets, with the
+  same symbols under the same numbers. GDI+ says nothing about a font that is not there and
+  writes with another one, in which a symbol is the narrow box of a missing letter. Ask
+  `Gdiplus::FontFamily::IsAvailable` first, as `SymbolFont` in `ui/help_scenes.cpp` does.
 - **A pretended contrast theme shows where things are, not how well they are seen.** A real one
   fills a selected item of a list with its highlight, and the color of the text can be close to
   that: in "Desert" it is 32, 32, 32 on 144, 57, 9, and in "Night sky" 255, 238, 50 on
@@ -1424,6 +1435,10 @@ a window before.
   `SendMessageTimeout`, and ask `GetThreadWaitChain` about its thread meanwhile: it named the port
   `DwmApiPort`. `DwmGetWindowAttribute` with `DWMWA_CAPTION_BUTTON_BOUNDS` for a window of your own
   takes as long as DWM is behind.
+- **Two copies of the integration tests at a time disturb each other.** Their hidden desktop has
+  one name, `PolarPinsControlTests`, so both are on the same one and see the windows of the
+  other. In 2026-12 three of 773 tests failed so, and passed alone. Copies whose name for the
+  desktop was changed in the file, one letter in each, ran side by side.
 - **One thread serves all the tests** and keeps one window active. On a desktop without input,
   activating a window takes two seconds while the thread has no active one.
 - **What a body throws comes back to its test.** `REQUIRE` throws, and an exception that leaves a

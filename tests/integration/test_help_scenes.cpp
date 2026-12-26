@@ -15,7 +15,9 @@
 #include <vector>
 
 #include "app/language_catalog.hpp"
+#include "app/resource.hpp"
 #include "built_in_files.hpp"
+#include "contrast_theme.hpp"
 #include "core/help_page.hpp"
 #include "core/screen_picture.hpp"
 #include "core/window_look.hpp"
@@ -44,6 +46,8 @@ namespace {
 ui::HelpSceneSetting Setting() {
     ui::HelpSceneSetting setting;
     setting.languages = {{L"", L"English"}};
+    setting.trayIconOnLight = IDI_TRAY_ON_LIGHT;
+    setting.trayIconOnDark = IDI_TRAY_ON_DARK;
     return setting;
 }
 
@@ -293,6 +297,81 @@ TEST(PictureOfTheMenuOfTheNotificationIconEndsWithItsTaskbar) {
             REQUIRE(ColorAt(picture, x, y) == ground);
         }
         CHECK(AlphaAt(picture, x, picture.height - taskbar - 1) < 255);
+    });
+    CHECK(ran);
+}
+
+// The network and the volume beside the icon are letters of a font of symbols, and Windows 10 has
+// another one than Windows 11. In the font that it lacks each came out as the narrow box of a
+// missing letter, a quarter as wide as the symbol.
+TEST(PictureOfTheTaskbarHasTheSymbolsOfTheNetworkAndTheVolume) {
+    const bool ran = OnHiddenDesktop([] {
+        const ui::HelpSceneSetting setting = Setting();
+        const Palette palette(false);
+        const Working working;
+        const int dpi = static_cast<int>(GetDpiForWindow(working.hwnd()));
+        const core::PixelBuffer picture =
+            ui::DrawHelpScene(L"tray_icon_menu", working.hwnd(), setting);
+        REQUIRE(!picture.empty());
+        const auto px = [dpi](int logical) { return MulDiv(logical, dpi, 96); };
+        const COLORREF ground = ColorAt(picture, picture.width - 1, picture.height - 1);
+        // Each has a place of 26 logical pixels, the first one 136 from the right edge.
+        for (const int fromRight : {136, 110}) {
+            int first = 0;
+            int last = -1;
+            for (int x = 0; x < px(26); ++x) {
+                const core::PixelRect column{picture.width - px(fromRight) + x,
+                                             picture.height - px(40), 1, px(32)};
+                if (PixelsUnlike(picture, column, ground) > 0) {
+                    first = last < 0 ? x : first;
+                    last = x;
+                }
+            }
+            CHECK_FOR(last - first + 1 >= px(10),
+                      std::to_wstring(fromRight) + L": " + std::to_wstring(last - first + 1));
+        }
+    });
+    CHECK(ran);
+}
+
+// The taskbar of a contrast theme has the ground of the theme, which is light in some of them:
+// "High Contrast White" of Windows 10, and "Desert" of Windows 11. The icon of the program for a
+// dark taskbar is white, and on such a one nobody saw it.
+TEST(PictureOfTheTaskbarHasAnIconThatIsSeenOnTheGroundOfAContrastTheme) {
+    const bool ran = OnHiddenDesktop([] {
+        const test::ContrastTheme theme;
+        REQUIRE(theme.on());
+        const ui::HelpSceneSetting setting = Setting();
+        const Working working;
+        const int dpi = static_cast<int>(GetDpiForWindow(working.hwnd()));
+        const core::PixelBuffer picture =
+            ui::DrawHelpScene(L"tray_icon_menu", working.hwnd(), setting);
+        REQUIRE(!picture.empty());
+        const auto px = [dpi](int logical) { return MulDiv(logical, dpi, 96); };
+        const COLORREF ground = ColorAt(picture, picture.width - 1, picture.height - 1);
+        CHECK(ground == GetSysColor(COLOR_WINDOW));
+        // The left half of the icon: the pointer has its tip in the middle and covers the rest.
+        const core::PixelRect half{picture.width - px(166 + 8), picture.height - px(24 + 8), px(8),
+                                   px(16)};
+        CHECK(PixelsUnlike(picture, half, ground) >= px(16));
+    });
+    CHECK(ran);
+}
+
+// Below the tiles that are being selected the list goes on in its own color. It had that of the
+// first pixel of the tiles, and with a contrast theme on Windows 10 that is the line around the
+// first one, which is selected: white below the tiles on a black list, and the other way around.
+TEST(PictureOfSeveralSelectedPhotosGoesOnInTheColorOfTheList) {
+    const bool ran = OnHiddenDesktop([] {
+        const ui::HelpSceneSetting setting = Setting();
+        const Working working;
+        for (const bool dark : {false, true}) {
+            const Palette palette(dark);
+            const core::PixelBuffer picture =
+                ui::DrawHelpScene(L"mass_operations", working.hwnd(), setting);
+            REQUIRE(!picture.empty());
+            CHECK(ColorAt(picture, 0, picture.height - 1) == chrome::CurrentPalette().field);
+        }
     });
     CHECK(ran);
 }

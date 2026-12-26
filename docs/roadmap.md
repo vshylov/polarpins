@@ -149,14 +149,14 @@ item here.
   tried: whether the owner still sees the page wait before a picture when he scrolls it fast
   with a finger, now that [the pictures near it are ready before they show](tried.md#a-touch-screen).
 - **[The pictures of the help that the program draws](tried.md#the-pictures-of-the-help-that-the-program-draws).**
-  The owner looked at the help with these pictures on Windows 11 at several display scales.
-  Not tried, or not said to be: the dark look and a contrast theme, where the text of a title
-  bar has the color that Windows names and nothing real to compare it with, and each language.
-  Windows 10, where the title bars and the menus of the pictures are still those of Windows 11. A Windows in Japanese,
-  Chinese or Korean, whose menus have a font of that language. A touch screen. Two monitors
-  at different scales, with the help moved from one to the other. A display scale that is
-  none of the eight that were measured, such as 110% or 350%. Whether a slow computer makes
-  the reader wait for a picture. An antivirus program.
+  The owner looked at the help with these pictures on Windows 11 at several display scales, and
+  a model on Windows 10. Not tried, or not said to be: on Windows 11 on a real desktop, the dark
+  look and a contrast theme. A person's look at each language: a model looked at the pictures of
+  all of them. The language changed while the help is open. A Windows in Japanese, Chinese or
+  Korean, whose menus have a font of that language. A touch screen. Two monitors at different
+  scales on Windows 11, and the help dragged from one to the other with the mouse. A display
+  scale that is none of the eight that were measured, such as 110% or 350%. Whether a slow
+  computer makes the reader wait for a picture. An antivirus program.
 - **[The pictures of the help as WebP files](tried.md#the-pictures-of-the-help-as-webp-files).** Not
   tried: a person's look at the pictures of the site, which Zola packs once more.
 - **[The pictures of the help as PNG and JPEG XR files](tried.md#the-pictures-of-the-help-as-png-and-jpeg-xr-files).**

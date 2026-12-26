@@ -1439,6 +1439,51 @@ owner looked at the help with these pictures on a real desktop the same day: the
   the program of before had a step of four pixels at 125%. The owner looked again, and it was
   right. The three tests about it each failed with the old code. He did not say which scales
   he looked at besides the three, nor in which languages and looks.
+- **On Windows 10, by a model,** on 2026-12-26, on the desktop of
+  [the computer with two monitors](#windows-10-22h2-with-two-monitors): build 19045.6466 in
+  English, in VMware, at 125% and 100%. Three faults were found and fixed. Each has a test that
+  failed with the old code. The second one was there on Windows 11 as well, by what the code did,
+  and whether the third was has not been tried:
+  - The network and the volume on the taskbar under the menu of the icon were two empty boxes.
+    They were written in Segoe Fluent Icons, a font that Windows 10 does not have.
+  - With a light contrast theme ("High Contrast White") the icon of the program on that taskbar
+    was white on white.
+  - With a contrast theme the strip below the selected tiles, under "Working with several
+    photos", was white on a black list and black on a white one.
+
+  With them fixed, in the real help window:
+  - Every topic with a picture was opened in English in the dark look, that of the icon also in
+    the light one, and those of the Photo Manager and of the icon in Japanese. The first of the
+    two was opened in Russian, too, in a window whose text is narrower than the picture.
+    `polarpins_help_shots` drew all 130 pictures light and dark, and the model looked at every
+    scene with a text in all 14 languages, each in one of the two looks: no text was cut, and
+    Japanese, Chinese and Korean had their letters.
+  - Windows was changed from dark to light and back and to a contrast theme while the help was
+    open: its pictures were drawn again in the new colors each time. The 13 English pictures were
+    looked at in "High Contrast Black" and "High Contrast White", and three of them in "High
+    Contrast #1" and "#2". In "High Contrast Black" the title bar of the picture has the colors
+    of the real one beside it, 55, 0, 110 with white letters.
+  - The scale of the main monitor was changed from 100% to 225% in its six steps while the topic
+    of the icon was open. A script measured pictures of the window: the taskbar of the picture
+    and the one beside it begin in the same row at every scale.
+  - The help was put on the second monitor, at 100, 150 and 175% beside the first one at 125%, by
+    a program and not with the mouse, and back: the taskbars met there as well, and the window
+    that came back was the same as before, pixel for pixel.
+  - The tool drew a menu in 10 to 12 ms, a window in 95 to 141 ms and the four photos in 122 to
+    125 ms, in three runs with nothing else to do. While two copies of it drew all the languages
+    at the same time, a window took up to 0.8 s.
+
+  The tests passed there at 125%: 567 unit tests, 776 integration tests and 83 smoke tests, none
+  of them skipped. They ran in parts side by side, as
+  [the lessons](lessons.md#real-windows-on-a-hidden-desktop) say. Those with "Help" or "Picture"
+  in their names ran at 100, 175 and 225% too, where two tests failed at first,
+  `HelpPaneReadiesThePicturesNearItWhileThePageRests` from 150% on and
+  `HelpPaneGivesAPictureOfTheProgramItsOwnSizeAndStaysWhereItIs` at 225%: their pane of 800 pixels
+  was too low there for a picture to be as near as they expect. The program was right, and their
+  pane has a size in logical pixels now. Both pass at all six scales.
+
+  Seen beside it, and not in the pictures: Windows was changed from dark to light while the help
+  was the active window, and its own title bar stayed black until another window was active.
 
 Not tried: see [the roadmap](roadmap.md#the-help).
 

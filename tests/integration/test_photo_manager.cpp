@@ -18,6 +18,7 @@
 
 #include "app/resource.hpp"
 #include "built_in_files.hpp"
+#include "contrast_theme.hpp"
 #include "core/color.hpp"
 #include "core/ini_document.hpp"
 #include "core/manager_tiles.hpp"
@@ -285,73 +286,6 @@ bool WithManager(int photos, const std::function<void(const Manager&)>& body,
         }
     });
 }
-
-// Puts the address of another function where the test program imports one of
-// user32, and returns the address that was there, or 0 if it imports none.
-ULONG_PTR ReplaceImport(const char* name, ULONG_PTR replacement) {
-    const auto base = reinterpret_cast<BYTE*>(GetModuleHandleW(nullptr));
-    const auto headers = reinterpret_cast<const IMAGE_NT_HEADERS*>(
-        base + reinterpret_cast<const IMAGE_DOS_HEADER*>(base)->e_lfanew);
-    const IMAGE_DATA_DIRECTORY& directory =
-        headers->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
-    const auto* library =
-        reinterpret_cast<const IMAGE_IMPORT_DESCRIPTOR*>(base + directory.VirtualAddress);
-    for (; library->Name; ++library) {
-        if (lstrcmpiA(reinterpret_cast<const char*>(base + library->Name), "user32.dll") != 0) {
-            continue;
-        }
-        const auto* names =
-            reinterpret_cast<const IMAGE_THUNK_DATA*>(base + library->OriginalFirstThunk);
-        auto* slots = reinterpret_cast<IMAGE_THUNK_DATA*>(base + library->FirstThunk);
-        for (; names->u1.AddressOfData; ++names, ++slots) {
-            if (IMAGE_SNAP_BY_ORDINAL(names->u1.Ordinal) ||
-                lstrcmpA(
-                    reinterpret_cast<const IMAGE_IMPORT_BY_NAME*>(base + names->u1.AddressOfData)
-                        ->Name,
-                    name) != 0) {
-                continue;
-            }
-            const ULONG_PTR before = slots->u1.Function;
-            DWORD protection = 0;
-            VirtualProtect(&slots->u1.Function, sizeof(ULONG_PTR), PAGE_READWRITE, &protection);
-            slots->u1.Function = replacement;
-            VirtualProtect(&slots->u1.Function, sizeof(ULONG_PTR), protection, &protection);
-            return before;
-        }
-    }
-    return 0;
-}
-
-using ParametersFunction = BOOL(WINAPI*)(UINT, UINT, PVOID, UINT);
-ParametersFunction realParameters = nullptr;
-
-BOOL WINAPI ParametersOfAContrastTheme(UINT action, UINT size, PVOID data, UINT flags) {
-    if (action == SPI_GETHIGHCONTRAST) {
-        static_cast<HIGHCONTRASTW*>(data)->dwFlags = HCF_HIGHCONTRASTON;
-        return TRUE;
-    }
-    return realParameters(action, size, data, flags);
-}
-
-// While it lives, the program believes that a contrast theme is on. Windows
-// and its controls do not, and no setting of the user is touched.
-class ContrastTheme {
-public:
-    ContrastTheme() {
-        realParameters = reinterpret_cast<ParametersFunction>(ReplaceImport(
-            "SystemParametersInfoW", reinterpret_cast<ULONG_PTR>(&ParametersOfAContrastTheme)));
-    }
-    ~ContrastTheme() {
-        if (realParameters) {
-            ReplaceImport("SystemParametersInfoW", reinterpret_cast<ULONG_PTR>(realParameters));
-            realParameters = nullptr;
-        }
-    }
-    ContrastTheme(const ContrastTheme&) = delete;
-    ContrastTheme& operator=(const ContrastTheme&) = delete;
-
-    bool on() const { return realParameters != nullptr; }
-};
 
 int menusClosed = 0;
 
@@ -663,7 +597,7 @@ TEST(ManagerRepaintsTheTilesWhenTheLeadIsRemoved) {
 // Where a control has black, a contrast theme gives it the color of the text, and where it has
 // white, that of the bars: the focus ring, the edge of a color swatch and that of a thumb.
 TEST(ContrastThemeGivesThePaletteItsTextAsInkAndItsBarsAsPaper) {
-    const ContrastTheme theme;
+    const test::ContrastTheme theme;
     CHECK(theme.on());
     const chrome::Palette palette = chrome::CurrentPalette();
     CHECK(palette.highContrast);
@@ -675,7 +609,7 @@ TEST(ContrastThemeGivesThePaletteItsTextAsInkAndItsBarsAsPaper) {
 }
 
 TEST(ContrastThemeKeepsItsColorsWhenTheDarkPaletteIsAskedFor) {
-    const ContrastTheme theme;
+    const test::ContrastTheme theme;
     CHECK(theme.on());
     const test::DarkPalette dark;
     const chrome::Palette palette = chrome::CurrentPalette();
@@ -906,7 +840,7 @@ TEST(ManagerHasADarkScrollBarInTheDarkPalette) {
 }
 
 TEST(ManagerMarksTheLeadOverTheItemsOfAContrastTheme) {
-    const ContrastTheme theme;
+    const test::ContrastTheme theme;
     CHECK(theme.on());
     const bool ran = WithManager(4, [](const Manager& manager) {
         const chrome::Palette palette = chrome::CurrentPalette();
@@ -955,7 +889,7 @@ TEST(ManagerMarksTheLeadOverTheItemsOfAContrastTheme) {
 }
 
 TEST(ManagerKeepsTheMarkOfTheLeadOffWhatAContrastThemeDraws) {
-    const ContrastTheme theme;
+    const test::ContrastTheme theme;
     CHECK(theme.on());
     const bool ran = WithManager(
         3,
@@ -1751,7 +1685,7 @@ TEST(ManagerAsksForTheThumbnailsInViewFirst) {
 // In a contrast theme the list draws the items, with the same pictures. On the black of most
 // of these themes the sign must be light.
 TEST(ManagerShowsThePlaceholderInAContrastTheme) {
-    const ContrastTheme theme;
+    const test::ContrastTheme theme;
     CHECK(theme.on());
     const bool ran = OnHiddenDesktop([] {
         Delegate delegate;

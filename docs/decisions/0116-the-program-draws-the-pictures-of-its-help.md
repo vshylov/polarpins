@@ -139,5 +139,7 @@ Tried on 2026-12-26, on Windows 11 build 26300 and in Windows Sandbox:
 - The sizes on the pages are those at 200%, and need not be exact. After a change of the size
   of a window or a menu, `tools/make_screenshots.ps1` writes them again, and a test says when
   a picture is more than a tenth off its size on a page.
-- Not tried: Windows 10, a touch screen, two monitors at different scales with the help moved
-  between them, and a person's look at the help in each language.
+- What Windows 11 has and Windows 10 lacks has to be asked for, such as its font of symbols. On
+  2026-12-26 a trial on Windows 10 found
+  [three faults](../tried.md#the-pictures-of-the-help-that-the-program-draws), which are fixed.
+- Not tried: a touch screen, and a person's look at the help in each language.

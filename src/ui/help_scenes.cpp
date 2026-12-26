@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <utility>
@@ -33,6 +34,7 @@
 #include "win/content.hpp"
 #include "win/handles.hpp"
 #include "win/layer_bitmap.hpp"
+#include "win/taskbar_theme.hpp"
 
 namespace gp = Gdiplus;
 
@@ -263,6 +265,18 @@ TaskbarColors TaskbarColorsOf(const chrome::Palette& palette) {
                         : TaskbarColors{{255, 238, 243, 250}, {255, 27, 27, 27}};
 }
 
+// The font that this Windows has for its symbols, with the same symbols under the same numbers:
+// Windows 11 has the first, and Windows 10 the second. For a font that is not there GDI+ takes
+// another, which has only the box of a missing letter for them. Nothing if neither is there.
+const wchar_t* SymbolFont() {
+    for (const wchar_t* name : {L"Segoe Fluent Icons", L"Segoe MDL2 Assets"}) {
+        if (gp::FontFamily(name).IsAvailable()) {
+            return name;
+        }
+    }
+    return nullptr;
+}
+
 // The corner of a taskbar that has no icons of anyone in particular and whose clock stands
 // still, so that it is the same on every computer. Gives the middle of the program's icon.
 core::PixelBuffer DrawTaskbar(const Studio& studio, int width, POINT& icon) {
@@ -271,7 +285,7 @@ core::PixelBuffer DrawTaskbar(const Studio& studio, int width, POINT& icon) {
     constexpr int kIconFromRight = 166;
     constexpr int kFirstSymbolFromRight = 136;
     constexpr int kSymbolStep = 26;
-    // The network and the volume, in the font of the symbols of Windows 11.
+    // The network and the volume.
     constexpr wchar_t kSymbols[][2] = {{0xE701, 0}, {0xE767, 0}};
 
     const chrome::Palette palette = chrome::CurrentPalette();
@@ -286,8 +300,6 @@ core::PixelBuffer DrawTaskbar(const Studio& studio, int width, POINT& icon) {
         graphics.SetTextRenderingHint(gp::TextRenderingHintAntiAliasGridFit);
         graphics.Clear(colors.ground);
         const gp::SolidBrush ink(colors.ink);
-        const gp::Font symbols(L"Segoe Fluent Icons", 16 * scale, gp::FontStyleRegular,
-                               gp::UnitPixel);
         const gp::Font text(L"Segoe UI", 12 * scale, gp::FontStyleRegular, gp::UnitPixel);
         gp::StringFormat toRight;
         toRight.SetAlignment(gp::StringAlignmentFar);
@@ -296,16 +308,21 @@ core::PixelBuffer DrawTaskbar(const Studio& studio, int width, POINT& icon) {
         graphics.DrawString(L"12:00", -1, &text, gp::PointF(clock, 7 * scale), &toRight, &ink);
         graphics.DrawString(L"01.12.2026", -1, &text, gp::PointF(clock, 24 * scale), &toRight,
                             &ink);
-        float fromRight = kFirstSymbolFromRight;
-        for (const wchar_t* symbol : kSymbols) {
-            graphics.DrawString(symbol, -1, &symbols,
-                                gp::PointF(right - fromRight * scale, 15 * scale), &ink);
-            fromRight -= kSymbolStep;
+        if (const wchar_t* const symbolFont = SymbolFont()) {
+            const gp::Font symbols(symbolFont, 16 * scale, gp::FontStyleRegular, gp::UnitPixel);
+            float fromRight = kFirstSymbolFromRight;
+            for (const wchar_t* symbol : kSymbols) {
+                graphics.DrawString(symbol, -1, &symbols,
+                                    gp::PointF(right - fromRight * scale, 15 * scale), &ink);
+                fromRight -= kSymbolStep;
+            }
         }
     }
     const int side = studio.Px(kIconSide);
     icon = {width - studio.Px(kIconFromRight), layer.height() / 2};
-    const bool onDark = palette.dark || palette.highContrast;
+    // The ground of a contrast theme is light in some of them.
+    const bool onDark =
+        palette.highContrast ? !win::IsLightColor(GetSysColor(COLOR_WINDOW)) : palette.dark;
     const int resource = onDark ? studio.setting.trayIconOnDark : studio.setting.trayIconOnLight;
     if (resource != 0) {
         const win::UniqueIcon glyph(
@@ -411,6 +428,9 @@ public:
         return ok() ? PictureOfWindow(window_.hwnd()) : core::PixelBuffer{};
     }
 
+    // The color of the list behind its tiles.
+    COLORREF Ground() const { return ListView_GetBkColor(list_); }
+
     // The tiles, which must be in one row, without the window around them.
     core::PixelBuffer PictureOfRow() const {
         if (!ok()) {
@@ -472,9 +492,13 @@ core::PixelBuffer SelectedByMarquee(const Studio& studio) {
     if (row.empty()) {
         return {};
     }
-    // The list goes on below its tiles, in its own color.
-    core::PixelBuffer result =
-        core::BlankPicture(row.width, row.height + studio.Px(30), row.pixels.front());
+    // The list goes on below its tiles, in its own color. No pixel of the tiles is sure to have
+    // it: with a contrast theme Windows 10 marks a selected one up to its edges.
+    const COLORREF ground = manager.Ground();
+    core::PixelBuffer result = core::BlankPicture(
+        row.width, row.height + studio.Px(30),
+        0xFF000000u | static_cast<std::uint32_t>(GetRValue(ground)) << 16 |
+            static_cast<std::uint32_t>(GetGValue(ground)) << 8 | GetBValue(ground));
     core::DrawOver(result, row, 0, 0);
     const core::PixelRect marquee{
         Round(static_cast<float>(row.width) * 0.2f), Round(static_cast<float>(row.height) * 0.5f),
