@@ -129,6 +129,13 @@ public:
         PaintPending();
     }
 
+    // The pane has the pictures drawn that are no farther away than two of its heights. As many
+    // pixels as at 100% are so few logical ones at a large scale that no picture is that near.
+    void TakeALogicalSize() {
+        const int dpi = static_cast<int>(GetDpiForWindow(pane.hwnd()));
+        Resize(MulDiv(900, dpi, 96), MulDiv(800, dpi, 96));
+    }
+
     float Scale() const { return static_cast<float>(GetDpiForWindow(pane.hwnd())) / 96.0f; }
 
     // Where the pane begins when it opens a topic: where the view has it, or as far down as
@@ -386,6 +393,7 @@ TEST(HelpPaneScrollsWithTheKeysTheWheelAndItsBar) {
 TEST(HelpPaneReadiesThePicturesNearItWhileThePageRests) {
     const bool ran = OnHiddenDesktop([] {
         Shown shown;
+        shown.TakeALogicalSize();
         ui::HelpPane& pane = shown.pane;
         const render::HelpPageView& view = *pane.view();
         // The pictures that are no farther from the pane than the view looks ahead.
@@ -453,6 +461,7 @@ TEST(HelpPaneGivesAPictureOfTheProgramItsOwnSizeAndStaysWhereItIs) {
         Shown shown(core::kHelpPageName, topic->anchor.c_str());
         ui::HelpPane& pane = shown.pane;
         const render::HelpPageView& view = *pane.view();
+        shown.TakeALogicalSize();
         CHECK_NEAR(pane.top(), shown.TopFor(topic->anchor), kNear);
         const float before = view.height();
         const float topBefore = pane.top();
