@@ -19,9 +19,10 @@ namespace {
 
 // The colors of the page.
 constexpr UINT32 kSky = 0x0A1543;
-// The taskbar, light and in a dark window: ui/help_scenes.cpp draws the taskbar so.
+// The taskbar, light and in a dark window: ui/help_scenes.cpp draws the taskbar so. Each is a
+// little apart from the sheet of its look, or the pictures on it would have no edge.
 constexpr UINT32 kTaskbar = 0xEEF3FA;
-constexpr UINT32 kDarkTaskbar = 0x1C2031;
+constexpr UINT32 kDarkTaskbar = 0x2A3149;
 constexpr UINT32 kShadow = 0x030618;
 
 // The drawing of the wallpaper is 1600 by 1000, whatever size its picture has. Its sky alone is
@@ -1055,13 +1056,14 @@ ID2D1SolidColorBrush* HelpPageView::Brush(const D2D1_COLOR_F& color, float alpha
 }
 
 // How wide the part of the drawing is that lies on `area`: it covers the area, or is 1.6 times
-// as wide.
+// as wide. A drawing of that width is as high as the area is wide, so an area that is higher
+// than wide, as a photo has in a narrow pane, gets a larger one, which reaches its top.
 float HelpPageView::WallpaperWidth(const D2D1_RECT_F& area, bool cover) const {
     const float areaWidth = area.right - area.left;
     const float areaHeight = area.bottom - area.top;
     return cover ? kWallpaperWidth *
                        std::max(areaWidth / kWallpaperWidth, areaHeight / kWallpaperHeight)
-                 : areaWidth * 1.6f;
+                 : std::max(areaWidth, areaHeight) * 1.6f;
 }
 
 // How many pixels of the screen the whole drawing would be wide under a picture.
@@ -1077,20 +1079,19 @@ std::optional<HelpPageView::Ground> HelpPageView::GroundOf(size_t index) const {
     if (contrast_ || block.ground == core::HelpGround::Plain) {
         return std::nullopt;
     }
+    // All of the box: the color under a wallpaper that ends before it would be a line along its
+    // sides, and not along its round corners.
     const D2D1_RECT_F box = Snapped(placed_[index].box);
     if (block.ground == core::HelpGround::Desktop) {
         // Photos lie on the desktop, so theirs has the mountains.
-        return Ground{Inset(box, 1), kWholeWallpaper, false, 0.7f, 1.0f};
+        return Ground{box, kWholeWallpaper, false, 0.7f, 1.0f};
     }
-    if (block.ground == core::HelpGround::Taskbar && !look_.tiny) {
-        return Ground{box, kNightSky, true, 0.5f, 0.5f};
-    }
-    return Ground{Inset(box, 1), kNightSky, true, 0.5f, 0.5f};
+    return Ground{box, kNightSky, true, 0.5f, 0.5f};
 }
 
 // The wallpaper as the ground of `area`. `view` is the part of the drawing that is shown, as
-// large as the whole drawing would be. It either covers the area or is 1.6 times as wide, and
-// `atX` and `atY` say where it lies, as `background-position` did.
+// large as the whole drawing would be. WallpaperWidth says how large it is, and `atX` and `atY`
+// say where it lies, as `background-position` did.
 void HelpPageView::Wallpaper(const D2D1_RECT_F& area, const D2D1_RECT_F& view, bool cover,
                              float atX, float atY, bool underPicture) {
     const float areaWidth = area.right - area.left;

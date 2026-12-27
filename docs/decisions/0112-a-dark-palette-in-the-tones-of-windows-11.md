@@ -65,7 +65,10 @@ the neutral grays of Windows 11, and a bluish one, after the night sky of the he
   and as bluish as the night sky of its cover, with the letters of the light sheet turned
   around: the page has its own colors in the light look too, not those of the palette. The
   cover, the desktop beside the sheet and what a search has found stay as they are. The owner
-  saw this sheet among the pictures that he chose from. The contents are a control of Windows
+  saw this sheet among the pictures that he chose from. The taskbar in the pictures, on which
+  the pieces of windows lie too, is 42, 49, 73, a little lighter than the sheet, as it is a
+  little darker than the white one. At first it had the color of the sheet, and the owner saw
+  on 2026-12-27 that the picture had no lower edge. The contents are a control of Windows
   in the theme of a dark window, with the `field` of the palette.
 - **The program draws the search box of the help,** as one of its own text fields with an
   arrow: the `field` with the quiet outline of its controls, the line of a text field along

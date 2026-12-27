@@ -268,7 +268,7 @@ TaskbarColors TaskbarColorsOf(const chrome::Palette& palette) {
         return {{255, GetRValue(ground), GetGValue(ground), GetBValue(ground)},
                 {255, GetRValue(ink), GetGValue(ink), GetBValue(ink)}};
     }
-    return palette.dark ? TaskbarColors{{255, 28, 32, 49}, {255, 255, 255, 255}}
+    return palette.dark ? TaskbarColors{{255, 42, 49, 73}, {255, 255, 255, 255}}
                         : TaskbarColors{{255, 238, 243, 250}, {255, 27, 27, 27}};
 }
 
