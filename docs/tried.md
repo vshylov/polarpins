@@ -3427,6 +3427,61 @@ On 2026-12-25 the owner released 0.7.0, the version with two fingers on a touch 
 - Not tried: Smart App Control. Not known to be tried: the pages of Setup with a person at the
   mouse, and the files downloaded in browsers.
 
+On 2026-12-27 a model asked VirusTotal what antivirus programs say about the files, as the owner
+had asked, with the owner's key for its public API and the Python package `vt-py`. The scripts were
+not kept in the repository. None of the files is signed.
+
+- **A build of `main` at `6b25226`,** a `PolarPins.exe` of 4 576 256 bytes that the owner had
+  uploaded six minutes after it was built, with the SHA-256
+  `5f2fbd42de19a1da914b86de7c7c5834268a676940229ef71d92b25dde9f467c`: 2 of the 70 engines that take
+  such a file called it malicious. Microsoft said `Trojan:Win32/Wacatac.C!ml`, where `!ml` is its
+  mark for the verdict of a machine learning model, and SecureAge, which the API calls `APEX`, said
+  `Malicious` and no name. The other 68 found nothing, among them Kaspersky, ESET, BitDefender,
+  CrowdStrike, SentinelOne and Sophos. No YARA, Sigma or IDS rule matched, and no sandbox gave a
+  verdict.
+- **The sandbox CAPE started that build.** The program made its profile in `%APPDATA%\PolarPins`,
+  with the five photos of a first start and the log. The report has no network traffic, no value
+  set in the registry and no process that the program started. Of its 21 signatures, 5 named
+  processes of Windows and not the program. Two had the severity "medium": "possible ransomware or
+  wiper file modification", for the thumbnails that are written as a `.tmp` file which then
+  replaces the old one, and an entry point far into `.text`. The others were "low" or "info": the
+  entropy of `.rsrc`, 7.72, where the pictures are, the section `.fptable`, which it does not
+  know, TLS callbacks, the keyboard layout and the locale, `UIAutomationCore.dll`, and some for
+  what the sources do not have: memory of another process read and written,
+  `SPI_GETSCREENSAVERRUNNING`, memory made `PAGE_NOACCESS`, and the FIPS policy. The program
+  imports none of `ReadProcessMemory`, `WriteProcessMemory` and `OpenProcess`, so a library of
+  Windows does this inside the process. Which one was not found.
+- **The files of 0.7.0,** downloaded with `gh`, with the SHA-256 of `sha256sums.txt`. VirusTotal
+  did not know them, and the model uploaded them, as the owner had said.
+  - The archive: none of the 68 engines that take an archive found anything. SecureAge is not one
+    of them. The program inside was listed as a part of the archive, with no analysis of its own.
+  - The installer: 2 of 70. SecureAge said `Malicious` again, and CrowdStrike
+    `win/malicious_confidence_60% (D)`. Microsoft found nothing in either file.
+  - The sandbox Jujubox got as far as "Select Setup Language". CAPE installed the program and
+    started it. Its report has no network traffic, and in the registry only the entry among the
+    installed apps and values of Windows itself. Its signatures were those of an installer made
+    with Inno Setup, which unpacks a copy of itself, starts it and deletes it, and has 7.6 million
+    bytes of packed data after its last section. Several of the severity "medium" named
+    `explorer.exe`, among them "Steals private information from local Internet browsers", and the
+    page of the file shows them. For the program of 0.7.0 it had the same write to the memory of
+    another process, `PAGE_NOACCESS` and `.tmp` files as for the build of `main`, so they do not
+    come from the pictures that the program draws for its help
+    ([decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)). Two more
+    sandboxes, Zenbox and CAPA, had not finished when the model stopped asking.
+- **Microsoft Defender on the owner's computer,** Windows 11 build 26300, with the product
+  4.18.26110.10, the engine 1.1.26110.10 and the definitions 1.467.186.0 of 2026-12-26, a day older
+  than those of VirusTotal. Protection in real time and from the cloud was on, with the blocking
+  by the cloud at its default level. `MpCmdRun.exe -Scan -ScanType 3 -File` with
+  `-DisableRemediation`, which reports and does nothing to the file, found no threats in the same
+  build of `main`, in two older builds, in the installer and in the archive. The history of
+  detections, as a user who is no administrator sees it, was empty.
+- No two of the three files had the same engines against them. Microsoft marks its verdict as that
+  of a model, CrowdStrike gave a confidence of 60%, and SecureAge gave no name.
+- Not tried: the files downloaded in a browser and started, with an antivirus program other than
+  Microsoft Defender. Defender with a higher level of blocking by the cloud. The program of 0.7.0
+  at VirusTotal by itself. Whether a report of a false positive to Microsoft, SecureAge or
+  CrowdStrike changes what they say.
+
 ### A package for the Microsoft Store
 
 On 2026-12-22 the program of 0.6.0, unchanged, was packed as an MSIX package with `makeappx`, signed

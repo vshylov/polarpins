@@ -341,7 +341,10 @@ item here.
 ### Releases
 
 - **[The files of a release, which are not signed](tried.md#the-files-of-a-release-which-are-not-signed).**
-  Not tried: what Smart App Control says about them, and an update from an older version.
+  Not tried: what Smart App Control says about them, and an update from an older version. What an
+  antivirus program other than Microsoft Defender says about them on a real computer, and Defender
+  with a higher level of blocking by the cloud. Whether a report of a false positive changes what
+  the engines of VirusTotal say.
 - **[A package for the Microsoft Store](tried.md#a-package-for-the-microsoft-store).** Not tried:
   the certification of the Store, an update by the Store itself, Windows 10, and the startup task
   turned off by hand in the settings of Windows. A package whose folder Windows does not name, which
