@@ -7,6 +7,8 @@ It follows up on
 [decision 0103](0103-a-model-read-the-texts-of-every-language-again.md), and replaces what its
 consequences say about the Ukrainian accent color and the Ukrainian and Korean pages of startup
 apps.
+[Decision 0117](0117-two-more-models-read-the-chinese-japanese-and-korean-texts.md) follows up on
+it for Chinese, Japanese and Korean.
 
 ## Context
 

@@ -7,6 +7,15 @@ release.
 
 ## [Unreleased]
 
+### Changed
+
+- The Chinese, Japanese and Korean texts and help pages read better in 47 lines. Two more AI
+  models, Qwen and DeepSeek, read them, and what held up when it was checked went in. The
+  Chinese help no longer says that pictures are "uninstalled" from memory, the Korean help no
+  longer moves a photo with a word that also means "turn it off", and the Japanese messages
+  name the long and the short side of a picture. Still no native speaker has read these
+  translations.
+
 ## [0.8.0] - 2026-12-27
 
 Polar Pins in the dark. While Windows has its applications dark, the windows, the menus and the
