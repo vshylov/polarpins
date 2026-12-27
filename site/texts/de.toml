@@ -1,0 +1,139 @@
+# The texts of site/texts/en.toml in German. That file says what they are for.
+
+name = "Deutsch"
+
+[bar]
+skip = "Zum Inhalt springen"
+main = "Hauptmenü"
+more = "Weiteres"
+language = "Sprache"
+privacy = "Datenschutz"
+download = "Download"
+credits = "Danksagungen"
+source = "Quellcode"
+
+[home]
+title = "Polar Pins: Ihre Fotos, an den Desktop gepinnt"
+description = "Polar Pins legt Ihre Lieblingsfotos auf den Windows-Desktop, als wären sie an eine Wand gepinnt."
+with_a_photo = "Was Sie mit einem Foto tun können"
+the_windows = "Die Fenster von Polar Pins"
+
+[hero]
+eyebrow = "Freie Software für Windows"
+title = "Ihre Fotos, an den Desktop gepinnt"
+lead = "Polar Pins legt Ihre Lieblingsfotos auf den Windows-Desktop, in weißen Rahmen und mit Beschriftungen. Verschieben und drehen Sie die Fotos und lassen Sie sie einander überlappen, wie an einer Wand."
+picture = "Ein Desktop mit sieben Fotos in weißen Rahmen, die auf dem Hintergrundbild liegen und einander überlappen: die Mona Lisa, ein Hund am Strand, Häuser an einem Kanal, ein Faultier, eine Straße, Kürbisse und eine Treppe"
+
+[captions]
+mona_lisa = "Mona Lisa"
+summer = "Sommer"
+october = "Oktober"
+slow_sunday = "Faulenzen"
+
+[layers]
+eyebrow = "Auf dem Desktop"
+title = "Die Fotos bleiben, wo Sie sie hinlegen"
+text = 'Die Fotos liegen über dem Hintergrundbild und unter Ihren Fenstern und bleiben an ihrem Platz, wenn Sie mit <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd></span> den Desktop anzeigen.'
+picture = "Drei Ebenen übereinander: unten das Hintergrundbild, in der Mitte die Fotos, oben ein Fenster"
+# The program calls the wallpaper "Hintergrundbild", which has 15 letters: too many for this place.
+wallpaper = "Hintergrund"
+photos = "Ihre Fotos"
+windows = "Ihre Fenster"
+
+[arrange]
+eyebrow = "Von Hand"
+title = "Sie ordnen die Fotos von Hand an"
+text = "Ziehen Sie ein Foto, um es zu verschieben, und ziehen Sie seinen Griff, um es zu drehen und seine Größe zu ändern. Oder halten Sie Ctrl oder Shift gedrückt und drehen Sie das Mausrad. Sperren Sie die Fotos, wenn alles an seinem Platz ist."
+turn = "<kbd>Ctrl</kbd> + Mausrad"
+turns = "dreht"
+resize = "<kbd>Shift</kbd> + Mausrad"
+resizes = "ändert die Größe"
+fingers = "Zwei Finger"
+fingers_do = "drehen, ändern die Größe und verschieben"
+picture = "Ein Foto der Mona Lisa, das an seinem Griff gedreht wird"
+
+[look]
+eyebrow = "Eigenes Aussehen"
+title = "Jedes kann anders aussehen"
+text = "Ändern Sie den Rahmen, den Schatten und die Beschriftung samt Schriftart und Farbe, bei einem Foto oder bei mehreren auf einmal."
+picture = "Dasselbe Foto dreimal: mit hellem Rahmen und Beschriftung, mit dunklem Rahmen und ohne Rahmen"
+
+[manager]
+eyebrow = "Foto-Manager"
+title = "Alle Ihre Fotos in einem Fenster"
+text = "Der Foto-Manager zeigt jedes Foto auf dem Desktop. Bringen Sie die Fotos in Ihre eigene Reihenfolge, ändern Sie mehrere auf einmal und holen Sie diejenigen zurück, die außerhalb des Bildschirms gelandet sind."
+picture = "Das Fenster des Foto-Managers mit acht Miniaturansichten"
+
+[crop]
+eyebrow = "Foto-Editor"
+title = "Wählen Sie den Teil, auf den es ankommt"
+text = "Im Foto-Editor wählen Sie aus, was ein Foto zeigt. Ein Raster nach der Drittelregel oder dem Goldenen Schnitt hilft bei der Bildgestaltung. Sie können das Bild auch drehen, spiegeln oder durch ein anderes ersetzen."
+picture = "Der Foto-Editor mit einem ausgewählten Teil der Mona Lisa"
+
+[properties]
+eyebrow = "Eigenschaften"
+title = "Fügen Sie ein paar Worte hinzu"
+text = "Schreiben Sie eine Beschriftung in jeder Schriftart, die Windows hat, und wählen Sie, wie breit der Rahmen und der Schatten sind. Die Fotos auf dem Desktop zeigen das Ergebnis sofort."
+picture = "Die Eigenschaften eines Fotos: Beschriftung, Rahmen und Schatten"
+
+[yours]
+eyebrow = "Ihres bleibt Ihres"
+title = "Nichts wird irgendwohin gesendet"
+lead = 'Kein Konto, keine Werbung, keine Telemetrie. <a href="{privacy}">Was Polar Pins speichert</a>, bleibt auf Ihrem Computer.'
+files = "Ihre Dateien bleiben, wie sie sind"
+files_text = "Polar Pins bewahrt von jedem Bild eine eigene Kopie auf. Schneiden Sie es zu, drehen oder spiegeln Sie es: Das Original ändert sich nie, und Sie können es umbenennen, verschieben oder löschen."
+backup = "Alles in einer Sicherung"
+# "ZIP" is in capitals in all these texts, as the program, its help and its page in the Store write
+# it in German.
+backup_text = "Speichern Sie alle Fotos und Einstellungen in einem ZIP-Archiv und stellen Sie sie auf demselben Computer oder auf einem anderen wieder her."
+free = "Es ist freie Software"
+free_text = 'Sein <a href="{source}">Quellcode</a> steht unter der <a href="{license}">GPL, Version&nbsp;3</a>.'
+
+[facts]
+title = "Gut zu wissen"
+pictures = "Bilder"
+pictures_text = "JPG, PNG, BMP, GIF und TIFF sowie WebP und HEIC, wenn Windows die Codecs dafür hat."
+languages = "Sprachen"
+languages_text = "Chinesisch (vereinfacht), Deutsch, Englisch, Französisch, Italienisch, Japanisch, Koreanisch, Polnisch, Portugiesisch (Brasilien und Portugal), Russisch, Spanisch, Tschechisch und Ukrainisch. Die Hilfe gibt es in denselben Sprachen. Das Programm startet in der Sprache von Windows, sofern es sie enthält. Die Übersetzungen des Programms und dieser Website, außer den russischen, hat noch kein Muttersprachler gelesen. Weitere Übersetzungen lassen sich als Dateien hinzufügen."
+theme = "Hell und dunkel"
+theme_text = "Die Fenster und die Hilfe sind hell oder dunkel, so wie Windows die Apps anzeigt."
+size = "Größe"
+size_text = "Eine einzige Datei von weniger als 5&nbsp;MB, die mit oder ohne Installation funktioniert."
+windows = "Windows"
+windows_text = "64-Bit-Versionen von Windows 11 und von Windows 10 ab Version 1703. Bisher wurde das Programm unter Windows 11 ausprobiert, mit einem Monitor und mit zweien bei Skalierungen von 125&nbsp;% und 100&nbsp;%, auf einem einzelnen Touchscreen, und unter Windows 10 Version 22H2."
+
+[final]
+title = "Legen Sie Ihr erstes Foto auf den Desktop"
+
+[buttons]
+installer = "Installer herunterladen"
+portable = "Portable Version"
+version = "Version {version}, für Windows 10 und 11 (64-&#8288;Bit)"
+soon = "Demnächst"
+for_windows = "Für Windows 10 und 11 (64-&#8288;Bit)"
+
+[download]
+version = "Version {version}"
+ways = "Wege, Polar Pins zu bekommen"
+installer = "Installer"
+installer_text = "Der Installer installiert Polar Pins nur für Ihr Konto und fragt deshalb nicht nach Administratorrechten. Eine ältere Version aktualisiert er an Ort und Stelle, und Polar Pins lässt sich in den Windows-Einstellungen deinstallieren wie jedes andere Programm."
+portable = "Portable Version"
+portable_text = "Die portable Version ist ein ZIP-Archiv. Entpacken Sie es vollständig in einen beliebigen Ordner, in den Sie schreiben können, und starten Sie <code>PolarPins.exe</code>. Ihre Fotos und Einstellungen bleiben daneben, im Ordner <code>Data</code>, sodass Sie sie zusammen mit dem Programm mitnehmen können."
+zip = "ZIP-Archiv herunterladen"
+store = "Microsoft Store"
+store_text = "Dasselbe Programm für einen kleinen Preis, mit dem Sie seine Entwicklung unterstützen. Der Store installiert es und hält es aktuell, und Microsoft signiert es, sodass Windows nicht davor warnt. Windows bewahrt die Fotos und Einstellungen dieser Version in einem eigenen Ordner auf und löscht sie, wenn Sie das Programm deinstallieren: Sichern Sie vorher das Profil im Foto-Manager, wenn Sie sie behalten möchten."
+store_button = "Im Microsoft Store holen"
+profile = "Das installierte Programm bewahrt Ihre Fotos und Einstellungen in <code>{folder}</code> auf, und beim Deinstallieren werden sie nicht gelöscht. Um von der einen Version zur anderen zu wechseln, sichern Sie das Profil im Foto-Manager und stellen Sie es dort wieder her. Um die portable Version zu aktualisieren, schließen Sie sie und entpacken Sie das neue Archiv über die alte."
+# The words of Microsoft Edge are not quoted: how it writes them in German was not found.
+unsigned = "Die Dateien sind noch nicht signiert, deshalb warnt Windows vor ihnen. Wenn Sie den Installer oder <code>PolarPins.exe</code> zum ersten Mal starten, erscheint die Meldung „Der Computer wurde durch Windows geschützt“: Klicken Sie auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“. Microsoft Edge hält den Installer nach dem Herunterladen möglicherweise ebenfalls zurück, als Datei, die selten heruntergeladen wird: Behalten Sie ihn in der Liste der Downloads."
+
+[start]
+eyebrow = "Nach dem Start"
+title = "Schauen Sie neben der Uhr nach"
+steps = [
+    "Polar Pins hat kein Hauptfenster. Sein Symbol erscheint im Infobereich neben der Uhr.",
+    "Beim ersten Start liegen in der Mitte des Hauptmonitors fünf Fotos, die das Programm gezeichnet hat, mit dem Foto-Manager darunter. Probieren Sie an ihnen alles aus.",
+    "Klicken Sie mit der rechten Maustaste auf das Symbol und wählen Sie „Fotos hinzufügen...“, um Ihre eigenen Fotos auf den Desktop zu legen.",
+    "„Hilfe...“ im selben Menü erklärt alles Weitere.",
+]
+picture = "Das Menü des Symbols von Polar Pins: Foto-Manager, Fotos hinzufügen, Fotos einfügen, Größe ändern und drehen, Fotos sperren, Standardstil, Einstellungen, Hilfe und Beenden"

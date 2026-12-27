@@ -33,7 +33,7 @@ jobs:
   build:
     name: Build the site
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Install Zola
@@ -57,11 +57,16 @@ jobs:
           retention-days: 7
       # Only for a pull request: publishing does not wait for this, see decision 0015. Chrome
       # comes with the runner, and the fonts of Windows do not. The first lines name the fonts
-      # that stand in for them here, in which a text can be wider than on Windows.
+      # that stand in for them here, in which a text can be wider than on Windows. The runner
+      # may have no font at all for Japanese, Chinese and Korean, and a page in one of them
+      # would be measured as rows of empty boxes: so the fonts of Ubuntu for them are installed.
       - name: Measure the pages at many widths
         if: github.event_name == 'pull_request'
         run: |
-          for font in "Segoe UI" Sitka Georgia system-ui sans-serif; do
+          sudo apt-get update --quiet --quiet
+          sudo apt-get install --yes --quiet --quiet --no-install-recommends fonts-noto-cjk
+          for font in "Segoe UI" Sitka Georgia system-ui sans-serif \
+              "sans-serif:lang=ja" "sans-serif:lang=ko" "sans-serif:lang=zh-cn"; do
             echo "$font: $(fc-match --format '%{family}' "$font")"
           done
           python3 tools/site_widths.py --self-test

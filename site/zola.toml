@@ -14,6 +14,24 @@ generate_feeds = false
 [link_checker]
 internal_level = "error"
 
+# The site is in the languages of the program: resources/languages has a file for each but
+# English. A language is named here as its part of the site is, in small letters, as
+# polarpins.com/pt-br/. It has its texts in site/texts and its pages in site/content, and
+# docs/website.md says how one is added. `python tools/check_repo.py` compares all of them.
+[languages.cs]
+[languages.de]
+[languages.es]
+[languages.fr]
+[languages.it]
+[languages.ja]
+[languages.ko]
+[languages.pl]
+[languages.pt-br]
+[languages.pt-pt]
+[languages.ru]
+[languages.uk]
+[languages.zh-hans]
+
 [extra]
 author = "Vladimir Shylov"
 # The version that can be downloaded, such as "1.0.0". The buttons of the site lead to its files
@@ -24,3 +42,8 @@ release = "0.8.0"
 # mention that copy on the page for downloading.
 store = ""
 repository = "https://github.com/vshylov/polarpins"
+# The languages that are written without blanks between their words. A line of them ends
+# anywhere, so a title in them has no word that is too long for a narrow window.
+unspaced = ["ja", "zh-hans"]
+# The languages in the order of their menu: by their own names, as the files of texts have them.
+languages = ["cs", "de", "en", "es", "fr", "it", "pl", "pt-br", "pt-pt", "ru", "uk", "ja", "zh-hans", "ko"]

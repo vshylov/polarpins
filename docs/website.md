@@ -1,7 +1,8 @@
 # The site
 
-polarpins.com is a static site made with [Zola](https://www.getzola.org/) **0.22.1**, in English. It
-has no cookies or analytics, and loads nothing from other sites. Its only script is the clock of the
+polarpins.com is a static site made with [Zola](https://www.getzola.org/) **0.22.1**, in the
+[languages of the program](#languages). It has no cookies or analytics, and loads nothing from
+other sites. Its only script is the clock of the
 taskbar that two of its pages draw, and it can send nothing. The privacy page says so, the content
 security policy in `infra/website.cfn.yaml` enforces it, and `tools/check_repo.py` looks for what
 the policy would refuse. If one of these changes, all of them have to.
@@ -15,13 +16,14 @@ zola --root site serve          # http://127.0.0.1:1111
 
 | Where | What |
 | --- | --- |
-| `site/content` | The text of the pages. The home page has none: it is written in its template. |
-| `site/templates` | The home page is `index.html`. `download.html` has the two ways to get the program and the first steps, and shows the text of its page under them. `macros.html` makes the pictures, the photos in their frames, the download buttons and the notification area. |
+| `site/content` | The text of the pages, in a file for each language: `privacy.md` is in English, and `privacy.de.md` in German. The home page has no text there. |
+| `site/texts` | The texts that the templates show, in a file for each language: those of the bar at the top, of the home page, and of the upper parts of the page for downloading. |
+| `site/templates` | The home page is `index.html`. `download.html` has the two ways to get the program and the first steps, and shows the text of its page under them. `macros.html` makes the pictures, the photos in their frames, the download buttons and the notification area. `base.html` has the bar at the top with the menu of the languages. Only the page that is not there, `404.html`, has its texts in it. |
 | `site/sass/style.scss` | The look, with a light and a dark theme, and the place of every photo |
 | `site/pictures` | The wallpaper and the photos, with their sources in `README.txt`, and in `screenshots` the pictures of the program that the site and the README show, as WebP files: six of those that the program draws for its help |
-| `site/static/captions` | The captions of the photos, drawn by `tools/make_site_captions.ps1` |
+| `site/static/captions` | The captions of the photos, in a folder for each language, drawn by `tools/make_site_captions.ps1` |
 | `site/static/clock.js` | The only script: the clock of the taskbar |
-| `site/zola.toml` | `release` is the version that can be downloaded. While it is empty, the site says "Coming soon". `store` is the address of the page in the Microsoft Store. While it is empty, the page for downloading does not mention that copy. |
+| `site/zola.toml` | `release` is the version that can be downloaded. While it is empty, the site says "Coming soon". `store` is the address of the page in the Microsoft Store. While it is empty, the page for downloading does not mention that copy. The tables `[languages]` name the languages. Under `[extra]`, `languages` puts them in the order of their menu, and `unspaced` names those that are written without blanks. |
 
 - **The pages show a desktop.** The wallpaper is a drawing. The style sheet draws the frames of the
   photos, their shadows, and the taskbar. Only the windows of the program are pictures of the help.
@@ -77,12 +79,16 @@ zola --root site serve          # http://127.0.0.1:1111
   the consent of the owner. Name it in `README.txt` of that folder and in the places that
   [AGENTS.md](../AGENTS.md) lists.
 - **The captions of the photos are pictures**, because only Windows has their fonts
-  ([decision 0074](decisions/0074-the-captions-of-the-site-are-pictures.md)). The macro `pin` takes
-  the text and the font, `serif`, `hand` or `script`, and shows the file of that name, such as
-  `summer-hand.svg`. If there is none, the site is not built. For a new caption, add a line to the
-  table in `tools/make_site_captions.ps1`, with the color of the letters, run it on Windows, and
-  commit the file that it writes. A picture is 1.5 times as high as its letters, in the script and
-  in the style sheet: the two numbers have to stay the same.
+  ([decision 0074](decisions/0074-the-captions-of-the-site-are-pictures.md)). The words of a
+  caption are in the table `[captions]` of the texts, in every language. The macro `pin` takes the
+  name of the caption and the font, `serif`, `hand` or `script`, and shows the file of that name
+  in the folder of the language, such as `de/summer-hand.svg`. If there is none, the site is not
+  built. For a new caption, add its words to the texts of every language and a line to the table
+  in `tools/make_site_captions.ps1`, with the color of the letters and the room that its photo
+  has, run the script on Windows, and commit the files that it writes. Run it after a change of
+  the words as well: `tools/check_repo.py` compares them with the title of each picture. A
+  picture is 1.5 times as high as its letters, in the script and in the style sheet: the two
+  numbers have to stay the same.
 - **The wallpaper** is `site/pictures/wallpaper.svg`. The script also makes two copies of it that
   leave a group out. `sky.svg` has no `ground`, for the places that are too low for the
   mountains. `peaks.svg` has no `foothills`, the two small peaks at the left: the first screen
@@ -172,8 +178,8 @@ zola --root site serve          # http://127.0.0.1:1111
   the page with `--blink-settings=defaultFontSize=9`.
 - **The note under the buttons has lines of about the same length** where it needs two, with
   `text-wrap: balance`. Left to itself, it had "11" alone in its second line on a phone 412 px
-  wide. Its lines would be most alike with a break at the hyphen of "64-bit", so the macro
-  `download` has a word joiner after that hyphen, `&#8288;`: it has no width, and no line ends
+  wide. Its lines would be most alike with a break at the hyphen of "64-bit", so the English
+  text has a word joiner after that hyphen, `&#8288;`: it has no width, and no line ends
   beside it. A browser that does not know `text-wrap` shows the note as before.
 - **The site has two states**, before the first release and after it, and it is in the second since
   0.6.0. To see the first, empty `release` for a moment. Before a release, the home page says
@@ -213,6 +219,97 @@ zola --root site serve          # http://127.0.0.1:1111
   The page promises that the author gives none of this to anybody. If Partner Center shows more one
   day, the page has to follow.
 
+## Languages
+
+The site is in every language of the program
+([decision 0118](decisions/0118-the-site-is-in-every-language-of-the-program.md)). English is at
+the addresses that the site always had, and every other language has a part that is named after
+it: `polarpins.com/de/`, `polarpins.com/pt-br/download/`. `site/zola.toml` names the languages,
+each as Windows names it, in small letters.
+
+| A language has | English | German |
+| --- | --- | --- |
+| the texts of the templates | `site/texts/en.toml` | `site/texts/de.toml` |
+| the pages | `site/content/privacy.md` | `site/content/privacy.de.md` |
+| the captions of the photos | `site/static/captions/en` | `site/static/captions/de` |
+
+`python tools/check_repo.py` compares every language with English, in its check "translations":
+the site has the languages of `resources/languages` and no other, each has every text and every
+page, and a text or a page has kept what the next items say. A text that is missing stops Zola.
+A link that a translation has lost stops nothing, and only this check finds it.
+
+- **A text of `site/texts` is a piece of HTML, in one line.** A template writes it into its page
+  as it is, also into an attribute. So a text has a straight double quote only in a tag, and an
+  ampersand only where a character is written by its name or number, as `&nbsp;`. It has the
+  tags of the English text, as `<kbd>`, `<code>` and `<a href="{privacy}">`, and its
+  placeholders in braces, for which the template writes an address, a folder or a number. The
+  words around them are in the order of the language.
+- **A page has the links of the English page and what that has in backquotes**, such as
+  `%APPDATA%\PolarPins`, and as many headings. A link to a page of the site names that page in
+  the same language: `@/download.de.md#license`. The heading of the license ends with
+  `{#license}` in every other language, so that this link finds it under any words.
+- **In Japanese and Chinese a paragraph of a page is one line.** A browser shows the end of a
+  line in a paragraph as a blank, and these languages have none between their characters.
+- **A privacy page in another language begins by saying that it is a translation**, with a link
+  to the English page, which counts where the two differ. The Microsoft Store has the address of
+  the English one.
+- **The words of the program are those of its language file**: the names of the windows, of the
+  items of the menus and of the options, as `resources/languages` has them. The help page of the
+  language says how it writes keys and quotes, and how it speaks to its reader.
+- **The words of Windows are quoted only where they are known.** The page for downloading says
+  what Windows shows when the installer starts, and the privacy page names a page of its
+  settings. A reader has to find those words on the screen. Where the words of Windows in a
+  language could not be confirmed, the text describes the thing, and a comment in the file of
+  texts says so.
+- **Some texts have little room**, and in most languages they are longer than in English.
+  - `bar.download` is the button of the bar at the top: one short word. Where the bar still
+    has no room for it, the name beside the icon gives way: it goes to a second line, which its
+    box does not show.
+  - The names of the three layers have 12.5 `ch`, see above: about 13 letters, or six
+    characters of Japanese, Chinese or Korean.
+  - A caption has one line under its photo. `tools/make_site_captions.ps1` refuses one that is
+    wider than the picture of its photo, and says how wide it may be.
+  - A title is not broken, and "Download" is one word of fourteen letters in French. The macro
+    `fit` counts the letters of the longest word of a title, and from ten on it gives the title
+    a class with that number, as `w14`. The style sheet then makes the title no larger than
+    that word has room for in the window, with letters as wide as those of DejaVu Serif, the
+    widest font that was tried. So a long word makes a title smaller in a narrow window: with
+    18 letters, the Russian word for privacy that Windows uses was half as large as the other
+    titles, and the page has a shorter one. `unspaced` under `[extra]` of `site/zola.toml`
+    names the languages that are written without blanks: a line of them ends anywhere, and
+    their titles get no such class.
+- **A word that is longer than its line is broken**, rather than left to leave the window
+  (`overflow-wrap` of `body`). With large letters in a narrow window even a paragraph has such
+  words: "Administratorrechten". What is as wide as its words, as an item of a flex box can be,
+  needs a width that it cannot outgrow, or the long word makes it wider instead: see `.choice`.
+- **A line of Japanese ends between phrases in a heading**, where a browser knows how
+  (`word-break: auto-phrase`), and a line of Korean only at a blank (`keep-all`). Left alone, a
+  browser ends a line of either after any character, in the middle of a word.
+- **The menu of the languages** is in the bar at the top, in `base.html`. It is a `<details>`
+  element, so it opens without a script, and closes only when its button is clicked again. It
+  names each language in its own words, the `name` of its file of texts, in the order of
+  `languages` under `[extra]` of `site/zola.toml`, and leads to the page that is open in that
+  language. In a narrow window its button shows only a globe. The style sheet takes the list
+  away while the menu is closed: a browser only stops painting it, and the check of the widths
+  would find its names over the page.
+- **Nobody is sent on by the language of their browser.** Every page names its address in every
+  language for search engines (`hreflang`), and the English one for everyone else
+  (`x-default`).
+- **The page that is not there is in English**, with its texts in `404.html`: CloudFront sends
+  the same file for every address without a page.
+- **The pictures of the windows of the program are in English on every page**, for now.
+
+To add a language, when the program has its language file:
+
+1. Add a table `[languages.<code>]` to `site/zola.toml`, and the code to `languages` under
+   `[extra]`, where its own name belongs in the menu.
+2. Write `site/texts/<code>.toml` and a `<page>.<code>.md` for every page of `site/content`.
+3. Run `tools\make_site_captions.ps1` on Windows. A language whose letters the three fonts of
+   the captions do not have needs fonts of its own in the table `$standIns` of the script, which
+   every Windows has to have.
+4. Name the language in `facts.languages_text` of every file of texts.
+5. Run `python tools/check_repo.py` and `python tools/site_widths.py`, and look at the pages.
+
 ## Measuring it
 
 A page can be right at the widths at which someone looked at it, and wrong between them.
@@ -226,12 +323,13 @@ settings of Chrome and Edge offer a reader. It fails if
 - a picture that has to be seen whole is cut off by its box, by more than 1 px;
 - a sentence stands in a column so narrow that a line holds a word or two: a text of eight words
   or more, with fewer than two words to a line, in a column that has less than half of the
-  window;
+  window. Chinese and Japanese have no blanks between their words, so there two characters
+  count as a word;
 - a page is wider than its window, or shows no text at all;
 - a page asks for a file that is not there.
 
 ```powershell
-python tools/site_widths.py                 # needs Zola, and Chrome or Edge: about ten seconds
+python tools/site_widths.py                 # needs Zola, and Chrome or Edge: a minute and a half
 python tools/site_widths.py --self-test     # checks the check, with made-up pages
 python tools/site_widths.py --letters 20    # only with letters of this size, 1 px or more
 ```
@@ -247,8 +345,9 @@ texts:
   picture of its words and counts as a text (`LETTERED`), named by its `alt` text.
 - **A picture box** may hide a part of a text: a photo at the edge of the desktop loses a piece of
   its caption, and that is meant. The boxes are named in `BOXES`: `.desk`, `.stage`, `.scene3d`
-  and `.taskbar`. A text in one of them is first cut to the box, if the box hides what leaves
-  it. Any other box that cuts a text off is a fault, so the text is measured where it is. A new
+  and `.taskbar`, and `.brand`, which hides the name beside the icon where the bar at the top
+  has no room for it. A text in one of them is first cut to the box, if the box hides what
+  leaves it. Any other box that cuts a text off is a fault, so the text is measured where it is. A new
   picture box has to be named there.
 - **A picture that has to be seen whole** is named in `WHOLE`: the Photo Manager, the photo with
   its grip, and the menu of the icon on the page for downloading. Such a picture is cut off if
@@ -278,7 +377,8 @@ texts:
   once took half as long again. The browser gets a temporary profile, and can reach nothing but
   this computer.
 - **What it does not see.** A text that the style sheet writes (`content`), such as the numbers of
-  the first steps. A picture over a text, or a text over a bright part of the wallpaper. A
+  the first steps. The list of the menu of the languages: the pages are measured with the menu
+  closed. A picture over a text, or a text over a bright part of the wallpaper. A
   picture that loses a part that it should show, unless it is named in `WHOLE`: of the Crop
   Board, the check does not know how much is enough. The clock of the taskbar in another
   language than that of the browser, or over the plain icons beside it, which are no texts. A
@@ -288,6 +388,11 @@ texts:
   the window itself, so that a column as wide as the window holds a word or two in a line. A
   phone that makes the letters larger in its own way. A browser that is not Chromium. The
   widths between those that it opens.
+- **Try a wide font before the runner does.** In the fonts of Windows every page of every
+  language passed, and with Georgia in place of Sitka eight titles left the narrowest windows.
+  To see that on Windows, name Verdana for `--text`, `--ui` and `--display` in the style sheet,
+  run the check, and put the three lines back: Verdana is about as wide as the fonts of the
+  runner.
 - **The fonts are those of the computer.** The pages ask for Segoe UI and Sitka, which only
   Windows has. Elsewhere other fonts stand in, with letters of other widths, and the script says
   so in its first lines. A page can then fail in one place and pass in another, and it has to
