@@ -43,7 +43,6 @@ inline constexpr int kComboBoxHeight = 24;  // of a closed drop-down list
 
 COLORREF ToColorRef(core::Color color);
 core::Color FromColorRef(COLORREF color);
-core::ScreenRect WorkAreaAt(POINT point);
 
 // The colors of the dialogs. The face has the tone of the frame windows' bars,
 // see chrome::Palette, and the rest are shades of it. The strip with the buttons

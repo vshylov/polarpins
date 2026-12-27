@@ -49,6 +49,11 @@ release.
   stands in the middle of the screen also when the photo lies on another monitor. It stood beside
   the middle and could be smaller than it should be. Opened from a photo close to the edge between
   the monitors, it now stands right beside the photo, where it left a gap.
+- The same is true of the other windows. The Photo Manager, the help, the settings and the messages
+  stand in the middle of the screen also when they are opened with the pointer close to the edge
+  between the monitors, and Properties and the question before photos are deleted right beside a
+  photo that lies there. A Photo Manager or a help window that was left larger than the monitor it
+  opens on now fills that monitor. It could be smaller, and beside the middle.
 
 ## [0.7.0] - 2026-12-25
 

@@ -23,6 +23,12 @@ constexpr UINT kForegroundDelayMs = 60;
 
 }  // namespace
 
+core::ScreenRect WorkAreaAt(POINT point) {
+    MONITORINFO info{sizeof(info)};
+    GetMonitorInfoW(MonitorFromPoint(point, MONITOR_DEFAULTTONEAREST), &info);
+    return {info.rcWork.left, info.rcWork.top, info.rcWork.right, info.rcWork.bottom};
+}
+
 void TopLevelWindow::BringToForeground() {
     if (!hwnd()) {
         return;
@@ -50,8 +56,12 @@ void TopLevelWindow::SetClosedHandler(std::function<void()> handler) {
 }
 
 void TopLevelWindow::InitTopLevel(POINT anchor) {
-    // The window takes the DPI of the monitor it is on, so it goes there first.
-    SetWindowPos(hwnd(), nullptr, anchor.x, anchor.y, 0, 0,
+    // The window has the DPI of the monitor that most of it lies on, so it goes there first, and
+    // to the corner, where it has room for the size that it is given next. At a point near the
+    // edge of the monitor, that size would have most of it lie on the next one: with another
+    // scale there, its size and its place would be reckoned with the wrong one.
+    const core::ScreenRect area = WorkAreaAt(anchor);
+    SetWindowPos(hwnd(), nullptr, area.left, area.top, 0, 0,
                  SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
     dpi_ = GetDpiForWindow(hwnd());
     icons_.Give(hwnd(), dpi_);

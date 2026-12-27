@@ -171,7 +171,11 @@ bool SdiWindow::CreateFrame(strings::Text title, int logicalWidth, int logicalHe
     InitTopLevel(anchor);
     CreateBodyFont();
     ApplyPalette();
-    SetWindowPos(hwnd(), nullptr, 0, 0, Px(logicalWidth), Px(logicalHeight),
+    // It is not shown larger than its area anyway (PlaceFrame). A size from a larger monitor
+    // could have most of the window lie on the next one until then.
+    const core::ScreenRect area = WorkAreaAt(anchor);
+    SetWindowPos(hwnd(), nullptr, 0, 0, std::min(Px(logicalWidth), area.width()),
+                 std::min(Px(logicalHeight), area.height()),
                  SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
     return true;
 }

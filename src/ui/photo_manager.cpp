@@ -19,7 +19,6 @@
 #include "ui/photo_drag_window.hpp"
 #include "ui/strings.hpp"
 #include "ui/toolkit/chrome.hpp"
-#include "ui/toolkit/dialog_window.hpp"
 #include "ui/toolkit/hover.hpp"
 #include "ui/toolkit/keyboard.hpp"
 #include "win/dark_mode.hpp"

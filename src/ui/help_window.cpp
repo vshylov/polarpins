@@ -15,7 +15,6 @@
 
 #include "core/help_page.hpp"
 #include "ui/toolkit/combo_box.hpp"
-#include "ui/toolkit/dialog_window.hpp"
 #include "win/content.hpp"
 #include "win/dark_mode.hpp"
 #include "win/file_io.hpp"

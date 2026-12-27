@@ -81,12 +81,6 @@ core::Color FromColorRef(COLORREF color) {
     return {255, GetRValue(color), GetGValue(color), GetBValue(color)};
 }
 
-core::ScreenRect WorkAreaAt(POINT point) {
-    MONITORINFO info{sizeof(info)};
-    GetMonitorInfoW(MonitorFromPoint(point, MONITOR_DEFAULTTONEAREST), &info);
-    return {info.rcWork.left, info.rcWork.top, info.rcWork.right, info.rcWork.bottom};
-}
-
 core::Color FaceColor() {
     return FromColorRef(chrome::CurrentPalette().base);
 }
