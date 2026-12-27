@@ -3496,6 +3496,28 @@ not kept in the repository. None of the files is signed.
   at VirusTotal by itself. Whether a report of a false positive to Microsoft, SecureAge or
   CrowdStrike changes what they say.
 
+On 2026-12-27 the owner released 0.8.0, the version with the dark look and with pictures of the
+help that the program draws: the tag `v0.8.0` on `main` at `760ccc6`. `release.yml` took nine and a
+half minutes, and made a draft with the notes of `[0.8.0]`. The program has 4 576 256 bytes, where
+that of 0.7.0 had 10 371 584, the installer 5.9 MB after 9.0, and the archive 2.9 MB after 8.2.
+
+- Before the tag, the installer and the portable copy that were made from the branch passed the
+  35 checks of `tools/release_in_sandbox.ps1`, and an update from the published 0.7.0 passed too.
+- The SHA-256 of the files of the draft were those of `sha256sums.txt` and of GitHub. All three
+  were attested, with `release.yml` at the tag and the commit `760ccc6`, and a copy of the
+  installer with one more byte failed.
+- `tools/release_in_sandbox.ps1 -Tag v0.8.0` passed all its 35 checks, on Windows build
+  26100.10251.
+- **An update from 0.7.0** passed there with the files of the draft, all 40 checks of a copy of
+  the script that installs the published 0.7.0 first: Setup closed 0.7.0 and started 0.8.0,
+  silently and while the program ran. `photos.ini` and `options.ini` were the same to the letter,
+  and the startup entry stayed. The profile had only the five photos of a first start.
+- Once the owner had published the release, the two links of the site, built with
+  `release = "0.8.0"`, were opened without signing in to GitHub. Each one led to its file, with
+  the same SHA-256.
+- Not tried: an update from 0.6.0 or 0.6.1 to this version, and Smart App Control. Not known to be
+  tried: the pages of Setup with a person at the mouse, and the files downloaded in browsers.
+
 ### A package for the Microsoft Store
 
 On 2026-12-22 the program of 0.6.0, unchanged, was packed as an MSIX package with `makeappx`, signed
