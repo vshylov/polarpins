@@ -111,8 +111,8 @@ them too. `--language` names the language that a new profile starts in, by the n
 such as `russian` or `portuguese_brazil`, or `english`, and not by what Windows is in. A profile
 that is there keeps its own. `--no-sounds` keeps the messages of the program from making the sounds
 that Windows has for them. The windows are dark while Windows has its applications dark, and
-`--theme=dark` or `--theme=light` names the one or the other whatever Windows has. In the dark
-look the pictures of the help still show light windows. `--quit` closes the running program.
+`--theme=dark` or `--theme=light` names the one or the other whatever Windows has. `--quit`
+closes the running program.
 
 ## Building it
 
@@ -160,12 +160,13 @@ Pull requests are not accepted, so that the license can still be changed, but bu
 wrong translations are welcome as issues, see [CONTRIBUTING.md](CONTRIBUTING.md).
 [AGENTS.md](AGENTS.md) has the rules of the code, for people and for AI agents.
 
-`tools/make_screenshots.ps1` makes the pictures of the help, with the photos of
-[tools/help_shots/photos](tools/help_shots/photos/README.txt). It packs each picture as a PNG
-file, or as a JPEG XR file where that is under half the size, as with a photo in it, and keeps
-copies as WebP files of those that this README and the site show. That needs Python with Pillow.
-With `-Scale 200` it makes them in Windows Sandbox, at the scale of the help, whatever the scale
-of the screen. `tools/make_store_screenshots.ps1` makes the pictures for the page in the Microsoft
+The program draws the pictures of its help itself, when the help shows them: its own windows,
+which are made for the picture and never shown, its menus, and the photos of
+[tools/help_shots/photos](tools/help_shots/photos/README.txt), of which it has smaller copies.
+`tools/make_screenshots.ps1` has it draw them into files. It keeps copies as WebP files of those
+that this README and the site show, and writes into the help pages how large each picture is.
+That needs Python with Pillow. With `-Scale 200` it makes them in Windows Sandbox, at the scale of
+the pictures of the site, whatever the scale of the screen. `tools/make_store_screenshots.ps1` makes the pictures for the page in the Microsoft
 Store, there as well.
 
 ## Privacy
@@ -208,9 +209,10 @@ license terms of Microsoft Visual Studio.
 
 ### Photos in the help and on the site
 
-The photos are part of the help pictures, and so of the program. The site shows some of the same
-pictures, and the photos themselves: small copies of them are in `site/pictures`. The photos that
-the help pictures are made from are in `tools/help_shots/photos`.
+The program draws the pictures of its help with these photos in them, so it contains them, as
+smaller copies in `resources/help/photos`. The site shows some of the same pictures, and the
+photos themselves: small copies of them are in `site/pictures`. The photos as they came are in
+`tools/help_shots/photos`.
 
 The Mona Lisa is
 [a photograph by C2RMF, retouched by Dcoetzee](https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg),

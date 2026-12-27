@@ -9,7 +9,7 @@ the policy would refuse. If one of these changes, all of them have to.
 ## Writing it
 
 ```powershell
-python tools/site_assets.py     # copies the pictures of the help, the icons and the wallpaper
+python tools/site_assets.py     # copies the pictures of the program, the icons and the wallpaper
 zola --root site serve          # http://127.0.0.1:1111
 ```
 
@@ -18,7 +18,7 @@ zola --root site serve          # http://127.0.0.1:1111
 | `site/content` | The text of the pages. The home page has none: it is written in its template. |
 | `site/templates` | The home page is `index.html`. `download.html` has the two ways to get the program and the first steps, and shows the text of its page under them. `macros.html` makes the pictures, the photos in their frames, the download buttons and the notification area. |
 | `site/sass/style.scss` | The look, with a light and a dark theme, and the place of every photo |
-| `site/pictures` | The wallpaper and the photos, with their sources in `README.txt`, and in `screenshots` the pictures of the help that the site and the README show, as WebP files |
+| `site/pictures` | The wallpaper and the photos, with their sources in `README.txt`, and in `screenshots` the pictures of the program that the site and the README show, as WebP files: six of those that the program draws for its help |
 | `site/static/captions` | The captions of the photos, drawn by `tools/make_site_captions.ps1` |
 | `site/static/clock.js` | The only script: the clock of the taskbar |
 | `site/zola.toml` | `release` is the version that can be downloaded. While it is empty, the site says "Coming soon". `store` is the address of the page in the Microsoft Store. While it is empty, the page for downloading does not mention that copy. |
@@ -62,11 +62,12 @@ zola --root site serve          # http://127.0.0.1:1111
   `site/static/processed_images`, which git ignores. Zola names a copy after the path and the size,
   not after what the picture shows. So the macro ends the link with the hash of the source: the
   link changes with the picture, and browsers may keep a copy for long.
-- **The pictures of the help** have two pixels to each logical one. The program has them as PNG
-  and JPEG XR files, and no browser reads a JPEG XR file, so `tools/pack_help_pictures.py` keeps
-  copies as WebP files in `site/pictures/screenshots` of those that the site and the README show:
-  its `ON_THE_WEB` names them
-  ([decision 0086](decisions/0086-the-pictures-of-the-help-are-png-and-jpeg-xr-files.md)). The
+- **The pictures of the program** are those that it draws for its help, with two pixels to each
+  logical one. The program has no files of them
+  ([decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)), so
+  `tools/make_screenshots.ps1 -Scale 200` has it draw them, and `tools/pack_site_pictures.py`
+  keeps copies as WebP files in `site/pictures/screenshots` of those that the site and the
+  README show: its `ON_THE_WEB` names them. They show the light look, in English. The
   script of the site copies those that the pages show, named in its `SHOWN`, into
   `site/screenshots`, and git ignores them there. The folder is not in `static`, so only the
   smaller copies are published. Some of the WebP files are packed with losses, and Zola packs its

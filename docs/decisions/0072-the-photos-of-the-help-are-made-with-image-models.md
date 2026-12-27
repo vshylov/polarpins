@@ -3,6 +3,9 @@
 Accepted, 2026-12. The owner chose it on 2026-12-16, before the repository becomes public. The dog
 and the houses were made again on 2026-12-19, near to the photos of Pexels: see
 [decision 0089](0089-the-dog-and-the-houses-are-made-again-near-to-the-first-photos.md).
+Since [Decision 0116](0116-the-program-draws-the-pictures-of-its-help.md) the program
+has smaller copies of the photos built in, in `resources/help/photos`: it draws the pictures of
+its help with them. The copies are only pixels, without the mark of their origin.
 
 ## Context
 

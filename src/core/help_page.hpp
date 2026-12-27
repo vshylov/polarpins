@@ -65,11 +65,20 @@ struct HelpBlock {
     bool lastOfList = false;  // its list ends with it
 
     // Of a picture.
-    std::wstring picture;      // the file, as the page names it
+    std::wstring picture;      // the file, as the page names it, or "scene:" and a name
     std::wstring description;  // what it shows, for whoever cannot see it
-    int pictureWidth = 0;      // in logical pixels: the picture itself has more
+    // In logical pixels. A file is shown this wide, and has more pixels of its own. A picture
+    // that the program draws is as large as it comes out: the page says how large that is
+    // about, for its place until it is drawn.
+    int pictureWidth = 0;
+    int pictureHeight = 0;  // of a picture that the program draws, 0 for a file
     HelpGround ground = HelpGround::Sky;
 };
+
+// The name of a picture that the program draws itself when the page shows it, as a window of
+// it looks then (ui/help_scenes.hpp): what a page has after "scene:" where it names a picture.
+// Empty for a picture that is a file.
+std::wstring_view HelpSceneOf(std::wstring_view picture);
 
 struct HelpPage {
     std::wstring language;  // as the page names it, such as "pt-BR"

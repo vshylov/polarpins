@@ -65,7 +65,9 @@ The version of the profile format is another number, in `src/core/profile_format
      settings stay. The script installs the files only over themselves.
 5. The owner publishes the draft.
 6. Set `release` in `site/zola.toml` to the version. This shows the download buttons on the site, so
-   it comes **after** publishing. The links work only if the repository is public, too.
+   it comes **after** publishing. The links work only if the repository is public, too. See that
+   what "Good to know" of the home page says about the program is true of this version, such as
+   the size of its file.
 
 To rehearse all this, tag a branch with a suffix, such as `v0.6.0-rc1`. The notes may then come from
 `[Unreleased]`, and the draft is marked as a pre-release. Delete the draft and the tag afterwards:

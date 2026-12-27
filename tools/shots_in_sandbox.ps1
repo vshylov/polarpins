@@ -1,15 +1,17 @@
 <#
 .SYNOPSIS
-Makes the screenshots of the help in Windows Sandbox, at a display scale of their own.
+Has the program draw the pictures of its help in Windows Sandbox, at a display scale of its own.
 
 .DESCRIPTION
 tools\make_screenshots.ps1 runs this with -Scale; it is not meant to be run by itself.
 
-Menus come out right only in a session that began at the scale they are made at
-(docs/lessons.md). So the pictures are made in Windows Sandbox, in a Remote
-Desktop session that begins at that scale, whatever the scale of the screen
-here. polarpins_sandbox_session holds the session in a window nobody sees; no
-window of the sandbox opens either. A run takes about three minutes.
+The program draws the pictures at the scale of the screen. So for another scale
+they are made in Windows Sandbox, in a Remote Desktop session that begins at
+that scale, whatever the scale of the screen here: the scale of a screen cannot
+be changed for one program, and a session that changed its scale has menu bars
+with too little room (docs/lessons.md). polarpins_sandbox_session holds the
+session in a window nobody sees; no window of the sandbox opens either. A run
+takes about three minutes.
 
 In the sandbox the script turns on Remote Desktop, which listens there only to
 the sandbox's own window until "container mode" is off, and adds a user with a
@@ -32,10 +34,11 @@ pipeline.
 param(
     [Parameter(Mandatory)] [string]$Tool,
     [Parameter(Mandatory)] [string]$Session,
-    [Parameter(Mandatory)] [string]$Photos,
     [Parameter(Mandatory)] [string]$Output,
     [Parameter(Mandatory)] [string]$Work,
-    [Parameter(Mandatory)] [int]$Scale
+    [Parameter(Mandatory)] [int]$Scale,
+    # More words for polarpins_help_shots, such as --dark.
+    [string[]]$Words = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -62,9 +65,13 @@ foreach ($list in $fontLists.Keys) {
     reg.exe export $fontLists[$list] (Join-Path $in "$list.reg") /y | Out-Null
     if ($LASTEXITCODE) { throw "Cannot read $($fontLists[$list])" }
 }
-Set-Content (Join-Path $in 'run.ps1') -Value @'
+foreach ($word in $Words) {
+    if ($word -notmatch '^--[a-z-]+$') { throw "polarpins_help_shots has no word $word" }
+}
+Set-Content (Join-Path $in 'run.ps1') -Value (@'
 # Runs at the sign-in of the session that began at the scale of the pictures, and ends it.
 $out = 'C:\shots\out'
+$words = @(WORDS)
 try {
     # Let the first sign-in of the user settle.
     Start-Sleep -Seconds 10
@@ -73,19 +80,18 @@ try {
     New-Item $pictures -ItemType Directory -Force | Out-Null
     # The sandbox is a Windows in English. Its menus get the font of each language, as a
     # Windows in that language has: without one, Japanese and Chinese menus are empty boxes.
-    & C:\shots\in\polarpins_help_shots.exe --menu-fonts C:\shots\photos $pictures 2> $errors |
+    & C:\shots\in\polarpins_help_shots.exe --menu-fonts @words $pictures 2> $errors |
         Set-Content (Join-Path $out 'table.csv')
     Set-Content (Join-Path $out 'exit.txt') $LASTEXITCODE
 } finally {
     logoff
 }
-'@
+'@).Replace('WORDS', (($Words | ForEach-Object { "'$_'" }) -join ', '))
 
 $password = New-SandboxPassword
 $id = Start-WindowsSandbox @(
     @{ Host = $in; Sandbox = 'C:\shots\in'; ReadOnly = $true },
-    @{ Host = $out; Sandbox = 'C:\shots\out'; ReadOnly = $false },
-    @{ Host = $Photos; Sandbox = 'C:\shots\photos'; ReadOnly = $true })
+    @{ Host = $out; Sandbox = 'C:\shots\out'; ReadOnly = $false })
 
 $done = $false
 try {

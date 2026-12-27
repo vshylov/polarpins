@@ -113,6 +113,7 @@ protected:
 
 private:
     void ShowHelp(const wchar_t* topic);
+    ui::HelpSceneSetting HelpScenes() const;
     void StoreHelpGeometry();
 
     void ShowPhotoManager();

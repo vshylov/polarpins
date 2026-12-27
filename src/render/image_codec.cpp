@@ -362,6 +362,42 @@ core::PixelBuffer ImageCodec::DecodeBytes(std::string_view bytes, int width, int
     return image;
 }
 
+core::PixelBuffer ImageCodec::Resized(const core::PixelBuffer& image, int width, int height) {
+    const std::optional<std::uint32_t> held =
+        core::BytesOfRows(static_cast<std::uint64_t>(std::max(image.width, 0)) * 4,
+                          static_cast<std::uint64_t>(std::max(image.height, 0)));
+    const std::optional<std::uint32_t> made =
+        core::BytesOfRows(static_cast<std::uint64_t>(std::max(width, 0)) * 4,
+                          static_cast<std::uint64_t>(std::max(height, 0)));
+    if (!factory_ || image.empty() || width < 1 || height < 1 || !held.has_value() ||
+        !made.has_value()) {
+        return {};
+    }
+    ComPtr<IWICBitmap> bitmap;
+    ComPtr<IWICBitmapScaler> scaler;
+    if (FAILED(factory_->CreateBitmapFromMemory(
+            static_cast<UINT>(image.width), static_cast<UINT>(image.height),
+            GUID_WICPixelFormat32bppPBGRA, static_cast<UINT>(image.width) * 4, *held,
+            // WIC reads the pixels and changes none of them.
+            const_cast<BYTE*>(reinterpret_cast<const BYTE*>(image.pixels.data())), &bitmap)) ||
+        FAILED(factory_->CreateBitmapScaler(&scaler)) ||
+        FAILED(scaler->Initialize(bitmap.Get(), static_cast<UINT>(width), static_cast<UINT>(height),
+                                  WICBitmapInterpolationModeFant))) {
+        return {};
+    }
+    core::PixelBuffer result{width, height, {}};
+    try {
+        result.pixels.resize(static_cast<size_t>(width) * static_cast<size_t>(height));
+    } catch (const std::bad_alloc&) {
+        return {};
+    }
+    if (FAILED(scaler->CopyPixels(nullptr, static_cast<UINT>(width) * 4, *made,
+                                  reinterpret_cast<BYTE*>(result.pixels.data())))) {
+        return {};
+    }
+    return result;
+}
+
 bool ImageCodec::Encode(const std::filesystem::path& path, const GUID& container,
                         WICPixelFormatGUID format, UINT stride, const BYTE* data, UINT dataSize,
                         UINT width, UINT height, float quality, WaitForDisk wait) {

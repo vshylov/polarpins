@@ -4,9 +4,8 @@ Packs PNG pictures as JPEG XR files.
 
 .DESCRIPTION
 The codec of Windows packs them, the one that the program unpacks them with:
-Windows has it everywhere, and Python has none. tools\pack_help_pictures.py
-and tools\make_help_ground.py run this script, with Windows PowerShell or
-with PowerShell 7.
+Windows has it everywhere, and Python has none. tools\make_help_ground.py
+runs this script, with Windows PowerShell or with PowerShell 7.
 
 Every PNG file of the source folder becomes a file of the same name with the
 ending .jxr in the target folder. The colors are packed with losses at the

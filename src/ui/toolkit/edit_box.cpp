@@ -5,11 +5,14 @@
 #include "ui/toolkit/edit_box.hpp"
 
 #include <commctrl.h>
+#include <uxtheme.h>
+#include <vssym32.h>
 
 #include <algorithm>
 
 #include "render/gdiplus.hpp"
 #include "ui/toolkit/chrome.hpp"
+#include "ui/toolkit/keyboard.hpp"
 #include "ui/toolkit/push_button.hpp"
 #include "win/failure.hpp"
 
@@ -125,7 +128,7 @@ void PaintFrame(HWND edit, HDC dc, const RECT& bounds) {
     frame.field = FieldColor(edit, dc);
     RestoreDC(dc, saved);
     frame.disabled = !IsWindowEnabled(edit);
-    frame.focused = GetFocus() == edit;
+    frame.focused = HasKeyboard(edit);
     PaintEditBoxFrame(dc, bounds, frame, chrome::CurrentPalette(), GetDpiForWindow(edit));
 }
 
@@ -144,6 +147,28 @@ void DrawFrame(HWND edit) {
 void Print(HWND edit, HDC dc, LPARAM options) {
     const Geometry at = Measure(edit);
     PaintFrame(edit, dc, at.bounds);
+    POINT origin{};
+    OffsetViewportOrgEx(dc, at.client.left, at.client.top, &origin);
+    DefSubclassProc(edit, WM_PRINT, reinterpret_cast<WPARAM>(dc), options & ~PRF_NONCLIENT);
+    SetViewportOrgEx(dc, origin.x, origin.y, nullptr);
+}
+
+// The border that Windows gives the control with a contrast theme, and inside it what the
+// control prints as its client area. Windows paints that border on the screen in the colors
+// of the theme, and prints the edge of an older look in its place, which a contrast theme
+// does not show.
+void PrintWithBorderOfWindows(HWND edit, HDC dc, LPARAM options) {
+    const Geometry at = Measure(edit);
+    if (const HTHEME theme = OpenThemeData(edit, L"Edit")) {
+        const int state = !IsWindowEnabled(edit) ? EPSN_DISABLED
+                          : HasKeyboard(edit)    ? EPSN_FOCUSED
+                                                 : EPSN_NORMAL;
+        const int saved = SaveDC(dc);
+        ExcludeClipRect(dc, at.client.left, at.client.top, at.client.right, at.client.bottom);
+        DrawThemeBackground(theme, dc, EP_EDITBORDER_NOSCROLL, state, &at.bounds, nullptr);
+        RestoreDC(dc, saved);
+        CloseThemeData(theme);
+    }
     POINT origin{};
     OffsetViewportOrgEx(dc, at.client.left, at.client.top, &origin);
     DefSubclassProc(edit, WM_PRINT, reinterpret_cast<WPARAM>(dc), options & ~PRF_NONCLIENT);
@@ -193,9 +218,13 @@ LRESULT CALLBACK EditBoxProc(HWND edit, UINT message, WPARAM wParam, LPARAM lPar
             }
             break;
         case WM_PRINT:
-            if (HasOwnFrame(edit) && (lParam & PRF_NONCLIENT) &&
+            if ((lParam & PRF_NONCLIENT) &&
                 (!(lParam & PRF_CHECKVISIBLE) || IsWindowVisible(edit))) {
-                Print(edit, reinterpret_cast<HDC>(wParam), lParam);
+                if (HasOwnFrame(edit)) {
+                    Print(edit, reinterpret_cast<HDC>(wParam), lParam);
+                } else {
+                    PrintWithBorderOfWindows(edit, reinterpret_cast<HDC>(wParam), lParam);
+                }
                 return 0;
             }
             break;

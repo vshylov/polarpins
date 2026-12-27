@@ -1,6 +1,9 @@
 # 0048. The rules of SonarQube Cloud that were left after the review of 2026-12-11 are switched off
 
-Accepted, 2026-12. The owner chose it on 2026-12-11.
+Accepted, 2026-12. The owner chose it on 2026-12-11. Since
+[decision 0116](0116-the-program-draws-the-pictures-of-its-help.md) the windows of the pictures
+of the help, with the interfaces that they implement, are in `src/ui/help_scenes.cpp` and no
+longer in `tools/help_shots`: `cpp:S1238` is off for that file instead.
 
 ## Context
 

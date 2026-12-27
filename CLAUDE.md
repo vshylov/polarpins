@@ -17,7 +17,8 @@ them in that file, and only what is about Claude Code in this one.
   can get a private copy of it. Use `--profile=` with a folder of your own, as always. If the owner
   wants to try the program, let them start it themselves.
 - **Screenshots** of the real desktop leave out the photo windows. Take pictures of windows on a
-  hidden desktop instead, as `tools/help_shots` does.
+  hidden desktop instead: `docs/lessons.md` says how, under "DWM, themes and contrast" and
+  "Looking at the real help window".
 - **The site** can be previewed with the `site` configuration of `.claude/launch.json`, after
   `python tools/site_assets.py`.
 - **SonarQube Cloud**: the project key is `vshylov_polarpins`. Do not change the status of an issue

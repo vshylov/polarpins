@@ -19,8 +19,11 @@ namespace {
 
 constexpr wchar_t kClassName[] = L"PolarPins.HelpPane";
 
+// Posted by the thread that makes pictures ahead, when it has made one.
+constexpr UINT kPictureMadeMessage = WM_APP + 1;
+
 constexpr UINT_PTR kScrollTimer = 1;
-// Decodes the pictures that the page has not shown yet, one at a time, while the page rests.
+// Takes the pictures that the page has not shown yet, one at a time, while the page rests.
 constexpr UINT_PTR kReadyTimer = 2;
 // As long after the page was last drawn. A page that scrolls is drawn more often than that.
 constexpr UINT kReadyDelayMs = 40;
@@ -65,8 +68,8 @@ int ClientWidth(HWND window) {
 
 }  // namespace
 
-HelpPane::HelpPane(HelpPaneHost& host, render::HelpFiles files)
-    : host_(host), files_(std::move(files)) {}
+HelpPane::HelpPane(HelpPaneHost& host, render::HelpFiles files, render::HelpScenePictures scenes)
+    : host_(host), files_(std::move(files)), scenes_(std::move(scenes)) {}
 
 HelpPane::~HelpPane() {
     ForgetAccess();
@@ -120,9 +123,14 @@ void HelpPane::SetPage(core::HelpPage page) {
     currentMark_.reset();
     pointed_.reset();
     pressed_.reset();
-    view_ = std::make_unique<render::HelpPageView>(std::move(page), files_);
+    view_ = std::make_unique<render::HelpPageView>(std::move(page), files_, scenes_);
     view_->SetContrast(contrast_);
     view_->SetDark(dark_);
+    // The thread that makes the pictures ahead tells the window of each, so a pane that has
+    // none yet makes them all itself.
+    if (hwnd()) {
+        view_->MakeAhead(hwnd(), kPictureMadeMessage);
+    }
     if (!alike) {
         history_ = {};
         focused_.reset();
@@ -344,6 +352,20 @@ void HelpPane::ShowPart(size_t block, core::HelpRange range, bool middle, bool s
     }
 }
 
+// A picture that the program draws is as large as it comes out, and the page knows that only
+// once it is drawn. So the pictures that a pane of this size shows are drawn before the page
+// is, and the page is laid out again if one has another size than the page expected: the
+// reader stays where they are, and no picture is seen in a place that does not fit it.
+void HelpPane::SettleScenes(int width, int height) {
+    constexpr int kMostTimes = 8;  // every time brings the size of one picture or more
+    const float scale = Scale();
+    for (int i = 0; i < kMostTimes && view_ && !blocks_.empty() &&
+                    view_->DrawScenesFor(top_, static_cast<float>(height) / scale);
+         ++i) {
+        LayOut(width, Keeping());
+    }
+}
+
 void HelpPane::DrawAhead(int width, int height) {
     if (!view_ || !hwnd() || width <= 0 || height <= 0) {
         return;
@@ -352,9 +374,11 @@ void HelpPane::DrawAhead(int width, int height) {
     if (static_cast<float>(width) / scale != laidOutFor_ || scale != laidOutAt_) {
         LayOut(width, blocks_.empty() ? std::nullopt : std::optional(Keeping()));
     }
+    SettleScenes(width, height);
     // A higher pane cannot begin as far down the page as the pane does now.
     const float last = std::max(view_->height() - static_cast<float>(height) / scale, 0.0f);
     Draw(width, height, std::min(top_, last));
+    view_->LookAhead(std::min(wanted_, last));
 }
 
 void HelpPane::ApplyScale() {
@@ -368,6 +392,21 @@ void HelpPane::SetContrast(bool contrast) {
     if (view_) {
         view_->SetContrast(contrast);
         Relayout();
+        Redraw();
+    }
+}
+
+void HelpPane::ForgetScenes() {
+    if (view_) {
+        view_->ForgetScenes();
+        Redraw();
+    }
+}
+
+void HelpPane::SetScenes(render::HelpScenePictures scenes) {
+    scenes_ = std::move(scenes);
+    if (view_) {
+        view_->SetScenes(scenes_);
         Redraw();
     }
 }
@@ -450,7 +489,8 @@ bool HelpPane::Draw(int width, int height, float top) {
     if (!view_ || !view_->ok() || blocks_.empty() || !surface_.Resize(width, height)) {
         return false;
     }
-    view_->Paint(surface_.dc(), width, height, top);
+    // On its way, the page is drawn again in ten milliseconds.
+    view_->Paint(surface_.dc(), width, height, top, std::abs(wanted_ - top_) >= kArrived);
     return true;
 }
 
@@ -623,14 +663,26 @@ LRESULT HelpPane::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         case WM_ERASEBKGND:
             return 1;
         case WM_PAINT: {
+            // Before the painting begins: laying the page out again asks for another one.
+            if (RECT client{}; GetClientRect(hwnd(), &client)) {
+                SettleScenes(client.right, client.bottom);
+            }
             PAINTSTRUCT paint{};
             PaintInto(BeginPaint(hwnd(), &paint));
             EndPaint(hwnd(), &paint);
-            // The page waits for a picture that it shows for the first time. Once it rests,
-            // it gets the others ready, those nearest to what it shows first.
+            // The pictures near where the page is going are made on the other thread from now
+            // on, while the page goes on. Once it rests, it takes those that are made, the
+            // nearest to what it shows first: that may lay it out again.
+            if (view_) {
+                view_->LookAhead(wanted_);
+            }
             SetTimer(hwnd(), kReadyTimer, kReadyDelayMs, nullptr);
             return 0;
         }
+        case kPictureMadeMessage:
+            // For the page to take it when it rests, if the timer has stopped meanwhile.
+            SetTimer(hwnd(), kReadyTimer, kReadyDelayMs, nullptr);
+            return 0;
         case WM_PRINTCLIENT:
             PaintInto(reinterpret_cast<HDC>(wParam));
             return 0;
@@ -650,6 +702,10 @@ LRESULT HelpPane::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             if (wParam == kReadyTimer) {
                 if (!view_ || !view_->ReadyAPicture(top_)) {
                     KillTimer(hwnd(), kReadyTimer);
+                } else if (view_->NeedsLayout()) {
+                    // A picture that the program has drawn ahead is larger or smaller than
+                    // its place was.
+                    Relayout();
                 }
                 return 0;
             }
@@ -681,8 +737,12 @@ LRESULT HelpPane::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             }
             break;
         case WM_DESTROY:
-            // With its window, when the help window closes before the pane is gone.
+            // With its window, when the help window closes before the pane is gone. No picture
+            // is made ahead from now on: they are drawn beside the help window, which goes next.
             ForgetAccess();
+            if (view_) {
+                view_->StopMakingAhead();
+            }
             break;
         case WM_SETCURSOR:
             if (LOWORD(lParam) == HTCLIENT && pointed_) {

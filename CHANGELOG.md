@@ -13,11 +13,19 @@ release.
   (Settings > Personalization > Colors > Choose your mode), in the tones of a dark window of
   Windows 11, with dark title bars, menus and scroll bars, and they change when that choice
   does, on Windows 10 with the title bar of the window that you are working in as well. The help
-  has a dark page, on which its pictures still show the windows in their light look.
-  `--theme=dark` or `--theme=light` on the command line names one whatever Windows has.
+  has a dark page, and its pictures show the windows dark as well. `--theme=dark` or
+  `--theme=light` on the command line names one whatever Windows has.
 
 ### Changed
 
+- The pictures of the help show Polar Pins as it is on your screen: in the language that it
+  has, light or dark as its windows are, in the colors of a contrast theme, and sharp at every
+  display scale. Polar Pins draws them itself now, when the help shows them. They were 130
+  ready pictures made at a scale of 200%, a little soft at other scales and always light, and
+  without them the file of the program has 4.6 MB, where it had 10.6 MB.
+- The page of the help no longer stands still before a picture while it is scrolled, also when
+  it is scrolled on and on. The pictures near it are made ready beside the page while it
+  moves, and no longer only while it rests.
 - The toolbars and the contents of the help have new icons, drawn for Polar Pins. They are
   sharp at every display scale that Windows offers from 100% to 400%, where the icons of before
   were a little soft at 125% and at 150%, and they show as well on dark bars as on light ones.

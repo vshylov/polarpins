@@ -127,6 +127,15 @@ HelpFrame HelpFrameOf(const HelpBlock& block, const HelpLook&, bool firstOfSheet
 
 HelpFigure HelpFigureOf(const HelpBlock& block, const HelpLook& look, float column, int pixels,
                         int pixelRows) {
+    const auto width = static_cast<float>(std::max(block.pictureWidth, 0));
+    return HelpFigureOfSize(block, look, column, width,
+                            pixels > 0 && pixelRows > 0
+                                ? width * static_cast<float>(pixelRows) / static_cast<float>(pixels)
+                                : width * 0.6f);
+}
+
+HelpFigure HelpFigureOfSize(const HelpBlock& block, const HelpLook& look, float column, float width,
+                            float height) {
     float side = look.figureSide;
     float top = look.figureTop;
     float bottom = look.figureTop;
@@ -141,11 +150,9 @@ HelpFigure HelpFigureOf(const HelpBlock& block, const HelpLook& look, float colu
     // The box has a frame of one pixel, which shows with a contrast theme.
     const float room = std::max(column - 2 - 2 * side, 0.0f);
     HelpFigure figure;
-    figure.width = std::min(static_cast<float>(std::max(block.pictureWidth, 0)), room);
-    figure.pictureHeight =
-        pixels > 0 && pixelRows > 0
-            ? figure.width * static_cast<float>(pixelRows) / static_cast<float>(pixels)
-            : figure.width * 0.6f;
+    width = std::max(width, 0.0f);
+    figure.width = std::min(width, room);
+    figure.pictureHeight = width > 0 ? figure.width * std::max(height, 0.0f) / width : 0.0f;
     figure.left = 1 + side + (room - figure.width) / 2;
     figure.top = 1 + top;
     figure.height = 2 + top + figure.pictureHeight + bottom;

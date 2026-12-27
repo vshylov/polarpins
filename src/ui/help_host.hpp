@@ -30,6 +30,10 @@ public:
     // goes to the topic once it is open. The size is for a window that this call opens.
     void Show(std::wstring_view topic, const HelpGeometry& geometry);
 
+    // What the pictures of the help show that only the program around it knows. An open
+    // window draws them again with it, and the next one opens with it.
+    void SetScenes(HelpSceneSetting scenes);
+
     // The size of the window that closed last, once.
     std::optional<HelpGeometry> TakeGeometry();
 

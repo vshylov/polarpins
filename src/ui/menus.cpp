@@ -54,8 +54,8 @@ Command TrackMenu(HMENU menu, HWND owner, POINT point) {
 
 }  // namespace
 
-Command ShowPhotoMenu(HWND owner, POINT screenPoint, const MenuState& state) {
-    const win::UniqueMenu menu = BuildMenu({
+win::UniqueMenu MakePhotoMenu(const MenuState& state) {
+    win::UniqueMenu menu = BuildMenu({
         {strings::kPhotoAddPhotos, Command::AddPhotos},
         {strings::kPastePhotos, state.canPaste ? Command::PastePhotos : Command::None},
         kSeparator,
@@ -70,10 +70,17 @@ Command ShowPhotoMenu(HWND owner, POINT screenPoint, const MenuState& state) {
         kSeparator,
         {strings::kPhotoDelete, Command::Delete},
     });
+    if (menu) {
+        SetMenuDefaultItem(menu.get(), static_cast<UINT>(Command::ResizeAndRotate), FALSE);
+    }
+    return menu;
+}
+
+Command ShowPhotoMenu(HWND owner, POINT screenPoint, const MenuState& state) {
+    const win::UniqueMenu menu = MakePhotoMenu(state);
     if (!menu) {
         return Command::None;
     }
-    SetMenuDefaultItem(menu.get(), static_cast<UINT>(Command::ResizeAndRotate), FALSE);
 
     // Keep the keyboard where it was: photos are part of the desktop.
     const HWND previous = GetForegroundWindow();
@@ -84,8 +91,8 @@ Command ShowPhotoMenu(HWND owner, POINT screenPoint, const MenuState& state) {
     return command;
 }
 
-Command ShowTrayMenu(HWND owner, POINT screenPoint, const MenuState& state) {
-    const win::UniqueMenu menu = BuildMenu({
+win::UniqueMenu MakeTrayMenu(const MenuState& state) {
+    win::UniqueMenu menu = BuildMenu({
         {strings::kTrayPhotoManager, Command::PhotoManager},
         kSeparator,
         {strings::kTrayAddPhotos, Command::AddPhotos},
@@ -100,10 +107,17 @@ Command ShowTrayMenu(HWND owner, POINT screenPoint, const MenuState& state) {
         kSeparator,
         {strings::kTrayClose, Command::Close},
     });
+    if (menu) {
+        SetMenuDefaultItem(menu.get(), static_cast<UINT>(Command::PhotoManager), FALSE);
+    }
+    return menu;
+}
+
+Command ShowTrayMenu(HWND owner, POINT screenPoint, const MenuState& state) {
+    const win::UniqueMenu menu = MakeTrayMenu(state);
     if (!menu) {
         return Command::None;
     }
-    SetMenuDefaultItem(menu.get(), static_cast<UINT>(Command::PhotoManager), FALSE);
     return TrackMenu(menu.get(), owner, screenPoint);
 }
 

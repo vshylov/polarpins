@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Copies the pictures and icons of the program into the site.
 
-The site shows some pictures of the help. The program has them as PNG and JPEG
-XR files, and a browser reads no JPEG XR file, so tools/pack_help_pictures.py
-keeps copies of them as WebP files in site/pictures/screenshots, for the site
-and for the README. Git ignores the two folders that this script fills. Run it
-before Zola:
+The site shows some pictures of the help. The program draws them itself and
+has no files of them, so tools/make_screenshots.ps1 has it draw them, and
+tools/pack_site_pictures.py keeps copies as WebP files in
+site/pictures/screenshots, for the site and for the README. Git ignores the two
+folders that this script fills. Run it before Zola:
 
     python tools/site_assets.py
     zola --root site serve

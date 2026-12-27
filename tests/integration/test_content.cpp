@@ -38,9 +38,8 @@ TEST(BuiltInHelpHasItsContents) {
 }
 
 TEST(BuiltInHelpFilesAreFoundAsAPageNamesThem) {
-    for (const wchar_t* file :
-         {L"help.htm", L"img/screenshots/photo_wnds.jxr", L"img/screenshots/addphotos_menu.png",
-          L"wallpaper.jxr", L"logo.png"}) {
+    for (const wchar_t* file : {L"help.htm", L"img/wallpaper.jxr", L"img/logo.png",
+                                L"wallpaper.jxr", L"logo.png", L"photos/mona_lisa.jpg"}) {
         CHECK_FOR(win::FindContent(core::HelpFileName(file)).has_value(), file);
     }
 }

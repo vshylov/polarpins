@@ -715,6 +715,51 @@ TEST(PicturesInMemoryAreDecodedAtTheSizeThatIsAskedFor) {
     CHECK(codec.DecodeBytes(bytes, 10, -1).pixels == own.pixels);
 }
 
+TEST(PixelsAreMadeSmallerWithEveryOneOfThemTakenIntoAccount) {
+    // As the help shows a picture that the program has drawn where a narrow pane has less room.
+    render::ImageCodec codec;
+    const core::PixelBuffer halves = test::SplitPicture(40, 20, test::kRed, test::kBlue);
+    const core::PixelBuffer smaller = codec.Resized(halves, 20, 10);
+    REQUIRE(smaller.width == 20 && smaller.height == 10 && smaller.pixels.size() == 200);
+    CHECK(test::PixelAt(smaller, 2, 5) == test::kRed);
+    CHECK(test::PixelAt(smaller, 17, 5) == test::kBlue);
+    const core::PixelBuffer larger = codec.Resized(halves, 80, 40);
+    REQUIRE(larger.width == 80 && larger.height == 40);
+    CHECK(test::PixelAt(larger, 5, 20) == test::kRed);
+    CHECK(test::PixelAt(larger, 75, 20) == test::kBlue);
+    CHECK(codec.Resized(halves, 40, 20).pixels == halves.pixels);
+    // Red and blue pixels in turn become pixels between red and blue: none is left out.
+    core::PixelBuffer squares = test::SolidPicture(40, 40, test::kRed);
+    for (int y = 0; y < 40; ++y) {
+        for (int x = y % 2; x < 40; x += 2) {
+            squares.pixels[static_cast<size_t>(y) * 40 + x] = test::kBlue;
+        }
+    }
+    const core::PixelBuffer mixed = codec.Resized(squares, 20, 20);
+    REQUIRE(mixed.width == 20 && mixed.height == 20);
+    const std::uint32_t between = test::PixelAt(mixed, 10, 10);
+    CHECK(((between >> 16) & 0xFF) > 90 && ((between >> 16) & 0xFF) < 165);
+    CHECK((between & 0xFF) > 90 && (between & 0xFF) < 165);
+    // What was given is as it was.
+    CHECK(halves.pixels == test::SplitPicture(40, 20, test::kRed, test::kBlue).pixels);
+
+    // Clear pixels stay clear, and those beside them get no rim.
+    core::PixelBuffer window = test::SolidPicture(40, 40, test::kClear);
+    for (int y = 10; y < 30; ++y) {
+        for (int x = 10; x < 30; ++x) {
+            window.pixels[static_cast<size_t>(y) * 40 + x] = test::kRed;
+        }
+    }
+    const core::PixelBuffer half = codec.Resized(window, 20, 20);
+    REQUIRE(half.width == 20);
+    CHECK(test::PixelAt(half, 1, 1) == test::kClear);
+    CHECK(test::PixelAt(half, 10, 10) == test::kRed);
+
+    CHECK(codec.Resized(halves, 0, 10).empty());
+    CHECK(codec.Resized(halves, 10, -1).empty());
+    CHECK(codec.Resized({}, 10, 10).empty());
+}
+
 TEST(PicturesInMemoryThatCannotBeReadHaveNoSizeEither) {
     const ScratchFolder folder;
     render::ImageCodec codec;

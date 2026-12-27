@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <iterator>
 #include <memory>
 #include <numbers>
 #include <utility>
@@ -18,7 +19,9 @@ namespace {
 
 // The colors of the page.
 constexpr UINT32 kSky = 0x0A1543;
-constexpr UINT32 kTaskbar = 0xEEF3FA;  // tools/help_shots/scenes.cpp draws the taskbar so
+// The taskbar, light and in a dark window: ui/help_scenes.cpp draws the taskbar so.
+constexpr UINT32 kTaskbar = 0xEEF3FA;
+constexpr UINT32 kDarkTaskbar = 0x1C2031;
 constexpr UINT32 kShadow = 0x030618;
 
 // The drawing of the wallpaper is 1600 by 1000, whatever size its picture has. Its sky alone is
@@ -36,7 +39,12 @@ constexpr float kEyebrowGap = 5;
 constexpr float kEyebrowMark = 15;  // the pin before the small line, and the room after it
 constexpr float kTopicRoom = 20;    // above the heading of a topic that opens
 constexpr float kSheetEnd = 56;     // the room below the last block
-constexpr float kTaskbarHeight = 49;
+// The taskbar that a picture ends with: ui/help_scenes.cpp draws it this high.
+constexpr float kTaskbarHeight = 48;
+
+// What the name begins with under which the wallpaper of a width is made ahead, before that
+// width in pixels. No picture of the program has such a name: a page names those by a word.
+constexpr std::wstring_view kWallpaperAhead = L"wallpaper:";
 
 D2D1_COLOR_F Rgb(UINT32 rgb, float alpha = 1.0f) {
     return D2D1::ColorF(rgb, alpha);
@@ -65,21 +73,50 @@ bool IsOnCover(core::HelpBlockKind kind) {
     return kind == core::HelpBlockKind::Eyebrow || kind == core::HelpBlockKind::Title;
 }
 
+std::wstring WallpaperAheadName(int width) {
+    return std::format(L"{}{}", kWallpaperAhead, width);
+}
+
+// The wallpaper `width` pixels wide, in its own shape. Empty if Windows cannot read it.
+core::PixelBuffer WallpaperAt(ImageCodec& codec, std::string_view bytes, int width) {
+    int ownWidth = 0;
+    int ownHeight = 0;
+    if (!codec.SizeOfBytes(bytes, ownWidth, ownHeight) || ownWidth <= 0) {
+        return {};
+    }
+    const int rows = static_cast<int>(std::lround(
+        static_cast<float>(width) * static_cast<float>(ownHeight) / static_cast<float>(ownWidth)));
+    return codec.DecodeBytes(bytes, width, std::max(rows, 1));
+}
+
 }  // namespace
 
-HelpPageView::HelpPageView(core::HelpPage page, HelpFiles files)
-    : page_(std::move(page)), files_(std::move(files)) {
+HelpPageView::HelpPageView(core::HelpPage page, HelpFiles files, HelpScenePictures scenes)
+    : page_(std::move(page)), files_(std::move(files)), scenes_(std::move(scenes)) {
     locale_ = page_.language.empty() ? L"en" : page_.language;
     sizes_.resize(page_.blocks.size());
-    // The size of a picture is in its header: nothing is decoded for the layout.
+    sceneSizes_.resize(page_.blocks.size());
+    // The size of a picture is in its header: nothing is decoded for the layout. A picture
+    // that the program draws has the size that the page expects, until it is drawn.
     for (size_t i = 0; i < page_.blocks.size(); ++i) {
         const core::HelpBlock& block = page_.blocks[i];
         int width = 0;
         int height = 0;
-        if (block.kind == core::HelpBlockKind::Picture && files_ &&
-            codec_.SizeOfBytes(files_(block.picture), width, height)) {
+        if (block.kind != core::HelpBlockKind::Picture) {
+            continue;
+        }
+        if (!core::HelpSceneOf(block.picture).empty()) {
+            sceneSizes_[i] = {static_cast<float>(block.pictureWidth),
+                              static_cast<float>(block.pictureHeight)};
+        } else if (files_ && codec_.SizeOfBytes(files_(block.picture), width, height)) {
             sizes_[i] = {width, height};
         }
+    }
+    // The wallpaper as well: how wide it is decoded for a place depends on its own width.
+    int width = 0;
+    int height = 0;
+    if (files_ && codec_.SizeOfBytes(files_(kHelpWallpaperFile), width, height)) {
+        wallpaperSize_ = {width, height};
     }
 
     ComPtr<ID2D1DCRenderTarget> target;
@@ -169,17 +206,43 @@ void HelpPageView::SetScale(float scale) {
         // They were made for the pixels of another scale.
         pictures_.clear();
         logo_.Reset();
+        if (ahead_) {
+            ahead_->Forget();
+        }
     }
 }
 
 void HelpPageView::SetContrast(bool contrast) {
+    if (contrast != contrast_) {
+        ForgetScenes();  // the program has other colors now, and so have its pictures
+    }
     contrast_ = contrast;
     UseColors();
 }
 
 void HelpPageView::SetDark(bool dark) {
+    if (dark != dark_) {
+        ForgetScenes();
+    }
     dark_ = dark;
     UseColors();
+}
+
+void HelpPageView::ForgetScenes() {
+    std::erase_if(pictures_, [this](const auto& kept) {
+        return !core::HelpSceneOf(page_.blocks[kept.first].picture).empty();
+    });
+    if (ahead_) {
+        ahead_->Forget();
+    }
+}
+
+void HelpPageView::SetScenes(HelpScenePictures scenes) {
+    scenes_ = std::move(scenes);
+    ForgetScenes();
+    if (ahead_) {
+        ahead_->Forget(MakerOfPictures());
+    }
 }
 
 void HelpPageView::UseColors() {
@@ -439,6 +502,7 @@ std::vector<DWRITE_HIT_TEST_METRICS> HelpPageView::PiecesOf(const Words& words,
 }
 
 void HelpPageView::Layout(float pane, float bar) {
+    needsLayout_ = false;
     placed_.clear();
     tops_.clear();
     topics_.clear();
@@ -496,7 +560,10 @@ void HelpPageView::Layout(float pane, float bar) {
         float height = 0;
         if (block.kind == core::HelpBlockKind::Picture) {
             const core::HelpFigure figure =
-                core::HelpFigureOf(block, look, width, sizes_[i].cx, sizes_[i].cy);
+                core::HelpSceneOf(block.picture).empty()
+                    ? core::HelpFigureOf(block, look, width, sizes_[i].cx, sizes_[i].cy)
+                    : core::HelpFigureOfSize(block, look, width, sceneSizes_[i].width,
+                                             sceneSizes_[i].height);
             placed.picture = {left + figure.left, top + figure.top, figure.width,
                               figure.pictureHeight};
             height = figure.height;
@@ -713,14 +780,7 @@ ComPtr<ID2D1Bitmap> HelpPageView::BitmapOf(const core::PixelBuffer& pixels) cons
 // drawn, which would make its stars flicker.
 // How wide the wallpaper is decoded for a drawing that is this many pixels wide: one of a row
 // of widths, each 1.41 times the one before. 0 if Windows cannot read it.
-int HelpPageView::WallpaperStep(float pixels) {
-    if (wallpaperSize_.cx == 0) {
-        const std::string_view bytes = files_ ? files_(kHelpWallpaperFile) : std::string_view{};
-        int width = 0;
-        int height = 0;
-        wallpaperSize_ =
-            codec_.SizeOfBytes(bytes, width, height) ? SIZE{width, height} : SIZE{-1, -1};
-    }
+int HelpPageView::WallpaperStep(float pixels) const {
     if (wallpaperSize_.cx <= 0) {
         return 0;
     }
@@ -733,20 +793,34 @@ int HelpPageView::WallpaperStep(float pixels) {
     return static_cast<int>(std::lround(width));
 }
 
-ID2D1Bitmap* HelpPageView::WallpaperFor(float pixels) {
+// With `mayStandIn`, on a page that is on its way, a size that is still being made ahead is
+// not waited for: the nearest size that is there is given in its place, the next larger one if
+// there is one. Under a picture nobody tells them apart while the page moves, and the
+// wallpaper takes a tenth of a second. The page gets the right one when it arrives.
+ID2D1Bitmap* HelpPageView::WallpaperFor(float pixels, bool mayStandIn) {
     const int made = WallpaperStep(pixels);
     if (made <= 0) {
         return nullptr;
     }
-    ComPtr<ID2D1Bitmap>& bitmap = wallpapers_[made];
-    if (!bitmap) {
-        const std::string_view bytes = files_ ? files_(kHelpWallpaperFile) : std::string_view{};
-        const int rows = static_cast<int>(
-            std::lround(static_cast<float>(made) * static_cast<float>(wallpaperSize_.cy) /
-                        static_cast<float>(wallpaperSize_.cx)));
-        bitmap = BitmapOf(codec_.DecodeBytes(bytes, made, std::max(rows, 1)));
+    if (const auto held = wallpapers_.find(made); held != wallpapers_.end()) {
+        return held->second.Get();
     }
-    return bitmap.Get();
+    const std::wstring name = WallpaperAheadName(made);
+    if (mayStandIn && onTheWay_ && ahead_ && !ahead_->Has(name)) {
+        auto other = wallpapers_.lower_bound(made);
+        other = other == wallpapers_.end() && !wallpapers_.empty() ? std::prev(other) : other;
+        if (other != wallpapers_.end() && other->second) {
+            standIn_ = true;
+            return other->second.Get();
+        }
+    }
+    // The one that was made ahead, or else it is decoded now.
+    std::optional<core::PixelBuffer> drawing = ahead_ ? ahead_->Take(name) : std::nullopt;
+    if (!drawing) {
+        drawing =
+            WallpaperAt(codec_, files_ ? files_(kHelpWallpaperFile) : std::string_view{}, made);
+    }
+    return (wallpapers_[made] = BitmapOf(*drawing)).Get();
 }
 
 // The picture of a block at the size that it is drawn in. One is kept for each block, the one
@@ -755,50 +829,88 @@ ID2D1Bitmap* HelpPageView::WallpaperFor(float pixels) {
 ID2D1Bitmap* HelpPageView::PictureOf(size_t block, int width, int height) {
     Picture& kept = pictures_[block];
     if (kept.width != width) {
-        const std::string_view bytes =
-            files_ ? files_(page_.blocks[block].picture) : std::string_view{};
-        kept.bitmap = BitmapOf(codec_.DecodeBytes(bytes, width, height));
+        const std::wstring_view scene = core::HelpSceneOf(page_.blocks[block].picture);
+        if (!scene.empty()) {
+            kept.bitmap = SceneOf(block, scene, width, height);
+        } else {
+            const std::string_view bytes =
+                files_ ? files_(page_.blocks[block].picture) : std::string_view{};
+            kept.bitmap = BitmapOf(codec_.DecodeBytes(bytes, width, height));
+        }
         kept.width = width;
     }
     return kept.bitmap.Get();
 }
 
-bool HelpPageView::ReadyAPicture(float top) {
-    if (!ok() || viewHeight_ <= 0) {
+// A picture that the program draws now, for a place that is `width` by `height` pixels. If it
+// comes out in another size than the page has laid out for it, the page is to be laid out
+// again: the picture is as it came then, and `width` is its own. Otherwise it fits its place,
+// made smaller where a narrow pane has less room for it.
+ComPtr<ID2D1Bitmap> HelpPageView::SceneOf(size_t block, std::wstring_view scene, int& width,
+                                          int height) {
+    // The one that was made ahead, or else it is drawn now.
+    std::optional<core::PixelBuffer> ahead = ahead_ ? ahead_->Take(scene) : std::nullopt;
+    core::PixelBuffer pixels;
+    if (ahead) {
+        pixels = std::move(*ahead);
+    } else if (scenes_) {
+        pixels = scenes_(scene);
+    }
+    if (pixels.empty()) {
+        return nullptr;
+    }
+    const D2D1_SIZE_F made{static_cast<float>(pixels.width) / scale_,
+                           static_cast<float>(pixels.height) / scale_};
+    D2D1_SIZE_F& known = sceneSizes_[block];
+    if (std::abs(made.width - known.width) > 0.01f ||
+        std::abs(made.height - known.height) > 0.01f) {
+        known = made;
+        needsLayout_ = true;
+        width = pixels.width;
+        return BitmapOf(pixels);
+    }
+    if (pixels.width != width || pixels.height != height) {
+        pixels = codec_.Resized(pixels, width, height);
+    }
+    return BitmapOf(pixels);
+}
+
+bool HelpPageView::DrawScenesFor(float top, float viewHeight) {
+    if (!ok()) {
         return false;
     }
-    // What a block still lacks: its picture at this size, or the wallpaper under it at that
-    // one. Nothing of either if the picture has no size, as on a page that is not laid out.
-    struct Lack {
-        size_t block = 0;
-        SIZE picture{};
-        float wallpaper = 0;
-    };
-    std::optional<Lack> nearest;
-    float least = 0;
+    for (size_t i = 0; i < placed_.size(); ++i) {
+        const core::HelpBlock& block = page_.blocks[i];
+        const core::RectF& box = placed_[i].box;
+        if (block.kind != core::HelpBlockKind::Picture ||
+            core::HelpSceneOf(block.picture).empty() || pictures_.contains(i) ||
+            box.bottom() <= top || box.y >= top + viewHeight) {
+            continue;
+        }
+        const core::RectF& at = placed_[i].picture;
+        PictureOf(i, static_cast<int>(std::lround(at.width * scale_)),
+                  static_cast<int>(std::lround(at.height * scale_)));
+    }
+    return needsLayout_;
+}
+
+// What the pictures near a pane lack, those first that are nearest to what it shows, and of a
+// block its picture before the wallpaper under it. Nothing before the page has been drawn, as
+// the height of its pane is not known then.
+std::vector<HelpPageView::Lack> HelpPageView::LacksNear(float top) const {
+    std::vector<Lack> lacks;
+    if (!ok() || viewHeight_ <= 0) {
+        return lacks;
+    }
     for (size_t i = 0; i < placed_.size(); ++i) {
         if (page_.blocks[i].kind != core::HelpBlockKind::Picture) {
             continue;
         }
-        // The size that DrawFigure asks for.
+        // The size that DrawFigure asks for. A picture has none on a page that is not laid out.
         const core::RectF& at = placed_[i].picture;
         const int width = static_cast<int>(std::lround(at.width * scale_));
         const int height = static_cast<int>(std::lround(at.height * scale_));
         if (width <= 0 || height <= 0) {
-            continue;
-        }
-        Lack lack{i};
-        const auto kept = pictures_.find(i);
-        if (kept == pictures_.end() || kept->second.width != width) {
-            lack.picture = {width, height};
-        } else if (const std::optional<Ground> ground = GroundOf(i)) {
-            const float pixels = WallpaperPixels(*ground);
-            const int step = WallpaperStep(pixels);
-            if (step <= 0 || wallpapers_.contains(step)) {
-                continue;
-            }
-            lack.wallpaper = pixels;
-        } else {
             continue;
         }
         // How far the block is from what the pane shows, and not at all if it is there.
@@ -807,18 +919,108 @@ bool HelpPageView::ReadyAPicture(float top) {
         if (away > kHelpReadyReach * viewHeight_) {
             continue;
         }
-        if (!nearest || away < least) {
-            nearest = lack;
-            least = away;
+        const auto kept = pictures_.find(i);
+        if (kept == pictures_.end() || kept->second.width != width) {
+            lacks.push_back({i, {width, height}, 0, away});
+        }
+        if (const std::optional<Ground> ground = GroundOf(i)) {
+            const float pixels = WallpaperPixels(*ground);
+            const int step = WallpaperStep(pixels);
+            if (step > 0 && !wallpapers_.contains(step)) {
+                lacks.push_back({i, {}, pixels, away});
+            }
         }
     }
-    if (!nearest) {
+    std::ranges::stable_sort(lacks, {}, &Lack::away);
+    return lacks;
+}
+
+// The name under which a picture is made ahead. None for a picture that is a file: it is
+// decoded on the thread of the view.
+std::wstring HelpPageView::AheadNameOf(const Lack& lack) const {
+    if (lack.wallpaper > 0) {
+        return WallpaperAheadName(WallpaperStep(lack.wallpaper));
+    }
+    return std::wstring(core::HelpSceneOf(page_.blocks[lack.block].picture));
+}
+
+// In the order in which they are to be made: the pictures before the sizes of the wallpaper.
+// A page that comes to a picture which is not made stands still for it, and under a picture
+// the wallpaper of another size does until its own is there, while the wallpaper takes longer
+// than any picture.
+std::vector<std::wstring> HelpPageView::AheadNamesOf(const std::vector<Lack>& lacks) const {
+    std::vector<std::wstring> names;
+    for (const bool wallpaper : {false, true}) {
+        for (const Lack& lack : lacks) {
+            if ((lack.wallpaper > 0) != wallpaper) {
+                continue;
+            }
+            std::wstring name = AheadNameOf(lack);
+            // The wallpaper of one size lies under several pictures.
+            if (!name.empty() && std::ranges::find(names, name) == names.end()) {
+                names.push_back(std::move(name));
+            }
+        }
+    }
+    return names;
+}
+
+// What the other thread makes a picture with. It has copies of the files and the scenes: the
+// view may get other scenes while a picture is made.
+HelpPicturesAhead::Maker HelpPageView::MakerOfPictures() const {
+    return [files = files_, scenes = scenes_](std::wstring_view name) -> core::PixelBuffer {
+        if (name.starts_with(kWallpaperAhead)) {
+            ImageCodec codec;  // of this thread
+            const std::wstring width(name.substr(kWallpaperAhead.size()));
+            return WallpaperAt(codec, files ? files(kHelpWallpaperFile) : std::string_view{},
+                               static_cast<int>(std::wcstol(width.c_str(), nullptr, 10)));
+        }
+        return scenes ? scenes(name) : core::PixelBuffer{};
+    };
+}
+
+void HelpPageView::MakeAhead(HWND window, UINT message) {
+    if (ok()) {
+        ahead_ = std::make_unique<HelpPicturesAhead>(MakerOfPictures(), window, message);
+    }
+}
+
+void HelpPageView::StopMakingAhead() {
+    ahead_.reset();
+}
+
+void HelpPageView::LookAhead(float top) {
+    if (ahead_) {
+        ahead_->Want(AheadNamesOf(LacksNear(top)));
+    }
+}
+
+HelpPageView::Lacking HelpPageView::LackingNear(float top) const {
+    Lacking lacking;
+    for (const Lack& lack : LacksNear(top)) {
+        ++lacking.all;
+        lacking.made += ahead_ && ahead_->Has(AheadNameOf(lack)) ? 1 : 0;
+    }
+    return lacking;
+}
+
+bool HelpPageView::ReadyAPicture(float top) {
+    const std::vector<Lack> lacks = LacksNear(top);
+    if (ahead_) {
+        ahead_->Want(AheadNamesOf(lacks));
+    }
+    // The nearest that can be had now. What the other thread has not made yet is left to it.
+    const auto ready = std::ranges::find_if(lacks, [this](const Lack& lack) {
+        const std::wstring name = ahead_ ? AheadNameOf(lack) : std::wstring();
+        return name.empty() || ahead_->Has(name);
+    });
+    if (ready == lacks.end()) {
         return false;
     }
-    if (nearest->wallpaper > 0) {
-        WallpaperFor(nearest->wallpaper);
+    if (ready->wallpaper > 0) {
+        WallpaperFor(ready->wallpaper);
     } else {
-        PictureOf(nearest->block, nearest->picture.cx, nearest->picture.cy);
+        PictureOf(ready->block, ready->picture.cx, ready->picture.cy);
     }
     return true;
 }
@@ -827,6 +1029,18 @@ bool HelpPageView::ReadyAPicture(float top) {
 
 float HelpPageView::Snap(float value) const {
     return std::round(value * scale_) / scale_;
+}
+
+// How high the taskbar is that the picture of a block ends with, as the page shows it. The
+// picture has it in whole pixels of the screen, and a pane that is narrower than the picture
+// shows all of the picture smaller.
+float HelpPageView::TaskbarIn(size_t index) const {
+    const float whole = std::round(kTaskbarHeight * scale_) / scale_;
+    const float own = sceneSizes_[index].width > 0
+                          ? sceneSizes_[index].width
+                          : static_cast<float>(page_.blocks[index].pictureWidth);
+    const float shown = placed_[index].picture.width;
+    return own > 0 && shown < own ? whole * shown / own : whole;
 }
 
 // A box with a ground of its own begins and ends at whole pixels of the screen, as the browser
@@ -878,7 +1092,7 @@ std::optional<HelpPageView::Ground> HelpPageView::GroundOf(size_t index) const {
 // large as the whole drawing would be. It either covers the area or is 1.6 times as wide, and
 // `atX` and `atY` say where it lies, as `background-position` did.
 void HelpPageView::Wallpaper(const D2D1_RECT_F& area, const D2D1_RECT_F& view, bool cover,
-                             float atX, float atY) {
+                             float atX, float atY, bool underPicture) {
     const float areaWidth = area.right - area.left;
     const float areaHeight = area.bottom - area.top;
     const float width = WallpaperWidth(area, cover);
@@ -886,7 +1100,8 @@ void HelpPageView::Wallpaper(const D2D1_RECT_F& area, const D2D1_RECT_F& view, b
     const float x = area.left + (areaWidth - width) * atX;
     const float y = area.top + (areaHeight - height) * atY;
     // The whole drawing would be this many pixels of the screen wide.
-    ID2D1Bitmap* bitmap = WallpaperFor(width * kWallpaperWidth / (view.right - view.left) * scale_);
+    ID2D1Bitmap* bitmap =
+        WallpaperFor(width * kWallpaperWidth / (view.right - view.left) * scale_, underPicture);
     if (!bitmap) {
         return;
     }
@@ -1039,36 +1254,35 @@ void HelpPageView::DrawFigure(size_t index) {
     const core::HelpBlock& block = page_.blocks[index];
     const D2D1_RECT_F box = Snapped(placed.box);
     const bool onTaskbar = block.ground == core::HelpGround::Taskbar && !look_.tiny;
-    if (contrast_) {
-        Outlined(box, 10, colors_.text);
-    } else if (block.ground == core::HelpGround::Plain) {
-        // A piece of a window is not on the desktop: it lies on the color of the taskbar.
-        Rounded(box, 10, Rgb(kTaskbar));
-    } else {
-        PushRounded(box, 10);
-        target_->FillRectangle(box, Brush(Rgb(kSky)));
-        if (const std::optional<Ground> ground = GroundOf(index)) {
-            Wallpaper(ground->area, ground->view, ground->cover, ground->atX, ground->atY);
-        }
-        if (onTaskbar) {
-            // The picture ends with a piece of the taskbar, which goes on at both sides of it.
-            target_->FillRectangle({box.left, box.bottom - kTaskbarHeight, box.right, box.bottom},
-                                   Brush(Rgb(kTaskbar)));
-        }
-        target_->PopLayer();
-    }
-
-    // The picture has two pixels for each one of the page, and is shown in whole pixels of the
-    // screen.
+    // The picture is shown in whole pixels of the screen.
     const float x = Snap(placed.picture.x);
     const float y = Snap(placed.picture.y);
     const int width = static_cast<int>(std::lround(placed.picture.width * scale_));
     const int height = static_cast<int>(std::lround(placed.picture.height * scale_));
+    const D2D1_RECT_F at = {x, y, x + static_cast<float>(width) / scale_,
+                            y + static_cast<float>(height) / scale_};
+    if (contrast_) {
+        Outlined(box, 10, colors_.text);
+    } else if (block.ground == core::HelpGround::Plain) {
+        // A piece of a window is not on the desktop: it lies on the color of the taskbar.
+        Rounded(box, 10, Rgb(dark_ ? kDarkTaskbar : kTaskbar));
+    } else {
+        PushRounded(box, 10);
+        target_->FillRectangle(box, Brush(Rgb(kSky)));
+        if (const std::optional<Ground> ground = GroundOf(index)) {
+            Wallpaper(ground->area, ground->view, ground->cover, ground->atX, ground->atY, true);
+        }
+        if (onTaskbar) {
+            // The picture ends with a piece of the taskbar, which goes on at both sides of it
+            // from the row of the screen that it begins in.
+            target_->FillRectangle({box.left, at.bottom - TaskbarIn(index), box.right, box.bottom},
+                                   Brush(Rgb(dark_ ? kDarkTaskbar : kTaskbar)));
+        }
+        target_->PopLayer();
+    }
     if (width <= 0 || height <= 0) {
         return;
     }
-    const D2D1_RECT_F at = {x, y, x + static_cast<float>(width) / scale_,
-                            y + static_cast<float>(height) / scale_};
     ID2D1Bitmap* picture = PictureOf(index, width, height);
     if (!picture) {
         // Windows cannot read the file: the place of the picture, and what it shows in words.
@@ -1263,7 +1477,7 @@ void HelpPageView::DrawBlock(size_t index) {
     DrawWords(index);
 }
 
-void HelpPageView::Paint(HDC dc, int width, int height, float top) {
+void HelpPageView::Paint(HDC dc, int width, int height, float top, bool onTheWay) {
     const RECT bounds = {0, 0, width, height};
     if (!ok() || width <= 0 || height <= 0 || FAILED(target_->BindDC(dc, &bounds))) {
         return;
@@ -1271,6 +1485,8 @@ void HelpPageView::Paint(HDC dc, int width, int height, float top) {
     target_->SetDpi(96 * scale_, 96 * scale_);
     const float paneWidth = static_cast<float>(width) / scale_;
     viewHeight_ = static_cast<float>(height) / scale_;
+    onTheWay_ = onTheWay;
+    standIn_ = false;
     target_->BeginDraw();
     target_->SetTransform(D2D1::Matrix3x2F::Identity());
     target_->Clear(colors_.ground);

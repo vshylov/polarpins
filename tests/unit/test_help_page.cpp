@@ -189,6 +189,41 @@ TEST(HelpPagePutsEveryPictureOnItsGround) {
     }
 }
 
+TEST(HelpPageNamesThePicturesThatTheProgramDraws) {
+    const HelpPage page = ReadHelpPage(
+        Page(L"<figure class=\"photo\"><img src=\"scene:photo_wnds\" width=\"669\" "
+             L"height=\"315\" alt=\"Photos\" /></figure>\n"
+             L"<figure><img src=\"img/menu.png\" width=\"203\" alt=\"A menu\" /></figure>"));
+    CheckNoProblems(page);
+    REQUIRE(page.blocks.size() == kFirstBlock + 2);
+    const HelpBlock& drawn = page.blocks[kFirstBlock];
+    CHECK(drawn.picture == L"scene:photo_wnds");
+    CHECK(HelpSceneOf(drawn.picture) == L"photo_wnds");
+    CHECK(drawn.pictureWidth == 669 && drawn.pictureHeight == 315);
+    // A file has the height of its own shape, and none on the page.
+    const HelpBlock& file = page.blocks[kFirstBlock + 1];
+    CHECK(HelpSceneOf(file.picture).empty());
+    CHECK(file.pictureWidth == 203 && file.pictureHeight == 0);
+
+    CHECK(HelpSceneOf(L"scene:").empty());
+    CHECK(HelpSceneOf(L"").empty());
+    CHECK(HelpSceneOf(L"a/scene:b.png").empty());
+}
+
+TEST(HelpPageWantsTheSizeOfAPictureThatTheProgramDraws) {
+    // Without it the picture would have no place on the page until it is drawn.
+    for (const wchar_t* tag :
+         {L"<img src=\"scene:a\" width=\"10\" alt=\"A\" />",
+          L"<img src=\"scene:a\" width=\"10\" height=\"0\" alt=\"A\" />",
+          L"<img src=\"scene:a\" width=\"10\" height=\"tall\" alt=\"A\" />",
+          L"<img src=\"scene:a\" width=\"10\" height=\"123456\" alt=\"A\" />"}) {
+        const HelpPage page = ReadHelpPage(Page(std::wstring(L"<figure>") + tag + L"</figure>"));
+        CHECK_FOR(page.problems.size() == 1, tag);
+        // The picture is read all the same.
+        CHECK_FOR(page.blocks.size() == kFirstBlock + 1, tag);
+    }
+}
+
 TEST(HelpPageSaysWhatItDoesNotKnowAndReadsOn) {
     struct Case {
         const wchar_t* sheet;

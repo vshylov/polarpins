@@ -4,6 +4,7 @@
 
 #include <windows.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cstddef>
 #include <mutex>
@@ -55,14 +56,26 @@ HWND WINAPI MakeAndHold(DWORD exStyle, LPCWSTR className, LPCWSTR title, DWORD s
     if (window && !parent && !(style & (WS_CHILD | WS_POPUP)) &&
         GetCurrentThreadId() != g_testThread) {
         bool holding = false;
+        bool opens = false;
         {
             const std::lock_guard lock(g_mutex);
-            g_frames.push_back(window);
-            holding = g_holding;
+            // While the help has its window, its thread makes more frames, which never open:
+            // it draws the pictures of its page from them (ui/help_scenes.hpp). They are none
+            // of the business of these tests.
+            opens = std::ranges::none_of(g_frames, [](HWND frame) {
+                return IsWindow(frame) &&
+                       GetWindowThreadProcessId(frame, nullptr) == GetCurrentThreadId();
+            });
+            if (opens) {
+                g_frames.push_back(window);
+                holding = g_holding;
+            }
         }
-        g_frameThread = GetCurrentThreadId();
-        ResetEvent(g_taking);
-        SetEvent(g_made);
+        if (opens) {
+            g_frameThread = GetCurrentThreadId();
+            ResetEvent(g_taking);
+            SetEvent(g_made);
+        }
         if (holding) {
             WaitForSingleObject(g_goOn, kWaitMs);
         }

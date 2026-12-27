@@ -21,6 +21,7 @@
 #include "ui/toolkit/chrome.hpp"
 #include "ui/toolkit/dialog_window.hpp"
 #include "ui/toolkit/hover.hpp"
+#include "ui/toolkit/keyboard.hpp"
 #include "win/dark_mode.hpp"
 
 namespace gp = Gdiplus;
@@ -209,7 +210,7 @@ bool PhotoManagerWindow::Open(int logicalWidth, int logicalHeight, bool maximize
     // come as posted messages, and Windows asks for painting only when no message waits.
     Sync(std::move(items));
     ShowFrame(place ? *place : WorkAreaAt(anchor), maximized);
-    SetFocus(list_);
+    GiveKeyboardTo(list_);
     PaintNow();
     return true;
 }
@@ -963,7 +964,7 @@ LRESULT PhotoManagerWindow::DrawItem(const NMLVCUSTOMDRAW& draw) const {
     TileState state;
     state.selected = (itemState & LVIS_SELECTED) != 0;
     state.lead = state.selected && MarkedLeadIndex() == index;
-    state.active = GetFocus() == list_;
+    state.active = HasKeyboard(list_);
     state.hot = (draw.nmcd.uItemState & CDIS_HOT) != 0 || ListView_GetHotItem(list_) == index;
     state.keyboardFocus = state.active && (itemState & LVIS_FOCUSED) != 0 &&
                           (SendMessageW(list_, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS) == 0;

@@ -7,6 +7,7 @@
 #include <cwctype>
 #include <optional>
 #include <set>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -17,6 +18,7 @@
 #include "render/help_page_view.hpp"
 #include "render/image_codec.hpp"
 #include "test_framework.hpp"
+#include "ui/help_scenes.hpp"
 #include "win/content.hpp"
 
 using namespace polarpins;
@@ -70,20 +72,14 @@ std::vector<std::wstring> LocalFiles(const HelpPage& page) {
     return files;
 }
 
+// A picture of a page: what the page names it by, the picture of the program that this is, and
+// how large the page says it is, in logical pixels.
 struct HelpPicture {
-    std::wstring name;   // of the built-in file, without its ending
-    std::wstring file;   // the built-in file
-    int shownWidth = 0;  // logical pixels, 0 if the page does not give it
+    std::wstring source;
+    std::wstring scene;
+    int width = 0;
+    int height = 0;
 };
-
-// What a picture of the help is packed as: see tools/pack_help_pictures.py. Every Windows
-// reads both, which it does not do for WebP files.
-constexpr std::wstring_view kEndings[] = {L".png", L".jxr"};
-
-bool IsPictureName(std::wstring_view file) {
-    return std::ranges::any_of(kEndings,
-                               [file](std::wstring_view ending) { return file.ends_with(ending); });
-}
 
 std::vector<HelpPicture> PicturesOf(const HelpPage& page) {
     std::vector<HelpPicture> pictures;
@@ -91,50 +87,31 @@ std::vector<HelpPicture> PicturesOf(const HelpPage& page) {
          at = page.text.find(L"<img ", at + 1)) {
         const std::wstring_view tag =
             std::wstring_view(page.text).substr(at, page.text.find(L'>', at) - at);
-        const std::vector<std::wstring> files = Values(tag, L" src=\"");
+        const std::vector<std::wstring> sources = Values(tag, L" src=\"");
         const std::vector<std::wstring> widths = Values(tag, L" width=\"");
-        const bool isPicture = files.size() == 1 && IsPictureName(files[0]);
-        CHECK_FOR(isPicture, page.name);
-        if (!isPicture) {
+        const std::vector<std::wstring> heights = Values(tag, L" height=\"");
+        const bool whole = sources.size() == 1 && widths.size() == 1 && heights.size() == 1;
+        CHECK_FOR(whole, page.name);
+        if (!whole) {
             continue;
         }
         HelpPicture picture;
-        picture.file = core::HelpFileName(files[0]);
-        picture.name = picture.file.substr(0, picture.file.rfind(L'.'));
-        if (widths.size() == 1) {
-            picture.shownWidth = static_cast<int>(std::wcstol(widths[0].c_str(), nullptr, 10));
-        }
+        picture.source = sources[0];
+        picture.scene = core::HelpSceneOf(picture.source);
+        picture.width = static_cast<int>(std::wcstol(widths[0].c_str(), nullptr, 10));
+        picture.height = static_cast<int>(std::wcstol(heights[0].c_str(), nullptr, 10));
         pictures.push_back(std::move(picture));
     }
     return pictures;
 }
 
-// The built-in picture of this name, whichever way it is packed.
-std::optional<std::string_view> PictureFile(const std::wstring& name) {
-    for (const std::wstring_view ending : kEndings) {
-        if (const auto file = win::FindContent(name + std::wstring(ending))) {
-            return file;
-        }
-    }
-    return std::nullopt;
-}
-
-// The width of a built-in picture in its own pixels, as Windows reads it, or 0.
-int PixelWidthOf(const std::wstring& name) {
-    const render::ImageCodec codec;
-    const auto bytes = PictureFile(name);
-    int width = 0;
-    int height = 0;
-    return bytes && codec.SizeOfBytes(*bytes, width, height) ? width : 0;
-}
-
-// What the names of a page and of its own pictures end with, such as _ru.
-std::wstring LanguageOf(const HelpPage& page) {
-    constexpr std::wstring_view kStart = L"help";
-    constexpr std::wstring_view kEnd = L".htm";
-    CHECK_FOR(page.name.starts_with(kStart) && page.name.ends_with(kEnd), page.name);
-    return page.name.substr(kStart.size(), page.name.size() - kStart.size() - kEnd.size());
-}
+// The pictures that the program has built in: the two that a page stands on, and the photos
+// that it shows in the pictures of its windows. tools/make_help_ground.py makes the first,
+// and tools/make_help_photos.py the others. Every Windows reads all three kinds.
+constexpr std::wstring_view kEndings[] = {L".png", L".jxr", L".jpg"};
+constexpr std::wstring_view kPhotos[] = {L"antelope.jpg", L"dog.jpg",       L"gourds.jpg",
+                                         L"houses.jpg",   L"mona_lisa.jpg", L"road.jpg",
+                                         L"sloth.jpg",    L"stairs.jpg"};
 
 }  // namespace
 
@@ -223,15 +200,17 @@ TEST(ProgramOpensTopicsThatExist) {
     }
 }
 
-TEST(HelpFilesAreBuiltIn) {
+TEST(HelpPagesNameNoFileOfTheirOwn) {
+    // A page has pictures, which the program draws when the page shows them, and no file of
+    // its own: the program would not read it.
     for (const HelpPage& page : HelpPages()) {
         const std::vector<std::wstring> files = LocalFiles(page);
         CHECK_FOR(files.size() > 5, page.name);
         for (const std::wstring& file : files) {
-            // A page has pictures, and no other file of its own: the program would not read it.
-            CHECK_FOR(IsPictureName(file), page.name + L" " + file);
-            CHECK_FOR(win::FindContent(core::HelpFileName(file)).has_value(),
-                      page.name + L" " + file);
+            const std::wstring_view scene = core::HelpSceneOf(file);
+            const bool drawn = std::ranges::any_of(
+                ui::HelpScenes(), [scene](const ui::HelpScene& one) { return one.name == scene; });
+            CHECK_FOR(drawn, page.name + L" " + file);
         }
     }
 }
@@ -243,21 +222,21 @@ TEST(GroundOfTheHelpIsBuiltIn) {
     }
 }
 
-TEST(EveryBuiltInHelpFileIsUsed) {
-    // Each one makes the program larger, so a picture no page shows has no place in it.
+TEST(EveryBuiltInPictureOfTheHelpIsUsed) {
+    // Each one makes the program larger, so a picture that it shows nowhere has no place in
+    // it. The pictures of its windows are not among them: the program draws those.
     std::set<std::wstring, std::less<>> used = {render::kHelpWallpaperFile, render::kHelpLogoFile};
-    for (const HelpPage& page : HelpPages()) {
-        for (const std::wstring& file : LocalFiles(page)) {
-            used.insert(test::Lowercase(std::wstring(core::HelpFileName(file))));
-        }
+    for (const std::wstring_view photo : kPhotos) {
+        CHECK_FOR(win::FindContent(photo).has_value(), photo);
+        used.emplace(photo);
     }
     for (const std::wstring_view ending : kEndings) {
         for (const std::wstring& name : test::BuiltInNamesEndingWith(ending)) {
             CHECK_FOR(used.contains(name), name);
         }
     }
-    // What the help had for its browser. The program reads none of these.
-    for (const wchar_t* ending : {L".webp", L".svg", L".css", L".js"}) {
+    // What the help had for its browser, and what it had before Windows read every picture.
+    for (const wchar_t* ending : {L".webp", L".svg", L".css", L".js", L".jpeg", L".gif"}) {
         CHECK_FOR(test::BuiltInNamesEndingWith(ending).empty(), ending);
     }
 }
@@ -265,7 +244,7 @@ TEST(EveryBuiltInHelpFileIsUsed) {
 TEST(WindowsReadsEveryPictureOfTheHelp) {
     // With the codecs that every Windows has. The tests run in Windows Sandbox, a Windows
     // without the programs of the Store, which read none of the WebP files that the help had
-    // before. Each picture is decoded, so one that is cut short shows here as well.
+    // once. Each picture is decoded, so one that is cut short shows here as well.
     render::ImageCodec codec;
     constexpr int kSide = 16;
     size_t pictures = 0;
@@ -283,77 +262,66 @@ TEST(WindowsReadsEveryPictureOfTheHelp) {
             ++pictures;
         }
     }
-    CHECK(pictures > 100);
+    CHECK(pictures == std::size(kPhotos) + 2);
 }
 
-TEST(HelpPicturesOfAPageAreSmall) {
-    // Every language brings pictures of its own into the program. As they are
-    // made, those of one page take 4 MB. tools/pack_help_pictures.py packs them into
-    // about 0.7 MB, and a picture that has not gone through it shows here.
-    constexpr size_t kLimit = 1024 * 1024;
-    for (const HelpPage& page : HelpPages()) {
-        std::set<std::wstring> counted;
-        size_t bytes = 0;
-        for (const HelpPicture& picture : PicturesOf(page)) {
-            const auto file = PictureFile(picture.name);
-            if (file && counted.insert(picture.name).second) {
-                bytes += file->size();
-            }
+TEST(PhotosOfTheHelpAreSmall) {
+    // tools/make_help_photos.py makes them from the photos as they came, which have 12 MB,
+    // and a photo that has not gone through it shows here. A photo is as large as the program
+    // shows it at the largest scale, and no larger.
+    constexpr size_t kLimit = 1536 * 1024;
+    constexpr int kLongestSide = 1500;
+    render::ImageCodec codec;
+    size_t bytes = 0;
+    for (const std::wstring_view photo : kPhotos) {
+        const auto file = win::FindContent(photo);
+        int width = 0;
+        int height = 0;
+        if (file && codec.SizeOfBytes(*file, width, height)) {
+            bytes += file->size();
+            CHECK_FOR(std::max(width, height) <= kLongestSide, photo);
         }
-        CHECK_FOR(bytes > 0 && bytes < kLimit, page.name);
     }
+    CHECK(bytes > 0 && bytes < kLimit);
 }
 
-TEST(HelpPicturesWereMadeAtTheSameScale) {
-    // The script that makes the pictures also sets their widths on the pages.
-    // With some of them made at another scale, or only copied, they would not
-    // match each other in size.
-    int firstPixels = 0;
-    int firstShown = 0;
+TEST(HelpPagesShowEveryPictureOfTheProgramInItsOrder) {
+    // A page of another language shows the same pictures: the program draws them in the
+    // language that it has, so none of them belongs to a page.
+    const std::span<const ui::HelpScene> scenes = ui::HelpScenes();
     for (const HelpPage& page : HelpPages()) {
         const std::vector<HelpPicture> pictures = PicturesOf(page);
-        CHECK_FOR(pictures.size() >= 12, page.name);
-        for (const HelpPicture& picture : pictures) {
-            const int pixels = PixelWidthOf(picture.name);
-            if (firstPixels == 0) {
-                firstPixels = pixels;
-                firstShown = picture.shownWidth;
-            }
-            CHECK_FOR(picture.shownWidth > 0 && pixels >= picture.shownWidth,
-                      page.name + L" " + picture.name);
-            CHECK_FOR(pixels * firstShown == firstPixels * picture.shownWidth,
-                      page.name + L" " + picture.name);
+        CHECK_FOR(pictures.size() == scenes.size(), page.name);
+        for (size_t i = 0; i < pictures.size() && i < scenes.size(); ++i) {
+            CHECK_FOR(pictures[i].scene == scenes[i].name, page.name + L" " + pictures[i].source);
         }
     }
 }
 
-TEST(HelpPagesShowPicturesInTheirLanguage) {
-    std::vector<std::wstring> english;
+TEST(HelpPagesSayHowLargeTheirPicturesAre) {
+    // A picture has its place on the page before it is drawn, by what the page says of its
+    // size. tools/make_screenshots.ps1 writes the sizes into the pages. A picture without
+    // texts is the same in every language, and so is its size.
+    std::vector<HelpPicture> english;
     for (const HelpPage& page : HelpPages()) {
         if (page.name == core::kHelpPageName) {
-            for (const HelpPicture& picture : PicturesOf(page)) {
-                english.push_back(picture.name);
-            }
+            english = PicturesOf(page);
         }
     }
-    CHECK(!english.empty());
+    REQUIRE(!english.empty());
+    const std::span<const ui::HelpScene> scenes = ui::HelpScenes();
     for (const HelpPage& page : HelpPages()) {
-        const std::wstring language = LanguageOf(page);
-        if (language.empty()) {
-            continue;
-        }
         const std::vector<HelpPicture> pictures = PicturesOf(page);
-        CHECK_FOR(pictures.size() == english.size(), page.name);
-        size_t translated = 0;
-        for (size_t i = 0; i < pictures.size() && i < english.size(); ++i) {
-            // The page's own picture if there is one, otherwise the English one.
-            const std::wstring own = english[i] + language;
-            const bool hasOwn = PictureFile(own).has_value();
-            CHECK_FOR(pictures[i].name == (hasOwn ? own : english[i]),
-                      page.name + L" " + pictures[i].name);
-            translated += hasOwn;
+        for (size_t i = 0; i < pictures.size() && i < english.size() && i < scenes.size(); ++i) {
+            const HelpPicture& picture = pictures[i];
+            const std::wstring what = page.name + L" " + picture.source;
+            CHECK_FOR(picture.width >= 100 && picture.width <= 800, what);
+            CHECK_FOR(picture.height >= 100 && picture.height <= 900, what);
+            if (!scenes[i].hasText) {
+                CHECK_FOR(picture.width == english[i].width && picture.height == english[i].height,
+                          what);
+            }
         }
-        CHECK_FOR(translated > 0, page.name);
     }
 }
 

@@ -36,7 +36,9 @@ public:
                   ApplyHandler onApply, CollapseHandler onCollapse);
     ~OptionsWindow() override;
 
-    bool Open();
+    // Opens in the middle of the screen that has the mouse pointer, or of the one that has
+    // the point, if one is given.
+    bool Open(const POINT* at = nullptr);
     // Closes the window without applying anything.
     void Dismiss() { Close(); }
 

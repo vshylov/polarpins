@@ -223,3 +223,32 @@ TEST(HelpFigureMakesAPictureSmallerInANarrowColumn) {
     CHECK_NEAR(none.width, 0, kExact);
     CHECK_NEAR(none.pictureHeight, 0, kExact);
 }
+
+TEST(HelpFigureOfAPictureThatTheProgramDrawsIsAsLargeAsThePictureCameOut) {
+    // The block says 227 px, as its page expects the picture, and the picture is 260 by 300:
+    // its figure goes by the picture.
+    const HelpLook wide = HelpLookFor(1000, kBar);
+    const HelpFigure drawn =
+        HelpFigureOfSize(Picture(HelpGround::Sky, 227), wide, 704, 260.0f, 300.0f);
+    CHECK_NEAR(drawn.width, 260, kExact);
+    CHECK_NEAR(drawn.pictureHeight, 300, kExact);
+    CHECK_NEAR(drawn.left, 1 + wide.figureSide + (704 - 2 - 2 * wide.figureSide - 260) / 2, kExact);
+    // Where the column has less room, it is made smaller and keeps its shape.
+    const HelpLook narrow = HelpLookFor(440, kBar);
+    const HelpFigure smaller =
+        HelpFigureOfSize(Picture(HelpGround::Desktop, 669), narrow, 393, 734.0f, 367.0f);
+    CHECK_NEAR(smaller.width, 367, kExact);
+    CHECK_NEAR(smaller.pictureHeight, 183.5, kExact);
+    // A picture without a size has no place, and none below zero.
+    CHECK_NEAR(
+        HelpFigureOfSize(Picture(HelpGround::Sky, 227), wide, 704, 0.0f, 50.0f).pictureHeight, 0,
+        kExact);
+    CHECK_NEAR(HelpFigureOfSize(Picture(HelpGround::Sky, 227), wide, 704, -5.0f, -5.0f).width, 0,
+               kExact);
+    // The figure of a file is that of its width on the page and its own shape.
+    const HelpFigure file = HelpFigureOf(Picture(HelpGround::Sky, 227), wide, 704, 454, 562);
+    const HelpFigure same =
+        HelpFigureOfSize(Picture(HelpGround::Sky, 1), wide, 704, 227.0f, 281.0f);
+    CHECK_NEAR(file.width, same.width, kExact);
+    CHECK_NEAR(file.height, same.height, kExact);
+}
