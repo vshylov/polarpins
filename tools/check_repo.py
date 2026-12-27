@@ -712,7 +712,7 @@ def pictures_problems(files: list[str], languages: list[str], worded: list[str])
                for name in worded]
     problems = [f"there is no {name}" for name in wanted if name not in files]
     for name in files:
-        folder, _, picture = name.removeprefix(SITE_PICTURES).rpartition("/")
+        folder = name.removeprefix(SITE_PICTURES).rpartition("/")[0]
         if not name.startswith(SITE_PICTURES) or not folder:
             continue
         if folder not in languages:
