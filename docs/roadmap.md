@@ -246,9 +246,9 @@ item here.
 
 - **[Several monitors with different display scales, and moving photos between them](tried.md#several-monitors-with-different-display-scales-and-moving-photos-between-them).**
   Not tried: more than two monitors, a scale above 175% on one of two, and a dropped photo at the
-  edge between monitors of 100% and 150%. Not tried by hand: the settings and the messages, opened
-  with the pointer close to the edge between them. Not known: why the Photo Manager and the help
-  once opened on the other monitor, after the client of Remote Desktop had hung.
+  edge between monitors of 100% and 150%. Not tried by hand: a message that opens with the pointer
+  close to the edge between them. Not known: why the Photo Manager and the help once opened on the
+  other monitor, after the client of Remote Desktop had hung.
 - **[A Remote Desktop session that is closed and opened again](tried.md#a-remote-desktop-session-that-is-closed-and-opened-again).**
   Not tried with `tools/tests_in_sandbox.ps1 -Disconnected`: a session with two monitors, and another
   scale or size of the screen than 125% and 2560 x 1440. Not tried: which messages come while a

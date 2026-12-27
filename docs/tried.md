@@ -2197,7 +2197,8 @@ left the primary one. He works over Remote Desktop, where that is done on the co
 him: the session was closed and connected again while the program ran. A build that wrote down the
 places, not kept, had the pointer 201 and 229 pixels from the edge between the monitors, and both
 windows in the middle of the work area, to a pixel. In a session without Remote Desktop he found all
-of it right, too.
+of it right, too. Later that day he opened the settings, again on the monitor on the left that he had
+made the primary one while the program ran, and found them right as well.
 
 Before that, both windows had once opened on the monitor that had been the primary one until then,
 each the first time only. The client of Remote Desktop had hung when the primary monitor was
