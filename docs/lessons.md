@@ -1009,7 +1009,7 @@ of it.
 - **Keep the form `<img src="scene:NAME" width="W" height="H"`.** The script that has the
   program draw its pictures into files finds the tag by it, and sets the sizes there.
   `kTaskbar` and `kDarkTaskbar` in `src/render/help_page_view.cpp` are the colors of the
-  taskbar that `src/ui/help_scenes.cpp` draws, light (238, 243, 250) and dark (28, 32, 49), and
+  taskbar that `src/ui/help_scenes.cpp` draws, light (238, 243, 250) and dark (42, 49, 73), and
   `kTaskbarHeight` its height in the picture of the menu of the icon: the page goes on with the
   taskbar at both sides of that picture. Change them together.
 - **The taskbar beside a picture is measured from the last row of the picture,** not from the

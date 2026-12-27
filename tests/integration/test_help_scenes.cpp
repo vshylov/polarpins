@@ -354,28 +354,31 @@ TEST(HelpScenesHaveASizeInWholeLogicalPixels) {
 // The page draws the taskbar on at both sides of the picture of the menu of the notification
 // icon, as high as the picture has it: 48 logical pixels, and they are the last of the picture.
 // At 125% the picture ended with rows of nothing, which made its size whole in logical pixels,
-// and its taskbar began four pixels above the one beside it.
+// and its taskbar began four pixels above the one beside it. The page has these two colors too.
 TEST(PictureOfTheMenuOfTheNotificationIconEndsWithItsTaskbar) {
     const bool ran = OnHiddenDesktop([] {
         const ui::HelpSceneSetting setting = Setting();
-        const Palette palette(false);
-        const Working working;
-        const int dpi = static_cast<int>(GetDpiForWindow(working.hwnd()));
-        const core::PixelBuffer picture =
-            ui::DrawHelpScene(L"tray_icon_menu", working.hwnd(), setting);
-        REQUIRE(!picture.empty());
-        const int taskbar = MulDiv(48, dpi, 96);
-        REQUIRE(picture.height > taskbar + 10);
-        const COLORREF ground =
-            chrome::CurrentPalette().highContrast ? GetSysColor(COLOR_WINDOW) : RGB(238, 243, 250);
-        // Its last column is beyond the clock, and above the taskbar it has nothing but the
-        // end of the shadow of the menu.
-        const int x = picture.width - 1;
-        for (int y = picture.height - taskbar; y < picture.height; ++y) {
-            REQUIRE(AlphaAt(picture, x, y) == 255);
-            REQUIRE(ColorAt(picture, x, y) == ground);
+        for (const bool dark : {false, true}) {
+            const Palette palette(dark);
+            const Working working;
+            const int dpi = static_cast<int>(GetDpiForWindow(working.hwnd()));
+            const core::PixelBuffer picture =
+                ui::DrawHelpScene(L"tray_icon_menu", working.hwnd(), setting);
+            REQUIRE(!picture.empty());
+            const int taskbar = MulDiv(48, dpi, 96);
+            REQUIRE(picture.height > taskbar + 10);
+            const COLORREF ofTheLook = dark ? RGB(42, 49, 73) : RGB(238, 243, 250);
+            const COLORREF ground =
+                chrome::CurrentPalette().highContrast ? GetSysColor(COLOR_WINDOW) : ofTheLook;
+            // Its last column is beyond the clock, and above the taskbar it has nothing but the
+            // end of the shadow of the menu.
+            const int x = picture.width - 1;
+            for (int y = picture.height - taskbar; y < picture.height; ++y) {
+                REQUIRE(AlphaAt(picture, x, y) == 255);
+                REQUIRE(ColorAt(picture, x, y) == ground);
+            }
+            CHECK(AlphaAt(picture, x, picture.height - taskbar - 1) < 255);
         }
-        CHECK(AlphaAt(picture, x, picture.height - taskbar - 1) < 255);
     });
     CHECK(ran);
 }

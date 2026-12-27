@@ -937,6 +937,42 @@ TEST(HelpPageViewDrawsTheTaskbarOnBesideAPictureFromTheRowThatItBeginsIn) {
     CHECK_NEAR(rows.afterPicture - rows.firstOfTaskbar, 48 * smaller, 1.0f);
 }
 
+// In the dark look the taskbar had the very color of the sheet: the picture that ends with it had
+// no lower edge, and the pieces of windows that lie on that color had no ground at all.
+TEST(HelpPageViewTellsTheTaskbarFromTheSheetInBothLooks) {
+    const core::HelpPage page = PageOf(core::kHelpPageName);
+    Pictures pictures(page);
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
+    REQUIRE(view.ok());
+    const float pane = 1000;
+    for (const bool dark : {false, true}) {
+        view.SetDark(dark);
+        view.Layout(pane, kBar);
+        const COLORREF taskbar = dark ? RGB(42, 49, 73) : RGB(238, 243, 250);
+        const COLORREF sheet = dark ? RGB(28, 32, 49) : kWhite;
+        CHECK(test::Apart(taskbar, sheet) >= 12);
+        int found = 0;
+        for (size_t i = 0; i < page.blocks.size(); ++i) {
+            const core::HelpBlock& block = page.blocks[i];
+            if (block.kind != core::HelpBlockKind::Picture ||
+                (block.ground != core::HelpGround::Taskbar &&
+                 block.ground != core::HelpGround::Plain)) {
+                continue;
+            }
+            const core::RectF box = view.BoxOf(i);
+            const Pane drawn(view, pane - kBar, box.height + 60, box.y - 30);
+            const std::wstring where =
+                Where(core::kHelpPageName, pane, i) + (dark ? L", dark" : L", light");
+            // Beside the picture, near the lower edge of the box, and the sheet under it.
+            CHECK_FOR(drawn.At(box.x + 12, box.bottom() - 6) == taskbar, where);
+            CHECK_FOR(drawn.At(box.x + 12, box.bottom() + 4) == sheet, where);
+            ++found;
+        }
+        // The menu of the notification icon, and the two pieces of the Photo Manager.
+        CHECK(found == 3);
+    }
+}
+
 // The wallpaper under a picture ended one logical pixel before the box did, as it had in the style
 // sheet, where a border that only a contrast theme showed took that pixel. The color below it
 // showed there as a dark line along the sides, and the round corners had none. Under a photo that

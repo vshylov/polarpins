@@ -19,9 +19,10 @@ namespace {
 
 // The colors of the page.
 constexpr UINT32 kSky = 0x0A1543;
-// The taskbar, light and in a dark window: ui/help_scenes.cpp draws the taskbar so.
+// The taskbar, light and in a dark window: ui/help_scenes.cpp draws the taskbar so. Each is a
+// little apart from the sheet of its look, or the pictures on it would have no edge.
 constexpr UINT32 kTaskbar = 0xEEF3FA;
-constexpr UINT32 kDarkTaskbar = 0x1C2031;
+constexpr UINT32 kDarkTaskbar = 0x2A3149;
 constexpr UINT32 kShadow = 0x030618;
 
 // The drawing of the wallpaper is 1600 by 1000, whatever size its picture has. Its sky alone is
