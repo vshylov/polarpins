@@ -23,7 +23,7 @@ zola --root site serve          # http://127.0.0.1:1111
 | `site/pictures` | The wallpaper and the photos, with their sources in `README.txt`, and in `screenshots` the pictures of the program that the site and the README show, as WebP files: six of those that the program draws for its help, and in a folder for each other language the four of them that have words |
 | `site/static/captions` | The captions of the photos, in a folder for each language, drawn by `tools/make_site_captions.ps1` |
 | `site/static/clock.js` | The only script: the clock of the taskbar |
-| `site/zola.toml` | `release` is the version that can be downloaded. While it is empty, the site says "Coming soon". `store` is the address of the page in the Microsoft Store. While it is empty, the page for downloading does not mention that copy. The tables `[languages]` name the languages. Under `[extra]`, `languages` puts them in the order of their menu, and `unspaced` names those that are written without blanks. |
+| `site/zola.toml` | `release` is the version that can be downloaded. While it is empty, the site says "Coming soon". `store` is the address of the page in the Microsoft Store. While it is empty, the page for downloading does not mention that copy. `name` is the name of the site in every language: the file has no `title`, which Zola keeps for each language. The tables `[languages]` name the languages. Under `[extra]`, `languages` puts them in the order of their menu, and `unspaced` names those that are written without blanks. |
 
 - **The pages show a desktop.** The wallpaper is a drawing. The style sheet draws the frames of the
   photos, their shadows, and the taskbar. Only the windows of the program are pictures of the help.
@@ -300,6 +300,10 @@ A link that a translation has lost stops nothing, and only this check finds it.
   language. In a narrow window its button shows only a globe. The style sheet takes the list
   away while the menu is closed: a browser only stops painting it, and the check of the widths
   would find its names over the page.
+- **What every language shares is under `[extra]` of `site/zola.toml`**, as the name of the site
+  and the version. Zola has a `title` and a `description` for each language, and `config.title`
+  is that of the language of the page: with a title for English alone, the pages of the other
+  languages had "Download - " in their tabs for some hours. So the file has neither.
 - **Nobody is sent on by the language of their browser.** Every page names its address in every
   language for search engines (`hreflang`), and the English one for everyone else
   (`x-default`).
@@ -416,8 +420,9 @@ texts:
 
 ## Publishing it
 
-`.github/workflows/site.yml` builds the site for a pull request, and measures its pages there, on
-Ubuntu with the Chrome of the runner. A push to `main` that changes the site, or starting the
+`.github/workflows/site.yml` builds the site for a pull request, checks that every built page
+names the program in its title, and measures the pages there, on Ubuntu with the Chrome of the
+runner. A push to `main` that changes the site, or starting the
 workflow by hand, also publishes it: it uploads the files to S3 and clears the cache of
 CloudFront. Then it looks at the site from outside and says whether it is open or closed, or fails
 if neither is true. It takes a role in AWS with a token of the workflow, so no keys are stored.

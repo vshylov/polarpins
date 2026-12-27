@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% import "macros.html" as macros %}
-{% block title %}{{ page.title }} - {{ config.title }}{% endblock title %}
+{% block title %}{{ page.title }} - {{ config.extra.name }}{% endblock title %}
 {% block description %}
 <meta name="description" content="{{ page.description }}">
 <meta property="og:description" content="{{ page.description }}">

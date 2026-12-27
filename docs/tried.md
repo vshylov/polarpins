@@ -3964,3 +3964,20 @@ language of each, on the same computer.
   Portuguese as in Portugal, whose Crop Board is the widest. In a window of 320 px the Russian
   menu, the widest, is shown at three quarters of its size and lies over the lower part of
   the photo beside it, as the English one does.
+
+On the same day, after both steps were published, the model looked at polarpins.com from outside.
+
+- **Every page and file.** All 56 addresses of the sitemap answered 200, each with the language
+  of its part in its `lang`, with its address in 14 languages and the English one once more
+  for everyone else, and with the content security policy of the stack. All 270 pictures, the
+  style sheet and the script that the pages name answered 200. An address without a page
+  answered 404 with the page that says so.
+- **In the browser** of the Claude desktop app: the German home page and the Russian page for
+  downloading loaded all their pictures, the menu of the icon in Russian among them, the clock
+  showed the time of the computer, and the console had no message.
+- **A fault that the checks had not found:** in the thirteen other languages, the title of every
+  page but the home page had lost the name of the program. The page for downloading had its
+  word for "Download", a hyphen and nothing after it, and the name of the site was empty for
+  the card of a link. The name came from a setting that Zola
+  keeps for each language. It now comes from one that all share, and the workflow checks the
+  title of every built page: on the pages as they were published, that check names 39.

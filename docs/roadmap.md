@@ -403,8 +403,8 @@ item here.
   Firefox and Safari, where the menu should open and close with a click on its globe, and where
   the lines of a Japanese title may end in the middle of a word. The fonts that a Japanese,
   Chinese or Korean Windows, a Mac and a phone show for these languages: the headings are in
-  whatever serif font the browser has for them. The published site, where a search in another
-  language should find the page of that language. Every page with the menu open was not
+  whatever serif font the browser has for them. A search in another language, which should find
+  the page of that language on the published site. Every page with the menu open was not
   measured. The pictures of the windows were looked at in four languages of thirteen: in each,
   the windows and the menu of the icon should show the words of that language, whole, and the
   menu should stand on the taskbar of the page for downloading without a gap.

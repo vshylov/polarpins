@@ -1485,6 +1485,13 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   is there in the blocks of the templates that extend it.
 - **`zola serve` does not see a new language.** After a change of `zola.toml` every page of
   that language is "Not Found" until the server is started again.
+- **`config.title` is the title of one language.** Zola has a `title` and a `description` for
+  each language, and gives a page those of its own. The site had them for English alone, and
+  every page of another language was published with "Download - " for its title and no name
+  of the site for the card of a link: nothing fails for an empty setting. The comparison of the
+  pages with those of `main` looked at the English ones, and the checks read what is written,
+  not what Zola makes of it. Put what all languages share under `[extra]`, and look at what a
+  page of another language has in its `<head>`: the workflow now does that for the title.
 - **A page has no translations while the site has one language.** `page.translations` is empty
   then, and from two languages on it names the page itself as well. A template that is tried
   with English alone shows a menu of the languages that leads to the home page from everywhere.
