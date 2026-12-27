@@ -17,7 +17,8 @@ Sandbox, and land in out\screenshots\<scale>. Then two things follow from them:
   is as wide as its texts at the scale of the screen, and the help lays the page out again when
   a picture comes out in another size.
 - The pictures that the README and the site show get a copy as a WebP file in
-  site\pictures\screenshots, which tools\pack_site_pictures.py makes. This needs Python with
+  site\pictures\screenshots, which tools\pack_site_pictures.py makes: those that have words in
+  every language of the site, each in the folder of its language. This needs Python with
   Pillow: python -m pip install pillow.
 
 Run it when a window or a menu that the help shows has changed its size, and when the site

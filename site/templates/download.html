@@ -34,8 +34,9 @@
   <p class="both">{{ t.download.unsigned | safe }}</p>
 </section>
 
-{# The first minute with the program. The menu is the upper part of a picture of the help: its
-   lower 48 pixels are a taskbar of another color than the one that the page draws. #}
+{# The first minute with the program. The menu is a picture of the help without its lower edge,
+   a taskbar of another color than the one that the page draws: tools/pack_site_pictures.py
+   leaves it out. #}
 <section class="wrap start">
   <div class="words">
     <p class="eyebrow">{{ t.start.eyebrow | safe }}</p>
@@ -48,7 +49,7 @@
   </div>
   <div class="stage corner">
     {{ macros::pin(photo="dog", class="c-dog", caption="summer", font="hand") }}
-    {{ macros::shot(name="tray_icon_menu", class="shot cut", cut=48, alt=t.start.picture) }}
+    {{ macros::shot(name="tray_icon_menu", alt=t.start.picture) }}
     <div class="taskbar" aria-hidden="true">
       {{ macros::tray() }}
     </div>

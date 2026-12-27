@@ -40,9 +40,10 @@
   of resources/languages and no other, and its menu names each of them once.
   Every language has the texts of the English file of site/texts, with the same
   tags and placeholders, the pages of site/content, with the same links and the
-  same `code`, and the captions of site/static/captions, each with the words of
-  its texts. A text that is missing in one language stops the build of the site,
-  but a link or a key that a translation has lost stops nothing.
+  same `code`, the captions of site/static/captions, each with the words of its
+  texts, and a copy of every picture of the program that has words. A text that
+  is missing in one language stops the build of the site, but a link or a key
+  that a translation has lost stops nothing.
 
 Python's standard library is all this needs, from Python 3.11 on.
 
@@ -177,6 +178,9 @@ SITE_TEXTS = "site/texts/"
 TEXTS_SUFFIX = ".toml"
 SITE_CONTENT = "site/content/"
 SITE_CAPTIONS = "site/static/captions/"
+# The pictures of the windows of the program. The English ones are in this folder, and those
+# that have words are also in a folder for each other language.
+SITE_PICTURES = "site/pictures/screenshots/"
 # A page, and the language that its name ends with, if any: download.md, download.pt-br.md.
 SITE_PAGE = re.compile(rf"{SITE_CONTENT}((?:.+/)?[^/.]+)(?:\.({LANGUAGE_TAG}))?\.md")
 # What a text has to keep in every language: its tags, and its placeholders, for which a
@@ -699,6 +703,25 @@ def captions_problems(root: Path, files: list[str],
     return problems
 
 
+def pictures_problems(files: list[str], languages: list[str], worded: list[str]) -> list[str]:
+    """Every language has a copy of each picture that has words, which the configuration
+    names, and no folder has a picture that no page shows. tools/pack_site_pictures.py makes
+    the copies."""
+    wanted = [f"{SITE_PICTURES}{name}.webp" for name in worded]
+    wanted += [f"{SITE_PICTURES}{language}/{name}.webp" for language in languages
+               for name in worded]
+    problems = [f"there is no {name}" for name in wanted if name not in files]
+    for name in files:
+        folder, _, picture = name.removeprefix(SITE_PICTURES).rpartition("/")
+        if not name.startswith(SITE_PICTURES) or not folder:
+            continue
+        if folder not in languages:
+            problems.append(f"{name}: the site is not in this language")
+        elif name not in wanted:
+            problems.append(f"{name}: no page shows this picture")
+    return problems
+
+
 def texts_file(language: str) -> str:
     return f"{SITE_TEXTS}{language}{TEXTS_SUFFIX}"
 
@@ -762,7 +785,8 @@ def check_translations(root: Path, files: list[str]) -> list[str]:
         else:
             problems.append(f"there is no {texts_file(language)}")
     return problems + pages_problems(root, files, others) + \
-        captions_problems(root, files, texts)
+        captions_problems(root, files, texts) + \
+        pictures_problems(files, others, config.get("extra", {}).get("worded", []))
 
 
 CHECKS = {
@@ -839,7 +863,7 @@ def self_test() -> int:
         # The site is in English, Russian and German. The program has no German and the site
         # no Japanese, and the menu names Russian twice. French is in the folders only.
         SITE_CONFIG: 'default_language = "en"\n[languages.ru]\n[languages.de]\n'
-                     '[extra]\nlanguages = ["en", "ru", "ru"]\n',
+                     '[extra]\nlanguages = ["en", "ru", "ru"]\nworded = ["window"]\n',
         SITE_TEXTS + "en.toml": dedent("""\
             name = "English"
             [bar]
@@ -913,6 +937,13 @@ def self_test() -> int:
         SITE_CAPTIONS + "en/summer-serif.svg": summer,
         SITE_CAPTIONS + "ru/summer-hand.svg": summer,
         SITE_CAPTIONS + "fr/summer-hand.svg": summer,
+        # One picture has words. English and Russian have it, German does not, and Russian
+        # also has a picture that no page shows. A picture without words has no copies.
+        SITE_PICTURES + "window.webp": "",
+        SITE_PICTURES + "photo.webp": "",
+        SITE_PICTURES + "ru/window.webp": "",
+        SITE_PICTURES + "ru/photo.webp": "",
+        SITE_PICTURES + "fr/window.webp": "",
         "src/core/good.cpp": '#include "core/good.hpp"\n#include <vector>\n',
         "src/core/good.hpp": header,
         "src/core/bad.cpp": "#include <vector>\n#include <windows.h>\n",
@@ -1030,7 +1061,10 @@ def self_test() -> int:
             f"{about}.fr.md: the site is not in this language",
             f"{SITE_CAPTIONS}ru/summer-hand.svg: does not show the words of {russian_texts}",
             f"there is no {SITE_CAPTIONS}ru/summer-serif.svg",
-            f"{SITE_CAPTIONS}fr/summer-hand.svg: the site is not in this language"},
+            f"{SITE_CAPTIONS}fr/summer-hand.svg: the site is not in this language",
+            f"there is no {SITE_PICTURES}de/window.webp",
+            f"{SITE_PICTURES}ru/photo.webp: no page shows this picture",
+            f"{SITE_PICTURES}fr/window.webp: the site is not in this language"},
         "site": {f"site/content/page.md:2: {own} https://example.com/photo.jpg",
                  "site/content/page.md:6: the site allows no style attribute",
                  f"{russian_texts}:4: the site allows no style attribute",

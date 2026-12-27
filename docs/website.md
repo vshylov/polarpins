@@ -20,7 +20,7 @@ zola --root site serve          # http://127.0.0.1:1111
 | `site/texts` | The texts that the templates show, in a file for each language: those of the bar at the top, of the home page, and of the upper parts of the page for downloading. |
 | `site/templates` | The home page is `index.html`. `download.html` has the two ways to get the program and the first steps, and shows the text of its page under them. `macros.html` makes the pictures, the photos in their frames, the download buttons and the notification area. `base.html` has the bar at the top with the menu of the languages. Only the page that is not there, `404.html`, has its texts in it. |
 | `site/sass/style.scss` | The look, with a light and a dark theme, and the place of every photo |
-| `site/pictures` | The wallpaper and the photos, with their sources in `README.txt`, and in `screenshots` the pictures of the program that the site and the README show, as WebP files: six of those that the program draws for its help |
+| `site/pictures` | The wallpaper and the photos, with their sources in `README.txt`, and in `screenshots` the pictures of the program that the site and the README show, as WebP files: six of those that the program draws for its help, and in a folder for each other language the four of them that have words |
 | `site/static/captions` | The captions of the photos, in a folder for each language, drawn by `tools/make_site_captions.ps1` |
 | `site/static/clock.js` | The only script: the clock of the taskbar |
 | `site/zola.toml` | `release` is the version that can be downloaded. While it is empty, the site says "Coming soon". `store` is the address of the page in the Microsoft Store. While it is empty, the page for downloading does not mention that copy. The tables `[languages]` name the languages. Under `[extra]`, `languages` puts them in the order of their menu, and `unspaced` names those that are written without blanks. |
@@ -31,8 +31,7 @@ zola --root site serve          # http://127.0.0.1:1111
 - **A page has no styles of its own.** The policy allows only the style sheet, so the real site
   drops every `style` attribute, and `zola serve` does not: such a page looks right only on your
   computer. A template gives a photo a class, and the style sheet says under that name how large
-  the photo is, where it lies and how it is turned. To show only the upper part of a picture, the
-  template gives it a smaller height (`cut` in `macros.html`), and the class `cut` does the rest.
+  the photo is, where it lies and how it is turned.
   `python tools/check_repo.py` reads the templates, the pages and the style sheet. It fails for a
   `style` attribute, an attribute such as `onclick`, a script that is written into a page, a frame,
   a form, a font, sound or video, and for anything that a page loads from another site or has
@@ -69,11 +68,19 @@ zola --root site serve          # http://127.0.0.1:1111
   ([decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)), so
   `tools/make_screenshots.ps1 -Scale 200` has it draw them, and `tools/pack_site_pictures.py`
   keeps copies as WebP files in `site/pictures/screenshots` of those that the site and the
-  README show: its `ON_THE_WEB` names them. They show the light look, in English. The
-  script of the site copies those that the pages show, named in its `SHOWN`, into
+  README show: its `ON_THE_WEB` names them. They show the light look. Four of them have words:
+  the Photo Manager, the Crop Board, the properties and the menu of the icon, which `worded`
+  of `site/zola.toml` names. The program draws those for every language, and the packer keeps a
+  copy of each in a folder of that language, as `de/photomanager_wnd.webp`: 52 files of 3.9 MB
+  together. The macro `shot` shows the picture of the language of its page, and the site is not
+  built if one is missing. The English ones have no folder: the README shows them, too. The
+  packer leaves out the lower edge of the menu of the icon, a piece of a taskbar of another
+  color than the one that the page draws under it (`CUT`). The script of the site copies the
+  pictures that the pages show, named in its `SHOWN`, and the folders of the languages into
   `site/screenshots`, and git ignores them there. The folder is not in `static`, so only the
   smaller copies are published. Some of the WebP files are packed with losses, and Zola packs its
-  copies once more.
+  copies once more. `tools/make_screenshots.ps1 -Scale 200` makes all of them anew, the English
+  ones as well: run it when a window or a menu has changed, or a text in one of them.
 - **The photos** in `site/pictures` are small copies of the photos in the pictures of the help. They
   are in the repository because the site is built from it. A new photo needs a known license and
   the consent of the owner. Name it in `README.txt` of that folder and in the places that
@@ -165,11 +172,12 @@ zola --root site serve          # http://127.0.0.1:1111
     The first screen is lower with smaller letters, so its largest desktop has to be lower, too;
   - **the pictures of the windows of the program.** Two have a width in the style sheet, and
     three are as large as they were taken, which the style sheet has to know as a number: the
-    photo with its grip is 235 px wide, the Photo Manager 533 px, and the menu of the icon 227
-    by 233 px, without the part that `cut` leaves out. These numbers are the most that each
-    picture is shown at. If one of them is taken anew at another size, change its number: a
-    larger photo or Photo Manager would be shown a little smaller than it was taken, and a
-    larger menu would lose its lower edge;
+    photo with its grip is 235 px wide, the Photo Manager 533 px, and the menu of the icon 233
+    px high. These numbers are the most that each picture is shown at, and they are the same
+    in every language: only the menu has another width in each, from 213 px in Chinese to
+    312 px in Russian, and it is as wide as its height makes it. If one of the pictures is
+    taken anew at another size, change its number: a larger one would be shown a little
+    smaller than it was taken;
   - **the icons**: in the bar at the top, in the taskbar, on the night sky and in the last
     card of the home page.
 
@@ -297,7 +305,10 @@ A link that a translation has lost stops nothing, and only this check finds it.
   (`x-default`).
 - **The page that is not there is in English**, with its texts in `404.html`: CloudFront sends
   the same file for every address without a page.
-- **The pictures of the windows of the program are in English on every page**, for now.
+- **The pictures of the windows of the program are in the language of the page**, see above.
+  The Crop Board and the properties are wider in some languages, and are shown at the same
+  width in all of them, so their letters are a little smaller there. The menu of the icon is
+  shown as large as it was taken where its stage has the room, and smaller in a narrow window.
 
 To add a language, when the program has its language file:
 
@@ -307,8 +318,10 @@ To add a language, when the program has its language file:
 3. Run `tools\make_site_captions.ps1` on Windows. A language whose letters the three fonts of
    the captions do not have needs fonts of its own in the table `$standIns` of the script, which
    every Windows has to have.
-4. Name the language in `facts.languages_text` of every file of texts.
-5. Run `python tools/check_repo.py` and `python tools/site_widths.py`, and look at the pages.
+4. Run `tools\make_screenshots.ps1 -Scale 200`, which needs Windows Sandbox: it packs the
+   pictures of the windows in the new language as well.
+5. Name the language in `facts.languages_text` of every file of texts.
+6. Run `python tools/check_repo.py` and `python tools/site_widths.py`, and look at the pages.
 
 ## Measuring it
 

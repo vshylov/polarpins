@@ -138,10 +138,6 @@ a[href^="mailto:"] {
 
 img {
   max-width: 100%;
-}
-
-// A picture with the class "cut" keeps the height that the page gives it, see below.
-img:where(:not(.cut)) {
   height: auto;
 }
 
@@ -1793,13 +1789,17 @@ footer {
   background-position: 30% 30%;
   background-size: 230% auto;
 
-  // As large as it was taken, also where the stage is narrower. The numbers are its width and
-  // the height of its upper part, which is all that `.cut` shows: with them, the picture gets
-  // smaller with small letters, see --px.
+  // As large as it was taken, where the stage has room for it: the menu is 227 px wide in
+  // English and up to 312 px in other languages, and a narrow stage shows a wide one smaller.
+  // The room is what the English menu has in the narrowest window, where it just fits. The
+  // menu is 233 px high in every language, and by that number it gets smaller with small
+  // letters, see --px. The picture is as wide as its height then makes it, not as the page
+  // says: so the page's width is taken away here.
   .shot {
     right: r(1.6);
     bottom: r(3.3);
-    max-width: px(227);
+    width: auto;
+    max-width: calc(100% - #{r(2.3)});
     max-height: px(233);
   }
 
@@ -1810,12 +1810,6 @@ footer {
       grid-column: 1;
     }
   }
-}
-
-// The page gives such a picture a smaller height than it has, and only its upper part is shown.
-.cut {
-  object-fit: cover;
-  object-position: top;
 }
 
 .c-dog {

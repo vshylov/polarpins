@@ -17,27 +17,30 @@
 {# A picture that Zola makes smaller, as WebP, in three sizes: for screens with one pixel to a
    logical one, with one and a half and with two. Many screens of Windows are between one and
    two, and without the middle size they would all load the largest. The link ends with the hash
-   of the source, so it changes with the source and browsers may keep the copy for long. `cut`
-   leaves out that many pixels at the lower edge: the style of the class "cut" then shows only
-   the upper part. #}
-{% macro webp(path, width, height, alt="", class="", eager=false, cut=0) %}
+   of the source, so it changes with the source and browsers may keep the copy for long. #}
+{% macro webp(path, width, height, alt="", class="", eager=false) %}
 {%- set wider = width * 1.5 -%}
 {%- set higher = height * 1.5 -%}
 {%- set one = resize_image(path=path, width=width, height=height, op="fit", format="webp", quality=82) -%}
 {%- set middle = resize_image(path=path, width=wider | round | int, height=higher | round | int, op="fit", format="webp", quality=82) -%}
 {%- set two = resize_image(path=path, width=width * 2, height=height * 2, op="fit", format="webp", quality=82) -%}
 {%- set hash = get_hash(path=path, sha_type=256, base64=false) | truncate(length=12, end="") -%}
-<img src="{{ one.url | safe }}?h={{ hash }}" srcset="{{ middle.url | safe }}?h={{ hash }} 1.5x, {{ two.url | safe }}?h={{ hash }} 2x" width="{{ one.width }}" height="{{ one.height - cut }}"
+<img src="{{ one.url | safe }}?h={{ hash }}" srcset="{{ middle.url | safe }}?h={{ hash }} 1.5x, {{ two.url | safe }}?h={{ hash }} 2x" width="{{ one.width }}" height="{{ one.height }}"
   {%- if class %} class="{{ class }}"{% endif %}{% if not eager %} loading="lazy"{% endif %} alt="{{ alt | safe }}">
 {%- endmacro webp %}
 
-{# A picture of the help, which has two pixels to each logical one. #}
-{% macro shot(name, alt, class="shot", cut=0) %}
+{# A picture of the help, which has two pixels to each logical one. One that has words is shown
+   in the language of the page: `worded` of zola.toml names those, and the site is not built if
+   a language lacks one. #}
+{% macro shot(name, alt, class="shot") %}
 {%- set path = "screenshots/" ~ name ~ ".webp" -%}
+{%- if lang != config.default_language and name in config.extra.worded -%}
+{%- set path = "screenshots/" ~ lang ~ "/" ~ name ~ ".webp" -%}
+{%- endif -%}
 {%- set size = get_image_metadata(path=path) -%}
 {%- set half_width = size.width / 2 -%}
 {%- set half_height = size.height / 2 -%}
-{{ self::webp(path=path, width=half_width | round | int, height=half_height | round | int, alt=alt, class=class, cut=cut) }}
+{{ self::webp(path=path, width=half_width | round | int, height=half_height | round | int, alt=alt, class=class) }}
 {%- endmacro shot %}
 
 {# A photo as the program shows it. The style sheet draws the paper and the shadow, and `class`

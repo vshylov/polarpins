@@ -42,6 +42,10 @@ release = "0.8.0"
 # mention that copy on the page for downloading.
 store = ""
 repository = "https://github.com/vshylov/polarpins"
+# The pictures of the windows of the program that have words in them. A page in another
+# language than English shows the one of its language, from a folder of that name:
+# tools/pack_site_pictures.py makes a copy for each.
+worded = ["cropboard_wnd", "photomanager_wnd", "properties_wnd", "tray_icon_menu"]
 # The languages that are written without blanks between their words. A line of them ends
 # anywhere, so a title in them has no word that is too long for a narrow window.
 unspaced = ["ja", "zh-hans"]
