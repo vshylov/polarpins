@@ -45,6 +45,10 @@ release.
   area right after the start, shows its items at once. It was an empty light rectangle until
   the photos were there, which showed most in the dark look. So was a menu that was opened
   while many photos were drawn again, after "Randomize" or "Make same" in the Photo Manager.
+- With monitors at different display scales, the Crop Board that is opened from the Photo Manager
+  stands in the middle of the screen also when the photo lies on another monitor. It stood beside
+  the middle and could be smaller than it should be. Opened from a photo close to the edge between
+  the monitors, it now stands right beside the photo, where it left a gap.
 
 ## [0.7.0] - 2026-12-25
 

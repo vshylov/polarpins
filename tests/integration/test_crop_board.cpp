@@ -304,6 +304,37 @@ TEST(CropBoardIsShownWithoutItsFrame) {
     CHECK(ran);
 }
 
+// The window takes the display scale of the monitor that most of it lies on, and its size and its
+// place are reckoned with that scale. Made on another monitor and moved from there, it would be
+// told the scale of its own one on the way, and change its size and miss its place. A test has one
+// monitor, so what is asked is where the window waits for its picture.
+TEST(CropBoardIsMadeOnTheMonitorThatItOpensOn) {
+    const bool ran = OnHiddenDesktop([] {
+        const float scale = win::PrimaryMonitor().scale;
+        const auto px = [scale](int logical) { return static_cast<int>(logical * scale); };
+        const core::ScreenRect area{0, 0, px(1200), px(900)};
+        const struct {
+            core::ScreenRect photo;
+            bool centered = false;
+        } cases[] = {
+            // Opened from the Photo Manager, with the photo on the next monitor.
+            {{px(1300), px(400), px(1400), px(500)}, true},
+            // Opened from a photo at the edge of its monitor.
+            {{px(1050), px(400), px(1150), px(500)}, false},
+        };
+        for (const auto& [photo, centered] : cases) {
+            Delegate delegate;
+            ui::CropBoardWindow window(1, kMiddle, {false, core::CropGrid::Off}, delegate);
+            CHECK(window.Open(photo, area, centered));
+            RECT made{};
+            CHECK(GetWindowRect(window.hwnd(), &made));
+            CHECK(made.left >= area.left && made.right <= area.right);
+            CHECK(made.top >= area.top && made.bottom <= area.bottom);
+        }
+    });
+    CHECK(ran);
+}
+
 TEST(CropBoardOutlinesTheSelection) {
     const bool ran = WithBoard(kMiddle, [](const Board& board) {
         const Painted painted = board.Paint();

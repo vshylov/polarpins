@@ -2165,6 +2165,17 @@ shown. So it did with the taskbar on the left and at the top. With a taskbar tha
 photo can lie where the taskbar shows, and with the monitors above one another, the taskbar of the
 upper one keeps a dropped photo off the edge between them; the owner found both right.
 
+On 2026-12-27 a temporary test on a hidden desktop opened the Crop Board with the same two monitors,
+of 2560 x 1440 at 125% and on its left of 1920 x 1080 at 100%, on Windows 11 build 26300. Centered on
+one monitor for a photo in the middle of the other, as the Photo Manager opens it, the board stood 82
+pixels beside the middle and 67 to 103 above or below it, and for an upright picture it had 654 x 733
+pixels at 100% instead of 656 x 827. Beside a photo whose center was 100 or 200 pixels left of the
+edge between the monitors it had that wrong size, too, and stood 164 pixels away from the photo.
+Since then it is made on the monitor that it opens on: in the same test it stood in the middle, to a
+pixel, and right beside the photo, with the same size wherever the photo was. On the same day the
+owner tried both by hand, the Crop Board opened from the Photo Manager for a photo on the other
+monitor, and from the menu of a photo close to the edge between them, and found both right.
+
 ### A Remote Desktop session that is closed and opened again
 
 [Decision 0030](decisions/0030-photos-keep-their-monitors-while-nobody-is-connected.md). On

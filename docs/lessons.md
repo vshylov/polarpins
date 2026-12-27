@@ -569,6 +569,13 @@ of it.
 - **A photo placed by another point than its center can slip back over the edge between monitors.**
   It takes the size for the monitor of its center, and the new size moves the center. Anything
   that places a photo so has to settle on one monitor, as `core::PlaceTopCenterAt` does.
+- **A hidden window has the scale of the monitor that most of it lies on, too.** Moved to a monitor
+  of another scale, it gets `WM_DPICHANGED` from inside `SetWindowPos`, and takes another size: a
+  size and a place that were reckoned before the move are both wrong then. So make a window on the
+  monitor that it opens on, and give it room there: one made at a point near the edge between two
+  monitors is mostly on the next one as soon as it has its size. The Crop Board waits in the corner
+  of the work area that it opens in. A test of that needs no second monitor if it asks where the
+  window is before it is shown (`CropBoardIsMadeOnTheMonitorThatItOpensOn`).
 - **The origin of a monitor does not name it.** Making another monitor the primary one moves every
   origin, and the new primary one then lies where the old one did. Know a monitor by
   `MonitorBounds::device`, and look at its origin only when the name is not there.

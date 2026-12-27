@@ -84,7 +84,12 @@ bool CropBoardWindow::Open(const core::ScreenRect& subject, const core::ScreenRe
     subject_ = subject;
     workArea_ = workArea;
     centered_ = centered;
-    const POINT anchor{(subject.left + subject.right) / 2, (subject.top + subject.bottom) / 2};
+    // The window has the display scale of the monitor that most of it lies on, so it waits for the
+    // picture in the area that it opens in, from the corner on, where it has room. The photo may
+    // lie on another monitor, or so near the edge of its own that a window made there would lie
+    // mostly on the next one. Moved from there to a monitor of another scale, the window would
+    // change its size and miss its place.
+    const POINT anchor{workArea.left, workArea.top};
     if (!CreateFrame(strings::kCropTitle, kInitialWidth, kInitialHeight, anchor)) {
         return false;
     }
