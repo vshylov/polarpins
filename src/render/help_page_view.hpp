@@ -237,7 +237,7 @@ private:
     Face FaceOf(const std::wstring& family, DWRITE_FONT_WEIGHT weight);
     Words MakeWords(const core::HelpBlock& block, float width);
     void ColorWords(size_t index);
-    std::vector<DWRITE_HIT_TEST_METRICS> PiecesOf(const Words& words, core::HelpRange range) const;
+    static std::vector<DWRITE_HIT_TEST_METRICS> PiecesOf(const Words& words, core::HelpRange range);
     void UseColors();
 
     Microsoft::WRL::ComPtr<ID2D1Bitmap> BitmapOf(const core::PixelBuffer& pixels) const;
@@ -269,7 +269,7 @@ private:
         float atY;
     };
     std::optional<Ground> GroundOf(size_t index) const;
-    float WallpaperWidth(const D2D1_RECT_F& area, bool cover) const;
+    static float WallpaperWidth(const D2D1_RECT_F& area, bool cover);
     float WallpaperPixels(const Ground& ground) const;
     float TaskbarIn(size_t index) const;
 

@@ -75,7 +75,7 @@ public:
     // IRawElementProviderSimple
     IFACEMETHODIMP get_ProviderOptions(ProviderOptions* options) override;
     IFACEMETHODIMP GetPatternProvider(PATTERNID pattern, IUnknown** provider) override;
-    IFACEMETHODIMP GetPropertyValue(PROPERTYID property, VARIANT* value) override;
+    IFACEMETHODIMP GetPropertyValue(PROPERTYID property, VARIANT* answer) override;
     IFACEMETHODIMP get_HostRawElementProvider(IRawElementProviderSimple** host) override;
 
     // IRawElementProviderFragment

@@ -8,6 +8,7 @@
 #include <utility>
 #include <variant>
 
+#include "core/photo_style.hpp"
 #include "render/welcome_pictures.hpp"
 #include "ui/strings.hpp"
 

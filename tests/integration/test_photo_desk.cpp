@@ -14,6 +14,7 @@
 #include <format>
 #include <optional>
 #include <random>
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -209,7 +210,7 @@ struct Bench {
     // The photos that have asked for pixels, each once.
     Order AskedFor() const {
         Order ids;
-        for (const auto& [id, side] : listener.asked) {
+        for (const core::PhotoId id : listener.asked | std::views::keys) {
             ids.push_back(id);
         }
         std::ranges::sort(ids);

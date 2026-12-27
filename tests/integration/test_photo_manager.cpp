@@ -1107,7 +1107,7 @@ TEST(ManagerMakesTheOthersTheSameAsTheMarkedPhoto) {
         const UINT sameWidth = manager.CommandOf(ui::strings::kMenuSameWidth);
         const UINT crop = manager.CommandOf(ui::strings::kMenuCrop);
         CHECK(sameWidth != 0 && crop != 0);
-        const auto last = [&]() { return manager.delegate.calls.back(); };
+        const auto last = [&] { return manager.delegate.calls.back(); };
 
         // Nothing to make the same while one photo is selected.
         manager.Select({1}, 1);
@@ -1451,8 +1451,8 @@ TEST(ManagerHasItsButtonsInOneRowAtItsFirstSizeInEveryLanguage) {
 // the focus in a click, and so which photo leads.
 TEST(ManagerLetsAClickChooseThePhotoThatLeads) {
     const bool ran = WithManager(5, [](const Manager& manager) {
-        const auto selected = [&]() { return manager.window.SelectedIds(); };
-        const auto lead = [&]() { return manager.window.LeadId(); };
+        const auto selected = [&] { return manager.window.SelectedIds(); };
+        const auto lead = [&] { return manager.window.LeadId(); };
         // Whether the tile has the thick line of the lead, or has not. A
         // contrast theme draws its own items, and nothing is asked of them.
         const auto marked = [&](int index, bool thick = true) {
@@ -1517,8 +1517,8 @@ TEST(ManagerLetsAClickChooseThePhotoThatLeads) {
 // leaves the focus where it was, so no photo of the frame was "clicked last".
 TEST(ManagerLetsTheFirstPhotoOfAFrameLead) {
     const bool ran = WithManager(4, [](const Manager& manager) {
-        const auto selected = [&]() { return manager.window.SelectedIds(); };
-        const auto lead = [&]() { return manager.window.LeadId(); };
+        const auto selected = [&] { return manager.window.SelectedIds(); };
+        const auto lead = [&] { return manager.window.LeadId(); };
         // Whether the tile has the thick line of the lead, or has not. A
         // contrast theme draws its own items, and nothing is asked of them.
         const auto marked = [&](int index, bool thick = true) {
@@ -1633,6 +1633,8 @@ TEST(ManagerDrawsNoCaptionWhileTheListMeasuresIt) {
     CHECK(ran);
 }
 
+namespace {
+
 // What the tile of an item shows in the middle of its cell.
 enum class Tile { Placeholder, Thumbnail, Other };
 
@@ -1668,6 +1670,8 @@ bool OwesNoPainting(HWND window) {
         reinterpret_cast<LPARAM>(&painted));
     return painted;
 }
+
+}  // namespace
 
 // The window used to show before its list had a single photo, and then owed its painting until
 // the last thumbnail had come. Now it comes with all of its tiles.

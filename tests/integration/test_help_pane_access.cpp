@@ -861,6 +861,8 @@ TEST(HelpPaneTellsScreenReadersWhereItsTextIs) {
     CHECK(ran);
 }
 
+namespace {
+
 // NVDA reads on to the end line by line: it puts the cursor at each line that it reaches, and asks
 // for the next one only if that has worked.
 void ReadLineByLine(double height) {
@@ -898,6 +900,8 @@ void ReadLineByLine(double height) {
     });
     CHECK(ran);
 }
+
+}  // namespace
 
 TEST(HelpPaneIsReadLineByLineToItsLastWords) {
     ReadLineByLine(300);

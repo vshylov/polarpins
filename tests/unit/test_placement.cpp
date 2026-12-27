@@ -801,10 +801,14 @@ TEST(InheritedPhotosWithoutRoomStayWhereTheirBaseIs) {
     }
 }
 
+namespace {
+
 // The turn from one angle to the other the shorter way, below zero if it is counterclockwise.
 float TurnFrom(float from, float to) {
     return std::fmod(to - from + 540.0f, 360.0f) - 180.0f;
 }
+
+}  // namespace
 
 TEST(RandomizeTurnsEveryPhotoALittleEitherWay) {
     std::mt19937 random(5);

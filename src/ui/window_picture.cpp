@@ -148,7 +148,7 @@ void WriteMenuBarAsActive(core::PixelBuffer& all, HWND window) {
         return;
     }
     // The bar as it is printed lies under the names.
-    std::copy(all.pixels.begin(), all.pixels.end(), static_cast<std::uint32_t*>(layer.bits()));
+    std::ranges::copy(all.pixels, static_cast<std::uint32_t*>(layer.bits()));
     NONCLIENTMETRICSW metrics{sizeof(metrics)};
     SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0,
                                GetDpiForWindow(window));

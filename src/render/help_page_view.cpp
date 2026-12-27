@@ -471,7 +471,7 @@ void HelpPageView::ColorWords(size_t index) {
 }
 
 std::vector<DWRITE_HIT_TEST_METRICS> HelpPageView::PiecesOf(const Words& words,
-                                                            core::HelpRange range) const {
+                                                            core::HelpRange range) {
     const DWRITE_TEXT_RANGE shown = RangeOf(words.shown.Shown(range));
     if (!words.layout || shown.length == 0) {
         return {};
@@ -1058,7 +1058,7 @@ ID2D1SolidColorBrush* HelpPageView::Brush(const D2D1_COLOR_F& color, float alpha
 // How wide the part of the drawing is that lies on `area`: it covers the area, or is 1.6 times
 // as wide. A drawing of that width is as high as the area is wide, so an area that is higher
 // than wide, as a photo has in a narrow pane, gets a larger one, which reaches its top.
-float HelpPageView::WallpaperWidth(const D2D1_RECT_F& area, bool cover) const {
+float HelpPageView::WallpaperWidth(const D2D1_RECT_F& area, bool cover) {
     const float areaWidth = area.right - area.left;
     const float areaHeight = area.bottom - area.top;
     return cover ? kWallpaperWidth *
