@@ -49,6 +49,16 @@ jobs:
           python3 tools/site_assets.py
           zola --root site check --skip-external-links
           zola --root site build
+      # A page in another language once had "Download - " for its title: the name came from a
+      # setting that Zola has for each language, and only English had it. Nothing else looks at
+      # what Zola makes of a template.
+      - name: Check that every page names the program in its title
+        run: |
+          unnamed=$(find site/public -name '*.html' -print0 | xargs -0 grep -L '<title>[^<]*Polar Pins' || true)
+          if [ -n "$unnamed" ]; then
+            echo "::error::No name of the program in the title of: $unnamed"
+            exit 1
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: site

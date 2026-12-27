@@ -3,8 +3,9 @@
 # the same one has to be used on a computer: other versions have other templates.
 
 base_url = "https://polarpins.com"
-title = "Polar Pins"
-description = "Polar Pins puts your favorite photos on the Windows desktop, as if they were pinned to a wall."
+# No `title` and no `description` here: Zola has them for each language, so those of this place
+# would be the English ones, and a page in another language would have none. The name of the
+# site is `name` under [extra], and its description is among the texts of each language.
 default_language = "en"
 compile_sass = true
 minify_html = true
@@ -33,6 +34,8 @@ internal_level = "error"
 [languages.zh-hans]
 
 [extra]
+# The name of the program and of the site, in every language: the titles of the pages end with it.
+name = "Polar Pins"
 author = "Vladimir Shylov"
 # The version that can be downloaded, such as "1.0.0". The buttons of the site lead to its files
 # among the releases of the repository, so it is changed after a release has been published.

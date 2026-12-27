@@ -12,13 +12,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{{ config.title }}{% endblock title %}</title>
+  <title>{% block title %}{{ config.extra.name }}{% endblock title %}</title>
   {% block description %}
   <meta name="description" content="{{ t.home.description | safe }}">
   <meta property="og:description" content="{{ t.home.description | safe }}">
   {% endblock description %}
-  <meta property="og:site_name" content="{{ config.title }}">
-  <meta property="og:title" content="{% if page %}{{ page.title }} - {% endif %}{{ config.title }}">
+  <meta property="og:site_name" content="{{ config.extra.name }}">
+  <meta property="og:title" content="{% if page %}{{ page.title }} - {% endif %}{{ config.extra.name }}">
   <meta property="og:type" content="website">
   <meta property="og:image" content="{{ get_url(path='images/icon.png') | safe }}">
   <meta name="twitter:card" content="summary">
