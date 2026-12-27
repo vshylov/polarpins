@@ -7,6 +7,18 @@ release.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-27
+
+Polar Pins in the dark. While Windows has its applications dark, the windows, the menus and the
+help are dark as well. The program now draws the pictures of its help itself, in your language and
+sharp at every display scale, and its file is less than half as large as before. The toolbars have
+new icons, and with two monitors at different display scales the windows open where they should.
+The installer updates versions 0.6.0, 0.6.1 and 0.7.0 and keeps their photos and settings. The
+files are not signed yet, so Windows warns about them when they are first started: in "Windows
+protected your PC", click "More info", and then "Run anyway". Microsoft Edge may also hold the
+installer back after downloading it, as a file that "isn't commonly downloaded": keep it in the
+list of downloads.
+
 ### Added
 
 - A dark look. The windows of the program are dark while Windows has its applications dark
@@ -22,7 +34,7 @@ release.
   has, light or dark as its windows are, in the colors of a contrast theme, and sharp at every
   display scale. Polar Pins draws them itself now, when the help shows them. They were 130
   ready pictures made at a scale of 200%, a little soft at other scales and always light, and
-  without them the file of the program has 4.6 MB, where it had 10.6 MB.
+  without them the file of the program has 4.6 MB, where that of 0.7.0 had 10.4 MB.
 - The page of the help no longer stands still before a picture while it is scrolled, also when
   it is scrolled on and on. The pictures near it are made ready beside the page while it
   moves, and no longer only while it rests.
