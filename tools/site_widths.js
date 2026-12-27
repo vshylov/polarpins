@@ -21,6 +21,18 @@ function shorten(text) {
     return words.length > 48 ? `${words.slice(0, 45)}...` : words;
 }
 
+// The letters of Chinese and Japanese: their characters and the two kinds of kana.
+const UNSPACED = /[\u3040-\u30ff\u3400-\u9fff]/g;
+
+// How many words a text has. Chinese and Japanese put no blanks between their words, so there
+// two characters count as a word: a sentence of forty of them in twenty lines is as hard to
+// read as an English one with a word to a line.
+function wordsOf(text) {
+    const spaced = text.replace(UNSPACED, " ").trim();
+    const unspaced = (text.match(UNSPACED) ?? []).length;
+    return (spaced ? spaced.split(/\s+/).length : 0) + Math.ceil(unspaced / 2);
+}
+
 // Whether a reader sees what an element shows. A text that is not shown at all has no
 // rectangles, so this only looks for what is hidden while it keeps its place.
 function seen(element, view) {
@@ -94,7 +106,7 @@ function textsOf(page, fonts) {
                 words: shorten(node.data),
                 lines,
                 block: blockOf(parent, view),
-                count: node.data.trim().split(/\s+/).length,
+                count: wordsOf(node.data),
                 rows: new Set(all.map((line) => Math.round(line.top))).size,
             });
             fonts.add(view.getComputedStyle(parent).fontFamily);
@@ -107,7 +119,7 @@ function textsOf(page, fonts) {
         const { left, top, right, bottom } = picture.getBoundingClientRect();
         const lines = cut([{ left, top, right, bottom }], picture, view);
         if (lines.length > 0) {
-            const count = picture.alt.trim().split(/\s+/).length;
+            const count = wordsOf(picture.alt);
             texts.push({ words: shorten(picture.alt), lines, block: picture, count, rows: 1 });
         }
     }

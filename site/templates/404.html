@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% import "macros.html" as macros %}
+{# Every address without a page gets this one, whatever language its part of the site is in. So
+   it is in English, and its texts are here, not in site/texts. #}
 {% block title %}Page not found - {{ config.title }}{% endblock title %}
 {% block content %}
 <section class="pagehead lost">

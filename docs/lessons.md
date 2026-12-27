@@ -1474,6 +1474,36 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   stopped arriving, and pages were measured without their style sheet. `tools/site_widths.py`
   sends no such header, so the browser keeps what it has: a run with one size of letters
   leaves about 1,200 connections waiting, far from that limit.
+- **A closed `<details>` still has its texts in their places.** Chromium only stops painting
+  them (`content-visibility`), and `Range.getClientRects()` gives their rectangles as if they
+  were shown. The list of the menu of the languages has a place of its own, under the bar, and
+  the check of the widths found a name of a language over the title of every page. The style
+  sheet now takes the list away while the menu is closed, with `display: none`.
+- **A macro of Zola sees the page, and not what the page has set.** `lang`, `config` and
+  `page` are there in a macro. A variable that a template has set is not, so a macro that shows
+  a text loads the texts of its language itself. What `base.html` sets before its first block
+  is there in the blocks of the templates that extend it.
+- **`zola serve` does not see a new language.** After a change of `zola.toml` every page of
+  that language is "Not Found" until the server is started again.
+- **A page has no translations while the site has one language.** `page.translations` is empty
+  then, and from two languages on it names the page itself as well. A template that is tried
+  with English alone shows a menu of the languages that leads to the home page from everywhere.
+- **In another language, one word can be as long as an English line.** A title of one long
+  word does not go to a second line, so the Russian word for privacy, with 18 letters, left
+  every window up to 414 px. A button of the bar at the top is twice as wide in German or
+  Ukrainian. Give a word of that kind room that follows it, let something else give way, as
+  the name beside the icon does, make the letters as small as the word needs, as the titles
+  do, or choose a shorter word. And measure every language in a wide font as well: in Sitka,
+  which is narrow, every page passed, and with Georgia in its place eight titles left the
+  narrowest windows, as they would have on a phone.
+- **`overflow-wrap` does not help what is as wide as its words.** A paragraph in a flex box
+  with `align-items: flex-start` is as wide as its content, and never narrower than its
+  longest word: "Administratorrechten" made it wider than its card, and nothing was broken.
+  Such an item needs `max-width: 100%`, or `min-width: 0` where it is laid along the main
+  axis.
+- **The end of a line in a paragraph is a blank**, also between two Chinese or Japanese
+  characters, which have none between them. A page of Markdown in these languages has each
+  paragraph in one line.
 
 ## Testing
 

@@ -1,0 +1,159 @@
+# The texts that the templates of the site show, in English. Every other file of this folder has
+# them in another language of the program: under the same names, with the same tags, and with
+# the same placeholders in braces, for which a template writes an address, a folder or a number.
+# `python tools/check_repo.py` compares the files. The texts of the other pages are in
+# site/content, and docs/website.md says how a language is added.
+#
+# A text is a piece of HTML, each in one line. It has a straight double quote only in a tag, and
+# an ampersand only where a character is written by its name or number, such as &nbsp;. A
+# `picture` or a `label` describes something to those who do not see it, and a `description` is
+# for search engines: they have no tags.
+
+# The language as it names itself, in the menu of the languages.
+name = "English"
+
+[bar]
+skip = "Skip to the content"
+main = "Main"
+more = "More"
+language = "Language"
+privacy = "Privacy"
+download = "Download"
+credits = "Credits"
+source = "Source code"
+
+[home]
+title = "Polar Pins: your photos, pinned to your desktop"
+description = "Polar Pins puts your favorite photos on the Windows desktop, as if they were pinned to a wall."
+# What the two rows of tiles are about.
+with_a_photo = "What you can do with a photo"
+the_windows = "The windows of Polar Pins"
+
+[hero]
+eyebrow = "Free software for Windows"
+title = "Your photos, pinned to your desktop"
+lead = "Polar Pins puts your favorite photos on the Windows desktop, in white frames and with captions. Move them, turn them and let them overlap, as you would on a wall."
+picture = "A desktop with seven photos in white frames that lie on the wallpaper and overlap: the Mona Lisa, a dog on a beach, houses by a canal, a sloth, a road, gourds and a staircase"
+
+# What is written on the photos. Each is shown as a picture of its words, which
+# tools/make_site_captions.ps1 draws: run it after a change.
+[captions]
+mona_lisa = "Mona Lisa"
+summer = "Summer"
+october = "October"
+slow_sunday = "Slow Sunday"
+
+[layers]
+eyebrow = "On the desktop"
+title = "They stay where you put them"
+text = 'The photos lie over the wallpaper and under your windows, and they stay there when you show the desktop with <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
+picture = "Three layers one above another: the wallpaper at the bottom, the photos in the middle, a window at the top"
+# The names of the three layers. They have little room: see `--names` in site/sass/style.scss.
+wallpaper = "The wallpaper"
+photos = "Your photos"
+windows = "Your windows"
+
+[arrange]
+eyebrow = "By hand"
+title = "You arrange them by hand"
+text = "Drag a photo to move it, and drag its grip to turn and resize it. Or hold Ctrl or Shift and turn the mouse wheel. Lock the photos when everything is in its place."
+turn = "<kbd>Ctrl</kbd> + wheel"
+turns = "turns"
+resize = "<kbd>Shift</kbd> + wheel"
+resizes = "resizes"
+fingers = "Two fingers"
+fingers_do = "turn, resize and move"
+picture = "A photo of the Mona Lisa that is being turned by its grip"
+
+[look]
+eyebrow = "Its own look"
+title = "Each one can look its own way"
+text = "Change the frame, the shadow and the caption with its font and color, for one photo or for several at once."
+picture = "The same photo three times: with a light frame and a caption, with a dark frame, and without a frame"
+
+[manager]
+eyebrow = "Photo Manager"
+title = "All your photos in one window"
+text = "The Photo Manager shows every photo on the desktop. Put them in your own order, change several at once, and bring back those that have ended up off the screen."
+picture = "The Photo Manager window with eight thumbnails"
+
+[crop]
+eyebrow = "Crop Board"
+title = "Choose the part that matters"
+text = "Select what a photo shows in the Crop Board. A grid by the rule of thirds or the golden ratio helps you to compose it. You can also turn the picture, flip it, or replace it with another one."
+picture = "The Crop Board with a part of the Mona Lisa selected"
+
+[properties]
+eyebrow = "Properties"
+title = "Add a few words"
+text = "Write a caption in any font that Windows has, and choose how wide the frame and the shadow are. The photos on the desktop show the result at once."
+picture = "The properties of a photo: its caption, frame and shadow"
+
+[yours]
+eyebrow = "Yours stays yours"
+title = "Nothing is sent anywhere"
+lead = 'No account, no ads, no telemetry. <a href="{privacy}">What Polar Pins stores</a> stays on your computer.'
+files = "Your files stay as they are"
+files_text = "Polar Pins keeps its own copy of every picture. Crop it, turn it or flip it: the original never changes, and you can rename, move or delete it."
+backup = "Everything is in one backup"
+backup_text = "Save all the photos and settings to one Zip archive, and restore them on the same computer or on another one."
+free = "It is free software"
+free_text = 'Its <a href="{source}">source code</a> is under the <a href="{license}">GPL, version&nbsp;3</a>.'
+
+[facts]
+title = "Good to know"
+pictures = "Pictures"
+pictures_text = "JPG, PNG, BMP, GIF and TIFF, and WebP and HEIC if Windows has their codecs."
+languages = "Languages"
+languages_text = "English, Chinese (Simplified), Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese as in Brazil and as in Portugal, Russian, Spanish and Ukrainian. The help is in the same languages. It starts in the language of Windows if it has it. The translations of the program and of this site, other than the Russian ones, have not been read by native speakers yet. More translations can be added as files."
+theme = "Light and dark"
+theme_text = "The windows and the help are light or dark, as Windows shows its applications."
+size = "Size"
+size_text = "A single file of less than 5 MB that works with or without installing it."
+windows = "Windows"
+windows_text = "64-bit Windows 11 and Windows 10 version 1703 or later. So far it has been tried on Windows 11, with one monitor and with two at display scales of 125% and 100%, on one touch screen, and on Windows 10 version 22H2."
+
+[final]
+title = "Put your first photo on the desktop"
+
+# The buttons for downloading and the note under them. Where the note needs two lines, the style
+# sheet makes them about equally long. In English they would be most alike with a break at the
+# hyphen of "64-bit", so a word joiner follows it, &#8288;: it has no width, and no line ends
+# beside it.
+[buttons]
+installer = "Download the installer"
+portable = "Portable copy"
+version = "Version {version}, for 64-&#8288;bit Windows 10 and 11"
+soon = "Coming soon"
+for_windows = "For 64-&#8288;bit Windows 10 and 11"
+
+# The page for downloading. Its title and the parts under these are in site/content.
+[download]
+version = "Version {version}"
+ways = "Ways to get Polar Pins"
+installer = "Installer"
+installer_text = "The installer installs Polar Pins for your account only, so it does not ask for administrator rights. It updates an older version in place, and Polar Pins can be removed in the settings of Windows like any other program."
+portable = "Portable copy"
+portable_text = "The portable copy is a Zip archive. Unpack all of it into any folder you can write to, and start <code>PolarPins.exe</code>. Your photos and settings stay beside it, in the folder <code>Data</code>, so you can take them along with the program."
+zip = "Download the Zip archive"
+store = "Microsoft Store"
+store_text = "The same program for a small price, with which you support its development. The Store installs it and keeps it up to date, and Microsoft signs it, so Windows does not warn about it. Windows keeps the photos and settings of this copy in a folder of its own and deletes them when you remove it: back up the profile in the Photo Manager first if you want to keep them."
+store_button = "Get it in the Microsoft Store"
+# {folder} is the folder of the profile.
+profile = "The installed program keeps your photos and settings in <code>{folder}</code>, and removing it does not delete them. To switch from one to the other, back up the profile in the Photo Manager and restore it there. To update the portable copy, close it and unpack the new archive over it."
+# The words in quotes are those of Windows and of Microsoft Edge, as they show them in this
+# language.
+unsigned = "The files are not signed yet, so Windows warns about them. When you first start the installer or <code>PolarPins.exe</code>, it says “Windows protected your PC”: click “More info”, and then “Run anyway”. Microsoft Edge may also hold the installer back after downloading it, as a file that “isn’t commonly downloaded”: keep it in the list of downloads."
+
+# The first minute with the program. The items of the menu are named as the program names them
+# in this language.
+[start]
+eyebrow = "After it starts"
+title = "Look near the clock"
+steps = [
+    "Polar Pins has no main window. Its icon appears in the notification area near the clock.",
+    "The first time, five photos that the program has drawn lie in the middle of the main monitor, with the Photo Manager below them. Try everything on them.",
+    "Click the icon with the right mouse button and choose “Add photos...” to put your own photos on the desktop.",
+    "“Help...” in the same menu explains everything else.",
+]
+picture = "The menu of the Polar Pins icon: Photo Manager, Add photos, Paste photos, Resize and rotate, Lock photos, Default style, Settings, Help and Exit"

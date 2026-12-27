@@ -3897,3 +3897,47 @@ first screen shown without its wallpaper. All 61 pairs are the same pixel for pi
 the rest when both were taken again. Known: in windows about 175rem wide and from 54rem high, 2880 x
 864 px with the usual letters, a soft ribbon of the northern lights is behind the comma that ends
 the first line of the title. It is light, not white, and the title can be read.
+
+### The site in every language
+
+On 2026-12-27 a model, Claude Fable 5.2, gave the site a part for each of the thirteen other
+languages of the program ([decision 0118](decisions/0118-the-site-is-in-every-language-of-the-program.md)),
+on Windows 11 with Zola 0.22.1 and Edge 159. It wrote the Russian texts itself, and one copy of
+the same model wrote each of the other twelve, from the English files, with the language file,
+the help page and the texts for the Store of its language beside them.
+
+- **The English pages.** They were built from `main` and from the branch and opened side by
+  side, at 20 widths from 320 to 1920 px and with letters of 16 and 24 px. With the one sentence
+  of "Good to know" that the branch changed put back, every box of the pages and of their
+  footers was where it had been, 7,940 boxes for each size of the letters. Only the bar at the
+  top differs: it has the menu of the languages, and in a window of 320 px, or up to 480 px with
+  the large letters, the name beside the icon is not shown.
+- **The checks.** `python tools/check_repo.py` compares the texts, the pages and the captions of
+  every language with the English ones, and passed. Its self-test has made-up files with every
+  fault that it looks for. `zola check` found every link between the pages of a language.
+- **The widths.** `python tools/site_widths.py` measured all 57 pages in both states of the
+  site, at 27 widths, with letters of 16 and 24 px, and once with 9 px: nothing left a window
+  or lay over anything. With Verdana in place of all three fonts of the site, which is about
+  as wide as the fonts of a Linux computer, it found the same. Before that, with Georgia in
+  place of Sitka, eight titles of one long word had left the windows up to 375 px, and three
+  long words of other texts the window of 320 px with the large letters: the style sheet now
+  makes such a title smaller and breaks such a word.
+- **The policy.** Every one of the 57 built pages was served with the content security policy
+  of the stack and opened in Edge without a window: nothing was refused. A page that broke the
+  policy on purpose in three ways had three refusals.
+- **By eye**, in the browser of the Claude desktop app, which is Chromium. In a window 375 px
+  wide: the first screen in German, Ukrainian, Japanese, Korean, Italian and Russian, the page
+  for downloading in French, the Russian credits, and the menu of the languages open on the
+  Polish privacy page, with its fourteen names in one column. In a wide window: the home page
+  in Russian and Chinese, the page for downloading in German, and the menu open there, with
+  the names in two columns. The lines of the Japanese title end between phrases, and those of
+  the Korean one at blanks. The other pages and languages were measured, and not looked at.
+- **The words of Windows.** What Windows shows when the installer starts, and the name of its
+  page "Diagnostics & feedback", were looked up for each language on pages that quote the
+  windows, mostly not Microsoft's own. Where no page had the words, the text describes the
+  thing: the message of Microsoft Edge in German, Italian, Polish, Portuguese as in Portugal,
+  Russian and Ukrainian, and the title of the SmartScreen window in Italian, for which two
+  wordings were found.
+
+No native speaker has read any of the twelve languages, and the owner had not yet read the
+Russian pages when this was written.

@@ -1,0 +1,135 @@
+# The texts of site/texts/en.toml in Czech. That file says what they are for.
+
+name = "Čeština"
+
+[bar]
+skip = "Přejít k obsahu"
+main = "Hlavní"
+more = "Další"
+language = "Jazyk"
+privacy = "Soukromí"
+download = "Stáhnout"
+credits = "Poděkování"
+source = "Zdrojový kód"
+
+[home]
+title = "Polar Pins: vaše fotky připnuté na ploše"
+description = "Polar Pins umisťuje vaše oblíbené fotky na plochu Windows, jako by byly připnuté na zdi."
+with_a_photo = "Co můžete dělat s fotkou"
+the_windows = "Okna programu Polar Pins"
+
+[hero]
+eyebrow = "Svobodný software pro Windows"
+title = "Vaše fotky připnuté na ploše"
+lead = "Polar Pins umisťuje vaše oblíbené fotky na plochu Windows, v bílých rámečcích a s popisky. Přesouvejte je, otáčejte je a nechte je, ať se překrývají, jako na zdi."
+picture = "Plocha se sedmi fotkami v bílých rámečcích, které leží na tapetě a překrývají se: Mona Lisa, pes na pláži, domy u kanálu, lenochod, silnice, tykve a schodiště"
+
+[captions]
+mona_lisa = "Mona Lisa"
+summer = "Léto"
+october = "Říjen"
+slow_sunday = "Líná neděle"
+
+[layers]
+eyebrow = "Na ploše"
+title = "Zůstanou tam, kam je položíte"
+text = 'Fotky leží nad tapetou a pod vašimi okny a zůstanou tam, i když zobrazíte plochu klávesami <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
+picture = "Tři vrstvy nad sebou: dole tapeta, uprostřed fotky, nahoře okno"
+wallpaper = "Tapeta"
+photos = "Vaše fotky"
+windows = "Vaše okna"
+
+[arrange]
+eyebrow = "Ručně"
+title = "Rozmístíte si je ručně"
+text = "Fotku přesunete přetažením a tažením za úchyt ji otočíte a změníte její velikost. Nebo podržte klávesu Ctrl nebo Shift a otáčejte kolečkem myši. Až bude všechno na svém místě, fotky zamkněte."
+turn = "<kbd>Ctrl</kbd> + kolečko"
+turns = "otáčí"
+resize = "<kbd>Shift</kbd> + kolečko"
+resizes = "mění velikost"
+fingers = "Dva prsty"
+fingers_do = "otáčejí, mění velikost a přesouvají"
+picture = "Fotka Mony Lisy otáčená za úchyt"
+
+[look]
+eyebrow = "Vlastní vzhled"
+title = "Každá může vypadat po svém"
+text = "Změňte rámeček, stín a popisek s jeho písmem a barvou, u jedné fotky nebo u několika najednou."
+picture = "Stejná fotka třikrát: se světlým rámečkem a popiskem, s tmavým rámečkem a bez rámečku"
+
+[manager]
+eyebrow = "Správce fotek"
+title = "Všechny vaše fotky v jednom okně"
+text = "Správce fotek ukazuje všechny fotky na ploše. Seřaďte si je po svém, změňte jich několik najednou a vraťte ty, které se ocitly mimo obrazovku."
+picture = "Okno Správce fotek s osmi miniaturami"
+
+[crop]
+eyebrow = "Editor fotek"
+title = "Vyberte to podstatné"
+text = "V Editoru fotek vyberte, co má fotka ukazovat. S kompozicí vám pomůže mřížka podle pravidla třetin nebo zlatého řezu. Obrázek můžete také otočit, překlopit nebo nahradit jiným."
+picture = "Editor fotek s vybranou částí Mony Lisy"
+
+[properties]
+eyebrow = "Vlastnosti"
+title = "Přidejte pár slov"
+text = "Napište popisek libovolným písmem, které systém Windows má, a zvolte šířku rámečku a velikost stínu. Fotky na ploše ukážou výsledek hned."
+picture = "Vlastnosti fotky: její popisek, rámeček a stín"
+
+[yours]
+eyebrow = "Co je vaše, zůstává vaše"
+title = "Nic se nikam neposílá"
+lead = 'Žádný účet, žádné reklamy, žádná telemetrie. <a href="{privacy}">Co Polar Pins uchovává</a>, zůstává ve vašem počítači.'
+files = "Vaše soubory zůstávají, jak jsou"
+files_text = "Polar Pins si uchovává vlastní kopii každého obrázku. Ořízněte ji, otočte nebo překlopte: původní soubor se nikdy nezmění a můžete ho přejmenovat, přesunout nebo odstranit."
+backup = "Všechno je v jedné záloze"
+backup_text = "Uložte všechny fotky a nastavení do jednoho archivu ZIP a obnovte je na stejném počítači nebo na jiném."
+free = "Je to svobodný software"
+free_text = 'Jeho <a href="{source}">zdrojový kód</a> je pod licencí <a href="{license}">GPL, verze&nbsp;3</a>.'
+
+[facts]
+title = "Dobré vědět"
+pictures = "Obrázky"
+pictures_text = "JPG, PNG, BMP, GIF a TIFF a také WebP a HEIC, pokud má systém Windows jejich kodeky."
+languages = "Jazyky"
+languages_text = "Angličtina, čeština, čínština (zjednodušená), francouzština, italština, japonština, korejština, němčina, polština, portugalština (brazilská a evropská), ruština, španělština a ukrajinština. Nápověda je ve stejných jazycích. Program se spustí v jazyce systému Windows, pokud ho má. Překlady programu a tohoto webu, kromě ruských, zatím nečetli rodilí mluvčí. Další překlady lze přidat jako soubory."
+theme = "Světlý a tmavý režim"
+theme_text = "Okna i nápověda jsou světlé nebo tmavé, podle toho, jak systém Windows zobrazuje aplikace."
+size = "Velikost"
+size_text = "Jediný soubor menší než 5 MB, který funguje s instalací i bez ní."
+windows = "Windows"
+windows_text = "64bitové systémy Windows 11 a Windows 10 verze 1703 nebo novější. Zatím byl program vyzkoušen ve Windows 11 s jedním monitorem a se dvěma při měřítku zobrazení 125&nbsp;% a 100&nbsp;%, na jedné dotykové obrazovce a ve Windows 10 verze 22H2."
+
+[final]
+title = "Položte na plochu svou první fotku"
+
+[buttons]
+installer = "Stáhnout instalátor"
+portable = "Přenosná verze"
+version = "Verze {version}, pro 64bitové systémy Windows 10 a 11"
+soon = "Již brzy"
+for_windows = "Pro 64bitové systémy Windows 10 a 11"
+
+[download]
+version = "Verze {version}"
+ways = "Způsoby, jak získat Polar Pins"
+installer = "Instalátor"
+installer_text = "Instalátor nainstaluje Polar Pins jen pro váš účet, takže nežádá o oprávnění správce. Starší verzi aktualizuje na místě a Polar Pins lze odinstalovat v nastavení systému Windows jako každý jiný program."
+portable = "Přenosná verze"
+portable_text = "Přenosná verze je archiv ZIP. Rozbalte ho celý do libovolné složky, do které můžete zapisovat, a spusťte <code>PolarPins.exe</code>. Vaše fotky a nastavení zůstávají vedle něj, ve složce <code>Data</code>, takže si je můžete vzít s sebou i s programem."
+zip = "Stáhnout archiv ZIP"
+store = "Microsoft Store"
+store_text = "Stejný program za malou cenu, kterou podpoříte jeho vývoj. Store ho nainstaluje a udržuje aktuální a Microsoft ho podepisuje, takže před ním systém Windows nevaruje. Fotky a nastavení této verze uchovává systém Windows ve vlastní složce a při jejím odinstalování je odstraní: pokud si je chcete ponechat, nejprve ve Správci fotek zálohujte profil."
+store_button = "Získat v Microsoft Storu"
+profile = "Nainstalovaný program uchovává vaše fotky a nastavení ve složce <code>{folder}</code> a jeho odinstalováním se neodstraní. Chcete-li přejít z jedné verze na druhou, zálohujte profil ve Správci fotek a tam ho také obnovte. Chcete-li aktualizovat přenosnou verzi, zavřete ji a rozbalte přes ni nový archiv."
+unsigned = "Soubory zatím nejsou podepsané, proto před nimi systém Windows varuje. Při prvním spuštění instalátoru nebo souboru <code>PolarPins.exe</code> oznámí „Systém Windows ochránil váš počítač“: klikněte na „Další informace“ a potom na „Přesto spustit“. Také Microsoft Edge může instalátor po stažení zadržet jako soubor, který „se běžně nestahuje“: ponechte si ho v seznamu stažených souborů."
+
+[start]
+eyebrow = "Po spuštění"
+title = "Hledejte u hodin"
+steps = [
+    "Polar Pins nemá hlavní okno. Jeho ikona se objeví v oznamovací oblasti vedle hodin.",
+    "Při prvním spuštění leží uprostřed hlavního monitoru pět fotek, které program nakreslil, a pod nimi je Správce fotek. Všechno si na nich vyzkoušejte.",
+    "Chcete-li na plochu umístit vlastní fotky, klikněte na ikonu pravým tlačítkem myši a vyberte „Přidat fotky...“.",
+    "Všechno ostatní vysvětluje „Nápověda...“ ve stejné nabídce.",
+]
+picture = "Nabídka ikony Polar Pins: Správce fotek, Přidat fotky, Vložit fotky, Změna velikosti a otáčení, Zamknout fotky, Výchozí styl, Nastavení, Nápověda a Ukončit"

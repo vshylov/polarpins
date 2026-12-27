@@ -395,6 +395,17 @@ item here.
 - **[Pictures and words of the site in each other's way](tried.md#pictures-and-words-of-the-site-in-each-others-way).**
   Not tried: the other pages for a picture over a text, windows lower than 600 px, a real screen
   wider than 1920 px, and other browsers than Edge.
+- **[The site in every language](tried.md#the-site-in-every-language).** Not tried: reading by
+  anyone who speaks one of the twelve languages that a model wrote, and the words of Windows
+  that the pages quote on a Windows in each language. A phone: in a window up to 375 px a title
+  with a long word should be whole and smaller than the others, as "Téléchargement" is, and the
+  menu of the languages should open as one column that can be scrolled where the screen is low.
+  Firefox and Safari, where the menu should open and close with a click on its globe, and where
+  the lines of a Japanese title may end in the middle of a word. The fonts that a Japanese,
+  Chinese or Korean Windows, a Mac and a phone show for these languages: the headings are in
+  whatever serif font the browser has for them. The published site, where a search in another
+  language should find the page of that language. Every page with the menu open was not
+  measured.
 
 ## Known limits
 

@@ -1,0 +1,136 @@
+# The texts of site/texts/en.toml in Polish. That file says what they are for.
+
+name = "Polski"
+
+[bar]
+skip = "Przejdź do treści"
+main = "Główne"
+more = "Więcej"
+language = "Język"
+privacy = "Prywatność"
+download = "Pobierz"
+credits = "Podziękowania"
+source = "Kod źródłowy"
+
+[home]
+title = "Polar Pins: Twoje zdjęcia przypięte do pulpitu"
+description = "Polar Pins umieszcza Twoje ulubione zdjęcia na pulpicie systemu Windows, jakby były przypięte do ściany."
+with_a_photo = "Co można zrobić ze zdjęciem"
+the_windows = "Okna programu Polar Pins"
+
+[hero]
+eyebrow = "Wolne oprogramowanie dla systemu Windows"
+title = "Twoje zdjęcia przypięte do pulpitu"
+lead = "Polar Pins umieszcza Twoje ulubione zdjęcia na pulpicie systemu Windows, w białych ramkach i z podpisami. Przesuwaj je, obracaj i pozwól im zachodzić na siebie, tak jak na ścianie."
+picture = "Pulpit z siedmioma zdjęciami w białych ramkach, które leżą na tapecie i zachodzą na siebie: Mona Lisa, pies na plaży, domy nad kanałem, leniwiec, droga, dynie i schody"
+
+[captions]
+mona_lisa = "Mona Lisa"
+summer = "Lato"
+october = "Październik"
+slow_sunday = "Dzień wolny"
+
+[layers]
+eyebrow = "Na pulpicie"
+title = "Zostają tam, gdzie je położysz"
+text = 'Zdjęcia leżą na tle tapety, pod Twoimi oknami, i pozostają na miejscu, gdy pokazujesz pulpit skrótem <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
+picture = "Trzy warstwy jedna nad drugą: na dole tapeta, pośrodku zdjęcia, na górze okno"
+wallpaper = "Tapeta"
+photos = "Twoje zdjęcia"
+windows = "Twoje okna"
+
+[arrange]
+eyebrow = "Ręcznie"
+title = "Układasz je ręcznie"
+text = "Przeciągnij zdjęcie, aby je przesunąć, a jego uchwyt, aby je obrócić i zmienić jego rozmiar. Albo przytrzymaj klawisz Ctrl lub Shift i obracaj kółkiem myszy. Zablokuj zdjęcia, gdy wszystko będzie na swoim miejscu."
+turn = "<kbd>Ctrl</kbd> + kółko"
+turns = "obraca"
+resize = "<kbd>Shift</kbd> + kółko"
+resizes = "zmienia rozmiar"
+fingers = "Dwa palce"
+fingers_do = "obracają, zmieniają rozmiar i przesuwają"
+picture = "Zdjęcie Mony Lisy obracane uchwytem"
+
+[look]
+eyebrow = "Własny wygląd"
+title = "Każde może wyglądać po swojemu"
+text = "Zmieniaj ramkę, cień i podpis wraz z jego czcionką i kolorem, w jednym zdjęciu albo w kilku naraz."
+picture = "To samo zdjęcie trzy razy: z jasną ramką i podpisem, z ciemną ramką i bez ramki"
+
+[manager]
+eyebrow = "Menedżer zdjęć"
+title = "Wszystkie Twoje zdjęcia w jednym oknie"
+text = "Menedżer zdjęć pokazuje wszystkie zdjęcia z pulpitu. Ułóż je we własnej kolejności, zmieniaj kilka naraz i przywracaj te, które znalazły się poza ekranem."
+picture = "Okno Menedżera zdjęć z ośmioma miniaturami"
+
+[crop]
+eyebrow = "Edytor zdjęć"
+title = "Wybierz to, co ważne"
+text = "W Edytorze zdjęć zaznaczasz, którą część obrazu pokazuje zdjęcie. Siatka według reguły trójpodziału lub złotego podziału pomaga skomponować kadr. Obraz możesz też obrócić, przerzucić albo zastąpić innym."
+picture = "Edytor zdjęć z zaznaczoną częścią Mony Lisy"
+
+[properties]
+eyebrow = "Właściwości"
+title = "Dodaj kilka słów"
+text = "Napisz podpis dowolną czcionką, którą ma system Windows, i wybierz szerokość ramki i cienia. Zdjęcia na pulpicie od razu pokazują efekt."
+picture = "Właściwości zdjęcia: podpis, ramka i cień"
+
+[yours]
+eyebrow = "Twoje pozostaje Twoje"
+title = "Nic nigdzie nie jest wysyłane"
+lead = 'Bez konta, bez reklam, bez telemetrii. <a href="{privacy}">To, co przechowuje Polar Pins</a>, pozostaje na Twoim komputerze.'
+files = "Twoje pliki pozostają bez zmian"
+files_text = "Polar Pins przechowuje własną kopię każdego obrazu. Przycinaj ją, obracaj lub przerzucaj: oryginał nigdy się nie zmienia i możesz zmienić jego nazwę, przenieść go lub usunąć."
+backup = "Wszystko w jednej kopii zapasowej"
+backup_text = "Zapisz wszystkie zdjęcia i ustawienia w jednym archiwum ZIP i przywróć je na tym samym komputerze albo na innym."
+free = "To wolne oprogramowanie"
+free_text = 'Jego <a href="{source}">kod źródłowy</a> jest objęty licencją <a href="{license}">GPL w wersji&nbsp;3</a>.'
+
+[facts]
+title = "Warto wiedzieć"
+pictures = "Obrazy"
+pictures_text = "JPG, PNG, BMP, GIF i TIFF, a także WebP i HEIC, jeśli system Windows ma ich kodeki."
+languages = "Języki"
+languages_text = "Angielski, chiński (uproszczony), czeski, francuski, hiszpański, japoński, koreański, niemiecki, polski, portugalski (brazylijski i europejski), rosyjski, ukraiński i włoski. Pomoc jest w tych samych językach. Program uruchamia się w języku systemu Windows, jeśli go ma. Tłumaczeń programu i tej witryny, poza rosyjskimi, nie czytali jeszcze rodzimi użytkownicy tych języków. Kolejne tłumaczenia można dodać jako pliki."
+theme = "Tryb jasny i ciemny"
+theme_text = "Okna i pomoc są jasne albo ciemne, tak jak system Windows wyświetla aplikacje."
+size = "Rozmiar"
+size_text = "Jeden plik mniejszy niż 5 MB, który działa z instalacją lub bez niej."
+windows = "Windows"
+windows_text = "64-bitowy system Windows 11 oraz Windows 10 w wersji 1703 lub nowszej. Dotychczas program wypróbowano w systemie Windows 11, z jednym monitorem i z dwoma przy skali 125% i 100%, na jednym ekranie dotykowym, oraz w systemie Windows 10 w wersji 22H2."
+
+[final]
+title = "Połóż na pulpicie swoje pierwsze zdjęcie"
+
+[buttons]
+installer = "Pobierz instalator"
+portable = "Wersja przenośna"
+version = "Wersja {version}, dla 64-&#8288;bitowych systemów Windows 10 i 11"
+soon = "Wkrótce"
+for_windows = "Dla 64-&#8288;bitowych systemów Windows 10 i 11"
+
+[download]
+version = "Wersja {version}"
+ways = "Sposoby pobrania programu Polar Pins"
+installer = "Instalator"
+installer_text = "Instalator instaluje Polar Pins tylko dla Twojego konta, więc nie prosi o uprawnienia administratora. Starszą wersję aktualizuje na miejscu, a Polar Pins można odinstalować w ustawieniach systemu Windows, tak jak każdy inny program."
+portable = "Wersja przenośna"
+portable_text = "Wersja przenośna to archiwum ZIP. Rozpakuj je w całości do dowolnego folderu, w którym możesz zapisywać, i uruchom <code>PolarPins.exe</code>. Twoje zdjęcia i ustawienia pozostają obok, w folderze <code>Data</code>, więc możesz je zabrać ze sobą razem z programem."
+zip = "Pobierz archiwum ZIP"
+store = "Microsoft Store"
+store_text = "Ten sam program za niewielką opłatą, którą wspierasz jego rozwój. Sklep instaluje go i aktualizuje, a Microsoft go podpisuje, więc system Windows przed nim nie ostrzega. Zdjęcia i ustawienia tej wersji system Windows przechowuje w osobnym folderze i usuwa je, gdy ją odinstalujesz: jeśli chcesz je zachować, najpierw utwórz kopię zapasową profilu w Menedżerze zdjęć."
+store_button = "Pobierz z Microsoft Store"
+profile = "Zainstalowany program przechowuje Twoje zdjęcia i ustawienia w folderze <code>{folder}</code>, a jego odinstalowanie ich nie usuwa. Aby przejść z jednej wersji na drugą, utwórz kopię zapasową profilu w Menedżerze zdjęć i tam też ją przywróć. Aby zaktualizować wersję przenośną, zamknij ją i rozpakuj nowe archiwum do tego samego folderu."
+# The words of Microsoft Edge are not quoted: how it writes them in Polish was not found.
+unsigned = "Pliki nie są jeszcze podpisane, więc system Windows przed nimi ostrzega. Gdy po raz pierwszy uruchamiasz instalator lub <code>PolarPins.exe</code>, pojawia się komunikat „System Windows ochronił ten komputer”: kliknij „Więcej informacji”, a potem „Uruchom mimo to”. Microsoft Edge może też zatrzymać instalator po pobraniu jako plik, który rzadko jest pobierany: zachowaj go na liście pobranych plików."
+
+[start]
+eyebrow = "Po uruchomieniu"
+title = "Szukaj obok zegara"
+steps = [
+    "Polar Pins nie ma okna głównego. Jego ikona pojawia się w obszarze powiadomień, obok zegara.",
+    "Za pierwszym razem na środku monitora głównego leży pięć zdjęć, które program narysował sam, a pod nimi Menedżer zdjęć. Wypróbuj na nich wszystko.",
+    "Kliknij ikonę prawym przyciskiem myszy i wybierz „Dodaj zdjęcia...”, aby umieścić na pulpicie własne zdjęcia.",
+    "„Pomoc...” w tym samym menu wyjaśnia wszystko inne.",
+]
+picture = "Menu ikony Polar Pins: Menedżer zdjęć, Dodaj zdjęcia, Wklej zdjęcia, Zmiana rozmiaru i obracanie, Zablokuj zdjęcia, Styl domyślny, Ustawienia, Pomoc i Zakończ"

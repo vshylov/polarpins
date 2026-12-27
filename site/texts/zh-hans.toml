@@ -1,0 +1,137 @@
+# The texts of site/texts/en.toml in Chinese (Simplified). That file says what they are for.
+
+name = "简体中文"
+
+[bar]
+skip = "跳到正文"
+main = "主要"
+more = "更多"
+language = "语言"
+privacy = "隐私"
+download = "下载"
+credits = "致谢"
+source = "源代码"
+
+[home]
+title = "Polar Pins：你的照片，钉在桌面上"
+description = "Polar Pins 把你喜爱的照片摆放在 Windows 桌面上，就像钉在墙上一样。"
+with_a_photo = "你可以对照片做什么"
+the_windows = "Polar Pins 的窗口"
+
+[hero]
+eyebrow = "适用于 Windows 的自由软件"
+title = "你的照片，钉在桌面上"
+lead = "Polar Pins 把你喜爱的照片摆放在 Windows 桌面上，配上白色边框和说明文字。你可以移动、旋转它们，让它们相互交叠，就像在墙上布置照片一样。"
+picture = "桌面上有七张带白色边框的照片，叠在壁纸上面，相互交叠：《蒙娜丽莎》、海滩上的狗、运河边的房屋、树懒、公路、观赏南瓜和楼梯"
+
+[captions]
+mona_lisa = "蒙娜丽莎"
+summer = "夏天"
+october = "十月"
+slow_sunday = "慵懒周日"
+
+[layers]
+eyebrow = "在桌面上"
+title = "放在哪里，就留在哪里"
+text = '照片叠在壁纸上面，位于你的窗口下方；按 <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd></span> 显示桌面时，它们仍留在原处。'
+picture = "上下叠放的三层：最下面是壁纸，中间是照片，最上面是一个窗口"
+wallpaper = "壁纸"
+photos = "你的照片"
+windows = "你的窗口"
+
+[arrange]
+eyebrow = "自己动手"
+title = "照片由你亲手摆放"
+text = "拖动照片可以移动它，拖动它的控制柄可以旋转它和调整大小。也可以按住 Ctrl 或 Shift 并滚动鼠标滚轮。一切就位后，把照片锁定。"
+turn = "<kbd>Ctrl</kbd> + 滚轮"
+turns = "旋转"
+resize = "<kbd>Shift</kbd> + 滚轮"
+resizes = "调整大小"
+fingers = "两根手指"
+fingers_do = "旋转、调整大小和移动"
+picture = "一张正在用控制柄旋转的《蒙娜丽莎》照片"
+
+[look]
+eyebrow = "自己的样子"
+title = "每张照片都可以有自己的样子"
+text = "更改边框、阴影和说明文字，以及说明文字的字体和颜色：可以只更改一张照片，也可以同时更改多张。"
+picture = "同一张照片显示三次：带浅色边框和说明文字、带深色边框、不带边框"
+
+[manager]
+eyebrow = "照片管理器"
+title = "你的所有照片都在一个窗口中"
+text = "照片管理器显示桌面上的所有照片。你可以按自己的顺序排列它们，同时更改多张，还能把跑到屏幕之外的照片移回来。"
+picture = "照片管理器窗口，其中有八个缩略图"
+
+[crop]
+eyebrow = "照片编辑器"
+title = "选出重要的部分"
+text = "在照片编辑器中选择照片要显示的部分。三分法或黄金分割网格可以帮助你构图。你还可以旋转、翻转图片，或者换成另一张图片。"
+picture = "照片编辑器，其中选中了《蒙娜丽莎》的一部分"
+
+[properties]
+eyebrow = "属性"
+title = "写上几个字"
+text = "用 Windows 中的任何字体写说明文字，并选择边框和阴影的宽度。桌面上的照片会立即显示效果。"
+picture = "照片的属性：说明文字、边框和阴影"
+
+[yours]
+eyebrow = "你的始终是你的"
+title = "不向任何地方发送任何内容"
+lead = '不需要账户，没有广告，没有遥测。<a href="{privacy}">Polar Pins 保存的内容</a>都留在你的电脑上。'
+files = "你的文件保持原样"
+files_text = "Polar Pins 会为每张图片保存一份自己的副本。无论裁剪、旋转还是翻转，原文件都不会改变，你可以重命名、移动或删除它。"
+backup = "一切都在一份备份中"
+backup_text = "把所有照片和设置保存到一个 Zip 压缩文件中，然后在同一台电脑或另一台电脑上还原。"
+free = "它是自由软件"
+free_text = '它的<a href="{source}">源代码</a>以 <a href="{license}">GPL 第&nbsp;3&nbsp;版</a>发布。'
+
+[facts]
+title = "须知"
+pictures = "图片"
+pictures_text = "JPG、PNG、BMP、GIF 和 TIFF；如果 Windows 装有相应的编解码器，还支持 WebP 和 HEIC。"
+languages = "语言"
+languages_text = "波兰语、德语、俄语、法语、韩语、简体中文、捷克语、葡萄牙语（巴西和葡萄牙）、日语、乌克兰语、西班牙语、意大利语和英语。帮助也提供这些语言。如果程序有 Windows 所用的语言，它就以这种语言启动。除俄语翻译外，程序和本网站的翻译尚未经过母语人士审阅。还可以用文件的形式添加更多翻译。"
+theme = "浅色和深色"
+theme_text = "窗口和帮助为浅色或深色，与 Windows 显示应用的方式一致。"
+size = "大小"
+size_text = "只有一个不到 5 MB 的文件，无论是否安装都能使用。"
+windows = "Windows"
+windows_text = "64 位的 Windows 11，以及 Windows 10 版本 1703 或更高版本。到目前为止，它已在以下环境中试用过：Windows 11（一台显示器，以及缩放比例分别为 125% 和 100% 的两台显示器）、一块触摸屏，以及 Windows 10 版本 22H2。"
+
+[final]
+title = "把你的第一张照片放到桌面上"
+
+# Chinese writes “64 位” without a hyphen, so there is no word joiner. A no-break space keeps the
+# number and its word on one line instead.
+[buttons]
+installer = "下载安装程序"
+portable = "便携版"
+version = "版本 {version}，适用于 64&nbsp;位 Windows 10 和 11"
+soon = "即将推出"
+for_windows = "适用于 64&nbsp;位 Windows 10 和 11"
+
+[download]
+version = "版本 {version}"
+ways = "获取 Polar Pins 的方式"
+installer = "安装程序"
+installer_text = "安装程序只为你的账户安装 Polar Pins，因此不需要管理员权限。它会在原位置更新较旧的版本；和其他任何程序一样，Polar Pins 可以在 Windows 设置中卸载。"
+portable = "便携版"
+portable_text = "便携版是一个 Zip 压缩文件。把它全部解压到任何一个你可以写入的文件夹中，然后启动 <code>PolarPins.exe</code>。你的照片和设置保存在程序旁边的 <code>Data</code> 文件夹中，因此你可以把它们连同程序一起带走。"
+zip = "下载 Zip 压缩文件"
+store = "Microsoft Store"
+store_text = "同样的程序，价格不高，你也以此支持它的开发。Store 会为你安装它并保持更新，Microsoft 会为它签名，因此 Windows 不会对它发出警告。Windows 把这个版本的照片和设置保存在一个单独的文件夹中，并在你卸载它时把它们删除：如果想保留它们，请先在照片管理器中备份配置文件。"
+store_button = "从 Microsoft Store 获取"
+profile = "安装版把你的照片和设置保存在 <code>{folder}</code> 中，卸载它时不会删除它们。要从一个版本换到另一个版本，请先在照片管理器中备份配置文件，再在另一个版本的照片管理器中还原。要更新便携版，请先关闭它，再把新的压缩文件解压到原来的位置，覆盖旧文件。"
+unsigned = "这些文件尚未签名，因此 Windows 会对它们发出警告。首次启动安装程序或 <code>PolarPins.exe</code> 时，会出现“Windows 已保护你的电脑”的提示：请单击“更多信息”，然后单击“仍要运行”。Microsoft Edge 也可能在下载安装程序后把它拦下，提示“通常不会下载”这个文件：请在下载列表中保留它。"
+
+[start]
+eyebrow = "启动之后"
+title = "看看时钟旁边"
+steps = [
+    "Polar Pins 没有主窗口。它的图标会出现在时钟旁边的通知区域中。",
+    "首次启动时，主显示器中央会有五张由程序自己画的照片，照片下方是照片管理器。各种操作都可以在它们身上试一试。",
+    "用鼠标右键单击图标，然后选择“添加照片...”，把你自己的照片放到桌面上。",
+    "其余的一切，同一菜单中的“帮助...”都有说明。",
+]
+picture = "Polar Pins 图标的菜单：照片管理器、添加照片、粘贴照片、调整大小和旋转、锁定照片、默认样式、设置、帮助和退出"

@@ -1,14 +1,21 @@
 {% import "macros.html" as macros %}
-{%- set here = current_path | default(value="") -%}
+{#- The texts of this language: site/texts has a file for each. -#}
+{%- set t = load_data(path="texts/" ~ lang ~ ".toml") -%}
+{%- set here = current_url | default(value="") -%}
+{%- set home = get_url(path="@/_index.md", lang=lang) -%}
+{%- set privacy = get_url(path="@/privacy.md", lang=lang) -%}
+{%- set download = get_url(path="@/download.md", lang=lang) -%}
+{#- This page in every language. The page that is not there has none. -#}
+{%- if page %}{% set versions = page.translations %}{% elif section %}{% set versions = section.translations %}{% else %}{% set versions = [] %}{% endif -%}
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ config.title }}{% endblock title %}</title>
   {% block description %}
-  <meta name="description" content="{{ config.description }}">
-  <meta property="og:description" content="{{ config.description }}">
+  <meta name="description" content="{{ t.home.description | safe }}">
+  <meta property="og:description" content="{{ t.home.description | safe }}">
   {% endblock description %}
   <meta property="og:site_name" content="{{ config.title }}">
   <meta property="og:title" content="{% if page %}{{ page.title }} - {% endif %}{{ config.title }}">
@@ -16,6 +23,14 @@
   <meta property="og:image" content="{{ get_url(path='images/icon.png') | safe }}">
   <meta name="twitter:card" content="summary">
   {% block canonical %}{% endblock canonical %}
+  {#- For search engines: where this page is in the other languages. A visitor is never sent on
+      by the language of the browser, see docs/decisions/0118. #}
+  {%- for version in versions %}
+  <link rel="alternate" hreflang="{{ version.lang }}" href="{{ version.permalink | safe }}">
+  {%- if version.lang == config.default_language %}
+  <link rel="alternate" hreflang="x-default" href="{{ version.permalink | safe }}">
+  {%- endif %}
+  {%- endfor %}
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#090d30">
   <link rel="icon" href="{{ get_url(path='images/favicon.ico') | safe }}" sizes="any">
@@ -23,15 +38,28 @@
   <link rel="stylesheet" href="{{ get_url(path='style.css', cachebust=true) | safe }}">
 </head>
 <body>
-  <a class="skip" href="#content">Skip to the content</a>
+  <a class="skip" href="#content">{{ t.bar.skip | safe }}</a>
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="{{ config.base_url | safe }}/">
-        <img src="{{ get_url(path='images/icon.svg') | safe }}" width="34" height="34" alt="">Polar Pins
+      <a class="brand" href="{{ home | safe }}">
+        <img src="{{ get_url(path='images/icon.svg') | safe }}" width="34" height="34" alt=""><span>Polar Pins</span>
       </a>
-      <nav aria-label="Main">
-        <a href="{{ get_url(path='@/privacy.md') | safe }}"{% if here == "/privacy/" %} aria-current="page"{% endif %}>Privacy</a>
-        <a class="get" href="{{ get_url(path='@/download.md') | safe }}"{% if here == "/download/" %} aria-current="page"{% endif %}>Download</a>
+      <nav aria-label="{{ t.bar.main | safe }}">
+        <a href="{{ privacy | safe }}"{% if here == privacy %} aria-current="page"{% endif %}>{{ t.bar.privacy | safe }}</a>
+        {#- The menu of the languages opens without a script: it is a <details>. Each language is
+            named in its own words, and leads to this page in it. #}
+        <details class="langs">
+          <summary title="{{ t.bar.language | safe }}" aria-label="{{ t.bar.language | safe }} ({{ t.name | safe }})"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15"/><path d="M10 2.5c-4.6 4.4-4.6 10.6 0 15"/><path d="M10 2.5c4.6 4.4 4.6 10.6 0 15"/></svg><span class="name">{{ t.name | safe }}</span></summary>
+          <ul>
+            {%- for code in config.extra.languages %}
+            {%- set other = load_data(path="texts/" ~ code ~ ".toml") %}
+            {%- set_global there = get_url(path="@/_index.md", lang=code) %}
+            {%- for version in versions %}{% if version.lang == code %}{% set_global there = version.permalink %}{% endif %}{% endfor %}
+            <li><a href="{{ there | safe }}" lang="{{ code }}" hreflang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ other.name | safe }}</a></li>
+            {%- endfor %}
+          </ul>
+        </details>
+        <a class="get" href="{{ download | safe }}"{% if here == download %} aria-current="page"{% endif %}>{{ t.bar.download | safe }}</a>
       </nav>
     </div>
   </header>
@@ -41,10 +69,10 @@
   <footer>
     <div class="wrap">
       <span>© 2026 {{ config.extra.author }}</span>
-      <nav aria-label="More">
-        <a href="{{ get_url(path='@/privacy.md') | safe }}">Privacy</a>
-        <a href="{{ get_url(path='@/credits.md') | safe }}">Credits</a>
-        <a href="{{ config.extra.repository | safe }}">Source code</a>
+      <nav aria-label="{{ t.bar.more | safe }}">
+        <a href="{{ privacy | safe }}">{{ t.bar.privacy | safe }}</a>
+        <a href="{{ get_url(path='@/credits.md', lang=lang) | safe }}">{{ t.bar.credits | safe }}</a>
+        <a href="{{ config.extra.repository | safe }}">{{ t.bar.source | safe }}</a>
       </nav>
     </div>
   </footer>

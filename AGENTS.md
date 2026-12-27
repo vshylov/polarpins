@@ -47,6 +47,10 @@ knowing why, add a decision record.
   (`src/ui/help_scenes.cpp`): if a window or a menu in them has changed its size, or the site
   should show the program as it looks now, run `tools/make_screenshots.ps1`. The tests compare
   the pages.
+- **The site is in every language, too.** A text that its templates show is in every file of
+  `site/texts`, and a page of `site/content` has a file for each language. Change them all:
+  [docs/website.md](docs/website.md#languages) says what a text and a page have to keep, and
+  `python tools/check_repo.py` compares them.
 - **The profile belongs to the user.** Older profiles must keep working. Change the format version
   only if an older program would misread the file. Never replace or delete a picture before the
   files that name it are safely written: see the decision on profiles and backups.
@@ -65,7 +69,8 @@ knowing why, add a decision record.
 `python tools/check_repo.py` checks the layers, the build list, the names of headers and of the
 files of unit tests, the notes that the test programs and the tools have for icons, the language,
 the notices, the links in the documents, the pinned actions, the languages that the package for the
-Store names, and that the site has nothing that its content security policy refuses. It needs
+Store names, that the site has its texts, pages and captions in every language of the program, and
+that the site has nothing that its content security policy refuses. It needs
 nothing but Python.
 
 `python tools/format.py` formats the C++ sources, and with `--check` it only says which are not
@@ -152,7 +157,7 @@ checked nothing. Say so.
   | --- | --- |
   | Anything a user can notice | `CHANGELOG.md`, under `[Unreleased]`, in the user's words |
   | What the help describes | every page of the help, and what its pictures show (`src/ui/help_scenes.cpp`) |
-  | What the program does or needs, what has been tried, and where it stores things | `README.md`, the pages in `site/content`, and "Good to know" in `site/templates/index.html` |
+  | What the program does or needs, what has been tried, and where it stores things | `README.md`, and in every language of the site the pages in `site/content` and "Good to know" in `site/texts` |
   | Files, classes, threads or the profile format | `docs/architecture.md` |
   | A choice that someone could undo by mistake | a new record in `docs/decisions` |
   | A trap that will catch someone again | one item in `docs/lessons.md` |

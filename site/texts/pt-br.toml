@@ -1,0 +1,135 @@
+# The texts of site/texts/en.toml in Portuguese (Brazil). That file says what they are for.
+
+name = "Português (Brasil)"
+
+[bar]
+skip = "Pular para o conteúdo"
+main = "Principal"
+more = "Mais"
+language = "Idioma"
+privacy = "Privacidade"
+download = "Baixar"
+credits = "Créditos"
+source = "Código-fonte"
+
+[home]
+title = "Polar Pins: suas fotos, fixadas na área de trabalho"
+description = "O Polar Pins coloca suas fotos favoritas na área de trabalho do Windows, como se estivessem fixadas em uma parede."
+with_a_photo = "O que você pode fazer com uma foto"
+the_windows = "As janelas do Polar Pins"
+
+[hero]
+eyebrow = "Software livre para Windows"
+title = "Suas fotos, fixadas na área de trabalho"
+lead = "O Polar Pins coloca suas fotos favoritas na área de trabalho do Windows, em molduras brancas e com legendas. Mova, gire e sobreponha as fotos, como faria em uma parede."
+picture = "Uma área de trabalho com sete fotos em molduras brancas, que ficam sobre o papel de parede e se sobrepõem: a Mona Lisa, um cachorro em uma praia, casas à beira de um canal, um bicho-preguiça, uma estrada, abóboras e uma escada"
+
+[captions]
+mona_lisa = "Mona Lisa"
+summer = "Verão"
+october = "Outubro"
+slow_sunday = "Domingão"
+
+[layers]
+eyebrow = "Na área de trabalho"
+title = "Elas ficam onde você as colocar"
+text = 'As fotos ficam sobre o papel de parede e por baixo das suas janelas, e permanecem no lugar quando você mostra a área de trabalho com <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
+picture = "Três camadas, uma acima da outra: o papel de parede embaixo, as fotos no meio e uma janela em cima"
+wallpaper = "Fundo"
+photos = "Suas fotos"
+windows = "Suas janelas"
+
+[arrange]
+eyebrow = "À mão"
+title = "Você as arruma à mão"
+text = "Arraste uma foto para movê-la e arraste a alça dela para girá-la e redimensioná-la. Ou mantenha a tecla Ctrl ou Shift pressionada e gire a roda do mouse. Bloqueie as fotos quando tudo estiver no lugar."
+turn = "<kbd>Ctrl</kbd> + roda"
+turns = "gira"
+resize = "<kbd>Shift</kbd> + roda"
+resizes = "redimensiona"
+fingers = "Dois dedos"
+fingers_do = "giram, redimensionam e movem"
+picture = "Uma foto da Mona Lisa sendo girada pela alça"
+
+[look]
+eyebrow = "Aparência própria"
+title = "Cada uma pode ter a própria aparência"
+text = "Altere a moldura, a sombra e a legenda, com a fonte e a cor dela, em uma foto ou em várias de uma vez."
+picture = "A mesma foto três vezes: com moldura clara e legenda, com moldura escura e sem moldura"
+
+[manager]
+eyebrow = "Gerenciador de Fotos"
+title = "Todas as suas fotos em uma só janela"
+text = "O Gerenciador de Fotos mostra todas as fotos da área de trabalho. Coloque-as na ordem que quiser, altere várias de uma vez e traga de volta as que foram parar fora da tela."
+picture = "A janela do Gerenciador de Fotos com oito miniaturas"
+
+[crop]
+eyebrow = "Editor de Fotos"
+title = "Escolha a parte que importa"
+text = "No Editor de Fotos, selecione o que a foto mostra. Uma grade pela regra dos terços ou pela proporção áurea ajuda você a compor a foto. Você também pode girar a imagem, invertê-la ou substituí-la por outra."
+picture = "O Editor de Fotos com uma parte da Mona Lisa selecionada"
+
+[properties]
+eyebrow = "Propriedades"
+title = "Acrescente algumas palavras"
+text = "Escreva uma legenda em qualquer fonte do Windows e escolha a largura da moldura e da sombra. As fotos na área de trabalho mostram o resultado na hora."
+picture = "As propriedades de uma foto: legenda, moldura e sombra"
+
+[yours]
+eyebrow = "O que é seu continua seu"
+title = "Nada é enviado para lugar nenhum"
+lead = 'Sem conta, sem anúncios, sem telemetria. <a href="{privacy}">O que o Polar Pins guarda</a> fica no seu computador.'
+files = "Seus arquivos continuam como estão"
+files_text = "O Polar Pins guarda sua própria cópia de cada imagem. Corte-a, gire-a ou inverta-a: o original nunca é alterado, e você pode renomeá-lo, movê-lo ou excluí-lo."
+backup = "Tudo fica em um só backup"
+backup_text = "Salve todas as fotos e configurações em um arquivo Zip e restaure-as no mesmo computador ou em outro."
+free = "É um software livre"
+free_text = 'O <a href="{source}">código-fonte</a> dele está sob a <a href="{license}">GPL, versão&nbsp;3</a>.'
+
+[facts]
+title = "Bom saber"
+pictures = "Imagens"
+pictures_text = "JPG, PNG, BMP, GIF e TIFF, além de WebP e HEIC, se o Windows tiver os codecs desses formatos."
+languages = "Idiomas"
+languages_text = "Alemão, chinês (simplificado), coreano, espanhol, francês, inglês, italiano, japonês, polonês, português (do Brasil e de Portugal), russo, tcheco e ucraniano. A ajuda está nos mesmos idiomas. O programa é iniciado no idioma do Windows, se tiver esse idioma. As traduções do programa e deste site, exceto as russas, ainda não foram lidas por falantes nativos. Outras traduções podem ser adicionadas como arquivos."
+theme = "Claro e escuro"
+theme_text = "As janelas e a ajuda ficam claras ou escuras, assim como o Windows mostra os aplicativos."
+size = "Tamanho"
+size_text = "Um único arquivo de menos de 5 MB, que funciona com ou sem instalação."
+windows = "Windows"
+windows_text = "Windows 11 e Windows 10 (versão 1703 ou posterior), de 64 bits. Até agora, o programa foi testado no Windows 11, com um monitor e com dois em escalas de tela de 125% e 100%, em uma única tela sensível ao toque e no Windows 10 versão 22H2."
+
+[final]
+title = "Coloque sua primeira foto na área de trabalho"
+
+[buttons]
+installer = "Baixar o instalador"
+portable = "Cópia portátil"
+version = "Versão {version}, para Windows 10 e 11 de 64 bits"
+soon = "Em breve"
+for_windows = "Para Windows 10 e 11 de 64 bits"
+
+[download]
+version = "Versão {version}"
+ways = "Maneiras de obter o Polar Pins"
+installer = "Instalador"
+installer_text = "O instalador instala o Polar Pins somente para a sua conta, por isso não pede direitos de administrador. Ele atualiza uma versão mais antiga no mesmo lugar, e o Polar Pins pode ser removido nas configurações do Windows, como qualquer outro programa."
+portable = "Cópia portátil"
+portable_text = "A cópia portátil é um arquivo Zip. Extraia todo o conteúdo dele para qualquer pasta em que você possa gravar e inicie o <code>PolarPins.exe</code>. Suas fotos e configurações ficam ao lado dele, na pasta <code>Data</code>, de modo que você pode levá-las junto com o programa."
+zip = "Baixar o arquivo Zip"
+store = "Microsoft Store"
+store_text = "O mesmo programa por um pequeno valor, com o qual você apoia o desenvolvimento dele. A Store o instala e o mantém atualizado, e a Microsoft o assina, por isso o Windows não avisa sobre ele. O Windows guarda as fotos e as configurações desta cópia em uma pasta própria e as exclui quando você a remove: faça antes o backup do perfil no Gerenciador de Fotos se quiser mantê-las."
+store_button = "Obter na Microsoft Store"
+profile = "O programa instalado guarda suas fotos e configurações na pasta <code>{folder}</code>, e removê-lo não as exclui. Para passar de uma cópia para a outra, faça o backup do perfil no Gerenciador de Fotos e restaure-o lá. Para atualizar a cópia portátil, feche-a e extraia o novo arquivo por cima dela."
+unsigned = "Os arquivos ainda não estão assinados, por isso o Windows avisa sobre eles. Quando você inicia o instalador ou o <code>PolarPins.exe</code> pela primeira vez, aparece a mensagem “O Windows protegeu o computador”: clique em “Mais informações” e depois em “Executar assim mesmo”. O Microsoft Edge também pode reter o instalador depois de baixá-lo, como um arquivo que “normalmente não é baixado”: mantenha-o na lista de downloads."
+
+[start]
+eyebrow = "Depois de iniciar"
+title = "Olhe perto do relógio"
+steps = [
+    "O Polar Pins não tem janela principal. O ícone dele aparece na área de notificação, perto do relógio.",
+    "Na primeira vez, cinco fotos que o próprio programa desenhou ficam no meio do monitor principal, com o Gerenciador de Fotos abaixo delas. Experimente tudo nelas.",
+    "Clique no ícone com o botão direito do mouse e selecione “Adicionar fotos...” para colocar suas próprias fotos na área de trabalho.",
+    "“Ajuda...”, no mesmo menu, explica todo o resto.",
+]
+picture = "O menu do ícone do Polar Pins: Gerenciador de Fotos, Adicionar fotos, Colar fotos, Redimensionar e girar, Bloquear fotos, Estilo padrão, Configurações, Ajuda e Sair"

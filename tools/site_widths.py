@@ -86,8 +86,10 @@ WIDTHS = (
 HEIGHT = 800
 # The picture boxes of the pages: the desktop, a piece of one, the drawing of the three layers
 # and the taskbar. A text is cut to such a box if the box hides what leaves it. A new box of
-# this kind has to be named here.
-BOXES = (".desk", ".stage", ".scene3d", ".taskbar")
+# this kind has to be named here. The last one is no picture: the name beside the icon in the
+# bar at the top goes to a second line where the bar has no room for it, and its box shows only
+# the first.
+BOXES = (".desk", ".stage", ".scene3d", ".taskbar", ".brand")
 # Texts that are kept out of the window on purpose, until the keyboard reaches them.
 PARKED = (".skip",)
 # Pictures of words, each of one line: the captions of the photos. A reader reads them, so they
@@ -142,7 +144,7 @@ BROWSER_NAMES = (
 )
 PROGRAM_FOLDERS = ("ProgramFiles(x86)", "ProgramFiles", "LocalAppData")
 BROWSER_FILES = ("Microsoft/Edge/Application/msedge.exe", "Google/Chrome/Application/chrome.exe")
-# Seconds that the browser has for all the pages. It needs about ten.
+# Seconds that the browser has for all the pages, with letters of one size. It needs about 45.
 TIMEOUT = 300
 # The browser prints its page when nothing is left to do and no time is left to wait. The
 # pages wait for nothing, so this many milliseconds pass at once.
@@ -596,8 +598,10 @@ body, p, h2 { margin: 0; font: inherit; }
 
 /* Columns with no room at all: every word is a line of its own. The first text is a
    sentence, and the second one is too short to count. Then sentences of eight words whose
-   lines end where the page says: in four lines, which is room enough, and in five. The last
-   one is in a column of 250 px, which is more than half of a window of 400 px. */
+   lines end where the page says: in four lines, which is room enough, and in five. The next
+   one is in a column of 250 px, which is more than half of a window of 400 px. The last two
+   are Chinese, sixteen characters each, with no blanks: two characters count as a word, so
+   four lines of four are room enough, and six lines are not. */
 .column, .pairs { top: 20px; }
 .column { width: 0; white-space: normal; }
 .pairs { white-space: pre-line; }
@@ -606,6 +610,8 @@ body, p, h2 { margin: 0; font: inherit; }
 .pairs-1 { left: 200px; }
 .pairs-2 { left: 300px; }
 .pairs-3 { left: 20px; top: 300px; width: 250px; }
+.pairs-4 { left: 20px; top: 520px; }
+.pairs-5 { left: 200px; top: 520px; }
 
 /* Pictures that have to be seen whole, each in a box of its own that is 40 px high inside.
    Three are too high for a picture box that hides what leaves it: by 20 px, by 1 px, which
@@ -697,6 +703,16 @@ MADE_UP_PAGES = {
         half
         of a
         slim one here</p>
+        <p class="at pairs pairs-4">&#x4E00;&#x4E8C;&#x4E09;&#x56DB;
+        &#x4E00;&#x4E8C;&#x4E09;&#x56DB;
+        &#x4E00;&#x4E8C;&#x4E09;&#x56DB;
+        &#x4E00;&#x4E8C;&#x4E09;&#x56DB;</p>
+        <p class="at pairs pairs-5">&#x4E00;&#x4E8C;&#x4E09;
+        &#x4E00;&#x4E8C;&#x4E09;
+        &#x4E00;&#x4E8C;&#x4E09;
+        &#x4E00;&#x4E8C;&#x4E09;
+        &#x56DB;&#x4E94;
+        &#x56DB;&#x4E94;</p>
         """,
     "/pictures/": """\
         <p>pictures</p>
@@ -781,6 +797,7 @@ EXPECTED = """\
 /columns/ at 699, 700 and 800 px: "it has half of a slim one here" is up to 5 lines of a word or two
 /columns/ at 400 to 800 px: "it is one word to a line here" is up to 8 lines of a word or two
 /columns/ at 400 to 800 px: "one in a row is far too few" is up to 5 lines of a word or two
+/columns/ at 400 to 800 px: "THREE THREE THREE THREE TWO TWO" is up to 6 lines of a word or two
 /edges/ at 400 to 800 px: the page is up to 500 px wider than its window
 /edges/ at 400 px, before a release: "later" ends 25 px outside the window
 /edges/ at 400, 480 and 481 px, after a release: "later" ends up to 100 px outside the window
@@ -796,6 +813,8 @@ EXPECTED = """\
 /tall/ at 400 px: "by the bar" ends 10 px outside the window
 /edges/missing.png, after a release: a page asks for it, and it is not there
 """
+# The Chinese characters of the last column are written by their numbers, here and in its page.
+EXPECTED = EXPECTED.replace("THREE", "\u4e00\u4e8c\u4e09").replace("TWO", "\u56db\u4e94")
 # With larger letters, the box leaves the narrow window, and the rule in `em` holds in wider
 # windows: 720 px is there because the check then opens both sides of it, and not those of 480.
 EXPECTED_LARGER = """\

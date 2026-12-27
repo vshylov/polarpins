@@ -16,7 +16,8 @@
   A program without one has the plain icon of Windows, and nothing else would
   say so.
 - language: the sources and documents are in English. Other alphabets belong in
-  the translations, the help and the data of the tests.
+  the translations, the help, the parts of the site in the other languages and
+  the data of the tests.
 - notices: every C++ source begins with the notice of the license. The license
   has additional terms, and each source has to say where they are.
 - actions: every action of a workflow is pinned to a commit, with its version
@@ -30,13 +31,20 @@
   file for each, with the parts of the English one and within the limits of the
   Store. The license terms in packaging/store/submission.md have NOTICE.txt in
   them word for word, as buyers read them there and not in the file.
-- site: the templates, the pages and the style sheet of the site have nothing
-  that its content security policy refuses: a script or a style that is written
-  into a page, a frame, a form, a `<base>`, sound, video, a font, or anything
-  from elsewhere. `zola serve` sends no policy, so such a page looks right until
-  it is published.
+- site: the templates, the texts, the pages and the style sheet of the site have
+  nothing that its content security policy refuses: a script or a style that is
+  written into a page, a frame, a form, a `<base>`, sound, video, a font, or
+  anything from elsewhere. `zola serve` sends no policy, so such a page looks
+  right until it is published.
+- translations: the site is in the languages of the program, one for every file
+  of resources/languages and no other, and its menu names each of them once.
+  Every language has the texts of the English file of site/texts, with the same
+  tags and placeholders, the pages of site/content, with the same links and the
+  same `code`, and the captions of site/static/captions, each with the words of
+  its texts. A text that is missing in one language stops the build of the site,
+  but a link or a key that a translation has lost stops nothing.
 
-Python's standard library is all this needs.
+Python's standard library is all this needs, from Python 3.11 on.
 
     python tools/check_repo.py              checks the repository
     python tools/check_repo.py --self-test  checks the checks, with made-up files
@@ -45,10 +53,13 @@ Python's standard library is all this needs.
 from __future__ import annotations
 
 import argparse
+import html
 import re
 import subprocess
 import sys
 import tempfile
+import tomllib
+from collections import Counter
 from pathlib import Path
 from textwrap import dedent
 
@@ -100,6 +111,15 @@ OTHER_LANGUAGES = (
     "tools/store_shots/captions.toml",
     "tests/",
 )
+# And the parts of the site in the other languages: the files of texts but the English one, the
+# pages that are named after a language, as privacy.pt-br.md, and the captions of the photos in
+# the folders of the other languages.
+SITE_LANGUAGE = "en"
+LANGUAGE_TAG = r"[a-z]{2,3}(?:-[a-z0-9]+)*"
+OTHER_LANGUAGES_OF_SITE = re.compile(
+    rf"site/(?:texts/(?!{SITE_LANGUAGE}\.toml$)[^/]+\.toml"
+    rf"|content/(?:.+/)?[^/.]+\.{LANGUAGE_TAG}\.md"
+    rf"|static/captions/(?!{SITE_LANGUAGE}/).+)")
 TEXT_SUFFIXES = {
     ".cpp", ".css", ".hpp", ".htm", ".html", ".inc", ".ini", ".iss", ".js", ".json", ".manifest",
     ".md", ".properties", ".ps1", ".py", ".rc", ".scss", ".svg", ".toml", ".txt", ".yaml", ".yml",
@@ -146,8 +166,28 @@ LISTING_LIMITS = {
 }
 LISTED_ADDRESS = re.compile(r"https?:|\bwww\.|\w\.com\b")
 
-SITE_SOURCES = ("site/templates/", "site/content/", "site/sass/")
+SITE_SOURCES = ("site/templates/", "site/texts/", "site/content/", "site/sass/")
 SASS_SUFFIX = ".scss"
+# The site in the languages of the program. Its configuration names the languages, and three
+# folders have a part for each: the texts that the templates show, the pages, and the captions
+# of the photos, which are pictures of their words.
+SITE_CONFIG = "site/zola.toml"
+SITE_TEXTS = "site/texts/"
+SITE_CONTENT = "site/content/"
+SITE_CAPTIONS = "site/static/captions/"
+# A page, and the language that its name ends with, if any: download.md, download.pt-br.md.
+SITE_PAGE = re.compile(rf"{SITE_CONTENT}((?:.+/)?[^/.]+)(?:\.({LANGUAGE_TAG}))?\.md")
+# What a text has to keep in every language: its tags, and its placeholders, for which a
+# template writes an address or a number.
+TEXT_TAG = re.compile(r"<[^<>]*>")
+PLACEHOLDER = re.compile(r"\{[a-z_]+\}")
+# A character that is written by its name or number, as &nbsp; and &#8239;.
+ENTITY = re.compile(r"&(?:#\d+|#x[0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);")
+FRONT_MATTER = re.compile(r"\A\+\+\+\n(.*?)\n\+\+\+\n", re.DOTALL)
+PAGE_LINK = re.compile(r"\]\(\s*<?([^)\s>]+)")
+PAGE_HEADING = re.compile(r"^#{1,6} ", re.MULTILINE)
+# The words that a caption shows are the title of its picture.
+CAPTION_TITLE = re.compile(r"<title>(.*?)</title>", re.DOTALL)
 # The policy of the site, in infra/website.cfn.yaml, allows a page only the style sheets, the
 # pictures and the scripts of the site itself. These lists have to follow it.
 REFUSED = ("style", "iframe", "object", "embed", "form", "base", "audio", "video")
@@ -330,6 +370,8 @@ def check_language(root: Path, files: list[str]) -> list[str]:
     for name in files:
         if Path(name).suffix not in TEXT_SUFFIXES or name.startswith(OTHER_LANGUAGES):
             continue
+        if OTHER_LANGUAGES_OF_SITE.fullmatch(name):
+            continue
         text = read(root, name)
         match = OTHER_ALPHABETS.search(text)
         if match:
@@ -503,7 +545,9 @@ def refused_in_style_sheet(shown: str) -> list[tuple[int, str]]:
 def check_site(root: Path, files: list[str]) -> list[str]:
     problems = []
     for name in files:
-        if not name.startswith(SITE_SOURCES) or not name.endswith((".html", ".md", SASS_SUFFIX)):
+        # A text of site/texts is a piece of a page.
+        if not name.startswith(SITE_SOURCES) or \
+                not name.endswith((".html", ".md", ".toml", SASS_SUFFIX)):
             continue
         text = read(root, name)
         if name.endswith(SASS_SUFFIX):
@@ -512,6 +556,190 @@ def check_site(root: Path, files: list[str]) -> list[str]:
             found = refused_in_page(text, markdown=name.endswith(".md"))
         problems += [f"{name}:{line_of(text, where)}: {what}" for where, what in sorted(found)]
     return problems
+
+
+def flat_texts(table: dict[str, object], prefix: str = "") -> dict[str, object]:
+    """The texts of a file of site/texts under their whole names, as "bar.download". A list
+    is there with the number of its texts, and each text under its place in it."""
+    found: dict[str, object] = {}
+    for key, value in table.items():
+        if isinstance(value, dict):
+            found |= flat_texts(value, f"{prefix}{key}.")
+        elif isinstance(value, list):
+            found[f"{prefix}{key}[]"] = len(value)
+            found |= {f"{prefix}{key}[{place}]": text for place, text in enumerate(value)}
+        else:
+            found[f"{prefix}{key}"] = value
+    return found
+
+
+def text_problems(text: str, english: str) -> list[str]:
+    """What is wrong with a text of the site. The templates write a text into a page as it is,
+    also into an attribute, so a quote or a stray ampersand in it would change the page."""
+    problems = []
+    plain = TEXT_TAG.sub("", text)
+    if "\n" in text or not text.strip():
+        problems.append("is not one line of text")
+    if '"' in plain:
+        problems.append("has a straight double quote outside a tag")
+    if "&" in ENTITY.sub("", plain):
+        problems.append("has an ampersand that begins no character")
+    if Counter(TEXT_TAG.findall(text)) != Counter(TEXT_TAG.findall(english)):
+        problems.append("has other tags than the English text")
+    if Counter(PLACEHOLDER.findall(text)) != Counter(PLACEHOLDER.findall(english)):
+        problems.append("has other placeholders than the English text")
+    return problems
+
+
+def site_texts(root: Path, name: str) -> tuple[dict[str, object], list[str]]:
+    """The texts of a file of site/texts, or why they cannot be read."""
+    try:
+        return flat_texts(tomllib.loads(read(root, name))), []
+    except tomllib.TOMLDecodeError as error:
+        return {}, [f"{name}: is not read as TOML: {error}"]
+
+
+def texts_problems(name: str, texts: dict[str, object], english: dict[str, object]) -> list[str]:
+    """What the texts of one language have that the English ones have not, and the other way."""
+    problems = [f"{name}: has no {key}" for key in english if key not in texts]
+    for key, text in texts.items():
+        wanted = english.get(key)
+        if wanted is None:
+            problems.append(f"{name}: {key} is no text of the English file")
+        elif type(text) is not type(wanted):
+            problems.append(f"{name}: {key} is not what it is in the English file")
+        elif isinstance(text, int) and text != wanted:
+            problems.append(f"{name}: {key[:-2]} has {text} texts, not {wanted}")
+        elif isinstance(text, str):
+            problems += [f"{name}: {key} {problem}" for problem in text_problems(text, wanted)]
+    return problems
+
+
+def page_problems(name: str, text: str, english_name: str, english: str,
+                  language: str) -> list[str]:
+    """What a page of the site in one language does not share with the English page."""
+    fronts = [FRONT_MATTER.match(one) for one in (text, english)]
+    if not all(fronts):
+        return [f"{name}: does not begin with a front matter, as {english_name} does"] \
+            if fronts[1] else []
+    problems = []
+    try:
+        mine, theirs = (tomllib.loads(front.group(1)) for front in fronts)
+    except tomllib.TOMLDecodeError as error:
+        return [f"{name}: its front matter is not read as TOML: {error}"]
+    if set(mine) != set(theirs) or mine.get("template") != theirs.get("template"):
+        problems.append(f"{name}: its front matter is not that of {english_name}")
+    # What is in backquotes stays as it is, in every language: it is not looked at for links.
+    bodies = [one[front.end():] for one, front in zip((text, english), fronts)]
+    codes = [Counter(INLINE_CODE.findall(FENCE.sub(blank, body))) for body in bodies]
+    if codes[0] != codes[1]:
+        problems.append(f"{name}: its `code` is not that of {english_name}")
+    plain = [INLINE_CODE.sub(blank, FENCE.sub(blank, body)) for body in bodies]
+    if len(PAGE_HEADING.findall(plain[0])) != len(PAGE_HEADING.findall(plain[1])):
+        problems.append(f"{name}: has not as many headings as {english_name}")
+    # A link to a page of the site leads to that page in the same language. Only the page that
+    # is translated may be named itself: the privacy page says which one counts.
+    original = "@/" + english_name.removeprefix(SITE_CONTENT)
+    links = Counter(PAGE_LINK.findall(plain[0]))
+    if links[original]:
+        links[original] -= 1
+    astray = sorted(target for target in +links
+                    if target.startswith("@/") and f".{language}.md" not in target)
+    problems += [f"{name}: {target} leads to a page in another language" for target in astray]
+    here: Counter[str] = Counter()
+    for target, times in links.items():
+        here[target.replace(f".{language}.md", ".md")] += times
+    if +here != Counter(PAGE_LINK.findall(plain[1])):
+        problems.append(f"{name}: its links are not those of {english_name}")
+    return problems
+
+
+def pages_problems(root: Path, files: list[str], languages: list[str]) -> list[str]:
+    problems = []
+    for name in files:
+        page = SITE_PAGE.fullmatch(name)
+        if not page:
+            continue
+        if page.group(2) and page.group(2) not in languages:
+            problems.append(f"{name}: the site is not in this language")
+        if page.group(2):
+            continue
+        english = read(root, name)
+        for language in languages:
+            translated = f"{SITE_CONTENT}{page.group(1)}.{language}.md"
+            if translated in files:
+                problems += page_problems(translated, read(root, translated), name, english,
+                                          language)
+            else:
+                problems.append(f"there is no {translated}")
+    return problems
+
+
+def captions_problems(root: Path, files: list[str],
+                      texts: dict[str, dict[str, object]]) -> list[str]:
+    """Every language has the pictures of the English captions, each with the words of its own
+    texts. tools/make_site_captions.ps1 draws them, on Windows: it has to run after a change."""
+    pictures = [name.removeprefix(SITE_CAPTIONS).split("/", 1) for name in files
+                if name.startswith(SITE_CAPTIONS) and name.count("/") == 4]
+    problems = [f"{SITE_CAPTIONS}{language}/{picture}: the site is not in this language"
+                for language, picture in pictures if language not in texts]
+    wanted = sorted(picture for language, picture in pictures if language == SITE_LANGUAGE)
+    for language, mine in texts.items():
+        for picture in wanted:
+            name = f"{SITE_CAPTIONS}{language}/{picture}"
+            if [language, picture] not in pictures:
+                problems.append(f"there is no {name}")
+                continue
+            title = CAPTION_TITLE.search(read(root, name))
+            words = mine.get(f"captions.{picture.rpartition('-')[0]}")
+            if not title or html.unescape(title.group(1)) != words:
+                problems.append(f"{name}: does not show the words of {SITE_TEXTS}{language}.toml")
+    return problems
+
+
+def check_translations(root: Path, files: list[str]) -> list[str]:
+    if SITE_CONFIG not in files:
+        return []
+    config = tomllib.loads(read(root, SITE_CONFIG))
+    languages = list(config.get("languages", {}))
+    problems = []
+    if config.get("default_language") != SITE_LANGUAGE:
+        problems.append(f"{SITE_CONFIG}: its first language is not {SITE_LANGUAGE}")
+    # As for the package: a language file names the languages of Windows that it is for, and
+    # the site is in one of them.
+    without_file = set(languages)
+    for name in files:
+        if not LANGUAGE_FILE.fullmatch(name):
+            continue
+        locales = LOCALES.search(read(root, name))
+        mine = {tag.strip().lower() for tag in locales.group(1).split(",")} if locales else set()
+        if not mine & without_file:
+            problems.append(f"{SITE_CONFIG}: names no language of {name}")
+        without_file -= mine
+    problems += [f"{SITE_CONFIG}: {tag} is the language of no file of resources/languages"
+                 for tag in sorted(without_file)]
+    menu = config.get("extra", {}).get("languages", [])
+    if sorted(menu) != sorted([SITE_LANGUAGE, *languages]):
+        problems.append(f"{SITE_CONFIG}: the menu of the languages does not name each of them once")
+
+    texts: dict[str, dict[str, object]] = {}
+    for name in files:
+        if name.startswith(SITE_TEXTS) and name.endswith(".toml"):
+            language = name.removeprefix(SITE_TEXTS).removesuffix(".toml")
+            if language in (SITE_LANGUAGE, *languages):
+                texts[language], unread = site_texts(root, name)
+                problems += unread
+            else:
+                problems.append(f"{name}: the site is not in this language")
+    english = texts.get(SITE_LANGUAGE, {})
+    for language in (SITE_LANGUAGE, *languages):
+        name = f"{SITE_TEXTS}{language}.toml"
+        if language in texts:
+            problems += texts_problems(name, texts[language], english)
+        else:
+            problems.append(f"there is no {name}")
+    return problems + pages_problems(root, files, languages) + \
+        captions_problems(root, files, texts)
 
 
 CHECKS = {
@@ -524,6 +752,7 @@ CHECKS = {
     "actions": check_actions,
     "package": check_package,
     "site": check_site,
+    "translations": check_translations,
 }
 
 
@@ -583,6 +812,81 @@ def self_test() -> int:
             .a { content: "//"; background: url(images/a.svg), url( 'DATA:image/png;base64,AA' ); }
             .b { background: url(http://example.com/d.png); clip-path: url(#clip); } // url(//c.d)
             """),
+        # The site is in English, Russian and German. The program has no German and the site
+        # no Japanese, and the menu names Russian twice. French is in the folders only.
+        SITE_CONFIG: 'default_language = "en"\n[languages.ru]\n[languages.de]\n'
+                     '[extra]\nlanguages = ["en", "ru", "ru"]\n',
+        SITE_TEXTS + "en.toml": dedent("""\
+            name = "English"
+            [bar]
+            download = "Download"
+            note = 'Version {version} of <a href="{home}">it</a>'
+            said = "It says so &amp; goes"
+            steps = ["One", "Two"]
+            [captions]
+            summer = "Summer"
+            """),
+        # The first texts are fine. Then a tag with a style and a lost placeholder, a quote and
+        # an ampersand, a list that is too short, and a text that English does not have.
+        SITE_TEXTS + "ru.toml": dedent("""\
+            name = "RU"
+            [bar]
+            download = "RU"
+            note = 'RU {home} <a href="{home}" style="x">RU</a>'
+            said = 'It says "Go" & goes'
+            steps = ["One"]
+            extra = "More"
+            [captions]
+            summer = "RU"
+            """).replace("RU", russian),
+        SITE_TEXTS + "fr.toml": 'name = "Fran\u00e7ais"\n',
+        "site/content/about.md": dedent("""\
+            +++
+            title = "About"
+            template = "about.html"
+            +++
+
+            ## One
+
+            [home](@/_index.md) [out](https://example.com/) `PolarPins.exe` RU
+
+            ## Two
+
+            [out again](https://example.com/)
+            """).replace("RU", russian),
+        # No template, a heading less, other code, and a link to the English home page. The
+        # other links are those of the English page.
+        "site/content/about.ru.md": dedent("""\
+            +++
+            title = "RU"
+            +++
+
+            ## RU
+
+            [RU](@/_index.md) [RU](https://example.com/) `Polar.exe` [RU](https://example.com/)
+            """).replace("RU", russian),
+        # Only the address of the other site is wrong: a page may name the one it translates.
+        "site/content/about.de.md": dedent("""\
+            +++
+            title = "Mehr"
+            template = "about.html"
+            +++
+
+            Aus [dem Englischen](@/about.md).
+
+            ## Eins
+
+            [home](@/_index.de.md) [out](https://example.org/) `PolarPins.exe`
+
+            ## Zwei
+
+            [out again](https://example.com/)
+            """),
+        "site/content/about.fr.md": "+++\n+++\n",
+        SITE_CAPTIONS + "en/summer-hand.svg": "<svg><title>Summer</title></svg>\n",
+        SITE_CAPTIONS + "en/summer-serif.svg": "<svg><title>Summer</title></svg>\n",
+        SITE_CAPTIONS + "ru/summer-hand.svg": "<svg><title>Summer</title></svg>\n",
+        SITE_CAPTIONS + "fr/summer-hand.svg": "<svg><title>Summer</title></svg>\n",
         "src/core/good.cpp": '#include "core/good.hpp"\n#include <vector>\n',
         "src/core/good.hpp": header,
         "src/core/bad.cpp": "#include <vector>\n#include <windows.h>\n",
@@ -645,6 +949,8 @@ def self_test() -> int:
             files[name] = "\n".join(NOTICE) + "\n" + files[name]
     own = "the site loads only its own files, not"
     german = f"{LISTINGS}de.md"
+    russian_texts = f"{SITE_TEXTS}ru.toml"
+    about = "site/content/about"
     expected = {
         "links": {"README.md:10: there is no missing.png",
                   "docs/a.md:7: there is no heading for ../README.md#nothing",
@@ -660,7 +966,7 @@ def self_test() -> int:
                   "src/app/old.h.in: a header ends in .hpp"},
         "notes": {f"{BUILD_LIST}:7: polarpins_tool has no note for its icon",
                   f"{BUILD_LIST}:9: there is no {NOTES}fuzz-targets.ico"},
-        "language": {"tools/note.py:1: not in English"} |
+        "language": {"tools/note.py:1: not in English", "site/content/about.md:8: not in English"} |
                     {f"tools/{alphabet}.py:2: not in English" for alphabet in others},
         "notices": {"src/app/no_notice.hpp.in: does not begin with the notice of the license",
                     "src/app/no_notice.rc: does not begin with the notice of the license"},
@@ -675,8 +981,33 @@ def self_test() -> int:
                     f"{german}: Description has 1 lines, not those of {LISTINGS}en-GB.md",
                     f"{german}: Search terms has more than 30 characters",
                     f"{german}: the Store wants no address of a site in Description"},
+        "translations": {
+            f"{SITE_CONFIG}: names no language of resources/languages/japanese.ini",
+            f"{SITE_CONFIG}: de is the language of no file of resources/languages",
+            f"{SITE_CONFIG}: the menu of the languages does not name each of them once",
+            f"{SITE_TEXTS}fr.toml: the site is not in this language",
+            f"there is no {SITE_TEXTS}de.toml",
+            f"{russian_texts}: has no bar.steps[1]",
+            f"{russian_texts}: bar.note has other tags than the English text",
+            f"{russian_texts}: bar.note has other placeholders than the English text",
+            f"{russian_texts}: bar.said has a straight double quote outside a tag",
+            f"{russian_texts}: bar.said has an ampersand that begins no character",
+            f"{russian_texts}: bar.steps has 1 texts, not 2",
+            f"{russian_texts}: bar.extra is no text of the English file",
+            "there is no site/content/page.ru.md",
+            "there is no site/content/page.de.md",
+            f"{about}.ru.md: its front matter is not that of {about}.md",
+            f"{about}.ru.md: its `code` is not that of {about}.md",
+            f"{about}.ru.md: has not as many headings as {about}.md",
+            f"{about}.ru.md: @/_index.md leads to a page in another language",
+            f"{about}.de.md: its links are not those of {about}.md",
+            f"{about}.fr.md: the site is not in this language",
+            f"{SITE_CAPTIONS}ru/summer-hand.svg: does not show the words of {russian_texts}",
+            f"there is no {SITE_CAPTIONS}ru/summer-serif.svg",
+            f"{SITE_CAPTIONS}fr/summer-hand.svg: the site is not in this language"},
         "site": {f"site/content/page.md:2: {own} https://example.com/photo.jpg",
                  "site/content/page.md:6: the site allows no style attribute",
+                 f"{russian_texts}:4: the site allows no style attribute",
                  f"site/templates/index.html:5: {own} //example.com/a.png",
                  "site/templates/index.html:6: the site allows no style attribute",
                  f"site/templates/index.html:7: {own} //example.com/b.png",

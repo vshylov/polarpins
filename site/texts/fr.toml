@@ -1,0 +1,137 @@
+# The texts of site/texts/en.toml in French. That file says what they are for.
+
+name = "Français"
+
+[bar]
+skip = "Aller au contenu"
+main = "Menu principal"
+more = "Autres liens"
+language = "Langue"
+privacy = "Confidentialité"
+download = "Télécharger"
+credits = "Crédits"
+source = "Code source"
+
+[home]
+title = "Polar Pins&nbsp;: vos photos, épinglées sur votre bureau"
+description = "Polar Pins dispose vos photos préférées sur le bureau de Windows, comme si elles étaient épinglées à un mur."
+with_a_photo = "Ce que vous pouvez faire avec une photo"
+the_windows = "Les fenêtres de Polar Pins"
+
+[hero]
+eyebrow = "Logiciel libre pour Windows"
+title = "Vos photos, épinglées sur votre bureau"
+lead = "Polar Pins dispose vos photos préférées sur le bureau de Windows, dans des cadres blancs et avec des légendes. Déplacez-les, faites-les pivoter et se chevaucher, comme vous le feriez sur un mur."
+picture = "Un bureau avec sept photos dans des cadres blancs, posées sur le fond d’écran et qui se chevauchent&nbsp;: la Joconde, un chien sur une plage, des maisons au bord d’un canal, un paresseux, une route, des courges et un escalier"
+
+[captions]
+mona_lisa = "La Joconde"
+summer = "Été"
+october = "Octobre"
+slow_sunday = "Farniente"
+
+[layers]
+eyebrow = "Sur le bureau"
+title = "Elles restent là où vous les posez"
+text = 'Les photos se trouvent par-dessus le fond d’écran et sous vos fenêtres, et elles restent en place lorsque vous affichez le bureau avec <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
+picture = "Trois couches l’une au-dessus de l’autre&nbsp;: le fond d’écran en bas, les photos au milieu, une fenêtre en haut"
+wallpaper = "Fond d’écran"
+photos = "Vos photos"
+windows = "Vos fenêtres"
+
+[arrange]
+eyebrow = "À la main"
+title = "Vous les disposez à la main"
+text = "Faites glisser une photo pour la déplacer, et sa poignée pour la faire pivoter et la redimensionner. Ou maintenez la touche Ctrl ou Shift enfoncée et tournez la roulette de la souris. Verrouillez les photos quand tout est à sa place."
+turn = "<kbd>Ctrl</kbd> + roulette"
+turns = "fait pivoter"
+resize = "<kbd>Shift</kbd> + roulette"
+resizes = "redimensionne"
+fingers = "Deux doigts"
+fingers_do = "font pivoter, redimensionnent et déplacent"
+picture = "Une photo de la Joconde que l’on fait pivoter avec sa poignée"
+
+[look]
+eyebrow = "Sa propre apparence"
+title = "À chacune son apparence"
+text = "Changez le cadre, l’ombre et la légende, avec sa police et sa couleur, pour une seule photo ou pour plusieurs à la fois."
+picture = "La même photo trois fois&nbsp;: avec un cadre clair et une légende, avec un cadre sombre, et sans cadre"
+
+[manager]
+eyebrow = "Gestionnaire de photos"
+title = "Toutes vos photos dans une seule fenêtre"
+text = "Le Gestionnaire de photos affiche toutes les photos du bureau. Mettez-les dans l’ordre que vous voulez, modifiez-en plusieurs à la fois et ramenez celles qui ont fini hors de l’écran."
+picture = "La fenêtre du Gestionnaire de photos, avec huit miniatures"
+
+[crop]
+eyebrow = "Éditeur de photos"
+title = "Choisissez la partie qui compte"
+text = "Dans l’Éditeur de photos, sélectionnez ce que montre une photo. Une grille selon la règle des tiers ou le nombre d’or vous aide à la composer. Vous pouvez aussi faire pivoter l’image, la retourner ou la remplacer par une autre."
+picture = "L’Éditeur de photos, où une partie de la Joconde est sélectionnée"
+
+[properties]
+eyebrow = "Propriétés"
+title = "Ajoutez quelques mots"
+text = "Écrivez une légende dans n’importe quelle police de Windows, et choisissez la largeur du cadre et la taille de l’ombre. Les photos sur le bureau montrent aussitôt le résultat."
+picture = "Les propriétés d’une photo&nbsp;: sa légende, son cadre et son ombre"
+
+[yours]
+eyebrow = "Ce qui est à vous reste à vous"
+title = "Rien n’est envoyé nulle part"
+lead = 'Pas de compte, pas de publicité, pas de télémétrie. <a href="{privacy}">Ce que Polar Pins conserve</a> reste sur votre ordinateur.'
+files = "Vos fichiers restent tels quels"
+files_text = "Polar Pins conserve sa propre copie de chaque image. Rognez-la, faites-la pivoter ou retournez-la&nbsp;: l’original ne change jamais, et vous pouvez le renommer, le déplacer ou le supprimer."
+backup = "Tout est dans une seule sauvegarde"
+backup_text = "Enregistrez toutes les photos et tous les paramètres dans une seule archive Zip, et restaurez-les sur le même ordinateur ou sur un autre."
+free = "C’est un logiciel libre"
+free_text = 'Son <a href="{source}">code source</a> est sous licence <a href="{license}">GPL, version&nbsp;3</a>.'
+
+[facts]
+title = "Bon à savoir"
+pictures = "Images"
+pictures_text = "JPG, PNG, BMP, GIF et TIFF, ainsi que WebP et HEIC si Windows dispose de leurs codecs."
+languages = "Langues"
+languages_text = "Allemand, anglais, chinois (simplifié), coréen, espagnol, français, italien, japonais, polonais, portugais (du Brésil et du Portugal), russe, tchèque et ukrainien. L’aide existe dans les mêmes langues. Le programme démarre dans la langue de Windows s’il la propose. Les traductions du programme et de ce site, sauf en russe, n’ont encore été lues par aucun locuteur natif. D’autres traductions peuvent être ajoutées sous forme de fichiers."
+theme = "Clair et sombre"
+theme_text = "Les fenêtres et l’aide sont claires ou sombres, selon la façon dont Windows affiche les applications."
+size = "Taille"
+size_text = "Un seul fichier de moins de 5&nbsp;Mo, qui fonctionne avec ou sans installation."
+windows = "Windows"
+windows_text = "Windows 11 et Windows 10 version 1703 ou ultérieure, en 64&nbsp;bits. Jusqu’à présent, le programme a été essayé sous Windows 11, avec un écran et avec deux écrans à des échelles d’affichage de 125&nbsp;% et 100&nbsp;%, sur un seul écran tactile, et sous Windows 10 version 22H2."
+
+[final]
+title = "Posez votre première photo sur le bureau"
+
+# French writes “64 bits” without a hyphen, so there is no word joiner after one: a no-break
+# space keeps the number and the word on one line.
+[buttons]
+installer = "Télécharger l’installateur"
+portable = "Version portable"
+version = "Version {version}, pour Windows 10 et 11 en 64&nbsp;bits"
+soon = "Bientôt disponible"
+for_windows = "Pour Windows 10 et 11 en 64&nbsp;bits"
+
+[download]
+version = "Version {version}"
+ways = "Façons d’obtenir Polar Pins"
+installer = "Installateur"
+installer_text = "L’installateur installe Polar Pins pour votre compte uniquement&nbsp;: il ne demande donc pas les droits d’administrateur. Il met à jour sur place une version plus ancienne, et Polar Pins se désinstalle dans les paramètres de Windows, comme n’importe quel autre programme."
+portable = "Version portable"
+portable_text = "La version portable est une archive Zip. Extrayez-la en entier dans n’importe quel dossier où vous pouvez écrire, puis lancez <code>PolarPins.exe</code>. Vos photos et vos paramètres restent à côté, dans le dossier <code>Data</code>&nbsp;: vous pouvez donc les emporter avec le programme."
+zip = "Télécharger l’archive Zip"
+store = "Microsoft Store"
+store_text = "Le même programme pour un petit prix, avec lequel vous soutenez son développement. Le Store l’installe et le tient à jour, et Microsoft le signe&nbsp;: Windows n’affiche donc aucun avertissement à son sujet. Windows conserve les photos et les paramètres de cette version dans un dossier qui lui est propre et les supprime lorsque vous la désinstallez&nbsp;: sauvegardez d’abord le profil dans le Gestionnaire de photos si vous voulez les garder."
+store_button = "Obtenir dans le Microsoft Store"
+profile = "Le programme installé conserve vos photos et vos paramètres dans <code>{folder}</code>, et sa désinstallation ne les supprime pas. Pour passer d’une de ces versions à une autre, sauvegardez le profil dans le Gestionnaire de photos, puis restaurez-le dans celui de l’autre. Pour mettre à jour la version portable, fermez-la et extrayez la nouvelle archive par-dessus."
+unsigned = "Les fichiers ne sont pas encore signés&nbsp;: Windows émet donc un avertissement à leur sujet. Au premier lancement de l’installateur ou de <code>PolarPins.exe</code>, Windows indique «&nbsp;Windows a protégé votre ordinateur&nbsp;»&nbsp;: cliquez sur «&nbsp;Informations complémentaires&nbsp;», puis sur «&nbsp;Exécuter quand même&nbsp;». Microsoft Edge peut aussi retenir l’installateur après son téléchargement, comme un fichier qui «&nbsp;n’est pas fréquemment téléchargé&nbsp;»&nbsp;: conservez-le dans la liste des téléchargements."
+
+[start]
+eyebrow = "Après le démarrage"
+title = "Regardez près de l’horloge"
+steps = [
+    "Polar Pins n’a pas de fenêtre principale. Son icône apparaît dans la zone de notification, près de l’horloge.",
+    "La première fois, cinq photos que le programme a dessinées se trouvent au milieu de l’écran principal, avec le Gestionnaire de photos en dessous. Servez-vous-en pour tout essayer.",
+    "Cliquez sur l’icône avec le bouton droit de la souris et choisissez «&nbsp;Ajouter des photos...&nbsp;» pour poser vos propres photos sur le bureau.",
+    "«&nbsp;Aide...&nbsp;», dans le même menu, explique tout le reste.",
+]
+picture = "Le menu de l’icône de Polar Pins&nbsp;: Gestionnaire de photos, Ajouter des photos, Coller des photos, Redimensionner et faire pivoter, Verrouiller les photos, Style par défaut, Paramètres, Aide et Quitter"
