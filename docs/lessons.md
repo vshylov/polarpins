@@ -1501,6 +1501,15 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   longest word: "Administratorrechten" made it wider than its card, and nothing was broken.
   Such an item needs `max-width: 100%`, or `min-width: 0` where it is laid along the main
   axis.
+- **A picture that the page gives a width does not get smaller in proportion.** `width="312"`
+  is a width like one of the style sheet, and `max-height` then makes the picture lower and
+  no narrower: it is squeezed. With `width: auto` beside `height: auto`, a browser makes a
+  picture smaller in both directions for whichever of `max-width` and `max-height` it meets
+  first. The menu of the icon needed that: it has another width in each language.
+- **The shape that `width` and `height` give a picture holds only until the picture is
+  there.** Then it has its own. A page that shows the upper part of a picture by a smaller
+  `height` therefore needs a fixed height and `object-fit`, and such a picture cannot follow a
+  narrow box. The copy of the menu of the icon is made without its lower edge instead.
 - **The end of a line in a paragraph is a blank**, also between two Chinese or Japanese
   characters, which have none between them. A page of Markdown in these languages has each
   paragraph in one line.

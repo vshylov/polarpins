@@ -166,7 +166,8 @@ The program draws the pictures of its help itself, when the help shows them: its
 which are made for the picture and never shown, its menus, and the photos of
 [tools/help_shots/photos](tools/help_shots/photos/README.txt), of which it has smaller copies.
 `tools/make_screenshots.ps1` has it draw them into files. It keeps copies as WebP files of those
-that this README and the site show, and writes into the help pages how large each picture is.
+that this README and the site show, in every language of the site where a picture has words, and
+writes into the help pages how large each picture is.
 That needs Python with Pillow. With `-Scale 200` it makes them in Windows Sandbox, at the scale of
 the pictures of the site, whatever the scale of the screen. `tools/make_store_screenshots.ps1` makes the pictures for the page in the Microsoft
 Store, there as well.

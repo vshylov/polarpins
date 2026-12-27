@@ -405,7 +405,9 @@ item here.
   Chinese or Korean Windows, a Mac and a phone show for these languages: the headings are in
   whatever serif font the browser has for them. The published site, where a search in another
   language should find the page of that language. Every page with the menu open was not
-  measured.
+  measured. The pictures of the windows were looked at in four languages of thirteen: in each,
+  the windows and the menu of the icon should show the words of that language, whole, and the
+  menu should stand on the taskbar of the page for downloading without a gap.
 
 ## Known limits
 

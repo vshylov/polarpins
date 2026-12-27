@@ -43,8 +43,9 @@ had their texts written into them, and the captions of its photos are pictures o
   Japanese, Chinese and Korean captions are in fonts that every Windows has, because the three
   fonts of the captions have no such letters. `tools/make_site_captions.ps1` refuses a caption
   that is wider than its photo.
-- **The pictures of the windows of the program stay in English** for now. The program draws them
-  in every language, and a second step puts those on the pages.
+- **The pictures of the windows of the program are in the language of the page.** The program
+  draws them in every language, and the site has a copy of each of the four that have words.
+  This was the second step, a day after the texts.
 - **A model translated the pages**, one language at a time: Claude Fable 5.2. The words of the
   program are those of the language files and of the help. What Windows says is quoted only where
   its words in that language were confirmed, and described elsewhere. The owner reads Russian. No
@@ -91,8 +92,10 @@ had their texts written into them, and the captions of its photos are pictures o
 - **The check of the widths counted words by their blanks**, and Chinese and Japanese have none:
   a paragraph of the Chinese privacy page was taken for a sentence with a word to a line. Two of
   their characters now count as a word.
-- **The pictures of the windows show English words on a page in another language**, until the
-  second step.
+- **The repository has 52 more pictures**, 3.9 MB of WebP files, and
+  `tools/make_screenshots.ps1` makes them all anew when a window, a menu or a text in one of
+  them changes. The pictures of Chinese, Japanese and Korean show the texts as they were on
+  `main` on 2026-12-28, which are reworded since version 0.8.0.
 - [What has been tried](../tried.md#the-site-in-every-language) says how the pages were looked at,
   and [the roadmap](../roadmap.md#the-site) what was not tried: a native reader, a phone, and
   every browser but one.

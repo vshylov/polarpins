@@ -3941,3 +3941,26 @@ the help page and the texts for the Store of its language beside them.
 
 No native speaker has read any of the twelve languages, and the owner had not yet read the
 Russian pages when this was written.
+
+On 2026-12-28 the same model put the pictures of the windows of the program on the pages in the
+language of each, on the same computer.
+
+- **The pictures.** `tools/make_screenshots.ps1 -Scale 200 -Preview` had the program draw all
+  130 pictures of its help in Windows Sandbox, and `tools/pack_site_pictures.py` kept 58 copies:
+  the six of the README and of the English pages, and the four that have words for each of the
+  thirteen other languages. The six English ones changed with it, in all of their pixels but
+  for the properties: the site had those of 2026-12-26, and the program has drawn the windows
+  and menus of its pictures a little differently since.
+- **The English pages** were compared with those of `main` again, at 20 widths and with letters
+  of 16, 24 and 9 px: every one of 7,940 boxes was where it had been, the menu of the icon
+  among them, which is now a picture without its lower edge and no longer one that the page
+  cuts.
+- **The checks.** `python tools/check_repo.py` passed, and failed when a picture of one language
+  was given another name. `python tools/site_widths.py` passed with letters of 16, 24 and 9 px
+  and with Verdana in place of the fonts of the site: the menu of the icon is among the
+  pictures that it wants whole, and no stage cut it off, in any language at any width.
+- **By eye**, in the same browser: the menu of the icon in Russian, in windows 320 and 942 px
+  wide, and in French at 600 px. The Photo Manager and the Crop Board in Japanese and in
+  Portuguese as in Portugal, whose Crop Board is the widest. In a window of 320 px the Russian
+  menu, the widest, is shown at three quarters of its size and lies over the lower part of
+  the photo beside it, as the English one does.

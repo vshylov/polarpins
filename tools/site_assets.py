@@ -12,7 +12,9 @@ folders that this script fills. Run it before Zola:
 
 site/static/images  the icons and the wallpaper: the pages show them as they are
 site/screenshots    the pictures of the help: Zola makes smaller copies of them
-                    for the pages, see site/templates/macros.html
+                    for the pages, see site/templates/macros.html. Those that
+                    have words are there in every language of the site, in a
+                    folder for each but English
 """
 
 from __future__ import annotations
@@ -69,8 +71,12 @@ def main() -> None:
     for folder in (IMAGES, SCREENSHOTS):
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir(parents=True)
+    packed = SITE / "pictures" / "screenshots"
     for name in SHOWN:
-        shutil.copy(SITE / "pictures" / "screenshots" / f"{name}.webp", SCREENSHOTS)
+        shutil.copy(packed / f"{name}.webp", SCREENSHOTS)
+    # A folder has the pictures of one language, and the pages of that language show them all.
+    for language in sorted(folder for folder in packed.iterdir() if folder.is_dir()):
+        shutil.copytree(language, SCREENSHOTS / language.name)
     shutil.copy(RESOURCES / "icons" / "app" / "app-256.svg", IMAGES / "icon.svg")
     # The white drawing of the icon in the notification area: the taskbar of the pages is dark.
     shutil.copy(RESOURCES / "icons" / "tray" / "tray-32.svg", IMAGES / "tray.svg")
@@ -83,7 +89,8 @@ def main() -> None:
     # For the first screen, where the words stand beside the photos: its left has no peaks.
     (IMAGES / "peaks.svg").write_text(without(wallpaper, FOOTHILLS), encoding="utf-8", newline="\n")
     for folder in (IMAGES, SCREENSHOTS):
-        print(f"{len(list(folder.iterdir()))} files in {folder.relative_to(ROOT).as_posix()}")
+        files = sum(file.is_file() for file in folder.rglob("*"))
+        print(f"{files} files in {folder.relative_to(ROOT).as_posix()}")
 
 
 if __name__ == "__main__":
