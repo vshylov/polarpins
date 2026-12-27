@@ -555,6 +555,7 @@ add_executable(polarpins_integration_tests
     tests/integration/test_status_strip.cpp
     tests/integration/test_taskbar_theme.cpp
     tests/integration/test_resources.rc
+    tests/integration/test_top_level_window.cpp
     tests/integration/test_tray_icon.cpp
     tests/integration/test_welcome_pictures.cpp
     tests/integration/test_wheel_grab.cpp

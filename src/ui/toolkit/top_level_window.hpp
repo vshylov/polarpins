@@ -8,11 +8,15 @@
 
 #include <functional>
 
+#include "core/window_placement.hpp"
 #include "ui/toolkit/chrome.hpp"
 #include "win/window.hpp"
 #include "win/window_icons.hpp"
 
 namespace polarpins::ui {
+
+// The work area of the monitor with the point, or of the nearest one.
+core::ScreenRect WorkAreaAt(POINT point);
 
 // Shared lifecycle, DPI scaling, icon, focus-restoration and activation handling
 // for top-level windows (SdiWindow and DialogWindow).
@@ -44,8 +48,8 @@ public:
 protected:
     TopLevelWindow() = default;
 
-    // Places the new window at the anchor point so it picks up that monitor's DPI
-    // and assigns the program icons for that scale.
+    // Places the new window in the corner of the work area at the anchor point, so it picks up
+    // that monitor's DPI and keeps it as it grows, and assigns the program icons for that scale.
     void InitTopLevel(POINT anchor);
     void UpdateDpi();
     void GiveIcons();

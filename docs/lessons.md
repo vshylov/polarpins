@@ -573,9 +573,12 @@ of it.
   of another scale, it gets `WM_DPICHANGED` from inside `SetWindowPos`, and takes another size: a
   size and a place that were reckoned before the move are both wrong then. So make a window on the
   monitor that it opens on, and give it room there: one made at a point near the edge between two
-  monitors is mostly on the next one as soon as it has its size. The Crop Board waits in the corner
-  of the work area that it opens in. A test of that needs no second monitor if it asks where the
-  window is before it is shown (`CropBoardIsMadeOnTheMonitorThatItOpensOn`).
+  monitors is mostly on the next one as soon as it has its size, and so is one that gets a size from
+  a larger monitor, wherever it is made. `TopLevelWindow::InitTopLevel` has every window wait in the
+  corner of the work area that it opens in, and `SdiWindow::CreateFrame` makes none larger than that
+  area. A test of that needs no second monitor if it asks where the window has been until it is
+  shown (`WindowsStayOnTheMonitorThatTheyOpenOnWhileTheyAreMade`,
+  `CropBoardIsMadeOnTheMonitorThatItOpensOn`).
 - **The origin of a monitor does not name it.** Making another monitor the primary one moves every
   origin, and the new primary one then lies where the old one did. Know a monitor by
   `MonitorBounds::device`, and look at its origin only when the name is not there.

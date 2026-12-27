@@ -170,7 +170,7 @@ A new file goes into the toolkit if several windows are made of it and it knows 
 
 | Files | What they do |
 | --- | --- |
-| `top_level_window` | `TopLevelWindow`: shared base of `SdiWindow` and `DialogWindow` for DPI scaling, window icons, focus restoration, activation and close lifecycle. `KeepHidden` makes a window for a picture of it: it is laid out as ever, and never shown, activated or given the keyboard |
+| `top_level_window` | `TopLevelWindow`: shared base of `SdiWindow` and `DialogWindow` for DPI scaling, window icons, focus restoration, activation and close lifecycle. A new window waits hidden in the corner of the work area that it opens in (`WorkAreaAt`), so that it has the scale of that monitor from the start. `KeepHidden` makes a window for a picture of it: it is laid out as ever, and never shown, activated or given the keyboard |
 | `keyboard` | `HasKeyboard`: whether a control is to be drawn as the one that has the keyboard, which it is with the focus, and in a window that is kept hidden if the window noted it (`NoteKeyboard`) |
 | `sdi_window` | `SdiWindow`: the base of the Photo Manager, the Crop Board and the help, with a menu, toolbars and a status bar. When a menu opens, an item of it that opens a submenu is gray if nothing in the submenu can be chosen |
 | `dialog_window` | `DialogWindow`: the base of the dialogs. Controls are placed in logical pixels, and `TextWidth` and `ButtonWidth` measure the room for their texts |
