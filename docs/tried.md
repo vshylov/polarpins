@@ -2114,6 +2114,34 @@ across 39 files, in all fourteen languages:
 - The installer was compiled with Inno Setup 7 after nine `CloseProgram` texts changed. It was not
   run.
 
+[Decision 0117](decisions/0117-two-more-models-read-the-chinese-japanese-and-korean-texts.md). On
+2026-12-27 the owner asked for the Chinese, Japanese and Korean language files and help pages to
+be checked by two models of Chinese makers, Qwen4 Max and DeepSeek V4 Pro, through OpenRouter. On
+a Windows 11 in English (`en-US`):
+
+- Each model answered two requests for each language, with its reasoning at the high setting: the
+  texts of the interface beside the English ones, and the help page line by line beside the
+  English page. The twelve answers had 90 edits, 63 of Qwen and 27 of DeepSeek. The model of the
+  session read each against the files, the code and the earlier records, and took 44: 15 in
+  Chinese, 12 in Japanese and 17 in Korean, in 47 lines of the six files. The texts for the Store
+  and those of Setup were not sent, and none of them has a sentence that changed.
+- What a proposal said about the words of Microsoft was looked up. The page "Change color contrast
+  in Windows" in Chinese has the name of the contrast themes as the help has it 13 times, and the
+  name that Qwen asked for not once. The page of Office in Korean about rotating and flipping has
+  the two words of the language file for flipping, where Qwen named others.
+- The script of decision 0103 applied the three lists, and its companion repeated what the tests
+  ask of the language files and the pages. It reported only the keys of the menu of the mouse
+  wheel, which [decision 0110](decisions/0110-the-wheel-of-the-crop-board-always-zooms.md) removed
+  and the script still asks for.
+- The gray texts of the caption field were measured at 100% in the fonts that the language files
+  name. The longest, the Korean one for several photos, is 224 pixels wide, as the text before it
+  was, and the field is 248.
+- All the tests ran in Windows Sandbox at 125%, with nobody disconnected: 568 of
+  `polarpins_tests`, 797 of `polarpins_integration_tests` and 83 of `polarpins_smoke_tests`, with
+  no failed check and none skipped. The program that they ran was seen to hold the new texts.
+  `tools/check_repo.py` and `tools/format.py --check` passed.
+- Nobody looked at a window or at the help in one of the three languages after the edits.
+
 Not tried: see [roadmap.md](roadmap.md#languages).
 
 ### A first start on a Windows that is not in English
