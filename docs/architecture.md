@@ -113,7 +113,7 @@ Other targets in `CMakeLists.txt`:
 | `content` | `FindContent`: files built into the program |
 | `accent_color`, `taskbar_theme` | The accent color of Windows; whether the taskbar is light, its scale, whether it answers at once, and the message `TaskbarCreated` |
 | `ui_languages` | `PreferredUiLanguages`: the languages that Windows shows its own texts in, in the user's order |
-| `font_faces` | `ListFontFaces`: the names, and the weights to ask for under them, from GDI, the families and weights from the set of fonts of DirectWrite, which opens no font for it |
+| `font_faces` | `ListFontFaces`: the names, and the weights to ask for under them, from GDI, the families and weights from the set of fonts of DirectWrite, which opens no font for it. `FontNameIn`: one name of a font as DirectWrite keeps it, or nothing if DirectWrite does not give it |
 | `tray_icon`, `window_icons` | The notification area icon and its glyph; the icons of a window, in the sizes for its scale |
 | `logger` | `Logger`: the log, with a thread of its own for its file, so that a line never keeps the thread that asks for it |
 | `package`, `startup_task` | Whether the program runs from an MSIX package, the folder for its data, and the startup task that takes the place of the entry in the registry there |

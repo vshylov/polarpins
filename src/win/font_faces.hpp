@@ -4,9 +4,12 @@
 
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include "core/font_families.hpp"
+
+struct IDWriteLocalizedStrings;
 
 namespace polarpins::win {
 
@@ -21,5 +24,11 @@ namespace polarpins::win {
 // they open, so it must not take longer with more fonts than their number
 // asks for: no font is opened for it.
 std::vector<core::FontFace> ListFontFaces();
+
+// One of the names that DirectWrite keeps for a font: the English one, which
+// is what the names of fonts are everywhere else in the program, or the first
+// one of a font that has none. Nothing if DirectWrite does not give the name:
+// a face whose family or style is not known stays as GDI lists it.
+std::wstring FontNameIn(IDWriteLocalizedStrings* names);
 
 }  // namespace polarpins::win

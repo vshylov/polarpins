@@ -13,12 +13,14 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "core/font_families.hpp"
 #include "import_table.hpp"
 #include "render/gdiplus.hpp"
 #include "test_framework.hpp"
+#include "win/com_object.hpp"
 #include "win/font_faces.hpp"
 
 using namespace polarpins;
@@ -227,6 +229,39 @@ const core::FontFamily* FamilyNamed(const core::FontCatalog& catalog, const wcha
     return nullptr;
 }
 
+// The names that DirectWrite keeps for a font, with one name in them. DirectWrite may fail to
+// say how long the name is, or to give its letters.
+class Names final : public win::ComObject<IDWriteLocalizedStrings> {
+public:
+    Names(std::wstring name, HRESULT length, HRESULT letters)
+        : name_(std::move(name)), length_(length), letters_(letters) {}
+
+    STDMETHOD_(UINT32, GetCount)() override { return 1; }
+    STDMETHOD(FindLocaleName)(const WCHAR*, UINT32* index, BOOL* exists) override {
+        *index = 0;
+        *exists = TRUE;
+        return S_OK;
+    }
+    STDMETHOD(GetLocaleNameLength)(UINT32, UINT32*) override { return E_NOTIMPL; }
+    STDMETHOD(GetLocaleName)(UINT32, WCHAR*, UINT32) override { return E_NOTIMPL; }
+    STDMETHOD(GetStringLength)(UINT32, UINT32* length) override {
+        *length = static_cast<UINT32>(name_.size());
+        return length_;
+    }
+    STDMETHOD(GetString)(UINT32, WCHAR* letters, UINT32 size) override {
+        if (SUCCEEDED(letters_) && size > name_.size()) {
+            name_.copy(letters, name_.size());
+            letters[name_.size()] = L'\0';
+        }
+        return letters_;
+    }
+
+private:
+    std::wstring name_;
+    HRESULT length_;
+    HRESULT letters_;
+};
+
 }  // namespace
 
 TEST(FontFacesAreListedWithTheirDesignAndWeight) {
@@ -299,6 +334,20 @@ TEST(ListingTheFontsOpensNoneOfTheirFiles) {
     CHECK_FOR(noneWasOpened,
               noneWasOpened ? std::wstring()
                             : files.front() + L", the first of " + std::to_wstring(files.size()));
+}
+
+// A face is listed as DirectWrite describes it only if DirectWrite keeps its family and its
+// style. A name that could not be read used to count as one, made of as many zeros as the name
+// has letters.
+TEST(FontNameThatDirectWriteDoesNotGiveIsNoName) {
+    const auto nameWith = [](HRESULT length, HRESULT letters) {
+        ComPtr<Names> names;
+        names.Attach(new Names(L"Segoe UI", length, letters));
+        return win::FontNameIn(names.Get());
+    };
+    CHECK(nameWith(S_OK, S_OK) == L"Segoe UI");
+    CHECK(nameWith(S_OK, E_FAIL).empty());
+    CHECK(nameWith(E_FAIL, S_OK).empty());
 }
 
 TEST(FontFacesMakeFamiliesWithoutTheirWeightsAmongThem) {

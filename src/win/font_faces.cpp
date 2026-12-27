@@ -76,22 +76,6 @@ std::vector<core::KeptFace> KeptFacesOf(HDC dc, std::wstring_view name) {
     return kept;
 }
 
-// The English name, which is what the names of fonts are everywhere else in
-// the program, or the first one of a font that has none.
-std::wstring NameIn(IDWriteLocalizedStrings* names) {
-    UINT32 index = 0;
-    BOOL exists = FALSE;
-    if (FAILED(names->FindLocaleName(L"en-us", &index, &exists)) || !exists) {
-        index = 0;
-    }
-    UINT32 length = 0;
-    names->GetStringLength(index, &length);
-    std::wstring name(static_cast<size_t>(length) + 1, L'\0');
-    names->GetString(index, name.data(), length + 1);
-    name.resize(length);
-    return name;
-}
-
 // What DirectWrite keeps about one font of the set, or nothing.
 std::wstring PropertyOf(IDWriteFontSet* fonts, UINT32 font, DWRITE_FONT_PROPERTY_ID property) {
     BOOL exists = FALSE;
@@ -100,7 +84,7 @@ std::wstring PropertyOf(IDWriteFontSet* fonts, UINT32 font, DWRITE_FONT_PROPERTY
         values->GetCount() == 0) {
         return {};
     }
-    return NameIn(values.Get());
+    return FontNameIn(values.Get());
 }
 
 int NumberOf(IDWriteFontSet* fonts, UINT32 font, DWRITE_FONT_PROPERTY_ID property) {
@@ -185,6 +169,24 @@ std::vector<core::FontFace> ListFontFaces() {
         }
     }
     return faces;
+}
+
+std::wstring FontNameIn(IDWriteLocalizedStrings* names) {
+    UINT32 index = 0;
+    BOOL exists = FALSE;
+    if (FAILED(names->FindLocaleName(L"en-us", &index, &exists)) || !exists) {
+        index = 0;
+    }
+    UINT32 length = 0;
+    if (FAILED(names->GetStringLength(index, &length))) {
+        return {};
+    }
+    std::wstring name(static_cast<size_t>(length) + 1, L'\0');
+    if (FAILED(names->GetString(index, name.data(), length + 1))) {
+        return {};
+    }
+    name.resize(length);
+    return name;
 }
 
 }  // namespace polarpins::win
