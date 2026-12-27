@@ -150,9 +150,9 @@ item here.
   with a finger, now that [the pictures near it are made on another thread while it moves](tried.md#the-pictures-of-the-help-that-the-program-draws).
 - **[The pictures of the help that the program draws](tried.md#the-pictures-of-the-help-that-the-program-draws).**
   The owner looked at the help with these pictures on Windows 11 at several display scales, and
-  a model on Windows 10. Not tried, or not said to be: on Windows 11 on a real desktop, the dark
-  look and a contrast theme. A person's look at each language: a model looked at the pictures of
-  all of them. The language changed while the help is open. A Windows in Japanese, Chinese or
+  in the dark look, and a model on Windows 10. Not tried, or not said to be: a contrast theme on
+  Windows 11 on a real desktop. A person's look at each language: a model looked at the pictures
+  of all of them. The language changed while the help is open. A Windows in Japanese, Chinese or
   Korean, whose menus have a font of that language. A touch screen. Two monitors at different
   scales on Windows 11, and the help dragged from one to the other with the mouse. A display
   scale that is none of the eight that were measured, such as 110% or 350%. Whether a slow

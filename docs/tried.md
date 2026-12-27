@@ -1595,6 +1595,20 @@ owner looked at the help with these pictures on a real desktop the same day: the
   The owner tried the changed program on a real desktop the same day, where he had seen the
   waits: the page scrolled as it should. He did not say at which scale or on which Windows,
   nor how he scrolled it. Not tried: a computer with one processor, and a touch screen.
+- **The edges of the pictures.** On 2026-12-27 the owner saw a dark line along the sides of
+  some of the pictures, which ended before the round corners. In his pictures of the help at
+  125% it was 10, 21, 67, the color that lies under the wallpaper, which ended one logical pixel
+  before the box: the pages had a border there that only a contrast theme showed, and the program
+  had kept its place. In a help window of 640 logical pixels in Windows Sandbox, the wallpaper under a
+  tall photo also ended below the top of the box. Pictures of the window before and after the
+  change, at every topic in the light look at 125%, 1946 and 800 pixels wide: in nine topics from
+  the start of the pictures, no line of that color is left. The owner looked at 100%, 125% and
+  200%, and all was well.
+- **The taskbar in the dark look.** On that day he saw that the picture with the taskbar had no
+  lower edge there: the taskbar had the color of the sheet, and so had the ground of the pieces of
+  the Photo Manager. In a picture of the help at 125% in Windows Sandbox, the new color is apart
+  from the sheet in both, and the taskbar has no step beside the picture. The owner looked at the
+  help again on Windows 11 and found it well. He did not say at which scales.
 
 Not tried: see [the roadmap](roadmap.md#the-help).
 
