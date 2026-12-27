@@ -24,6 +24,7 @@ The site of the program is [polarpins.com](https://polarpins.com).
 - Crops, turns and flips pictures in the Crop Board, with a grid to compose them by.
 - Arranges all the photos in the Photo Manager and brings back those that are off the screen.
 - Locks the photos, adapts them to the screen resolution and works with several monitors.
+- Shows its windows light or dark, as Windows shows its applications.
 - Backs up the profile to a Zip archive and restores it.
 - Speaks English, Chinese (Simplified), Czech, French, German, Italian, Japanese, Korean, Polish,
   Portuguese as in Brazil and as in Portugal, Russian, Spanish and Ukrainian, starts in the one
