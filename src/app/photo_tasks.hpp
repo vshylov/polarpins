@@ -10,7 +10,6 @@
 #include "app/photo_loader.hpp"
 #include "app/profile.hpp"
 #include "core/photo.hpp"
-#include "core/photo_style.hpp"
 #include "core/placement.hpp"
 #include "core/profile_format.hpp"
 #include "core/welcome.hpp"

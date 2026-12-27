@@ -1099,6 +1099,8 @@ TEST(CropBoardOpensItsMenuOnlyOverThePicture) {
     CHECK(ran);
 }
 
+namespace {
+
 // How wide and how high the zoomed picture is, by the scroll bars of a canvas that scrolls.
 SIZE Zoomed(HWND canvas) {
     SCROLLINFO across{sizeof(across), SIF_RANGE};
@@ -1107,6 +1109,8 @@ SIZE Zoomed(HWND canvas) {
     GetScrollInfo(canvas, SB_VERT, &down);
     return {across.nMax + 1, down.nMax + 1};
 }
+
+}  // namespace
 
 // Two fingers that spread zoom the picture, and what was under them stays there. Two fingers
 // that move take the picture along.

@@ -8,7 +8,6 @@
 #include <appmodel.h>
 #include <roapi.h>
 #include <windows.storage.h>
-#include <winstring.h>
 #include <wrl/client.h>
 #include <wrl/wrappers/corewrappers.h>
 

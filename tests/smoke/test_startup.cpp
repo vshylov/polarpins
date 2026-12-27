@@ -173,12 +173,13 @@ std::optional<int> DoneWhenMenuIsPainted(const std::function<int()>& done) {
     PostMessageW(FindWindowW(L"PolarPins.Main", nullptr), kTrayMessage, MAKEWPARAM(200, 200),
                  WM_CONTEXTMENU);
     const ULONGLONG deadline = GetTickCount64() + kStartMs;
-    HWND menu = nullptr;
-    while (!(menu = FindWindowW(L"#32768", nullptr)) || !IsShown(menu)) {
+    HWND menu = FindWindowW(L"#32768", nullptr);
+    while (!menu || !IsShown(menu)) {
         if (GetTickCount64() > deadline) {
             return std::nullopt;
         }
         Sleep(1);
+        menu = FindWindowW(L"#32768", nullptr);
     }
     for (;;) {
         const int soFar = done();

@@ -32,7 +32,6 @@
 #include "ui/photo_manager.hpp"
 #include "win/desktop.hpp"
 #include "win/failure.hpp"
-#include "win/handles.hpp"
 #include "win/logger.hpp"
 #include "win/window.hpp"
 

@@ -141,7 +141,7 @@ private:
 
     float Scale() const;
     Kept Keeping() const;
-    void LayOut(int width, const std::optional<Kept>& kept);
+    void LayOut(int pixels, const std::optional<Kept>& kept);
     void Relayout();
     void SettleScenes(int width, int height);
     bool Draw(int width, int height, float top);
@@ -161,7 +161,7 @@ private:
     void PointAgain();
     void Focus(std::optional<core::HelpLinkPlace> link);
     void MoveFocus(bool backward);
-    void Follow(core::HelpLinkPlace link);
+    void Follow(core::HelpLinkPlace place);
     void ShowPart(size_t block, core::HelpRange range, bool middle, bool smooth);
     void ShowMarks();
 

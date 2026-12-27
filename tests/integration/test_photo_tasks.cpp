@@ -13,6 +13,7 @@
 
 #include "app/photo_tasks.hpp"
 #include "app/profile.hpp"
+#include "core/photo_style.hpp"
 #include "core/pixel_buffer.hpp"
 #include "scratch_folder.hpp"
 #include "test_framework.hpp"

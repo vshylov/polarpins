@@ -407,7 +407,7 @@ bool ImageCodec::Encode(const std::filesystem::path& path, const GUID& container
     std::filesystem::path temporary = path;
     temporary += L".tmp";
 
-    const auto write = [&]() {
+    const auto write = [&] {
         ComPtr<IWICStream> stream;
         ComPtr<IWICBitmapEncoder> encoder;
         ComPtr<IWICBitmapFrameEncode> frame;
@@ -440,7 +440,7 @@ bool ImageCodec::Encode(const std::filesystem::path& path, const GUID& container
     };
 
     // WIC has closed the file by now, so only here can it be waited for.
-    const auto place = [&]() {
+    const auto place = [&] {
         if (wait == WaitForDisk::Yes) {
             return win::MoveFileOnceOnDisk(temporary, path);
         }

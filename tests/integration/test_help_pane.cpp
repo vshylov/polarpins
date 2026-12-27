@@ -12,6 +12,7 @@
 #include <map>
 #include <mutex>
 #include <optional>
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -108,7 +109,7 @@ public:
     // Every picture comes out this much higher from now on, in logical pixels.
     void Grow(int higher) {
         const std::scoped_lock lock(lock_);
-        for (auto& [name, size] : sizes_) {
+        for (SIZE& size : sizes_ | std::views::values) {
             size.cy += higher;
         }
     }
