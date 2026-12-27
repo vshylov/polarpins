@@ -2172,7 +2172,9 @@ pixels beside the middle and 67 to 103 above or below it, and for an upright pic
 pixels at 100% instead of 656 x 827. Beside a photo whose center was 100 or 200 pixels left of the
 edge between the monitors it had that wrong size, too, and stood 164 pixels away from the photo.
 Since then it is made on the monitor that it opens on: in the same test it stood in the middle, to a
-pixel, and right beside the photo, with the same size wherever the photo was.
+pixel, and right beside the photo, with the same size wherever the photo was. On the same day the
+owner tried both by hand, the Crop Board opened from the Photo Manager for a photo on the other
+monitor, and from the menu of a photo close to the edge between them, and found both right.
 
 ### A Remote Desktop session that is closed and opened again
 
