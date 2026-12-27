@@ -173,6 +173,8 @@ SASS_SUFFIX = ".scss"
 # of the photos, which are pictures of their words.
 SITE_CONFIG = "site/zola.toml"
 SITE_TEXTS = "site/texts/"
+# A file of texts is named after its language: site/texts/pt-br.toml.
+TEXTS_SUFFIX = ".toml"
 SITE_CONTENT = "site/content/"
 SITE_CAPTIONS = "site/static/captions/"
 # A page, and the language that its name ends with, if any: download.md, download.pt-br.md.
@@ -547,7 +549,7 @@ def check_site(root: Path, files: list[str]) -> list[str]:
     for name in files:
         # A text of site/texts is a piece of a page.
         if not name.startswith(SITE_SOURCES) or \
-                not name.endswith((".html", ".md", ".toml", SASS_SUFFIX)):
+                not name.endswith((".html", ".md", TEXTS_SUFFIX, SASS_SUFFIX)):
             continue
         text = read(root, name)
         if name.endswith(SASS_SUFFIX):
@@ -693,20 +695,19 @@ def captions_problems(root: Path, files: list[str],
             title = CAPTION_TITLE.search(read(root, name))
             words = mine.get(f"captions.{picture.rpartition('-')[0]}")
             if not title or html.unescape(title.group(1)) != words:
-                problems.append(f"{name}: does not show the words of {SITE_TEXTS}{language}.toml")
+                problems.append(f"{name}: does not show the words of {texts_file(language)}")
     return problems
 
 
-def check_translations(root: Path, files: list[str]) -> list[str]:
-    if SITE_CONFIG not in files:
-        return []
-    config = tomllib.loads(read(root, SITE_CONFIG))
-    languages = list(config.get("languages", {}))
+def texts_file(language: str) -> str:
+    return f"{SITE_TEXTS}{language}{TEXTS_SUFFIX}"
+
+
+def site_languages_problems(root: Path, files: list[str], languages: list[str],
+                            menu: list[str]) -> list[str]:
+    """As for the package: a language file names the languages of Windows that it is for, and
+    the site is in one of them. The site is in no other language, and its menu has them all."""
     problems = []
-    if config.get("default_language") != SITE_LANGUAGE:
-        problems.append(f"{SITE_CONFIG}: its first language is not {SITE_LANGUAGE}")
-    # As for the package: a language file names the languages of Windows that it is for, and
-    # the site is in one of them.
     without_file = set(languages)
     for name in files:
         if not LANGUAGE_FILE.fullmatch(name):
@@ -718,27 +719,49 @@ def check_translations(root: Path, files: list[str]) -> list[str]:
         without_file -= mine
     problems += [f"{SITE_CONFIG}: {tag} is the language of no file of resources/languages"
                  for tag in sorted(without_file)]
-    menu = config.get("extra", {}).get("languages", [])
     if sorted(menu) != sorted([SITE_LANGUAGE, *languages]):
         problems.append(f"{SITE_CONFIG}: the menu of the languages does not name each of them once")
+    return problems
 
+
+def texts_of_site(root: Path, files: list[str],
+                  languages: list[str]) -> tuple[dict[str, dict[str, object]], list[str]]:
+    """The texts of every language of the site that has its file, and what is wrong with the
+    files of site/texts themselves."""
     texts: dict[str, dict[str, object]] = {}
+    problems = []
     for name in files:
-        if name.startswith(SITE_TEXTS) and name.endswith(".toml"):
-            language = name.removeprefix(SITE_TEXTS).removesuffix(".toml")
-            if language in (SITE_LANGUAGE, *languages):
-                texts[language], unread = site_texts(root, name)
-                problems += unread
-            else:
-                problems.append(f"{name}: the site is not in this language")
-    english = texts.get(SITE_LANGUAGE, {})
-    for language in (SITE_LANGUAGE, *languages):
-        name = f"{SITE_TEXTS}{language}.toml"
-        if language in texts:
-            problems += texts_problems(name, texts[language], english)
+        if not name.startswith(SITE_TEXTS) or not name.endswith(TEXTS_SUFFIX):
+            continue
+        language = name.removeprefix(SITE_TEXTS).removesuffix(TEXTS_SUFFIX)
+        if language in languages:
+            texts[language], unread = site_texts(root, name)
+            problems += unread
         else:
-            problems.append(f"there is no {name}")
-    return problems + pages_problems(root, files, languages) + \
+            problems.append(f"{name}: the site is not in this language")
+    return texts, problems
+
+
+def check_translations(root: Path, files: list[str]) -> list[str]:
+    if SITE_CONFIG not in files:
+        return []
+    config = tomllib.loads(read(root, SITE_CONFIG))
+    others = list(config.get("languages", {}))
+    languages = [SITE_LANGUAGE, *others]
+    problems = []
+    if config.get("default_language") != SITE_LANGUAGE:
+        problems.append(f"{SITE_CONFIG}: its first language is not {SITE_LANGUAGE}")
+    problems += site_languages_problems(root, files, others,
+                                        config.get("extra", {}).get("languages", []))
+    texts, unread = texts_of_site(root, files, languages)
+    problems += unread
+    english = texts.get(SITE_LANGUAGE, {})
+    for language in languages:
+        if language in texts:
+            problems += texts_problems(texts_file(language), texts[language], english)
+        else:
+            problems.append(f"there is no {texts_file(language)}")
+    return problems + pages_problems(root, files, others) + \
         captions_problems(root, files, texts)
 
 
@@ -768,6 +791,7 @@ def self_test() -> int:
     # One sign of each of the other alphabets, after a word with an accent, which is fine.
     others = {"kana": chr(0x30D8), "chinese": chr(0x7B80), "korean": chr(0xD55C),
               "wide": chr(0xFF1A)}
+    summer = "<svg><title>Summer</title></svg>\n"
     listing = ("# Polar Pins\n\n## Short description\n\nPhotos.\n\n## Description\n\n{text}\n\n"
                "## Features\n\n- One\n- Two\n\n## Search terms\n\n- {term}\n\n"
                "## Screenshot captions\n\n1. One\n")
@@ -883,10 +907,12 @@ def self_test() -> int:
             [out again](https://example.com/)
             """),
         "site/content/about.fr.md": "+++\n+++\n",
-        SITE_CAPTIONS + "en/summer-hand.svg": "<svg><title>Summer</title></svg>\n",
-        SITE_CAPTIONS + "en/summer-serif.svg": "<svg><title>Summer</title></svg>\n",
-        SITE_CAPTIONS + "ru/summer-hand.svg": "<svg><title>Summer</title></svg>\n",
-        SITE_CAPTIONS + "fr/summer-hand.svg": "<svg><title>Summer</title></svg>\n",
+        # Every picture of a caption says "Summer", which is right only in English. Russian
+        # has one of the two, and French, which is no language of the site, has one as well.
+        SITE_CAPTIONS + "en/summer-hand.svg": summer,
+        SITE_CAPTIONS + "en/summer-serif.svg": summer,
+        SITE_CAPTIONS + "ru/summer-hand.svg": summer,
+        SITE_CAPTIONS + "fr/summer-hand.svg": summer,
         "src/core/good.cpp": '#include "core/good.hpp"\n#include <vector>\n',
         "src/core/good.hpp": header,
         "src/core/bad.cpp": "#include <vector>\n#include <windows.h>\n",

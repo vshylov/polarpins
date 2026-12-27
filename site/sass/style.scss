@@ -108,39 +108,6 @@ body {
   }
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--top) + 1rem);
-}
-
-// A word that is longer than its line is broken rather than left to leave the window: in some
-// languages one word is as long as an English line, and with large letters in a narrow window
-// even a paragraph has such words. Where every word has room, this changes nothing.
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 1.0625rem/1.6 var(--text);
-  overflow-wrap: break-word;
-}
-
-// A title must not be broken like that, and "Download" is one word of fourteen letters in
-// French. The templates count the letters of the longest word of a title, and from ten on they
-// name the number in a class, as "w14". The least size of the title is then such that the word
-// fits into the narrowest window, which has 17.5 of --r between its margins, in a font whose
-// bold letters are 0.68 of their size wide on average: DejaVu Serif is, which many Linux
-// computers show in place of Sitka, and the fonts of phones are narrower. A title of shorter
-// words has the least size that it always had, 2.7.
-@for $letters from 10 through 24 {
-  .w#{$letters} {
-    --least: calc(17.5 / (#{$letters} * 0.68));
-  }
-}
-
 h1,
 h2,
 h3 {
@@ -359,7 +326,6 @@ code {
 
     &[open] summary {
       background: rgb(255 255 255 / 16%);
-      color: #fff;
     }
 
     // A browser only stops painting what a closed <details> holds, and the list has a place of
@@ -369,7 +335,9 @@ code {
     }
 
     // Two columns, each from the top down. The bar is a sheet of acrylic, and a second one in
-    // it would blur nothing, so the list is not see-through. In a low window it scrolls.
+    // it would blur nothing, so the list is not see-through, and neither is what marks a name in
+    // it: the two colors are the ground of the list with a tenth and a seventh of white over
+    // it. In a low window the list scrolls.
     ul {
       position: absolute;
       top: calc(100% + #{r(0.5)});
@@ -396,11 +364,11 @@ code {
       white-space: nowrap;
 
       &:hover {
-        background: rgb(255 255 255 / 10%);
+        background: #23294a;
       }
 
       &[aria-current] {
-        background: rgb(255 255 255 / 14%);
+        background: #2d3252;
         color: #fff;
         font-weight: 600;
       }
