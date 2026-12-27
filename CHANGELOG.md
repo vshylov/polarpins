@@ -54,6 +54,9 @@ release.
   between the monitors, and Properties and the question before photos are deleted right beside a
   photo that lies there. A Photo Manager or a help window that was left larger than the monitor it
   opens on now fills that monitor. It could be smaller, and beside the middle.
+- The pictures of the help no longer have a dark line along their sides. It ended before the round
+  corners, and showed most on the snow and on the northern lights. In a narrow help window, the
+  sky above a tall photo no longer has a step.
 
 ## [0.7.0] - 2026-12-25
 

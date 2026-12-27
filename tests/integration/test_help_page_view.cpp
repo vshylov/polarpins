@@ -937,6 +937,71 @@ TEST(HelpPageViewDrawsTheTaskbarOnBesideAPictureFromTheRowThatItBeginsIn) {
     CHECK_NEAR(rows.afterPicture - rows.firstOfTaskbar, 48 * smaller, 1.0f);
 }
 
+// The wallpaper under a picture ended one logical pixel before the box did, as it had in the style
+// sheet, where a border that only a contrast theme showed took that pixel. The color below it
+// showed there as a dark line along the sides, and the round corners had none. Under a photo that
+// is higher than wide in a narrow pane, the wallpaper did not reach the top of the box at all.
+TEST(HelpPageViewDrawsTheGroundOfAPictureUpToItsEdges) {
+    const core::HelpPage page = PageOf(core::kHelpPageName);
+    Pictures pictures(page);
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
+    REQUIRE(view.ok());
+    const COLORREF taskbar = RGB(238, 243, 250);
+    int grounds[4] = {};
+    // In the narrowest pane, the picture with the taskbar has the ground of the others.
+    for (const float pane : {280.0f, 1000.0f}) {
+        for (const float scale : {1.0f, 1.25f, 1.5f, 2.0f, 3.0f}) {
+            view.SetScale(scale);
+            pictures.SetScale(scale);
+            view.Layout(pane, kBar);
+            for (size_t i = 0; i < page.blocks.size(); ++i) {
+                const core::HelpBlock& block = page.blocks[i];
+                if (block.kind != core::HelpBlockKind::Picture) {
+                    continue;
+                }
+                const core::RectF box = view.BoxOf(i);
+                const float top = box.y - 30;
+                const Pane drawn(view, pane - kBar, box.height + 60, top, scale);
+                // The pixels of the screen that the box begins with and ends before.
+                const auto pixel = [scale](float at) {
+                    return static_cast<int>(std::lround(at * scale));
+                };
+                const auto column = [scale](int at) {
+                    return (static_cast<float>(at) + 0.5f) / scale;
+                };
+                const float left = column(pixel(box.x));
+                const float right = column(pixel(box.right()) - 1);
+                const float middle = box.x + box.width / 2;
+                const int first = pixel(box.y) - pixel(top);
+                const int last = pixel(box.bottom()) - pixel(top) - 1;
+                const int upper = first + (last - first) / 4;
+
+                const std::wstring where = Where(core::kHelpPageName, pane, i) + L", " +
+                                           std::to_wstring(static_cast<int>(scale * 100)) + L"%";
+                const COLORREF ground =
+                    block.ground == core::HelpGround::Plain ? taskbar : kWallpaper;
+                CHECK_FOR(test::Apart(drawn.InRow(middle, first), ground) <= 2, where + L", top");
+                CHECK_FOR(test::Apart(drawn.InRow(left, upper), ground) <= 2, where + L", left");
+                CHECK_FOR(test::Apart(drawn.InRow(right, upper), ground) <= 2, where + L", right");
+                const bool endsWithTaskbar = block.ground == core::HelpGround::Taskbar &&
+                                             !core::HelpLookFor(pane, kBar).tiny;
+                if (!endsWithTaskbar) {
+                    CHECK_FOR(test::Apart(drawn.InRow(middle, last), ground) <= 2,
+                              where + L", bottom");
+                }
+                // The box ends there: the sheet is right beside it.
+                CHECK_FOR(drawn.InRow(middle, first - 1) == kWhite, where + L", above");
+                CHECK_FOR(drawn.InRow(middle, last + 1) == kWhite, where + L", below");
+                ++grounds[static_cast<int>(block.ground)];
+            }
+        }
+    }
+    // The page has pictures on each of the four.
+    for (const int count : grounds) {
+        CHECK(count > 0);
+    }
+}
+
 // The gray smoothing of Direct2D has 17 shades for the edges of a letter, and at 200 % only 5:
 // the letters had steps where a browser draws a curve. The page has its letters in gray, as the
 // browser had them, and in many more shades.
