@@ -872,9 +872,17 @@ of it.
   `TreeView_SetTextColor`, and answers with -1 while it has them.
 - **`render` cannot ask the palette,** which is in `ui`. The page of the help is told that its
   window is dark, as it is told of a contrast theme.
-- **What DWM shows of a window can be looked at in a test** with `PrintWindow` and
-  `PW_RENDERFULLCONTENT`, as `Composed` of `test_photo_manager.cpp` does: `WM_PRINT` draws the
-  frame anew and leaves out what the window painted over it.
+- **What a message has painted on a frame is read from `GetWindowDC`,** as `OnTheWindow` of
+  `test_photo_manager.cpp` does, at once after the message. `WM_PRINT` draws the frame anew and
+  leaves out what the window painted over it, and `PrintWindow` with `PW_RENDERFULLCONTENT` has
+  the window paint itself anew first: `WM_PAINT` came with `WM_NCPAINT` inside it, and a red row
+  drawn into the window before was in none of 130 rounds of pictures. Then it waits about 35 ms
+  for DWM, and up to one picture in a hundred was from the middle of that painting, with the
+  light line under the menu bar not covered yet. Two equal pictures in a row do not rule that
+  out: in 400 new windows it was wrong twice in a row once, and a test of that line failed so now
+  and then in 2026-12. That test also could not see what `WM_NCACTIVATE` left. Only what DWM
+  draws itself, such as the title bar of Windows 11, needs `PrintWindow` (`Composed`), in a test
+  that looks again until it is right.
 - **A palette made by hand in a test has no colors but those it is given.** The disc of a thumb
   is `thumb`, the dot of a handle `handle`, and both are black in a `Palette{}`.
 - **The focus ring depends on the last input.** A new window shows it if the keyboard was used last,

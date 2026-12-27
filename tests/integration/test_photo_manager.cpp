@@ -657,8 +657,24 @@ int LightOf(COLORREF color) {
     return GetRValue(color) + GetGValue(color) + GetBValue(color);
 }
 
-// A window as DWM shows it, with its frame: the same twice in a row, and not black, as a
-// capture is at times. Nothing if it does not settle.
+// What the window has painted so far, with its frame. The title bar that DWM draws is not in it.
+Painted OnTheWindow(HWND window) {
+    RECT frame{};
+    GetWindowRect(window, &frame);
+    const int width = frame.right - frame.left;
+    const int height = frame.bottom - frame.top;
+    const test::Canvas canvas(width, height);
+    const HDC dc = GetWindowDC(window);
+    BitBlt(canvas.dc(), 0, 0, width, height, dc, 0, 0, SRCCOPY);
+    ReleaseDC(window, dc);
+    return {width, canvas.Pixels()};
+}
+
+// A window as DWM shows it, with its title bar: the same twice in a row, and not black, as a
+// capture is at times. Nothing if it does not settle. PrintWindow has the window paint itself anew:
+// what a message has painted before is not in the picture, and now and then the picture is from the
+// middle of that painting, also twice in a row. So this is only for what DWM draws, and the caller
+// looks again if it is not right yet.
 std::optional<Painted> Composed(HWND window) {
     RECT frame{};
     GetWindowRect(window, &frame);
@@ -780,27 +796,21 @@ TEST(ManagerHasADarkTitleBarAndNoLightLineUnderItsMenuBarInTheDarkPalette) {
             SendMessageW(window, WM_SYSCOLORCHANGE, 0, 0);
             RedrawWindow(window, nullptr, nullptr,
                          RDW_FRAME | RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
-            return Composed(window);
+            return OnTheWindow(window);
         };
         CHECK(!titleIsDark());
         {
             const test::DarkPalette dark;
-            const std::optional<Painted> composed = shown();
+            const Painted painted = shown();
             const chrome::Palette palette = chrome::CurrentPalette();
             CHECK(titleIsDark());
-            CHECK(composed.has_value());
-            if (composed) {
-                CHECK(composed->At(middle, line) == palette.base);
-                CHECK(composed->At(middle, line - 4) == palette.base);  // the menu bar itself
-                CHECK(composed->At(middle, line + 4) == palette.base);  // the band of the toolbar
-            }
+            CHECK(painted.At(middle, line) == palette.base);
+            CHECK(painted.At(middle, line - 4) == palette.base);  // the menu bar itself
+            CHECK(painted.At(middle, line + 4) == palette.base);  // the band of the toolbar
         }
-        const std::optional<Painted> composed = shown();
+        const Painted painted = shown();
         CHECK(!titleIsDark());
-        CHECK(composed.has_value());
-        if (composed) {
-            CHECK(composed->At(middle, line) == chrome::CurrentPalette().base);
-        }
+        CHECK(painted.At(middle, line) == chrome::CurrentPalette().base);
     });
     CHECK(ran);
 }
@@ -837,14 +847,14 @@ TEST(ManagerHasNoLineBesideTheUsualPlaceUnderItsMenuBar) {
                 SendMessageW(window, message, 1, 0);  // the whole frame
             }
             CHECK_FOR(line.drawn() > 0, where);
-            const std::optional<Painted> composed = Composed(window);
-            REQUIRE(composed.has_value());
+            // At once, before anything else paints over what the message has left.
+            const Painted painted = OnTheWindow(window);
             for (int beside = -4; beside < 4; ++beside) {
-                CHECK_FOR(composed->At(middle, top + beside) == chrome::CurrentPalette().base,
+                CHECK_FOR(painted.At(middle, top + beside) == chrome::CurrentPalette().base,
                           where + L": " + std::to_wstring(beside));
             }
             // Nor anything at the end of the menu bar.
-            CHECK_FOR(composed->At(client.right - frame.left - 1, top - manager.Px(8)) ==
+            CHECK_FOR(painted.At(client.right - frame.left - 1, top - manager.Px(8)) ==
                           chrome::CurrentPalette().base,
                       where);
         };
