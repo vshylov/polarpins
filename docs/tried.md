@@ -2189,8 +2189,20 @@ the corner of the work area that it opens in, and no larger than it: in the same
 had the size and the place that they have far from the edge. One case is left. A window that opens
 in the middle of another one, as Properties does in the Photo Manager, is up to 52 pixels beside
 that middle if the other one lies across the edge, with its middle at the very pixel of the edge, or
-near the edge and close to the end of the shorter monitor. Its size is right then, too. Nobody has
-tried these windows by hand near the edge yet.
+near the edge and close to the end of the shorter monitor. Its size is right then, too.
+
+On the same day the owner tried them by hand. Properties stood right beside a photo close to the
+edge. The Photo Manager and the help open from the notification area, so he made the monitor on the
+left the primary one. He works over Remote Desktop, where that is done on the computer in front of
+him: the session was closed and connected again while the program ran. A build that wrote down the
+places, not kept, had the pointer 201 and 229 pixels from the edge between the monitors, and both
+windows in the middle of the work area, to a pixel. In a session without Remote Desktop he found all
+of it right, too.
+
+Before that, both windows had once opened on the monitor that had been the primary one until then,
+each the first time only. The client of Remote Desktop had hung when the primary monitor was
+changed, and had been started again. That did not come back, without a hang and with the places
+written down, and why it happened is not known.
 
 ### A Remote Desktop session that is closed and opened again
 
