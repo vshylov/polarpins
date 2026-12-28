@@ -588,8 +588,7 @@ terms do not measure
   on, as it does now after the page has been read to its end.
 - Someone who speaks each of the languages that an AI model translated, the ten of decision 0031,
   Polish and Czech, reads its file, its help page and its text for the Store. The owner has read
-  the Ukrainian ones but for the text for the Store. Until then the README and the site say that
-  nobody has read the others.
+  the Ukrainian ones. Until then the README and the site say that nobody has read the others.
 - The installer could hand its language over to the first start with `--language=`. Today the
   program asks Windows itself, so the two differ only for someone who chooses another language
   in Setup than Setup offers. Passing it always would lose what the program does better: a

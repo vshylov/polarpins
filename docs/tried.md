@@ -4019,5 +4019,5 @@ computer of the owner, in llama.cpp.
 - The owner, a native speaker of Ukrainian, read the texts after the changes on the same day and
   found them good. The site in every language, the README, `CONTRIBUTING.md` and the descriptions
   for the Microsoft Store say so since then.
-  Nobody opened the three changed messages in the program by hand, and the Ukrainian text for the
-  Store was not read.
+  The owner read the Ukrainian text for the Store as well, which the model had not been given, and
+  found nothing to change. Nobody opened the three changed messages in the program by hand.
