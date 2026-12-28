@@ -3,6 +3,11 @@
 
 - links: every relative link in a Markdown file leads to a file, and to a
   heading of it if the link names one.
+- decisions: the index of the decision records, docs/decisions/README.md, has a
+  row for every record, with the title of the record and the later records that
+  the top of the record names. A record that says at its top that it replaces,
+  changes or adds to an earlier one is named at the top of that one: whoever
+  reads the old record has to learn there that it no longer holds as it stands.
 - layers: the code of a layer includes only the layers below it, and the core
   includes nothing of Windows. What the windows are made of, in src/ui/toolkit,
   includes none of the windows (docs/architecture.md).
@@ -132,6 +137,19 @@ LINK = re.compile(r"!?\[[^\]]*\]\(\s*<?([^)\s>]+)(?:[>\s][^)]*)?\)")
 HTML_LINK = re.compile(r"""<(?:img|a)\b[^>]*?\b(?:src|href)=["']([^"']+)["']""")
 OTHER_SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.IGNORECASE)
 HEADING = re.compile(r"^#{1,6}[ \t]+(\S.*)$", re.MULTILINE)
+
+# The decision records and their index. The top of a record is what it says before its context:
+# when it was accepted, and which other records it changes or was changed by.
+DECISIONS = "docs/decisions/"
+DECISIONS_INDEX = DECISIONS + "README.md"
+RECORD_NAME = re.compile(r"(\d{4})-[^/]+\.md")
+RECORD_TITLE = re.compile(r"# (\d{4})\. (.+)")
+RECORD_LINK = re.compile(r"\[[^\]]*\]\((\d{4})-[^)/#\s]*\.md(?:#[^)]*)?\)")
+NAMED_RECORD = re.compile(r"\{(\d{4})\}")
+INDEX_ROW = re.compile(r"^\| \[(\d{4})\]\([^)]*\) \| (.*) \| (.*) \|$", re.MULTILINE)
+# How a record says that an earlier one no longer holds as it stands. "The changes of" another
+# record are a noun, and say no such thing.
+CHANGES_ANOTHER = re.compile(r"\b(?:replaces|(?<!the )changes|adds to|takes the place of)\b")
 
 # Section 7 of the license asks for a notice in the source files.
 NOTICE = (
@@ -295,6 +313,57 @@ def check_links(root: Path, files: list[str]) -> list[str]:
             missing = missing_target(root, name, target)
             if missing:
                 problems.append(f"{name}:{line_of(text, position)}: {missing}")
+    return problems
+
+
+def top_of_record(text: str) -> str:
+    """What a decision record says between its title and its first part, in one line, with the
+    number of a record in braces in place of each link to one."""
+    top = text.partition("\n")[2].partition("\n## ")[0]
+    return " ".join(RECORD_LINK.sub(r"{\1}", top).split())
+
+
+def named(numbers: set[str]) -> str:
+    return ", ".join(sorted(numbers)) or "none"
+
+
+def check_decisions(root: Path, files: list[str]) -> list[str]:
+    records = [name for name in files
+               if name.startswith(DECISIONS) and RECORD_NAME.fullmatch(name[len(DECISIONS):])]
+    if DECISIONS_INDEX not in files:
+        return [f"there is no {DECISIONS_INDEX}"] if records else []
+    rows = {number: (title, set(re.findall(r"\d{4}", changed)))
+            for number, title, changed in INDEX_ROW.findall(read(root, DECISIONS_INDEX))}
+    problems = []
+    tops: dict[str, tuple[str, str]] = {}
+    for name in records:
+        number = name[len(DECISIONS):][:4]
+        text = read(root, name)
+        title = RECORD_TITLE.fullmatch(text.partition("\n")[0])
+        if not title or title.group(1) != number:
+            problems.append(f"{name}: the first line is not its number and its title")
+            continue
+        top = top_of_record(text)
+        tops[number] = (name, top)
+        # The later records that it names are those that changed it or went on from it.
+        later = {other for other in NAMED_RECORD.findall(top) if other > number}
+        if number not in rows:
+            problems.append(f"{DECISIONS_INDEX}: there is no row for {name}")
+        elif rows[number][0] != title.group(2):
+            problems.append(f"{DECISIONS_INDEX}: the row of {number} does not have the title of"
+                            " its record")
+        elif rows[number][1] != later:
+            problems.append(f"{DECISIONS_INDEX}: the row of {number} names {named(rows[number][1])}"
+                            f" as changing it, and the top of the record {named(later)}")
+    # "Say so in both": the record that is changed has to name the one that changes it.
+    for number, (name, top) in tops.items():
+        for sentence in re.split(r"(?<=\.) ", top):
+            if not CHANGES_ANOTHER.search(sentence):
+                continue
+            for earlier in NAMED_RECORD.findall(sentence):
+                if earlier < number and earlier in tops and f"{{{number}}}" not in tops[earlier][1]:
+                    problems.append(f"{name}: changes {earlier}, and the top of {earlier} does not"
+                                    " name it")
     return problems
 
 
@@ -791,6 +860,7 @@ def check_translations(root: Path, files: list[str]) -> list[str]:
 
 CHECKS = {
     "links": check_links,
+    "decisions": check_decisions,
     "layers": check_layers,
     "build": check_build,
     "notes": check_notes,
@@ -826,6 +896,24 @@ def self_test() -> int:
                      "<img src=\"missing.png\" alt=\"\">\n",
         "docs/a.md": "# A\n\n## The end\n\n## The end\n\n[up](../README.md#nothing)"
                      " [again](#the-end-1) [lost](b.md)\n",
+        # The first record was replaced by the second, and both say so, as the row of the first
+        # does. The third changes the first as well, which the first says only further down,
+        # where nobody looks for it. Its row has another title, the fourth has no row, and the
+        # row of the fifth names a record that its top does not.
+        DECISIONS_INDEX: "# Decisions\n\n| Record | Decision | Changed by |\n| --- | --- | --- |\n"
+                         "| [0001](0001-one.md) | One | replaced by 0002 |\n"
+                         "| [0002](0002-two.md) | Two |  |\n"
+                         "| [0003](0003-three.md) | Tree |  |\n"
+                         "| [0005](0005-five.md) | Five | 0001 |\n",
+        DECISIONS + "0001-one.md": "# 0001. One\n\nAccepted. [Decision 0002](0002-two.md) replaces"
+                                   " it.\n\n## Context\n\nSee [0003](0003-three.md).\n",
+        DECISIONS + "0002-two.md": "# 0002. Two\n\nAccepted. It replaces\n"
+                                   "[decision 0001](0001-one.md).\n\n## Context\n",
+        DECISIONS + "0003-three.md": "# 0003. Three\n\nAccepted. It follows the changes of"
+                                     " [decision 0002](0002-two.md). It changes what\n"
+                                     "[decision 0001](0001-one.md) says.\n\n## Context\n",
+        DECISIONS + "0004-four.md": "# 0004. Four\n\nAccepted.\n\n## Context\n",
+        DECISIONS + "0005-five.md": "# 0005. Five\n\nAccepted.\n\n## Context\n",
         # In the files of the site, each mistake stands beside something alike that is fine.
         "site/content/page.md": dedent("""\
             [zola](@/other.md) [out](https://example.com/) ![own](photo.jpg)
@@ -1012,6 +1100,12 @@ def self_test() -> int:
         "links": {"README.md:10: there is no missing.png",
                   "docs/a.md:7: there is no heading for ../README.md#nothing",
                   "docs/a.md:7: there is no b.md"},
+        "decisions": {f"{DECISIONS_INDEX}: the row of 0003 does not have the title of its record",
+                      f"{DECISIONS_INDEX}: there is no row for {DECISIONS}0004-four.md",
+                      f"{DECISIONS_INDEX}: the row of 0005 names 0001 as changing it, and the top"
+                      " of the record none",
+                      f"{DECISIONS}0003-three.md: changes 0001, and the top of 0001 does not name"
+                      " it"},
         "layers": {"src/core/bad.cpp:6: the core cannot include <windows.h>",
                    "src/render/bad.cpp:6: render cannot include ui/window.hpp",
                    "src/ui/toolkit/bad.cpp:6: the toolkit cannot include ui/window.hpp",

@@ -8,8 +8,9 @@ in and what was refused is the choice of the model of the session, Claude Opus 5
 change any of it.
 
 It follows up on
-[decision 0117](0117-two-more-models-read-the-chinese-japanese-and-korean-texts.md), and changes
-some of the Ukrainian wording of 0119.
+[decision 0117](0117-two-more-models-read-the-chinese-japanese-and-korean-texts.md). It changes
+some of the Ukrainian wording of
+[decision 0119](0119-the-texts-of-the-site-are-reworded-in-thirteen-languages.md).
 
 ## Context
 

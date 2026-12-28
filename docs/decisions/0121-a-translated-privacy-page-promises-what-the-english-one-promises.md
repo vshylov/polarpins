@@ -9,8 +9,9 @@ languages. The owner had that corrected first, with the plain mistakes of the ot
 site, and then the other remarks of the reading as well, but for those that a model can only guess
 at.
 
-It follows up on [decision 0118](0118-the-site-is-in-every-language-of-the-program.md), and changes
-some of the wording of 0119.
+It follows up on [decision 0118](0118-the-site-is-in-every-language-of-the-program.md). It changes
+some of the wording of
+[decision 0119](0119-the-texts-of-the-site-are-reworded-in-thirteen-languages.md).
 
 ## Context
 
