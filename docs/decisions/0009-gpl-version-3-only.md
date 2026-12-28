@@ -66,4 +66,4 @@ it. The photos in the pictures of the help are mostly from Pexels, whose license
 - The loader and the Pexels photos may stop services that sign only open source, see
   [releasing](../releasing.md#signing).
 - A lawyer looked at `NOTICE.txt` before the first copy is sold, and the owner told what the
-  lawyer said on 2026-12-20 (see the [roadmap](../roadmap.md#before-the-first-copy-is-sold)).
+  lawyer said on 2026-12-20 (see [decision 0094](0094-only-the-owner-changes-polar-pins.md)).

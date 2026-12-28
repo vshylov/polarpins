@@ -87,11 +87,13 @@ On 2026-12-21:
    deployed again with its subject, and its outputs went into the variables and the secret
    ([website.md](../website.md#hosting)). It got a new `SONAR_TOKEN`, as GitHub does not show the
    old one, and SonarQube Cloud a new project (see the consequences).
-4. One commit was pushed to it from a new, empty folder: the files that `git archive main` gave,
-   after `git init`. The name and the address of the commit were set in that folder, the address
-   that GitHub gives for commits, as the global ones of a computer can be others. Before the push,
-   its tree was compared with that of `main` in the archive. CI, the analysis and the site passed,
-   and Dependabot opened its first pull request.
+4. The owner looked through the files that `git archive main` gave for secrets and personal data
+   once more, with `gitleaks dir` and a search for the e-mail and the IP address of the owner: these
+   files are all that the public repository got. One commit was pushed to it from a new, empty
+   folder: those files, after `git init`. The name and the address of the commit were set in that
+   folder, the address that GitHub gives for commits, as the global ones of a computer can be
+   others. Before the push, its tree was compared with that of `main` in the archive. CI, the
+   analysis and the site passed, and Dependabot opened its first pull request.
 5. The repository was made public. Then the rulesets for `main` and the release tags were turned
    on ([ci.md](../ci.md#protecting-main)), with secret scanning and push protection, private
    vulnerability reporting and the alerts of Dependabot.

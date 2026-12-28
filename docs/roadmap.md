@@ -26,31 +26,27 @@ item here.
   Not tried: other versions of Windows 11 than builds 26100 and 26300. On Windows 10, where the
   windows are shown as before, [nothing was seen](tried.md#windows-10-22h2-with-two-monitors), but
   with nine pictures a second, which can miss a flash.
-- **[The white boxes of a window that opens](tried.md#the-white-boxes-of-a-window-that-opens).** The
-  owner tried it and found them gone. Not known to have been tried: Windows 10.
-- **[A second start of the program](tried.md#a-second-start-of-the-program).** The owner tried it
-  on his desktop on 2026-12-22, on Windows 11. Not known: from where he started it, and whether the
-  Photo Manager lay behind another window or was minimized then. Only scripts tried those, with
-  Win+R on Windows 11 and with a shortcut
-  [on Windows 10](tried.md#windows-10-22h2-with-two-monitors). Not tried: the Start menu and a
-  button pinned to the taskbar. "Open" in the Microsoft Store. A copy of version 0.6.0 that runs,
-  which should do nothing. A second start while a dialog of Windows is open or the profile cannot
-  be read.
+- **[The white boxes of a window that opens](tried.md#the-white-boxes-of-a-window-that-opens).** Not
+  known to have been tried: Windows 10.
+- **[A second start of the program](tried.md#a-second-start-of-the-program).** Not known: from where
+  the owner started it again on his desktop, and whether the Photo Manager lay behind another window
+  or was minimized then. Only scripts tried those, with Win+R on Windows 11 and with a shortcut [on
+  Windows 10](tried.md#windows-10-22h2-with-two-monitors). Not tried: the Start menu and a button
+  pinned to the taskbar. "Open" in the Microsoft Store. A copy of version 0.6.0 that runs, which
+  should do nothing. A second start while a dialog of Windows is open or the profile cannot be read.
 - **Another Explorer.** Photos are owned by a window of Explorer that is not documented. Each big
   update of Windows can change it. They were last tried on Windows 11 build 26300. The prototype
   that compared the ways of attaching them is in the history from before the repository was
   opened, see [decision 0001](decisions/0001-photo-windows-owned-by-the-desktop.md).
 - **Contrast themes** after a change of a window's look.
-- **[The dark palette](tried.md#the-dark-palette).** Not tried: the versions of Windows 10
-  before the one that the owner has, which he did not name. The dark mode of applications
-  begins with version 1809, and the menus are asked to be dark from 1903. Display scales above
-  200%. The owner found the help, its search box and the progress window well, in the light
-  and the dark palette and with contrast themes, the dark ones at five scales and on Windows
-  10 too, and did not say what he did with them. Not known to be tried: the line of the search
-  box while the keyboard is in it, and its open list. The list of errors of
-  the progress window, which is in no picture. The states of the controls under a real
-  pointer. The accent color of Windows in it. A profile in a folder that Windows Sandbox
-  shares with the computer: in one run none was written there.
+- **[The dark palette](tried.md#the-dark-palette).** Not tried: the versions of Windows 10 before
+  the one that the owner has, which he did not name. The dark mode of applications begins with
+  version 1809, and the menus are asked to be dark from 1903. Display scales above 200%. Not known
+  to be tried, as the owner did not say what he did with the help, its search box and the progress
+  window: the line of the search box while the keyboard is in it, and its open list. The list of
+  errors of the progress window, which is in no picture. The states of the controls under a real
+  pointer. The accent color of Windows in it. A profile in a folder that Windows Sandbox shares with
+  the computer: in one run none was written there.
 
 ### The profile, and files from elsewhere
 
@@ -115,12 +111,11 @@ item here.
   Not tried: Windows really shutting down, which a test only tells the program of.
 - **Windows shutting down** while the profile cannot be saved.
 - **[The messages that were boxes of Windows](tried.md#the-messages-that-were-boxes-of-windows).**
-  The owner tried both on a real desktop on 2026-12-25 and found them well. Not noted: on
-  which Windows, in which look and at which display scale. Not tried: the buttons in the taskbar
-  of the windows behind the question, and a contrast theme. A menu of the program that is open
-  when the question comes: only a test opened one. A disk that is really full. Windows shutting
-  down while the question is there. Nobody who speaks them has read "Try again" in the languages
-  other than Ukrainian.
+  Not noted of the owner's trial on a real desktop: on which Windows, in which look and at which
+  display scale. Not tried: the buttons in the taskbar of the windows behind the question, and a
+  contrast theme. A menu of the program that is open when the question comes: only a test opened
+  one. A disk that is really full. Windows shutting down while the question is there. Nobody who
+  speaks them has read "Try again" in the languages other than Ukrainian.
 - **[The log off the thread of the photo windows](tried.md#the-log-off-the-thread-of-the-photo-windows).**
   Not tried: a disk that really takes seconds, such as a network drive that is gone, a memory stick
   or a disk that was asleep. The delays that were tried are made inside the test program. Nor
@@ -133,39 +128,32 @@ item here.
   Not known: whether a second request by hand has ever come in time. On a real desktop the window
   opens in a few hundredths of a second and takes the keyboard, and nothing shows whether the second
   F1 was early enough. The speed of the program was not measured, as the change adds no work.
-- **[The help for screen readers](tried.md#the-help-for-screen-readers).** The owner had Narrator
-  read the page, and it did. Not known to be tried: whether it reads the text of the page from its
+- **[The help for screen readers](tried.md#the-help-for-screen-readers).** Not known to be tried,
+  beyond that Narrator read the page to the owner: whether it reads the text of the page from its
   first word to its last, line by line and word by word, goes from heading to heading, reads a
   picture by what it shows and follows a link, on Windows 11 and on Windows 10. Not tried: NVDA by
   words and letters, with a braille display, and on Windows 11: on Windows 10 it reads the parts of
   the page, and the whole page in one go, which nobody has listened to yet.
-- **[The help without a browser](tried.md#the-help-without-a-browser).** Not tried: a touchpad
-  and a pen, and Windows
-  set to scroll a page with every notch of the wheel. On [a touch screen](tried.md#a-touch-screen)
-  the owner scrolled the page with one finger and with two. A reader of Japanese, Chinese or Korean,
-  on whose pages a block or two has
-  other lines than the browser gave it. A slow computer: the page is drawn in software,
-  a pane of 2200 by 1300 pixels in 9 to 10 ms on the computer that it was written on.
-- **[The help on the desktop](tried.md#the-help-on-the-desktop).** Not tried: a screen reader,
-  as in the item on the help for screen readers. A contrast theme, a change of the language while
-  a topic is open, and the scales of 100% and 200% were tried by the owner with the help that has
-  no browser. Not tried: whether the owner still sees the page wait before a picture when he
-  scrolls it fast
-  with a finger, now that [the pictures near it are made on another thread while it moves](tried.md#the-pictures-of-the-help-that-the-program-draws).
+- **[The help without a browser](tried.md#the-help-without-a-browser).** Not tried: a touchpad and a
+  pen, and Windows set to scroll a page with every notch of the wheel. A reader of Japanese, Chinese
+  or Korean, on whose pages a block or two has other lines than the browser gave it. A slow
+  computer: the page is drawn in software, a pane of 2200 by 1300 pixels in 9 to 10 ms on the
+  computer that it was written on.
+- **[The help on the desktop](tried.md#the-help-on-the-desktop).** Not tried: a screen reader, as in
+  the item on the help for screen readers. Whether the owner still sees the page wait before a
+  picture when he scrolls it fast with a finger, now that [the pictures near it are made on another
+  thread while it moves](tried.md#the-pictures-of-the-help-that-the-program-draws).
 - **[The pictures of the help that the program draws](tried.md#the-pictures-of-the-help-that-the-program-draws).**
-  The owner looked at the help with these pictures on Windows 11 at several display scales and
-  in the dark look, and on Windows 10 in the dark look, as a model did. Not tried, or not said to
-  be: a contrast theme on Windows 11 on a real desktop. A person's look at each language: a model
-  looked at the pictures
-  of all of them. The language changed while the help is open. A Windows in Japanese, Chinese or
-  Korean, whose menus have a font of that language. A touch screen. Two monitors at different
-  scales on Windows 11, and the help dragged from one to the other with the mouse. A display
-  scale that is none of the eight that were measured, such as 110% or 350%. Whether a slow
-  computer or one with a single processor makes the reader wait for a picture when the page
-  is scrolled: the owner no longer saw it wait on his, with the pictures made on another
-  thread. Whether the first step of a scroll after a rest is ever slow on a real
-  desktop, as it was now and then on the hidden one of the measurements, where Windows took
-  up to half a second to copy the page to the window. An antivirus program.
+  Not tried, or not said to be: a contrast theme on Windows 11 on a real desktop. A person's look at
+  each language: a model looked at the pictures of all of them. The language changed while the help
+  is open. A Windows in Japanese, Chinese or Korean, whose menus have a font of that language. A
+  touch screen. Two monitors at different scales on Windows 11, and the help dragged from one to the
+  other with the mouse. A display scale that is none of the eight that were measured, such as 110%
+  or 350%. Whether a slow computer or one with a single processor makes the reader wait for a
+  picture when the page is scrolled: the owner no longer saw it wait on his, with the pictures made
+  on another thread. Whether the first step of a scroll after a rest is ever slow on a real desktop,
+  as it was now and then on the hidden one of the measurements, where Windows took up to half a
+  second to copy the page to the window. An antivirus program.
 
 ### Fonts and captions
 
@@ -284,15 +272,12 @@ item here.
 - **[The first photos of a new profile](tried.md#the-first-photos-of-a-new-profile).** Not tried:
   the taskbar at another edge, and a screen too low for the usual sizes.
 - **[A menu that is opened while the photos come](tried.md#a-menu-that-is-opened-while-the-photos-come).**
-  The owner tried it on 2026-12-25 in the light and in the dark look, on Windows 10 and 11, at
-  100% and 125%. Not tried: other display scales, and a menu while the Photo Manager is open
-  and its photos still come. Not noted: which Windows 10 it was.
-- **[The memory while the photos come](tried.md#the-memory-while-the-photos-come).** The owner
-  tried it on his desktop on 2026-12-20, also with Explorer started again and with the loader
-  only 16 photos ahead, and with the pictures that the photo windows ask for counted too. Not
-  noted: how long the wheel waited for a sharper picture then. Not tried: a profile with more
-  photos than 177, other display scales, and on Windows 11 pictures as large as those that took
-  [234 MB on Windows 10](tried.md#windows-10-22h2-with-two-monitors). Why the start
+  Not tried: display scales other than 100% and 125%, and a menu while the Photo Manager is open and
+  its photos still come. Not noted: which Windows 10 the owner tried it on.
+- **[The memory while the photos come](tried.md#the-memory-while-the-photos-come).** Not noted when
+  the owner tried it on his desktop: how long the wheel waited for a sharper picture. Not tried: a
+  profile with more photos than 177, other display scales, and on Windows 11 pictures as large as
+  those that took [234 MB on Windows 10](tried.md#windows-10-22h2-with-two-monitors). Why the start
   is much faster on his desktop and not in Windows Sandbox.
 - **[The desk of the photos without Explorer](tried.md#the-desk-of-the-photos-without-explorer).**
   With Explorer itself the owner tried the photos on 2026-12-14, see
@@ -301,43 +286,34 @@ item here.
   photos. It was looked at, not measured.
   `PhotoDesk::OnPhotoGeometryChanged` for a dimmed photo that the wheel turns, and the two lines
   of the log for a window that Windows does not make.
-- **[The shade after a click on the desktop](tried.md#the-shade-after-a-click-on-the-desktop).**
-  The owner tried it on his desktop on 2026-12-15: the shade went, and he found what the item
-  on the order of the photos that Windows undoes is about. Not tried: a display scale besides
-  100%, 150% and 200%, and a click on an icon of the desktop while a window that works on photos
-  is in the foreground. The question
-  before a photo is deleted and a color chooser with a real desktop: only the tests asked the
-  editors about them.
-- **[An editor that opens in the background](tried.md#an-editor-that-opens-in-the-background).**
-  The owner tried it on a real desktop on 2026-12-23. Not tried: a second monitor, and
-  a computer so busy that the desktop takes longer to take over after a click than the program
-  waits, where the shade would show for a moment. The program waits 60 ms by the tick count of
-  Windows, and by a precise clock such a timer came after as little as 37 ms
+- **[The shade after a click on the desktop](tried.md#the-shade-after-a-click-on-the-desktop).** Not
+  tried: a display scale besides 100%, 150% and 200%, and a click on an icon of the desktop while a
+  window that works on photos is in the foreground. The question before a photo is deleted and a
+  color chooser with a real desktop: only the tests asked the editors about them.
+- **[An editor that opens in the background](tried.md#an-editor-that-opens-in-the-background).** Not
+  tried: a second monitor, and a computer so busy that the desktop takes longer to take over after a
+  click than the program waits, where the shade would show for a moment. The program waits 60 ms by
+  the tick count of Windows, and by a precise clock such a timer came after as little as 37 ms
   ([lessons](lessons.md#testing)). A color chooser and the Photo Manager that open in the
   background: only the tests asked them.
 - **[The order of the photos that Windows undoes, and a heap moved one window at a time](tried.md#the-order-of-the-photos-that-windows-undoes-and-a-heap-moved-one-window-at-a-time).**
-  The owner tried it on his desktop on 2026-12-15: two of his three findings were gone, and the
-  third, a flash, is what the item on the large heap is about. Not tried: a screen without Remote
-  Desktop, where the picture with two bright photos may or may not show. How long the moves of the
-  windows take. A window of another program that lies between
+  Not tried: a screen without Remote Desktop, where the picture with two bright photos may or may
+  not show. How long the moves of the windows take. A window of another program that lies between
   the photos on a real desktop. Another display scale than 100%.
 - **[All the photos of a large heap gone for a moment](tried.md#all-the-photos-of-a-large-heap-gone-for-a-moment).**
-  The owner tried it on his desktop on 2026-12-15, with 153 photos on build 26300: the flash
-  was gone. Not noted there: what Windows asks of the photos when Explorer leaves the desktop
-  that Win+D has raised, and whether the desktop goes down without them as it does in Windows
-  Sandbox. Not tried: a window of another program that cannot be minimized and lies behind the
-  raised desktop, which should come back over the photos within 150 ms after another window is
-  activated.
+  Not noted when the owner tried it on his desktop: what Windows asks of the photos when Explorer
+  leaves the desktop that Win+D has raised, and whether the desktop goes down without them as it
+  does in Windows Sandbox. Not tried: a window of another program that cannot be minimized and lies
+  behind the raised desktop, which should come back over the photos within 150 ms after another
+  window is activated.
 
 ### Touch screens
 
-- **[A touch screen](tried.md#a-touch-screen).** The owner tried version 0.6.1 on one, and then
-  every change that came of it, up to the grip of a photo that a finger takes from beside it.
-  Not tried: two fingers on a photo that lies under another one, at the edge of the screen, or
-  one finger on each of two photos. A photo dragged with two fingers to another monitor. Fingers
-  that go on moving the picture of the Crop Board after they have left the screen. A pen, a
-  touchpad, and a mouse and fingers in turn. The Photo Manager, the properties of a photo and
-  the color chooser under fingers, beyond what the owner did with them.
+- **[A touch screen](tried.md#a-touch-screen).** Not tried: two fingers on a photo that lies under
+  another one, at the edge of the screen, or one finger on each of two photos. A photo dragged with
+  two fingers to another monitor. Fingers that go on moving the picture of the Crop Board after they
+  have left the screen. A pen, a touchpad, and a mouse and fingers in turn. The Photo Manager, the
+  properties of a photo and the color chooser under fingers, beyond what the owner did with them.
 
 ### Working on Polar Pins
 
@@ -380,12 +356,11 @@ item here.
 - **[The captions of the site as pictures](tried.md#the-captions-of-the-site-as-pictures).** Not
   tried: an iPhone or a Mac, where "Summer" and "October" should be in the two handwritings that
   they have on Windows, and Firefox and Safari.
-- **[The clock of the site](tried.md#the-clock-of-the-site).** The owner has seen it on the
-  published site, in a browser that was not written down. Not tried: Firefox and Safari, a phone,
-  and a browser whose first language is not the one of its menus: the clock should say the time
-  of the computer, in two lines, as that first language writes it. A tab that was in the
-  background for hours, a computer that has slept, and midnight: the clock should be right within
-  a minute.
+- **[The clock of the site](tried.md#the-clock-of-the-site).** Not written down: the browser in
+  which the owner saw it on the published site. Not tried: Firefox and Safari, a phone, and a
+  browser whose first language is not the one of its menus: the clock should say the time of the
+  computer, in two lines, as that first language writes it. A tab that was in the background for
+  hours, a computer that has slept, and midnight: the clock should be right within a minute.
 - **[The note under the buttons of the site](tried.md#the-note-under-the-buttons-of-the-site).**
   Not tried: Firefox and Safari, where two lines of the note should be about equally long and
   "64-bit" should stay whole. A narrower phone, and one that makes the letters larger. A screen
@@ -472,93 +447,22 @@ item here.
   Manager shows from the top one down: the middle one came back on top. Nobody has seen it in
   the program.
 
-## Before the first public release
-
-- [x] Decide on which terms code and translations by others are accepted, and change
-      `CONTRIBUTING.md`. Since 2026-12-20 none are: only the owner changes Polar Pins, and others
-      help through issues
-      ([decision 0094](decisions/0094-only-the-owner-changes-polar-pins.md)).
-- [x] Decide whether the files will be signed. Since 2026-12-20 they are signed by SignPath
-      Foundation as soon as it accepts Polar Pins, and not before
-      ([decision 0093](decisions/0093-the-files-are-signed-by-signpath-foundation-once-it-accepts-polar-pins.md)).
-- [x] Decide whether the code should stop using the name of Polaroid, which is a trademark.
-      It has, since 2026-12-13
-      ([decision 0055](decisions/0055-nothing-of-the-program-is-named-after-polaroid.md)). No
-      text of the program, the help or the site has used it.
-- [x] Decide what becomes of the seven photos from Pexels in the history. Small copies of them were
-      in `site/pictures` until 2026-12
-      ([decision 0072](decisions/0072-the-photos-of-the-help-are-made-with-image-models.md)). They
-      stay in the history of the private archive: the public repository begins with one commit,
-      since 2026-12-18
-      ([decision 0081](decisions/0081-the-public-repository-begins-with-one-commit.md)).
-- [x] Just before, look through the files of `main` for secrets and personal data once more. The
-      owner did on 2026-12-21, in the files that `git archive main` gave, with `gitleaks dir` and a
-      search for the e-mail and the IP address of the owner. These files are all that the public
-      repository got.
-- [x] Make the public repository. It is public since 2026-12-21 and begins with one commit, and the
-      one of before is the private `vshylov/polarpins-archive`
-      ([decision 0081](decisions/0081-the-public-repository-begins-with-one-commit.md), which says
-      how it was made).
-- [x] Rehearse a release, see [releasing.md](releasing.md). Two rehearsals made the files and they
-      worked: on 2026-12-20 in the private repository, and on 2026-12-21 in the public one, which
-      attested them ([tried.md](tried.md#the-files-of-a-release-which-are-not-signed)). The
-      download page and the README say how to start them, as they are not signed
-      ([decision 0093](decisions/0093-the-files-are-signed-by-signpath-foundation-once-it-accepts-polar-pins.md)).
-- [x] Make the first release. 0.6.0 was published on 2026-12-22, and the links of the site lead to
-      its files ([tried.md](tried.md#the-files-of-a-release-which-are-not-signed)). Its tag is
-      protected by the ruleset of the release tags, so it cannot be deleted or moved.
-- [x] Open the site, see [website.md](website.md). The owner opened it on 2026-12-22
-      ([tried.md](tried.md#the-site-open-to-everyone)).
-
-## Before the first copy is sold
-
-The owner moved this from before the opening on 2026-12-18. The owner is the licensor of what is
-published, so a fault in `NOTICE.txt` would stand in the way of those who share Polar Pins rather
-than of the owner. Selling copies, as in the Microsoft Store, raises questions of its own.
-
-- [x] Have a lawyer look at `NOTICE.txt`
-      ([decision 0009](decisions/0009-gpl-version-3-only.md)), at the terms of a contribution in
-      `CONTRIBUTING.md`
-      ([decision 0082](decisions/0082-contributions-come-under-version-3-and-later-and-are-signed-off.md)),
-      and at what a copy that is sold asks of these. The owner told on 2026-12-20 what the lawyer
-      said:
-      - The six photos that were made after photos from Pexels
-        ([decision 0072](decisions/0072-the-photos-of-the-help-are-made-with-image-models.md),
-        [decision 0089](decisions/0089-the-dog-and-the-houses-are-made-again-near-to-the-first-photos.md))
-        are no cause for worry. The terms of Pexels forbid selling its photos or making another
-        collection of them, and a few photos without people in a repository would give no ground
-        for a complaint, not even those of Pexels themselves with their authors named. The marks
-        that Google puts in what its models make (SynthID) make a complaint less likely still.
-      - Fugue Icons are fine. They have been changed, but that their author complains is very
-        unlikely.
-      - The owner has to keep the right to change the license, as the terms of the Microsoft
-        Store may stop going with the GPL. So only the owner changes Polar Pins
-        ([decision 0094](decisions/0094-only-the-owner-changes-polar-pins.md)).
-- [x] Have the lawyer read the consent of the form Translation. The lawyer did on 2026-12-20, and
-      since then the form dedicates a suggested wording to the public domain under CC0 1.0, in the
-      words that the lawyer gave
-      ([decision 0094](decisions/0094-only-the-owner-changes-polar-pins.md)).
-
 ## The Microsoft Store
 
 `tools/make_package.ps1` makes the package
-([decision 0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)).
+([decision 0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)). The
+account in Partner Center is open and the name is reserved since 2026-12-22, and a package with
+the identity from there has passed the Windows App Certification Kit
+([tried.md](tried.md#a-package-for-the-microsoft-store)). The copy has a small price, which an
+account for an individual may ask
+([decision 0102](decisions/0102-the-copy-in-the-store-has-a-small-price-and-is-under-the-gpl.md)).
+The tax profile and the payment profile were entered on 2026-12-23, when Microsoft still had to
+verify that they are assigned
+([submission.md](../packaging/store/submission.md#tax-and-payment-profiles)). The pictures for the
+page are made by `tools/make_store_screenshots.ps1`, in every language
+([decision 0105](decisions/0105-the-pictures-for-the-store-are-made-in-windows-sandbox.md)).
+Left to do:
 
-- [x] The owner opens an account in Partner Center and reserves the name. Done on 2026-12-22. A
-      package with the identity from there has passed the Windows App Certification Kit
-      ([tried.md](tried.md#a-package-for-the-microsoft-store)).
-- [x] Decide whether that copy costs a small price beside the free one, or nothing. It costs a
-      small one
-      ([decision 0102](decisions/0102-the-copy-in-the-store-has-a-small-price-and-is-under-the-gpl.md)).
-- [x] Find out whether an account for an individual may sell Polar Pins, as it cannot be changed
-      into one for a company. It may, as the owner found out on 2026-12-22.
-- [x] The owner enters the tax profile and the payment profile in Partner Center. Done on
-      2026-12-23, when Microsoft still had to verify that they are assigned. What the forms want is
-      in [submission.md](../packaging/store/submission.md#tax-and-payment-profiles).
-- [x] Take the pictures for the page in the Store. `tools/make_store_screenshots.ps1` makes them in
-      every language
-      ([decision 0105](decisions/0105-the-pictures-for-the-store-are-made-in-windows-sandbox.md),
-      [tried.md](tried.md#the-pictures-for-the-page-in-the-microsoft-store)).
 - [ ] Send 1.0.0 to the Store as [submission.md](../packaging/store/submission.md) says, with a
       package made of the published release
       ([releasing.md](releasing.md#the-package-for-the-microsoft-store)) that has passed the kit
@@ -567,10 +471,10 @@ than of the owner. Selling copies, as in the Microsoft Store, raises questions o
       it says Microsoft shows the author is taken from the documentation of Microsoft, see
       [website.md](website.md#writing-it), and nobody has seen the reports themselves.
 
-## Once people use Polar Pins
+## Signing the files
 
 SignPath Foundation signs a program only when it has "a certain verifiable reputation", which its
-terms do not measure
+terms do not measure, so the owner applies once people use Polar Pins
 ([decision 0093](decisions/0093-the-files-are-signed-by-signpath-foundation-once-it-accepts-polar-pins.md)).
 
 - [ ] Apply to [SignPath Foundation](https://signpath.org/) for free signing. Before that:

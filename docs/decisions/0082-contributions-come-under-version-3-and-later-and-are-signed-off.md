@@ -57,7 +57,8 @@ by the owner too.
   for contributions too.
 - Those who contribute with Git add `-s` to their commits. For commits made on the site of GitHub,
   the public repository asks GitHub to add the line itself, by the setting "Require contributors to
-  sign off on web-based commits" (see the [roadmap](../roadmap.md#before-the-first-public-release)).
+  sign off on web-based commits", a step that the roadmap had before the first public release.
 - A lawyer has not read the terms yet. The Developer Certificate of Origin speaks of the license
-  that a file names, and the terms add the later versions. Both are on the
-  [roadmap](../roadmap.md#before-the-first-copy-is-sold), with `NOTICE.txt`.
+  that a file names, and the terms add the later versions. Both were on the roadmap, with
+  `NOTICE.txt`, for a lawyer to look at before the first copy is sold:
+  [decision 0094](0094-only-the-owner-changes-polar-pins.md) has what the lawyer said.
