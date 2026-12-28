@@ -12,6 +12,10 @@ the Windows. The line has only what the part below it says, and "not written dow
 that the part does not say it. It names all the trials of the part together: the text says which
 of them was on which Windows and screen, and what was seen.
 
+A sentence in brackets that begins with "Since then" was added later, where a later trial, in the
+same part or in another one, settles or undoes what stands before it. The older words are left as
+they were written.
+
 The groups are in the order of the roadmap. The last one,
 [What the program no longer has](#what-the-program-no-longer-has), is not in the roadmap: its
 parts are about something that has been taken out of the program since they were written.
@@ -42,8 +46,10 @@ came out in their colors, as Segoe UI Emoji of Windows 10 draws them. He found t
 scale was changed to 125% and 200% while the program ran, and back to 100%, its icons in the
 notification area and on the taskbar were blurred; and in the field of the font list in the
 properties, the names of some fonts were cut at the bottom at every scale. The icons have been fixed
-since, see
-[the icons after a change of the display scale on Windows 10](#the-icons-after-a-change-of-the-display-scale-on-windows-10).
+since, see [the icons after a change of the display scale on Windows
+10](#the-icons-after-a-change-of-the-display-scale-on-windows-10). (Since then the names of the
+fonts are no longer cut either: see [the names of fonts in the field of the font
+list](#the-names-of-fonts-in-the-field-of-the-font-list).)
 
 ### Windows 10 22H2 with two monitors
 
@@ -576,8 +582,11 @@ failed four times out of four without the fix. Not looked at: the other windows 
 which change their bars with the same function, the choice in the Settings of Windows itself, title
 bars in the accent color, and Windows 11, where the fix does nothing.
 
-Not looked at: the help in the dark palette in any language but English, the hint of a title
-that is longer than the contents are wide, and a page whose pictures cannot be read.
+Not looked at: the help in the dark palette in any language but English, the hint of a title that is
+longer than the contents are wide, and a page whose pictures cannot be read. (Since then the help
+was looked at in the dark look in Japanese and in Russian, and its pictures are no files that could
+fail to be read: see [the pictures of the help that the program
+draws](#the-pictures-of-the-help-that-the-program-draws).)
 
 The probe, the copy of the sources, the pictures and the recording were not kept in the
 repository.
@@ -685,10 +694,12 @@ day, on Windows 11 build 26300 at 125%, on hidden desktops:
   of them over a copy that has photos, it leaves the list and the pictures as they were.
 - The program from that archive, in a folder with a space in its name and with another `%APPDATA%`:
   the first start put its five photos, the settings and 9.6 MB of data of the help browser into
-  `Data`, and nothing anywhere else but the log beside the program. The help opened. The check box
-  "Start with Windows" was gray in a picture of the Settings window, and the startup entry stayed as
-  it was. With the whole folder moved to another place, the program found its five photos, and the
-  help opened again.
+  `Data`, and nothing anywhere else but the log beside the program. (Since then the help has no
+  browser and the log is in the folder of the profile, so neither is as it was: see [the help
+  without a browser](#the-help-without-a-browser).) The help opened. The check box "Start with
+  Windows" was gray in a picture of the Settings window, and the startup entry stayed as it was.
+  With the whole folder moved to another place, the program found its five photos, and the help
+  opened again.
 - A folder `Data` with the files of something else, among them `options.ini` and a folder `restore`:
   the program left them alone and used `%APPDATA%\PolarPins`
   (`CopyBesideAFolderOfSomethingElseHasTheProfileOfTheAccount`).
@@ -766,9 +777,9 @@ build 26300.
   to save a backup, and said that all was well. Which of these he did is not written down.
 - On 2026-12-15 the start in the job of 480 megabytes was measured again, on Windows 11 build
   26300, because its test failed now and then: in 3 of 100 starts that another session counted,
-  the most memory that the program had was 253 megabytes and not 287, and the test asked for
-  256. That number was wrong. The megabytes of the limit and of the most memory are of 1024
-  times 1024 bytes, and the pixels of the picture take 256 million bytes, which are 244 of
+  the most memory that the program had was 253 megabytes and not 287, and the test asked for 256.
+  That number was wrong. The megabytes of the limit and of the most memory are of 1024 times
+  1024 bytes, and the pixels of the picture take 256 million bytes, which are 244 of
   them: the item above said 256 megabytes until that day. The rest is the program itself, 8
   megabytes, and the picture of the Crop Board, 3000 by 3000 pixels and 34 megabytes, if the
   board still has it when the loader asks for the whole picture. The board closes with Apply
@@ -1317,16 +1328,16 @@ day, on Windows 11 build 26300 at 125% unless something else is said:
   just been installed, in VMware, and found the same page. In his picture of the two windows the
   sheets were equally wide, and the title and the four lines that were measured equally long.
   Two lines broke at another word, because the two panes were not equally wide.
-- All the tests ran in Windows Sandbox, a Windows 11 build 26100 without the programs of the
-  Store: 496 unit tests, 637 integration tests and 75 smoke tests, none failed and none skipped.
-  They read, lay out and draw every page of every language, and decode every picture of the
-  program (`WindowsReadsEveryPictureOfTheHelp`). They have the pane with the real page in a
-  window on a hidden desktop: it is scrolled with keys, wheel and bar, its links are followed
-  with the mouse and the keyboard, words are found in English and in Russian, and it stays at
-  its place in a narrower pane and in the German page (`test_help_pane.cpp`). They open the
-  help window, follow a link, search from its box and change its language
-  (`test_help_window.cpp`), and start the program, which opens its help and removes the data
-  that a browser left (`tests/smoke/test_help.cpp`).
+- All the tests ran in Windows Sandbox, a Windows 11 build 26100 without the programs of the Store:
+  496 unit tests, 637 integration tests and 75 smoke tests, none failed and none skipped. They read,
+  lay out and draw every page of every language, and decode every picture of the program
+  (`WindowsReadsEveryPictureOfTheHelp`). They have the pane with the real page in a window on a
+  hidden desktop: it is scrolled with keys, wheel and bar, its links are followed with the mouse and
+  the keyboard, words are found in English and in Russian, and it stays at its place in a narrower
+  pane and in the German page (`test_help_pane.cpp`). They open the help window, follow a link,
+  search from its box and change its language (`test_help_window.cpp`), and start the program, which
+  opens its help and removes the data that a browser left (`tests/smoke/test_help.cpp`). (Since then
+  that code and its test are gone: see below.)
 - With the code broken on purpose in 22 places, first in 19 at once and then in three more, 6
   unit tests, 21 integration tests and 3 smoke tests failed: at least one for every break.
 - The program was started on a hidden desktop with a profile of its own, four times. The help
@@ -1460,9 +1471,10 @@ wrote down what it said:
   and then the link in it.
 - **NVDA did not read on.** Asked to read from the cursor to the end, it said the first four or five
   lines and stopped, with the voice eSpeak. At each line it reaches it puts the cursor there with
-  `ITextRangeProvider::Select`, which the page refuses with `UIA_E_INVALIDOPERATION`, as
-  [decision 0088](decisions/0088-screen-readers-read-the-help-page-as-text.md) has it. Its log
-  has that error in the function that would ask for the next line.
+  `ITextRangeProvider::Select`, which the page refuses with `UIA_E_INVALIDOPERATION`, as [decision
+  0088](decisions/0088-screen-readers-read-the-help-page-as-text.md) has it. Its log has that error
+  in the function that would ask for the next line. (Since then it reads on: see "NVDA read the
+  whole page in one go" below.)
 - **NVDA had no key for the next heading** there: its browse mode did not turn on for the page.
 - **Narrator** had its frame around the page, and at Tab around the link that got the keyboard, also
   after the page had scrolled to it. What it said was not heard.
@@ -1531,13 +1543,14 @@ desktop, by the owner" below.
   13 English pictures in sessions of the same eight scales, three ways each. All 312 have the
   size of the real picture. In the light and the dark palette the title bars differ from the
   real ones in at most 104 pixels by more than 16 of 255 levels, and in none by more than 64:
-  the edges of the letters and of the three symbols. The menus differ in none by more than
-  16. The rest of a window is the window itself. With the contrast theme the menus and the
-  windows agree but for two things in the title bar. Its text is black here, in the color that
-  Windows names for it, and white in the real pictures: the tool gave its windows a color for
-  that text, which the program does not. And the three symbols are within a pixel of the real
-  ones. Nobody has compared a title bar with that of a window of the program on a real
-  desktop with a contrast theme.
+  the edges of the letters and of the three symbols. The menus differ in none by more than 16.
+  The rest of a window is the window itself. With the contrast theme the menus and the windows
+  agree but for two things in the title bar. Its text is black here, in the color that Windows
+  names for it, and white in the real pictures: the tool gave its windows a color for that text,
+  which the program does not. And the three symbols are within a pixel of the real ones. Nobody
+  has compared a title bar with that of a window of the program on a real desktop with a
+  contrast theme. (Since then a model has, on Windows 10: see "On Windows 10, by a model"
+  below.)
 - **At 200%, in all 14 languages.** `tools/make_screenshots.ps1 -Scale 200` had the program
   draw the 130 pictures in Windows Sandbox. Their sizes in logical pixels were those of the
   real pictures of 2026-12-26 in twelve languages, and the Korean and the Chinese menus came
@@ -1924,14 +1937,16 @@ and the owner.*
   underlining and striking out crossed the whole caption: these failed when the code was
   broken on purpose. The tests of the core cut long captions between whole emoji, flags and
   letters with their marks.
-- On the same day the owner tried a build of the first version on the real desktop: a heart,
-  a check mark and a fire came out in their colors. He compared a caption with the one that
-  GDI+ drew and found GDI+ a little blacker. A bench showed that the letters were the same,
-  pixel for pixel, in three fonts, and that GDI+ set them 3% further apart. On 2026-12-08 the
-  captions got the places of GDI+, see the decision. A test now compares the outlines with
-  those of GDI+: Latin letters in Trebuchet MS and Arial, a mark, Arabic and Hebrew with their
-  vowel marks, an underline and a line through. All but the mark were seen to fail before the
-  change that they test, and the places of Thai and Devanagari matched on a bench.
+- On the same day the owner tried a build of the first version on the real desktop: a heart, a check
+  mark and a fire came out in their colors. He compared a caption with the one that GDI+ drew and
+  found GDI+ a little blacker. A bench showed that the letters were the same, pixel for pixel, in
+  three fonts, and that GDI+ set them 3% further apart. On 2026-12-08 the captions got the places of
+  GDI+, see the decision. (Since then, on the same day, they stand where their font puts them,
+  without the room that GDI+ gave them: see [the letters of a caption where its font puts
+  them](#the-letters-of-a-caption-where-its-font-puts-them).) A test now compares the outlines with
+  those of GDI+: Latin letters in Trebuchet MS and Arial, a mark, Arabic and Hebrew with their vowel
+  marks, an underline and a line through. All but the mark were seen to fail before the change that
+  they test, and the places of Thai and Devanagari matched on a bench.
 - A bench drew 15 captions under a photo of 267 logical pixels at 125%, with the code before
   and after, and the model looked at them side by side: Latin, Cyrillic, Japanese, Chinese,
   Korean, Arabic, Hebrew and Thai letters, five fonts with bold, italic and underlining, and
@@ -2618,9 +2633,11 @@ at the Crop Board in Russian. The pictures for the page in the Store, which are 
 repository, were made again as well: see
 [the pictures for the page in the Microsoft Store](#the-pictures-for-the-page-in-the-microsoft-store).
 
-Since then the help names no Fugue icons, and its credits name the photos of its pictures: the
-Mona Lisa, and that the other photos were made with image models. The model that wrote the
-English text put it into the other 13 languages. Nobody who speaks them has read it.
+Since then the help names no Fugue icons, and its credits name the photos of its pictures: the Mona
+Lisa, and that the other photos were made with image models. The model that wrote the English text
+put it into the other 13 languages. Nobody who speaks them has read it. (Since then the owner has
+read the Ukrainian one, with the rest of the Ukrainian help page: see [the texts of every language,
+read again](#the-texts-of-every-language-read-again).)
 
 Nobody has tried the icons in a contrast theme, where a disabled button shows the shape of its
 icon, or at a scale above 200%.
@@ -2666,7 +2683,9 @@ every photo that the command changed was drawn at once, about 10 ms each, and th
 for all of them. Afterwards the thread never kept a message waiting for longer than 42 ms. Since
 then the photos that change together are drawn a part at a time, see the next section.
 
-Nobody who speaks the languages has read the new texts of the menus and the help.
+Nobody who speaks the languages has read the new texts of the menus and the help. (Since then the
+owner has read the Ukrainian ones: see [the texts of every language, read
+again](#the-texts-of-every-language-read-again).)
 
 ### Photos that change together, drawn a part at a time
 
@@ -3474,13 +3493,14 @@ which Windows and which display scale was not written down.
   the Photo Manager, and dragged out of it and into it. Natural shuffling. Files dropped from
   Explorer on a photo. A part of the picture selected on the Crop Board, as it is right after it
   opens. The page of the help scrolled with one finger and with two.
-- **What did not:** a finger held on the toolbar of the Crop Board opened a menu, and a right
-  click of the mouse did too. What a finger had been held on stayed marked as under the pointer.
-  Two fingers that spread on a photo turned it. On the Crop Board they zoomed only while the
-  wheel was set to zoom, and once the picture had a scroll bar, one finger scrolled it and
-  selected nothing. The page of the help, scrolled fast, waited a moment before each picture that
-  it showed for the first time. And the program was light though Windows was set to dark, which
-  is as it was decided ([decision 0007](decisions/0007-own-chrome-and-controls.md)).
+- **What did not:** a finger held on the toolbar of the Crop Board opened a menu, and a right click
+  of the mouse did too. What a finger had been held on stayed marked as under the pointer. Two
+  fingers that spread on a photo turned it. On the Crop Board they zoomed only while the wheel was
+  set to zoom, and once the picture had a scroll bar, one finger scrolled it and selected nothing.
+  The page of the help, scrolled fast, waited a moment before each picture that it showed for the
+  first time. And the program was light though Windows was set to dark, which is as it was decided
+  ([decision 0007](decisions/0007-own-chrome-and-controls.md)). (Since then the program follows the
+  mode of Windows: see [the dark palette](#the-dark-palette).)
 
 On the same day a probe outside the repository tried touches in Windows Sandbox, build
 26100.10251 at 125%, in a session that nobody saw. It injects them with `InjectTouchInput`: a tap,
@@ -3529,13 +3549,15 @@ toolbar calls hot, and pictures of the screen. No finger of a person was there.
   | At 200%, to the end in one go | 8 | 4 | 61 ms | 10.9 ms |
   | At 200%, with a rest after every two heights of the pane | 0 | 0 | 16.0 ms | 10.1 ms |
 
-  So a page that rests now and then no longer waits, and one that is scrolled from its
-  beginning to its end without a rest waits as before. With every picture of the page readied
-  at once, which was tried first, that one had no long drawing either: the longest took 7 ms at
-  125% and 12 ms at 200%. It would hold the thirteen pictures of a page from the start, about
-  13 MB at 125% and 33 MB at 200% by their sizes, and the owner chose the nearer ones for now
-  ([roadmap](roadmap.md#ideas)). Getting all of them ready took 274 ms, the wallpaper at one
-  more size alone 103 ms. Not measured: the memory of the program, and a slower computer.
+  So a page that rests now and then no longer waits, and one that is scrolled from its beginning to
+  its end without a rest waits as before. (Since then that one does not wait either, as its pictures
+  are made on another thread while it moves: see [the pictures of the help that the program
+  draws](#the-pictures-of-the-help-that-the-program-draws).) With every picture of the page readied
+  at once, which was tried first, that one had no long drawing either: the longest took 7 ms at 125%
+  and 12 ms at 200%. It would hold the thirteen pictures of a page from the start, about 13 MB at
+  125% and 33 MB at 200% by their sizes, and the owner chose the nearer ones for now
+  ([roadmap](roadmap.md#ideas)). Getting all of them ready took 274 ms, the wallpaper at one more
+  size alone 103 ms. Not measured: the memory of the program, and a slower computer.
 - **One of about 250 injected gestures failed** in the windows of the probe: `InjectTouchInput`
   answered with a timeout (1460).
 
@@ -3707,7 +3729,8 @@ processors, and made a draft marked as a pre-release, with the same three files.
     English and in another language.
 - `gh release delete v0.6.0-rc2 --cleanup-tag` deleted the draft and the tag, while the ruleset of
   the release tags was on: it leaves out tags with a hyphen.
-- Not tried: Smart App Control, and an update from an older version, as there is none yet.
+- Not tried: Smart App Control, and an update from an older version, as there is none yet. (Since
+  then every release was tried as an update from the one before it: see below.)
 
 On 2026-12-22 the owner released 0.6.0: the tag `v0.6.0` on `main` at `d158c03`. `release.yml` took
 7 minutes, and made a draft that was not marked as a pre-release, with the notes of `[0.6.0]`.
@@ -3722,7 +3745,8 @@ On 2026-12-22 the owner released 0.6.0: the tag `v0.6.0` on `main` at `d158c03`.
 - Once the owner had published the release, the two links that the site has to its files, built
   with `release = "0.6.0"`, were opened without signing in to GitHub. Each one led to its file,
   with the same SHA-256.
-- Not tried: Smart App Control, and an update from an older version, as there is none yet.
+- Not tried: Smart App Control, and an update from an older version, as there is none yet. (Since
+  then every release was tried as an update from the one before it: see below.)
 
 On 2026-12-24 the owner released 0.6.1, the first version with one before it: the tag `v0.6.1` on
 `main` at `e07f8a9`. `release.yml` took 9 minutes, and made a draft with the notes of `[0.6.1]`.
@@ -3874,6 +3898,8 @@ model.*
 On 2026-12-22 the program of 0.6.0, unchanged, was packed as an MSIX package with `makeappx`, signed
 in Windows Sandbox with a certificate made there, and installed there for a user who is no
 administrator, on Windows build 26100.10251 at 125%. The scripts were not kept in the repository.
+(Since then the program has what a package needs: the second list below says where its profile is,
+how it starts with Windows and how it is updated now.)
 
 - **The desktop.** The five first photos were visible, with `Progman` as their owner, and a picture
   of the screen showed them on the wallpaper. With the package running, the usual program ended at
@@ -4082,7 +4108,7 @@ the owner.*
 
 On 2026-12-23, on Windows 11 at 125%, in the browser of the Claude desktop app, which is Chromium
 156 and names American English and Russian as its languages. A model tried it, and no person has
-looked at it yet.
+looked at it yet. (Since then the owner has seen it on the published site: see 2026-12-24 below.)
 
 - **The time.** With `zola serve`, the home page and the page for downloading showed `11:38 PM` and
   `12/23/2026`, the time of the computer, in two lines. The text changed once, 3 ms after the next
@@ -4302,8 +4328,9 @@ the help page and the texts for the Store of its language beside them.
   Russian and Ukrainian, and the title of the SmartScreen window in Italian, for which two
   wordings were found.
 
-No native speaker has read any of the twelve languages, and the owner had not yet read the
-Russian pages when this was written.
+No native speaker has read any of the twelve languages, and the owner had not yet read the Russian
+pages when this was written. (Since then the owner has read the Russian and the Ukrainian pages: see
+below.)
 
 On 2026-12-28 the same model put the pictures of the windows of the program on the pages in the
 language of each, on the same computer.
