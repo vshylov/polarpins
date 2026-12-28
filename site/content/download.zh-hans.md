@@ -1,17 +1,17 @@
 +++
 title = "下载"
-description = "如何获取 Polar Pins，以及它需要什么。"
+description = "下载 Polar Pins——系统要求与开源许可证说明。"
 template = "download.html"
 +++
 
 ## 系统要求
 
-- 64 位 Windows 10 版本 1703 或更高版本，或者 Windows 11。
+- 64 位 Windows 10（版本 1703 或更高版本）或 Windows 11。
 
-不需要再安装其他任何东西。
+无需额外安装任何运行库或组件。
 
 ## 许可证 {#license}
 
-Polar Pins 是自由软件，© 2026 Vladimir Shylov。你可以依照 [GNU 通用公共许可证](https://www.gnu.org/licenses/gpl-3.0.html)（GNU General Public License）使用、修改和分享它，仅限该许可证的第 3 版。它不提供任何担保。另有几项附加条款：例如，作者的姓名必须保留，修改过的版本必须标明与原版不同。
+Polar Pins 是自由软件，© 2026 Vladimir Shylov。你可以依据 [GNU 通用公共许可证](https://www.gnu.org/licenses/gpl-3.0.html)（GNU General Public License）仅限第 3 版的条款使用、修改和分发本程序。本程序按原样提供，不附带任何担保；此外还适用若干附加条款，例如必须保留作者署名，且修改后的版本须明确标示已作改动。
 
-所有条款都在 `LICENSE.txt` 和 `NOTICE.txt` 中。这两个文件随程序的每一份副本提供，[源代码](https://github.com/vshylov/polarpins)中也有。
+完整条款载于随每份程序副本附带的 `LICENSE.txt` 与 `NOTICE.txt` 文件中，也可在[源代码](https://github.com/vshylov/polarpins)仓库中查阅。

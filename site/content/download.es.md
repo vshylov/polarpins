@@ -1,22 +1,24 @@
 +++
 title = "Descargar"
-description = "Cómo obtener Polar Pins y qué necesita."
+description = "Descarga de Polar Pins, requisitos del sistema y licencia."
 template = "download.html"
 +++
 
-## Qué necesita
+## Requisitos del sistema
 
-- Windows 10 de 64 bits, versión 1703 o posterior, o Windows 11.
+- Windows 10 (versión 1703 o posterior) o Windows 11, de 64 bits.
 
-No hay que instalar nada más.
+No requiere instalar ningún componente adicional.
 
 ## Licencia {#license}
 
-Polar Pins es software libre, © 2026 Vladimir Shylov. Puede usarlo, modificarlo y compartirlo según
-la [Licencia Pública General de GNU](https://www.gnu.org/licenses/gpl-3.0.html) (GNU General Public
-License), únicamente en su versión 3. Se ofrece sin ninguna garantía. Hay algunos términos
-adicionales: por ejemplo, el nombre del autor debe mantenerse, y las versiones modificadas deben
-marcarse como distintas.
+Polar Pins es software libre, © 2026 Vladimir Shylov. Puede utilizarlo, modificarlo y
+redistribuirlo bajo los términos de la
+[Licencia Pública General de GNU](https://www.gnu.org/licenses/gpl-3.0.html) (GNU General Public
+License), exclusivamente en su versión 3. Se distribuye sin garantía de ningún tipo. Se aplican
+algunas condiciones adicionales: entre otras, debe conservarse el nombre del autor y las versiones
+modificadas deben indicar claramente que han sido alteradas.
 
-`LICENSE.txt` y `NOTICE.txt` contienen todos los términos. Se incluyen con cada copia del programa
-y están junto al [código fuente](https://github.com/vshylov/polarpins).
+El texto íntegro de las condiciones se encuentra en los archivos `LICENSE.txt` y `NOTICE.txt`,
+incluidos en cada copia del programa y junto al
+[código fuente](https://github.com/vshylov/polarpins).

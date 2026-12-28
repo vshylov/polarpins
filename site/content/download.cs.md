@@ -1,21 +1,21 @@
 +++
 title = "Ke stažení"
-description = "Jak získat Polar Pins a co potřebuje."
+description = "Stáhněte si Polar Pins – systémové požadavky a licence."
 template = "download.html"
 +++
 
-## Co potřebuje
+## Systémové požadavky
 
-- 64bitový systém Windows 10 verze 1703 nebo novější, nebo Windows 11.
+- 64bitový systém Windows 10 (od verze 1703) nebo Windows 11.
 
-Nic dalšího není třeba instalovat.
+Žádné další součásti není nutné instalovat.
 
 ## Licence {#license}
 
-Polar Pins je svobodný software, © 2026 Vladimir Shylov. Můžete ho používat, měnit a šířit za
-podmínek licence [GNU General Public License](https://www.gnu.org/licenses/gpl-3.0.html), pouze ve
-verzi 3. Je poskytován bez jakékoli záruky. Platí několik dodatečných podmínek: například jméno
-autora musí zůstat zachováno a upravené verze musí být označeny jako odlišné.
+Polar Pins je svobodný software, © 2026 Vladimir Shylov. Můžete ho používat, upravovat a šířit za
+podmínek licence [GNU General Public License](https://www.gnu.org/licenses/gpl-3.0.html), výhradně
+ve verzi 3. Program je poskytován bez jakékoli záruky. Platí několik doplňujících podmínek: mimo
+jiné musí zůstat uvedeno jméno autora a upravené verze musí být zřetelně označeny jako změněné.
 
-Všechny podmínky jsou v souborech `LICENSE.txt` a `NOTICE.txt`. Jsou přiloženy ke každé kopii
-programu a najdete je také u [zdrojového kódu](https://github.com/vshylov/polarpins).
+Úplné znění podmínek najdete v souborech `LICENSE.txt` a `NOTICE.txt`, které jsou součástí každé
+kopie programu a jsou dostupné i u [zdrojového kódu](https://github.com/vshylov/polarpins).

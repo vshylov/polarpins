@@ -1,100 +1,97 @@
 +++
 title = "Datenschutz"
-description = "Was Polar Pins speichert und was es sendet."
+description = "Welche Daten Polar Pins lokal speichert und warum nichts versendet wird."
 +++
 
-Dies ist eine Übersetzung. Wenn sie von der [englischen Seite](@/privacy.md) abweicht, gilt die
-englische.
+Dies ist eine Übersetzung. Im Zweifelsfall ist die [englische Fassung](@/privacy.md) maßgeblich.
 
-Vladimir Shylov macht Polar Pins und diese Website und ist der Autor, von dem diese Seite spricht.
-Bei Fragen zu Ihren Daten, oder wenn etwas gelöscht werden soll, das der Autor von Ihnen hat,
-schreiben Sie an [support@polarpins.com](mailto:support@polarpins.com).
+Polar Pins und diese Website werden von Vladimir Shylov entwickelt (im Folgenden „der Autor“). Bei
+Fragen zum Datenschutz oder wenn beim Autor vorhandene Angaben zu Ihrer Person gelöscht werden
+sollen, schreiben Sie bitte an [support@polarpins.com](mailto:support@polarpins.com).
 
 ## Das Programm
 
-Polar Pins sendet nichts an seinen Autor oder an sonst jemanden. Es hat kein Konto, keine Telemetrie
-und keine Werbung, sucht nicht nach Updates und enthält keinen Code, der das Netzwerk verwendet.
+Polar Pins überträgt keinerlei Daten an den Autor oder an Dritte. Es gibt weder Benutzerkonten noch
+Telemetrie oder Werbung; das Programm sucht nicht nach Updates und enthält keinen Netzwerkcode.
 
-Das installierte Programm speichert Folgendes auf Ihrem Computer, unter Ihrem Windows-Konto:
+Die installierte Version legt auf Ihrem Computer innerhalb Ihres Windows-Benutzerkontos lediglich
+folgende Daten ab:
 
-- **Ihr Profil**, in `%APPDATA%\PolarPins`: Kopien der Bilder, die Sie hinzufügen, die Plätze der
-  Fotos auf dem Desktop und Ihre Einstellungen. Ihre Originaldateien werden nie geändert.
-- **Ein Protokoll**, `PolarPins.log`, im Ordner Ihres Profils und bis Version 0.6.0 im Ordner des
-  Programms. Es wird bei jedem Start von Polar Pins neu begonnen. Es hält fest, was das Programm
-  getan hat und was schiefgegangen ist, mit Zahlen, aber ohne Bilder, Beschriftungen oder
-  Dateinamen.
-- **Ein Autostart-Eintrag** in Ihrem Teil der Windows-Registrierung, wenn Sie „Mit Windows starten“
-  einschalten.
+- **Ihr Profil** unter `%APPDATA%\PolarPins`: Kopien der hinzugefügten Bilder, Position und
+  Gestaltung der Fotos auf dem Desktop sowie Ihre Einstellungen. Ihre Originaldateien bleiben stets
+  unverändert.
+- **Eine Protokolldatei**, `PolarPins.log`, im Profilordner (bis einschließlich Version 0.6.0 im
+  Programmordner). Sie wird bei jedem Start von Polar Pins neu angelegt und protokolliert Abläufe
+  und Fehlercodes – jedoch keine Bilder, Beschriftungen oder Dateinamen.
+- **Einen Autostart-Eintrag** in Ihrem Benutzerzweig der Windows-Registrierung, sofern Sie die
+  Option „Mit Windows starten“ aktivieren.
 
-Die portable Version bewahrt das Profil stattdessen im Ordner `Data` neben dem Programm auf und legt
-keinen Autostart-Eintrag an. Wer diesen Ordner hat, hat Ihre Bilder.
+Die portable Version speichert das Profil stattdessen im Ordner `Data` direkt neben dem Programm
+und trägt nichts in die Registrierung ein. Bitte beachten Sie: Wer Zugriff auf diesen Ordner hat,
+hat auch Zugriff auf Ihre Bilder.
 
-Die Version aus dem Microsoft Store bewahrt das Profil mit dem Protokoll in dem Ordner auf, den
-Windows ihr für ihre Daten gibt, unter `%LOCALAPPDATA%\Packages`. Für „Mit Windows starten“ legt sie
-keinen Eintrag in der Registrierung an. Sie schaltet eine Autostart-Aufgabe ein, die Windows unter
-seinen Autostart-Apps aufführt, in den Einstellungen und im Task-Manager, wo Sie sie ebenfalls
-ausschalten können.
+Die Version aus dem Microsoft Store legt Profil und Protokoll in ihrem isolierten Paketordner unter
+`%LOCALAPPDATA%\Packages` ab. Für „Mit Windows starten“ ändert sie nicht die Registrierung, sondern
+richtet eine Autostart-Aufgabe ein, die Windows in den Einstellungen und im Task-Manager unter den
+Autostart-Apps aufführt und die sich dort jederzeit deaktivieren lässt.
 
-Eine Sicherung gelangt nur in die Datei, die Sie auswählen, und sie enthält Ihre Bilder. Bewahren
-Sie sie so sicher auf wie die Bilder selbst.
+Eine Profilsicherung wird ausschließlich in der von Ihnen gewählten Datei gespeichert und enthält
+Kopien Ihrer Bilder. Bewahren Sie diese Datei ebenso sorgfältig auf wie Ihre Fotos selbst.
 
-Um alles zu entfernen, deinstallieren Sie Polar Pins und löschen Sie dann den Ordner Ihres Profils.
-Bei der portablen Version löschen Sie den Ordner, in den Sie sie entpackt haben. Wenn Sie die
-Version aus dem Microsoft Store deinstallieren, löscht Windows mit ihr auch ihr Profil und damit die
-Fotos darin: Sichern Sie vorher das Profil, wenn Sie die Fotos behalten möchten.
+Um sämtliche Daten der installierten Version zu entfernen, deinstallieren Sie Polar Pins und
+löschen Sie anschließend den Profilordner. Bei der portablen Version genügt es, den entpackten
+Ordner zu löschen. Beim Deinstallieren der Version aus dem Microsoft Store entfernt Windows deren
+Profil samt allen darin gespeicherten Fotos automatisch – erstellen Sie daher vorher eine
+Sicherung, wenn Sie die Bilder behalten möchten.
 
 ## Der Microsoft Store
 
-Die Version aus dem Microsoft Store ist dasselbe Programm, und auch sie sendet nichts. Aber
-Microsoft liefert sie und ihre Updates aus, und Windows teilt Microsoft mit, wie Apps aus dem Store
-verwendet werden und wann bei ihnen Fehler auftreten, soweit seine Einstellungen das zulassen: siehe
-dort „Diagnose und Feedback“. Die
-[Datenschutzerklärung von Microsoft](https://www.microsoft.com/privacy/privacystatement) sagt, was
-Microsoft erfasst und was es damit tut.
+Die Fassung aus dem Microsoft Store ist technisch dasselbe Programm und versendet von sich aus
+ebenfalls nichts. Allerdings übernimmt Microsoft die Auslieferung und Aktualisierung, und Windows
+meldet Nutzungs- und Fehlerdaten von Store-Apps an Microsoft, soweit Ihre Systemeinstellungen dies
+zulassen (siehe „Diagnose und Feedback“). Einzelheiten dazu erläutert die
+[Datenschutzerklärung von Microsoft](https://www.microsoft.com/privacy/privacystatement).
 
-Einen Teil davon zeigt Microsoft dem Autor, wie bei jeder App im Store:
+Wie bei jeder App im Store stellt Microsoft dem Autor zusammengefasste Auswertungen bereit:
 
-- **Zahlen**: wie viele Menschen Polar Pins bezogen und installiert haben, wie viele es verwenden
-  und wie lange, und wie viele es deinstalliert haben. Die Zahlen sind nach Tag, Land, Art des
-  Geräts und Version von Windows und von Polar Pins aufgeschlüsselt, außerdem nach der Altersgruppe
-  und dem Geschlecht, die die Menschen Microsoft mitgeteilt haben. Kein Name und keine Adresse ist
-  dabei.
-- **Fehler**: an welcher Stelle das Programm abgestürzt ist oder nicht mehr reagiert hat, mit dem
-  Tag, dem Land, der Version von Windows und dem Modell des Computers. 30 Tage lang kann der Autor
-  auch den Bericht erhalten, den Windows über den Fehler erstellt hat. Windows sendet einen solchen
-  Bericht nur, wenn Sie sich dafür entschieden haben, optionale Diagnosedaten zu senden. Der Bericht
-  kann etwas von dem enthalten, was das Programm in dem Moment im Arbeitsspeicher hatte, etwa den
-  Namen einer Datei oder einen Teil eines Bilds. Der Autor löscht einen Bericht, sobald der Fehler
-  verstanden ist, und spätestens nach 30 Tagen.
-- **Käufe**: Sie bezahlen bei Microsoft, und Microsoft gibt dem Autor weder Ihren Namen noch die
-  Daten Ihrer Karte oder Ihres Kontos. Zu jedem Kauf und jeder Rückerstattung sieht der Autor eine
-  Nummer, das Datum, den Preis und die Steuer, ob mit Karte, mit PayPal oder auf andere Weise
-  bezahlt wurde, und das Land sowie, für die Steuer, das Bundesland, die Stadt und die
-  Postleitzahl.
-- **Rezensionen**: was Sie im Store über Polar Pins schreiben und was dort jeder lesen kann, mit dem
-  Namen, den der Store für Sie anzeigt. Der Autor sieht außerdem Ihr Land, Ihre Versionen von
-  Windows und von Polar Pins und auf welcher Art von Computer Sie die Rezension geschrieben haben.
+- **Statistiken**: wie oft Polar Pins bezogen, installiert, genutzt (samt Nutzungsdauer) und
+  deinstalliert wurde – aufgeschlüsselt nach Tag, Land, Geräteklasse, Windows- und Programmversion
+  sowie nach Altersgruppe und Geschlecht, sofern Nutzer dies bei Microsoft angegeben haben. Namen
+  oder Adressen sind darin nicht enthalten.
+- **Absturzberichte**: an welcher Programmstelle ein Absturz oder Hänger auftrat, zusammen mit
+  Datum, Land, Windows-Version und Gerätemodell. Bis zu 30 Tage lang kann der Autor zudem einen von
+  Windows erstellten Fehlerbericht abrufen – einen solchen sendet Windows nur, wenn Sie der
+  Übermittlung optionaler Diagnosedaten zugestimmt haben. Der Speicherabzug kann Fragmente aus dem
+  Arbeitsspeicher zum Zeitpunkt des Fehlers enthalten, etwa einen Dateinamen oder Bilddaten. Der
+  Autor löscht jeden Bericht sofort nach Klärung der Ursache, spätestens jedoch nach 30 Tagen.
+- **Käufe**: Die Zahlung wird über Microsoft abgewickelt; der Autor erhält weder Ihren Namen noch
+  Karten- oder Kontodaten. Zu jedem Kauf oder jeder Erstattung sieht der Autor lediglich eine
+  Vorgangsnummer, Datum, Preis und Steuerbetrag, die Zahlungsart (etwa Karte oder PayPal) sowie
+  das Land und – für steuerliche Zwecke – Bundesland, Ort und Postleitzahl.
+- **Rezensionen**: den öffentlich sichtbaren Bewertungstext im Store samt dem dort angezeigten
+  Namen sowie Land, Windows- und Polar-Pins-Version und Geräteklasse.
 
-Der Autor verwendet diese Angaben, um Fehler zu finden und zu sehen, wo Polar Pins verwendet wird,
-und gibt sie an niemanden weiter.
+Der Autor nutzt diese Angaben ausschließlich zur Fehlerbehebung und zur Einschätzung der
+Verbreitung von Polar Pins und gibt sie an niemanden weiter.
 
 ## Das Hilfefenster
 
-Die Seiten der Hilfe und ihre Bilder sind in Polar Pins eingebaut, und das Programm zeichnet sie
-selbst. Die Hilfe verbindet sich mit nichts. Links zu anderen Websites öffnen sich in Ihrem Browser.
+Alle Hilfeseiten und Abbildungen sind fest in Polar Pins integriert und werden vom Programm selbst
+gezeichnet. Die Hilfe baut keine Netzwerkverbindungen auf; externe Links öffnen sich in Ihrem
+Standardbrowser.
 
 ## Diese Website
 
-Diese Website setzt keine Cookies, verwendet keine Analysedienste und lädt nichts von anderen
-Websites. Ihr einziges Skript zeigt die Uhrzeit und das Datum Ihres Computers auf der Taskleiste
-an, die zwei ihrer Seiten zeichnen, und sendet nichts. Die Website wird bei Amazon Web Services
-gehostet; dieser Dienst verarbeitet Ihre IP-Adresse, um Ihnen die Seiten zu senden. Die
-Zugriffsprotokolle der Website sind ausgeschaltet.
+Diese Website setzt keine Cookies, nutzt keine Analysedienste und lädt keine Inhalte von fremden
+Servern nach. Das einzige Skript zeigt auf der gezeichneten Taskleiste zweier Seiten die lokale
+Uhrzeit und das Datum Ihres Geräts an und überträgt keinerlei Daten. Gehostet wird die Website bei
+Amazon Web Services, wobei Ihre IP-Adresse technisch zur Auslieferung der Seiten verarbeitet wird.
+Server-Zugriffsprotokolle sind deaktiviert.
 
 ## E-Mail
 
-E-Mails an [support@polarpins.com](mailto:support@polarpins.com) und an
-[conduct@polarpins.com](mailto:conduct@polarpins.com), wo Probleme mit dem Verhalten anderer
-gemeldet werden, nimmt Amazon Web Services entgegen und leitet sie an den Autor weiter. Eine Kopie
-wird dort 30 Tage lang aufbewahrt und dann gelöscht. Der Autor verwendet Ihre E-Mail, um Ihnen zu
-antworten und dem nachzugehen, was Sie schreiben, und für nichts anderes.
+Nachrichten an [support@polarpins.com](mailto:support@polarpins.com) sowie Meldungen über
+Verhaltensverstöße an [conduct@polarpins.com](mailto:conduct@polarpins.com) werden über Amazon Web
+Services empfangen und an den Autor weitergeleitet. Eine Kopie verbleibt dort für 30 Tage und wird
+danach automatisch gelöscht. Ihre Nachricht wird ausschließlich zur Bearbeitung Ihres Anliegens und
+zur Beantwortung verwendet.

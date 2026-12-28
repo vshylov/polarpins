@@ -3981,3 +3981,17 @@ On the same day, after both steps were published, the model looked at polarpins.
   the card of a link. The name came from a setting that Zola
   keeps for each language. It now comes from one that all share, and the workflow checks the
   title of every built page: on the pages as they were published, that check names 39.
+
+Later on 2026-12-28, after the owner had read the Russian and Ukrainian pages and found their
+wording too close to the English sentences, another model, Gemini 4 Carbon, reworded the texts
+of `site/texts` and the pages of `site/content` in all thirteen translated languages
+([decision 0119](decisions/0119-the-texts-of-the-site-are-reworded-in-thirteen-languages.md)).
+
+- **The checks.** `python tools/check_repo.py` and `zola --root site check --skip-external-links`
+  passed, and every built page had `Polar Pins` in its `<title>`.
+- **The widths.** Measured with `tools/site_widths.py` in Chrome 159 on Windows (with a larger
+  virtual-time budget so that all 3,078 frames finish before the browser prints the page): all
+  57 pages in both states passed at 27 widths from 320 to 1920 px with letters of 16, 24 and
+  9 px, and with Verdana in place of all three fonts of the site at 16 and 24 px, after one
+  long single-word French eyebrow (*Personnalisation*, 28 px too wide at 320 px with 24 px
+  letters in Verdana) was shortened to *Sur mesure*.

@@ -1,16 +1,17 @@
 +++
 title = "Благодарности"
-description = "Чужие фотографии в Polar Pins и на этом сайте и то, как созданы остальные."
+description = "Источники изображений в Polar Pins и на этом сайте."
 +++
 
 ## Фотографии
 
 «Мона Лиза» —
-[фотография C2RMF, отретушированная Dcoetzee](https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg),
-с Викисклада, в общественном достоянии. Остальные фотографии созданы для Polar Pins с помощью
-моделей Google и OpenAI, создающих изображения, и не показывают настоящих мест, животных и людей.
+[снимок C2RMF в ретуши Dcoetzee](https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg)
+с Викисклада, находящийся в общественном достоянии. Остальные изображения сгенерированы специально
+для Polar Pins с помощью моделей Google и OpenAI: на них нет реальных мест, животных или людей.
 
-На «Мону Лизу» распространяются названные здесь условия, а не
-[лицензия Polar Pins](@/download.ru.md#license). Значки Polar Pins нарисованы для неё.
+На «Мону Лизу» распространяются указанные выше условия, а не
+[лицензия Polar Pins](@/download.ru.md#license). Значки программы нарисованы специально для
+Polar Pins.
 
 Windows — товарный знак группы компаний Microsoft. Polar Pins не связана с Microsoft.

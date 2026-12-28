@@ -4,8 +4,8 @@ name = "Polski"
 
 [bar]
 skip = "Przejdź do treści"
-main = "Główne"
-more = "Więcej"
+main = "Główna nawigacja"
+more = "Więcej odnośników"
 language = "Język"
 privacy = "Prywatność"
 download = "Pobierz"
@@ -13,16 +13,16 @@ credits = "Podziękowania"
 source = "Kod źródłowy"
 
 [home]
-title = "Polar Pins: Twoje zdjęcia przypięte do pulpitu"
-description = "Polar Pins umieszcza Twoje ulubione zdjęcia na pulpicie systemu Windows, jakby były przypięte do ściany."
-with_a_photo = "Co można zrobić ze zdjęciem"
+title = "Polar Pins — Twoje zdjęcia prosto na pulpicie"
+description = "Polar Pins rozkłada Twoje ulubione zdjęcia na pulpicie systemu Windows — w białych ramkach i z podpisami, jak papierowe odbitki na biurku."
+with_a_photo = "Praca ze zdjęciami"
 the_windows = "Okna programu Polar Pins"
 
 [hero]
 eyebrow = "Wolne oprogramowanie dla systemu Windows"
-title = "Twoje zdjęcia przypięte do pulpitu"
-lead = "Polar Pins umieszcza Twoje ulubione zdjęcia na pulpicie systemu Windows, w białych ramkach i z podpisami. Przesuwaj je, obracaj i pozwól im zachodzić na siebie, tak jak na ścianie."
-picture = "Pulpit z siedmioma zdjęciami w białych ramkach, które leżą na tapecie i zachodzą na siebie: Mona Lisa, pies na plaży, domy nad kanałem, leniwiec, droga, dynie i schody"
+title = "Twoje zdjęcia prosto na pulpicie"
+lead = "Polar Pins rozkłada ulubione zdjęcia na pulpicie systemu Windows — w białych ramkach i z podpisami. Przesuwaj je, obracaj i układaj jedno na drugim, zupełnie jak papierowe odbitki na biurku."
+picture = "Pulpit z siedmioma zdjęciami w białych ramkach, ułożonymi jedno na drugim na tle tapety: Mona Lisa, pies na plaży, domy nad kanałem, leniwiec, droga, dynie i schody"
 
 [captions]
 mona_lisa = "Mona Lisa"
@@ -33,104 +33,104 @@ slow_sunday = "Dzień wolny"
 [layers]
 eyebrow = "Na pulpicie"
 title = "Zostają tam, gdzie je położysz"
-text = 'Zdjęcia leżą na tle tapety, pod Twoimi oknami, i pozostają na miejscu, gdy pokazujesz pulpit skrótem <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
+text = 'Zdjęcia leżą na tapecie, pod oknami programów, i zostają na swoim miejscu, gdy odsłaniasz pulpit skrótem <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
 picture = "Trzy warstwy jedna nad drugą: na dole tapeta, pośrodku zdjęcia, na górze okno"
 wallpaper = "Tapeta"
 photos = "Twoje zdjęcia"
 windows = "Twoje okna"
 
 [arrange]
-eyebrow = "Ręcznie"
-title = "Układasz je ręcznie"
-text = "Przeciągnij zdjęcie, aby je przesunąć, a jego uchwyt, aby je obrócić i zmienić jego rozmiar. Albo przytrzymaj klawisz Ctrl lub Shift i obracaj kółkiem myszy. Zablokuj zdjęcia, gdy wszystko będzie na swoim miejscu."
+eyebrow = "Swobodny układ"
+title = "Układaj zdjęcia własnoręcznie"
+text = "Przeciągnij zdjęcie myszą, aby je przesunąć, albo złap za uchwyt, by je obrócić i zmienić rozmiar. Możesz też przytrzymać Ctrl lub Shift i kręcić kółkiem myszy. Gdy wszystko znajdzie się na miejscu, zablokuj zdjęcia."
 turn = "<kbd>Ctrl</kbd> + kółko"
 turns = "obraca"
 resize = "<kbd>Shift</kbd> + kółko"
 resizes = "zmienia rozmiar"
 fingers = "Dwa palce"
-fingers_do = "obracają, zmieniają rozmiar i przesuwają"
-picture = "Zdjęcie Mony Lisy obracane uchwytem"
+fingers_do = "obracają, skalują i przesuwają"
+picture = "Zdjęcie Mony Lisy obracane za uchwyt"
 
 [look]
-eyebrow = "Własny wygląd"
-title = "Każde może wyglądać po swojemu"
-text = "Zmieniaj ramkę, cień i podpis wraz z jego czcionką i kolorem, w jednym zdjęciu albo w kilku naraz."
-picture = "To samo zdjęcie trzy razy: z jasną ramką i podpisem, z ciemną ramką i bez ramki"
+eyebrow = "Wygląd"
+title = "Każde zdjęcie we własnym stylu"
+text = "Dobierz ramkę, cień oraz tekst, czcionkę i kolor podpisu — dla jednego zdjęcia albo wielu naraz."
+picture = "To samo zdjęcie w trzech wariantach: z jasną ramką i podpisem, z ciemną ramką oraz bez ramki"
 
 [manager]
 eyebrow = "Menedżer zdjęć"
-title = "Wszystkie Twoje zdjęcia w jednym oknie"
-text = "Menedżer zdjęć pokazuje wszystkie zdjęcia z pulpitu. Ułóż je we własnej kolejności, zmieniaj kilka naraz i przywracaj te, które znalazły się poza ekranem."
+title = "Wszystkie zdjęcia w jednym oknie"
+text = "Menedżer zdjęć pokazuje komplet zdjęć z pulpitu. Ustaw je we własnej kolejności, edytuj kilka jednocześnie i przywołaj z powrotem te, które znalazły się poza ekranem."
 picture = "Okno Menedżera zdjęć z ośmioma miniaturami"
 
 [crop]
 eyebrow = "Edytor zdjęć"
-title = "Wybierz to, co ważne"
-text = "W Edytorze zdjęć zaznaczasz, którą część obrazu pokazuje zdjęcie. Siatka według reguły trójpodziału lub złotego podziału pomaga skomponować kadr. Obraz możesz też obrócić, przerzucić albo zastąpić innym."
-picture = "Edytor zdjęć z zaznaczoną częścią Mony Lisy"
+title = "Wykadruj to, co najważniejsze"
+text = "W Edytorze zdjęć wybierzesz fragment obrazu widoczny w ramce. W kompozycji pomoże siatka trójpodziału lub złotego podziału. Obraz możesz tam również obrócić, przerzucić albo podmienić na inny."
+picture = "Edytor zdjęć z zaznaczonym kadrem Mony Lisy"
 
 [properties]
 eyebrow = "Właściwości"
 title = "Dodaj kilka słów"
-text = "Napisz podpis dowolną czcionką, którą ma system Windows, i wybierz szerokość ramki i cienia. Zdjęcia na pulpicie od razu pokazują efekt."
+text = "Wpisz podpis dowolną czcionką dostępną w systemie Windows oraz ustaw szerokość ramki i wielkość cienia. Zmiany od razu widać na pulpicie."
 picture = "Właściwości zdjęcia: podpis, ramka i cień"
 
 [yours]
-eyebrow = "Twoje pozostaje Twoje"
-title = "Nic nigdzie nie jest wysyłane"
-lead = 'Bez konta, bez reklam, bez telemetrii. <a href="{privacy}">To, co przechowuje Polar Pins</a>, pozostaje na Twoim komputerze.'
-files = "Twoje pliki pozostają bez zmian"
-files_text = "Polar Pins przechowuje własną kopię każdego obrazu. Przycinaj ją, obracaj lub przerzucaj: oryginał nigdy się nie zmienia i możesz zmienić jego nazwę, przenieść go lub usunąć."
+eyebrow = "Twoje zostaje Twoje"
+title = "Żadne dane nie opuszczają komputera"
+lead = 'Bez konta, bez reklam, bez telemetrii. <a href="{privacy}">Wszystko, co zapisuje Polar Pins</a>, zostaje na Twoim komputerze.'
+files = "Oryginalne pliki zostają nietknięte"
+files_text = "Polar Pins tworzy własną kopię każdego obrazu. Przycinaj, obracaj i przerzucaj bez obaw: plik źródłowy nigdy się nie zmienia, więc możesz go zmienić, przenieść lub usunąć."
 backup = "Wszystko w jednej kopii zapasowej"
-backup_text = "Zapisz wszystkie zdjęcia i ustawienia w jednym archiwum ZIP i przywróć je na tym samym komputerze albo na innym."
-free = "To wolne oprogramowanie"
-free_text = 'Jego <a href="{source}">kod źródłowy</a> jest objęty licencją <a href="{license}">GPL w wersji&nbsp;3</a>.'
+backup_text = "Zapisz komplet zdjęć i ustawień w jednym archiwum ZIP, aby łatwo przywrócić je na tym samym lub innym komputerze."
+free = "Wolne oprogramowanie"
+free_text = '<a href="{source}">Kod źródłowy</a> jest udostępniany na licencji <a href="{license}">GPL w wersji&nbsp;3</a>.'
 
 [facts]
 title = "Warto wiedzieć"
-pictures = "Obrazy"
-pictures_text = "JPG, PNG, BMP, GIF i TIFF, a także WebP i HEIC, jeśli system Windows ma ich kodeki."
+pictures = "Formaty"
+pictures_text = "JPG, PNG, BMP, GIF i TIFF, a także WebP i HEIC, jeśli w systemie Windows zainstalowano odpowiednie kodeki."
 languages = "Języki"
-languages_text = "Angielski, chiński (uproszczony), czeski, francuski, hiszpański, japoński, koreański, niemiecki, polski, portugalski (brazylijski i europejski), rosyjski, ukraiński i włoski. Pomoc jest w tych samych językach. Program uruchamia się w języku systemu Windows, jeśli go ma. Tłumaczeń programu i tej witryny, poza rosyjskimi, nie czytali jeszcze rodzimi użytkownicy tych języków. Kolejne tłumaczenia można dodać jako pliki."
+languages_text = "Angielski, chiński (uproszczony), czeski, francuski, hiszpański, japoński, koreański, niemiecki, polski, portugalski (brazylijski i europejski), rosyjski, ukraiński i włoski — w tych samych językach dostępna jest pomoc. Przy pierwszym uruchomieniu program automatycznie wybiera język systemu Windows, o ile go obsługuje. Poza wersją rosyjską tłumaczenia programu i tej witryny nie były jeszcze sprawdzane przez rodzimych użytkowników. Kolejne tłumaczenia można dodawać w postaci plików."
 theme = "Tryb jasny i ciemny"
-theme_text = "Okna i pomoc są jasne albo ciemne, tak jak system Windows wyświetla aplikacje."
+theme_text = "Okna programu i pomoc automatycznie dopasowują się do jasnego lub ciemnego trybu aplikacji w systemie Windows."
 size = "Rozmiar"
-size_text = "Jeden plik mniejszy niż 5 MB, który działa z instalacją lub bez niej."
+size_text = "Jeden plik wykonywalny mniejszy niż 5 MB — działa zarówno po instalacji, jak i bez niej."
 windows = "Windows"
-windows_text = "64-bitowy system Windows 11 oraz Windows 10 w wersji 1703 lub nowszej. Dotychczas program wypróbowano w systemie Windows 11, z jednym monitorem i z dwoma przy skali 125% i 100%, na jednym ekranie dotykowym, oraz w systemie Windows 10 w wersji 22H2."
+windows_text = "64-bitowy system Windows 11 oraz Windows 10 (od wersji 1703). Dotychczas przetestowano w systemie Windows 11 z jednym i dwoma monitorami (skala 125% i 100%), na ekranie dotykowym oraz w systemie Windows 10 w wersji 22H2."
 
 [final]
-title = "Połóż na pulpicie swoje pierwsze zdjęcie"
+title = "Ułóż pierwsze zdjęcie na pulpicie"
 
 [buttons]
 installer = "Pobierz instalator"
 portable = "Wersja przenośna"
-version = "Wersja {version}, dla 64-&#8288;bitowych systemów Windows 10 i 11"
+version = "Wersja {version} dla 64-&#8288;bitowych systemów Windows 10 i 11"
 soon = "Wkrótce"
 for_windows = "Dla 64-&#8288;bitowych systemów Windows 10 i 11"
 
 [download]
 version = "Wersja {version}"
-ways = "Sposoby pobrania programu Polar Pins"
+ways = "Jak pobrać Polar Pins"
 installer = "Instalator"
-installer_text = "Instalator instaluje Polar Pins tylko dla Twojego konta, więc nie prosi o uprawnienia administratora. Starszą wersję aktualizuje na miejscu, a Polar Pins można odinstalować w ustawieniach systemu Windows, tak jak każdy inny program."
+installer_text = "Instaluje Polar Pins wyłącznie na Twoim koncie użytkownika, więc nie wymaga uprawnień administratora. Starszą wersję aktualizuje w tym samym miejscu, a program można odinstalować w ustawieniach systemu Windows jak każdą inną aplikację."
 portable = "Wersja przenośna"
-portable_text = "Wersja przenośna to archiwum ZIP. Rozpakuj je w całości do dowolnego folderu, w którym możesz zapisywać, i uruchom <code>PolarPins.exe</code>. Twoje zdjęcia i ustawienia pozostają obok, w folderze <code>Data</code>, więc możesz je zabrać ze sobą razem z programem."
+portable_text = "Udostępniana jako archiwum ZIP. Rozpakuj całą zawartość do dowolnego folderu z prawem zapisu i uruchom <code>PolarPins.exe</code>. Zdjęcia i ustawienia są zapisywane tuż obok, w folderze <code>Data</code>, dzięki czemu łatwo zabierzesz je ze sobą."
 zip = "Pobierz archiwum ZIP"
 store = "Microsoft Store"
-store_text = "Ten sam program za niewielką opłatą, którą wspierasz jego rozwój. Sklep instaluje go i aktualizuje, a Microsoft go podpisuje, więc system Windows przed nim nie ostrzega. Zdjęcia i ustawienia tej wersji system Windows przechowuje w osobnym folderze i usuwa je, gdy ją odinstalujesz: jeśli chcesz je zachować, najpierw utwórz kopię zapasową profilu w Menedżerze zdjęć."
-store_button = "Pobierz z Microsoft Store"
-profile = "Zainstalowany program przechowuje Twoje zdjęcia i ustawienia w folderze <code>{folder}</code>, a jego odinstalowanie ich nie usuwa. Aby przejść z jednej wersji na drugą, utwórz kopię zapasową profilu w Menedżerze zdjęć i tam też ją przywróć. Aby zaktualizować wersję przenośną, zamknij ją i rozpakuj nowe archiwum do tego samego folderu."
+store_text = "Ten sam program w symbolicznej cenie, którą wspierasz dalszy rozwój. Microsoft Store dba o instalację i aktualizacje, a podpis cyfrowy Microsoftu eliminuje ostrzeżenia systemu Windows. Uwaga: w tej edycji system Windows przechowuje zdjęcia i ustawienia w osobnym folderze pakietu i usuwa je podczas deinstalacji — najpierw zapisz kopię zapasową profilu w Menedżerze zdjęć, jeśli chcesz je zachować."
+store_button = "Zobacz w Microsoft Store"
+profile = "Zwykła wersja instalacyjna przechowuje zdjęcia i ustawienia w folderze <code>{folder}</code> i pozostawia je tam po odinstalowaniu programu. Aby przenieść profil między różnymi wersjami, zapisz kopię zapasową w Menedżerze zdjęć i przywróć ją w drugiej kopii. Aby zaktualizować wersję przenośną, zamknij program i rozpakuj nowe archiwum do dotychczasowego folderu."
 # The words of Microsoft Edge are not quoted: how it writes them in Polish was not found.
-unsigned = "Pliki nie są jeszcze podpisane, więc system Windows przed nimi ostrzega. Gdy po raz pierwszy uruchamiasz instalator lub <code>PolarPins.exe</code>, pojawia się komunikat „System Windows ochronił ten komputer”: kliknij „Więcej informacji”, a potem „Uruchom mimo to”. Microsoft Edge może też zatrzymać instalator po pobraniu jako plik, który rzadko jest pobierany: zachowaj go na liście pobranych plików."
+unsigned = "Pliki nie są jeszcze podpisane cyfrowo, dlatego przy pierwszym uruchomieniu instalatora lub pliku <code>PolarPins.exe</code> zobaczysz komunikat „System Windows ochronił ten komputer”: kliknij „Więcej informacji”, a następnie „Uruchom mimo to”. Również przeglądarka Microsoft Edge może wstrzymać pobrany instalator jako rzadko pobierany plik — wybierz zachowanie pliku na liście pobranych."
 
 [start]
-eyebrow = "Po uruchomieniu"
-title = "Szukaj obok zegara"
+eyebrow = "Pierwsze kroki"
+title = "Spójrz w okolice zegara"
 steps = [
-    "Polar Pins nie ma okna głównego. Jego ikona pojawia się w obszarze powiadomień, obok zegara.",
-    "Za pierwszym razem na środku monitora głównego leży pięć zdjęć, które program narysował sam, a pod nimi Menedżer zdjęć. Wypróbuj na nich wszystko.",
-    "Kliknij ikonę prawym przyciskiem myszy i wybierz „Dodaj zdjęcia...”, aby umieścić na pulpicie własne zdjęcia.",
-    "„Pomoc...” w tym samym menu wyjaśnia wszystko inne.",
+    "Polar Pins nie ma głównego okna — po uruchomieniu jego ikona pojawia się w obszarze powiadomień obok zegara.",
+    "Przy pierwszym starcie na środku głównego monitora czeka pięć przykładowych zdjęć narysowanych przez sam program, a pod nimi otwarty Menedżer zdjęć. Możesz swobodnie wypróbować na nich wszystkie funkcje.",
+    "Kliknij ikonę prawym przyciskiem myszy i wybierz „Dodaj zdjęcia...”, aby ułożyć na pulpicie własne fotografie.",
+    "Wszystkie pozostałe możliwości opisuje pozycja „Pomoc...” w tym samym menu.",
 ]
 picture = "Menu ikony Polar Pins: Menedżer zdjęć, Dodaj zdjęcia, Wklej zdjęcia, Zmiana rozmiaru i obracanie, Zablokuj zdjęcia, Styl domyślny, Ustawienia, Pomoc i Zakończ"
