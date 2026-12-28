@@ -3547,6 +3547,30 @@ that of 0.7.0 had 10 371 584, the installer 5.9 MB after 9.0, and the archive 2.
 - Not tried: an update from 0.6.0 or 0.6.1 to this version, and Smart App Control. Not known to be
   tried: the pages of Setup with a person at the mouse, and the files downloaded in browsers.
 
+On 2026-12-28 the owner released 0.8.1, the version with better texts in seven languages: the tag
+`v0.8.1` on `main` at `aebb5ef`. `release.yml` took six and a half minutes, and made a draft with
+the notes of `[0.8.1]`. The program has 4 576 256 bytes, as many as that of 0.8.0.
+
+- Before the tag, the installer and the portable copy that were made from the branch passed the
+  35 checks of `tools/release_in_sandbox.ps1`, and updates from the published 0.8.0 and 0.7.0
+  passed too.
+- The SHA-256 of the files of the draft were those of `sha256sums.txt` and of GitHub. All three
+  were attested, with `release.yml` at the tag and the commit `aebb5ef`, and a copy of the
+  installer with one more byte failed.
+- `tools/release_in_sandbox.ps1 -Tag v0.8.1` passed all its 35 checks, on Windows build
+  26100.10251.
+- **Updates from every version before it,** 0.6.0, 0.6.1, 0.7.0 and 0.8.0, passed there with the
+  files of the draft, all 40 checks each of a copy of the script that installs the published older
+  version first: Setup closed it and started 0.8.1, silently and while the program ran.
+  `photos.ini` and `options.ini` were the same to the letter, and the startup entry stayed. The
+  profile had only the five photos of a first start.
+- Once the owner had published the release, the two links of the site, built with
+  `release = "0.8.1"`, were opened without signing in to GitHub. Each one led to its file, with
+  the same SHA-256. The home page and the page for downloading have these two and no others, in
+  all fourteen languages.
+- Not tried: Smart App Control. Not known to be tried: the pages of Setup with a person at the
+  mouse, and the files downloaded in browsers.
+
 ### A package for the Microsoft Store
 
 On 2026-12-22 the program of 0.6.0, unchanged, was packed as an MSIX package with `makeappx`, signed
