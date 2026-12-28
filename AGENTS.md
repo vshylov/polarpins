@@ -12,6 +12,7 @@ Read the parts that concern your task, not whole files:
 | When you are ... | Read |
 | --- | --- |
 | starting any task | this file, and the sections of [docs/lessons.md](docs/lessons.md) that fit |
+| missing a tool, or setting up a computer | [docs/developing.md](docs/developing.md) |
 | changing code | the section of [docs/architecture.md](docs/architecture.md) about it |
 | about to do something in another way than now | [docs/decisions](docs/decisions/README.md): it may have been tried |
 | writing or running tests | [tests/README.md](tests/README.md) |

@@ -342,6 +342,13 @@ item here.
   touchpad, and a mouse and fingers in turn. The Photo Manager, the properties of a photo and
   the color chooser under fingers, beyond what the owner did with them.
 
+### Working on Polar Pins
+
+- **[A new computer](tried.md#a-new-computer).** Not tried: [developing.md](developing.md) from its
+  beginning on a clean Windows, with every `winget` command, the Build Tools of 2026, the first start
+  of Windows Sandbox after it was turned on, and `tools/install_inno.ps1` without an Inno Setup.
+  Nothing that is not in the document should be needed.
+
 ### Releases
 
 - **[The files of a release, which are not signed](tried.md#the-files-of-a-release-which-are-not-signed).**
