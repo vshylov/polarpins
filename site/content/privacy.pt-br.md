@@ -18,7 +18,8 @@ anúncios, não procura atualizações na internet e não possui código de rede
 A versão instalada grava o seguinte no seu computador, dentro da sua conta do Windows:
 
 - **Seu perfil**, em `%APPDATA%\PolarPins`: cópias das imagens adicionadas, posição das fotos na
-  área de trabalho e suas configurações. Seus arquivos originais nunca são alterados.
+  área de trabalho, legendas e aparência delas, e suas configurações. Seus arquivos originais nunca
+  são alterados.
 - **Um arquivo de log**, `PolarPins.log`, na pasta do perfil (e na pasta do programa até a versão
   0.6.0). Ele é recriado a cada abertura do Polar Pins e diz o que o programa fez e o que deu
   errado, com números, mas sem imagens, legendas nem nomes de arquivos.
@@ -29,7 +30,7 @@ Já a versão portátil mantém o perfil na pasta `Data`, ao lado do executável
 entrada de inicialização. Lembre-se de que qualquer pessoa com acesso a essa pasta terá acesso às
 suas imagens.
 
-A edição da Microsoft Store guarda o perfil e o log na pasta que o Windows reserva para os dados
+A versão da Microsoft Store guarda o perfil e o log na pasta que o Windows reserva para os dados
 dela, dentro de `%LOCALAPPDATA%\Packages`. Para “Iniciar com o Windows”, ela não cria nenhuma
 entrada no Registro: ativa uma tarefa de inicialização, que o Windows lista entre os aplicativos de
 inicialização, nas Configurações e no Gerenciador de Tarefas, onde você também pode desativá-la.
@@ -38,13 +39,13 @@ Os backups são salvos exclusivamente no arquivo que você escolher e contêm c�
 proteja esse arquivo com o mesmo cuidado dedicado às suas fotos.
 
 Para remover tudo, desinstale o Polar Pins e exclua em seguida a pasta do perfil. Na versão
-portátil, basta apagar a pasta em que você a extraiu. Ao desinstalar a edição da Microsoft Store, o
+portátil, basta apagar a pasta em que você a extraiu. Ao desinstalar a versão da Microsoft Store, o
 Windows remove automaticamente o perfil correspondente e todas as fotos nele guardadas: faça um
 backup antes caso deseje preservá-las.
 
 ## A Microsoft Store
 
-A edição distribuída pela Microsoft Store é o mesmo programa e também não transmite nada. Contudo,
+A versão distribuída pela Microsoft Store é o mesmo programa e também não transmite nada. Contudo,
 a entrega e as atualizações ficam a cargo da Microsoft, e o Windows envia à Microsoft dados de uso
 e falhas de aplicativos da loja conforme permitido nas configurações do sistema (seção “Diagnóstico
 e comentários”). A

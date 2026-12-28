@@ -18,8 +18,8 @@ sieciowego.
 
 Wersja instalacyjna zapisuje na Twoim komputerze, w ramach Twojego konta systemu Windows:
 
-- **Twój profil** w folderze `%APPDATA%\PolarPins`: kopie dodanych obrazów, układ zdjęć na pulpicie
-  oraz Twoje ustawienia. Oryginalne pliki nigdy nie są modyfikowane.
+- **Twój profil** w folderze `%APPDATA%\PolarPins`: kopie dodanych obrazów, położenie zdjęć na
+  pulpicie, ich podpisy i wygląd oraz Twoje ustawienia. Oryginalne pliki nigdy nie są modyfikowane.
 - **Plik dziennika**, `PolarPins.log`, w folderze profilu (a do wersji 0.6.0 w folderze programu).
   Jest tworzony od nowa przy każdym uruchomieniu Polar Pins i rejestruje, co program zrobił i co
   poszło nie tak — z liczbami, ale bez obrazów, podpisów ani nazw plików.
@@ -40,13 +40,13 @@ Kopia zapasowa trafia wyłącznie do wskazanego przez Ciebie pliku i zawiera kop
 chroń ją tak samo starannie jak same fotografie.
 
 Aby usunąć wszystko, odinstaluj Polar Pins, a następnie usuń folder profilu. W wersji przenośnej
-wystarczy usunąć rozpakowany folder. Podczas odinstalowywania edycji z Microsoft Store system
-Windows automatycznie usuwa przypisany jej profil wraz ze wszystkimi zdjęciami — utwórz wcześniej
-kopię zapasową, jeśli chcesz je zachować.
+wystarczy usunąć rozpakowany folder. Podczas odinstalowywania wersji ze sklepu Microsoft Store
+system Windows automatycznie usuwa przypisany jej profil wraz ze wszystkimi zdjęciami — utwórz
+wcześniej kopię zapasową profilu, jeśli chcesz je zachować.
 
 ## Sklep Microsoft Store
 
-Edycja ze sklepu Microsoft Store to ten sam program i sama z siebie również niczego nie wysyła. Jej
+Wersja ze sklepu Microsoft Store to ten sam program i sama z siebie również niczego nie wysyła. Jej
 dystrybucją i aktualizacjami zajmuje się jednak Microsoft, a system Windows przekazuje firmie
 Microsoft dane o używaniu i awariach aplikacji ze sklepu w zakresie dozwolonym w ustawieniach
 systemowych (sekcja „Diagnostyka i opinie”). Szczegóły gromadzenia i przetwarzania danych opisuje

@@ -11,6 +11,6 @@ description = "Polar Pins와 이 웹사이트에 사용된 이미지의 출처."
 실제 장소·동물·인물을 담고 있지 않습니다.
 
 모나리자 사진에는 [Polar Pins 라이선스](@/download.ko.md#license)가 아닌 위 출처의 조건이
-적용됩니다. 프로그램 아이콘은 Polar Pins 전용으로 직접 제작했습니다.
+적용됩니다. Polar Pins의 아이콘은 이 프로그램을 위해 그린 것입니다.
 
 Windows는 Microsoft 그룹 계열사의 상표이며, Polar Pins는 Microsoft와 제휴 관계가 없습니다.

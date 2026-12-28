@@ -67,12 +67,12 @@ picture = "La fenêtre du Gestionnaire de photos affichant huit miniatures"
 eyebrow = "Éditeur de photos"
 title = "Ne gardez que l’essentiel"
 text = "Choisissez le cadrage idéal dans l’Éditeur de photos en vous aidant d’une grille basée sur la règle des tiers ou le nombre d’or. Vous pouvez également faire pivoter l’image, la retourner ou la remplacer."
-picture = "L’Éditeur de photos avec un recadrage sélectionné sur la Joconde"
+picture = "L’Éditeur de photos, avec une partie de la Joconde sélectionnée"
 
 [properties]
 eyebrow = "Propriétés"
 title = "Ajoutez quelques mots"
-text = "Rédigez une légende avec n’importe quelle police installée sous Windows et réglez l’épaisseur du cadre comme la portée de l’ombre. Le résultat s’affiche instantanément sur le bureau."
+text = "Rédigez une légende avec n’importe quelle police installée sous Windows et réglez la largeur du cadre comme la taille de l’ombre. Le résultat s’affiche instantanément sur le bureau."
 picture = "Les propriétés d’une photo&nbsp;: légende, cadre et ombre"
 
 [yours]
@@ -82,7 +82,7 @@ lead = 'Aucun compte, aucune publicité, aucune télémétrie. <a href="{privacy
 files = "Vos fichiers d’origine restent intacts"
 files_text = "Polar Pins travaille sur sa propre copie de chaque image. Rognez-la, tournez-la ou retournez-la&nbsp;: le fichier original n’est jamais touché, et vous restez libre de le renommer, de le déplacer ou de le supprimer."
 backup = "Tout tient dans une seule sauvegarde"
-backup_text = "Exportez l’ensemble de vos photos et paramètres dans une unique archive Zip, prête à être restaurée sur le même PC ou sur un autre."
+backup_text = "Sauvegardez l’ensemble de vos photos et paramètres dans une unique archive Zip, prête à être restaurée sur le même PC ou sur un autre."
 free = "Un logiciel libre"
 free_text = 'Son <a href="{source}">code source</a> est publié sous licence <a href="{license}">GPL, version&nbsp;3</a>.'
 
@@ -97,7 +97,7 @@ theme_text = "Les fenêtres et l’aide suivent automatiquement le thème clair 
 size = "Poids"
 size_text = "Un unique exécutable de moins de 5&nbsp;Mo, utilisable avec ou sans installation."
 windows = "Windows"
-windows_text = "Windows 11 et Windows 10 (version 1703 ou ultérieure) en 64&nbsp;bits. Testé jusqu’ici sous Windows 11 avec un et deux écrans (échelles de 125&nbsp;% et 100&nbsp;%), sur un écran tactile, ainsi que sous Windows 10 version 22H2."
+windows_text = "Windows 11 et Windows 10 (version 1703 ou ultérieure) en 64&nbsp;bits. Testé jusqu’ici sous Windows 11 avec un et deux écrans (échelles de 125&nbsp;% et 100&nbsp;%), sur un seul écran tactile, ainsi que sous Windows 10 version 22H2."
 
 [final]
 title = "Posez votre première photo sur le bureau"
@@ -117,19 +117,19 @@ ways = "Obtenir Polar Pins"
 installer = "Installateur"
 installer_text = "Installe Polar Pins uniquement pour votre compte utilisateur, sans demander les droits d’administrateur. Il met directement à jour une version existante, et le programme se désinstalle depuis les paramètres de Windows comme n’importe quelle application."
 portable = "Version portable"
-portable_text = "Distribuée sous forme d’archive Zip. Extrayez l’intégralité de son contenu dans un dossier accessible en écriture, puis lancez <code>PolarPins.exe</code>. Vos photos et réglages restent juste à côté, dans le dossier <code>Data</code>, prêts à vous suivre partout."
+portable_text = "Distribuée sous forme d’archive Zip. Extrayez l’intégralité de son contenu dans un dossier accessible en écriture, puis lancez <code>PolarPins.exe</code>. Vos photos et paramètres restent juste à côté, dans le dossier <code>Data</code>, prêts à vous suivre partout."
 zip = "Télécharger l’archive Zip"
 store = "Microsoft Store"
-store_text = "Le même logiciel vendu à petit prix pour soutenir son développement. Le Store gère l’installation et les mises à jour, et la signature de Microsoft évite tout avertissement au lancement. Attention&nbsp;: Windows place les photos et paramètres de cette édition dans un dossier qui lui est propre et les supprime à la désinstallation — pensez à sauvegarder votre profil dans le Gestionnaire de photos si vous souhaitez les conserver."
+store_text = "Le même logiciel vendu à petit prix pour soutenir son développement. Le Store gère l’installation et les mises à jour, et la signature de Microsoft évite tout avertissement au lancement. Attention&nbsp;: Windows place les photos et paramètres de cette version dans un dossier qui lui est propre et les supprime à la désinstallation — pensez à sauvegarder votre profil dans le Gestionnaire de photos si vous souhaitez les conserver."
 store_button = "Voir dans le Microsoft Store"
-profile = "La version installée classique enregistre vos photos et paramètres dans <code>{folder}</code> et les préserve en cas de désinstallation. Pour passer d’une édition à l’autre, sauvegardez le profil depuis le Gestionnaire de photos puis restaurez-le dans la nouvelle copie. Pour mettre à jour la version portable, quittez le programme et extrayez la nouvelle archive par-dessus l’ancienne."
+profile = "La version installée classique enregistre vos photos et paramètres dans <code>{folder}</code> et les préserve en cas de désinstallation. Pour passer de l’une de ces versions à une autre, sauvegardez le profil depuis le Gestionnaire de photos puis restaurez-le dans l’autre. Pour mettre à jour la version portable, quittez le programme et extrayez la nouvelle archive par-dessus l’ancienne."
 unsigned = "Les exécutables n’étant pas encore signés numériquement, Windows affiche une alerte au premier lancement de l’installateur ou de <code>PolarPins.exe</code> («&nbsp;Windows a protégé votre ordinateur&nbsp;»)&nbsp;: cliquez sur «&nbsp;Informations complémentaires&nbsp;», puis sur «&nbsp;Exécuter quand même&nbsp;». Microsoft Edge peut également retenir l’installateur en indiquant qu’il «&nbsp;n’est pas fréquemment téléchargé&nbsp;»&nbsp;: choisissez de le conserver dans la liste des téléchargements."
 
 [start]
 eyebrow = "Premiers pas"
 title = "Jetez un œil près de l’horloge"
 steps = [
-    "Polar Pins n’a pas de fenêtre principale&nbsp;: une fois lancé, son icône vient se loger dans la zone de notification, près de l’horloge.",
+    "Polar Pins n’a pas de fenêtre principale&nbsp;: une fois le programme lancé, son icône vient se loger dans la zone de notification, près de l’horloge.",
     "Au tout premier démarrage, cinq photos d’exemple dessinées par le logiciel s’affichent au centre de l’écran principal, accompagnées du Gestionnaire de photos. Profitez-en pour tout tester librement.",
     "Faites un clic droit sur l’icône et sélectionnez «&nbsp;Ajouter des photos...&nbsp;» pour placer vos propres images sur le bureau.",
     "La commande «&nbsp;Aide...&nbsp;» du même menu détaille toutes les autres possibilités.",

@@ -18,8 +18,8 @@ telemetria nem publicidade, não procura atualizações e não inclui código qu
 A versão instalada guarda no seu computador, dentro da sua conta do Windows, o seguinte:
 
 - **O seu perfil**, em `%APPDATA%\PolarPins`: cópias das imagens adicionadas, a disposição das
-  fotografias no ambiente de trabalho, bem como as suas definições. Os seus ficheiros originais
-  nunca são modificados.
+  fotografias no ambiente de trabalho, as respetivas legendas e aspetos, bem como as suas
+  definições. Os seus ficheiros originais nunca são modificados.
 - **Um ficheiro de registo**, `PolarPins.log`, na pasta do perfil (e na pasta do programa até à
   versão 0.6.0). É reiniciado em cada arranque do Polar Pins e indica o que o programa fez e o que
   correu mal, com números, mas sem imagens, legendas nem nomes de ficheiros.
@@ -30,7 +30,7 @@ Por sua vez, a versão portátil guarda o perfil na pasta `Data`, ao lado do exe
 nenhuma entrada de arranque. Tenha presente que quem tiver acesso a essa pasta terá também acesso
 às suas imagens.
 
-A edição da Microsoft Store guarda o perfil e o ficheiro de registo na pasta que o Windows lhe
+A versão da Microsoft Store guarda o perfil e o ficheiro de registo na pasta que o Windows lhe
 atribui para os respetivos dados, dentro de `%LOCALAPPDATA%\Packages`. Ao ativar
 «Iniciar com o Windows», não escreve no Registo, ativando antes uma tarefa de arranque, que o
 Windows mostra entre as aplicações de arranque, nas Definições e no Gestor de Tarefas, onde também
@@ -40,15 +40,15 @@ As cópias de segurança são gravadas apenas no ficheiro que escolher e contêm
 imagens: proteja esse ficheiro com o mesmo cuidado dedicado às próprias fotografias.
 
 Para remover tudo, desinstale o Polar Pins e elimine depois a pasta do perfil. Na versão portátil,
-basta eliminar a pasta extraída. Ao desinstalar a edição da Microsoft Store, o Windows elimina
+basta eliminar a pasta extraída. Ao desinstalar a versão da Microsoft Store, o Windows elimina
 automaticamente o respetivo perfil e todas as fotografias nele contidas: crie previamente uma cópia
-de segurança se as quiser preservar.
+de segurança do perfil se as quiser preservar.
 
 ## A Microsoft Store
 
-A edição disponibilizada na Microsoft Store é o mesmo programa e também nada envia. No entanto, a
-distribuição e as atualizações são asseguradas pela Microsoft, e o Windows comunica à Microsoft
-dados de utilização e de falha das aplicações da loja consoante as definições do sistema (secção
+A versão da Microsoft Store é o mesmo programa e também nada envia. No entanto, a distribuição e as
+atualizações são asseguradas pela Microsoft, e o Windows comunica à Microsoft dados de utilização e
+de falha das aplicações da loja consoante as definições do sistema (secção
 «Diagnóstico e comentários»). A
 [declaração de privacidade da Microsoft](https://www.microsoft.com/privacy/privacystatement)
 explica que dados são recolhidos e como são tratados.
@@ -81,7 +81,7 @@ os cedendo a ninguém.
 ## A janela de ajuda
 
 As páginas e ilustrações da ajuda estão integradas no Polar Pins e são desenhadas pelo próprio
-programa. A ajuda não efetua qualquer ligação de rede; as hiperligações externas abrem no seu
+programa. A ajuda não efetua qualquer ligação de rede; as hiperligações externas abrem-se no seu
 browser predefinido.
 
 ## Este site

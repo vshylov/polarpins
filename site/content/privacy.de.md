@@ -18,7 +18,8 @@ Die installierte Version legt auf Ihrem Computer innerhalb Ihres Windows-Benutze
 Daten ab:
 
 - **Ihr Profil** unter `%APPDATA%\PolarPins`: Kopien der hinzugefügten Bilder, die Position der
-  Fotos auf dem Desktop sowie Ihre Einstellungen. Ihre Originaldateien bleiben stets unverändert.
+  Fotos auf dem Desktop, ihre Beschriftungen und ihr Aussehen sowie Ihre Einstellungen. Ihre
+  Originaldateien bleiben stets unverändert.
 - **Eine Protokolldatei**, `PolarPins.log`, im Profilordner (bis einschließlich Version 0.6.0 im
   Programmordner). Sie wird bei jedem Start von Polar Pins neu angelegt und hält fest, was das
   Programm getan hat und was schiefgegangen ist – mit Zahlen, aber ohne Bilder, Beschriftungen oder
@@ -47,7 +48,7 @@ Sicherung, wenn Sie die Bilder behalten möchten.
 
 ## Der Microsoft Store
 
-Die Fassung aus dem Microsoft Store ist technisch dasselbe Programm und versendet von sich aus
+Die Version aus dem Microsoft Store ist technisch dasselbe Programm und versendet von sich aus
 ebenfalls nichts. Allerdings übernimmt Microsoft die Auslieferung und Aktualisierung, und Windows
 meldet Nutzungs- und Fehlerdaten von Store-Apps an Microsoft, soweit Ihre Systemeinstellungen dies
 zulassen (siehe „Diagnose und Feedback“). Einzelheiten dazu erläutert die
@@ -59,13 +60,13 @@ Einen Teil davon zeigt Microsoft dem Autor, wie bei jeder App im Store:
   viele es nutzen und wie lange – aufgeschlüsselt nach Tag, Land, Geräteklasse, Windows- und
   Programmversion sowie nach Altersgruppe und Geschlecht, sofern Nutzer dies bei Microsoft
   angegeben haben. Namen oder Adressen sind darin nicht enthalten.
-- **Fehler**: an welcher Programmstelle ein Absturz oder Hänger auftrat, zusammen mit Datum, Land,
-  Windows-Version und Gerätemodell. Bis zu 30 Tage lang kann der Autor zudem den Bericht abrufen,
-  den Windows über den Fehler erstellt hat – einen solchen Bericht sendet Windows nur, wenn Sie der
-  Übermittlung optionaler Diagnosedaten zugestimmt haben. Der Bericht kann Teile dessen enthalten,
-  was das Programm zum Zeitpunkt des Fehlers im Arbeitsspeicher hatte, etwa einen Dateinamen oder
-  einen Teil eines Bilds. Der Autor löscht jeden Bericht sofort nach Klärung der Ursache,
-  spätestens jedoch nach 30 Tagen.
+- **Fehler**: an welcher Stelle das Programm abgestürzt ist oder nicht mehr reagiert hat, zusammen
+  mit Datum, Land, Windows-Version und Gerätemodell. Bis zu 30 Tage lang kann der Autor zudem den
+  Bericht abrufen, den Windows über den Fehler erstellt hat – einen solchen Bericht sendet Windows
+  nur, wenn Sie der Übermittlung optionaler Diagnosedaten zugestimmt haben. Der Bericht kann Teile
+  dessen enthalten, was das Programm zum Zeitpunkt des Fehlers im Arbeitsspeicher hatte, etwa
+  einen Dateinamen oder einen Teil eines Bilds. Der Autor löscht jeden Bericht sofort nach Klärung
+  der Ursache, spätestens jedoch nach 30 Tagen.
 - **Käufe**: Die Zahlung wird über Microsoft abgewickelt; der Autor erhält weder Ihren Namen noch
   Karten- oder Kontodaten. Zu jedem Kauf oder jeder Erstattung sieht der Autor eine
   Vorgangsnummer, Datum, Preis und Steuerbetrag, die Zahlungsart (etwa Karte oder PayPal) sowie

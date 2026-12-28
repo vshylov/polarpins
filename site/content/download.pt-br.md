@@ -16,8 +16,8 @@ O Polar Pins é software livre, © 2026 Vladimir Shylov. Você pode usá-lo, mod
 redistribuí-lo sob os termos da
 [Licença Pública Geral GNU](https://www.gnu.org/licenses/gpl-3.0.html) (GNU General Public
 License), exclusivamente na versão 3. O programa é distribuído sem nenhuma garantia. Aplicam-se
-algumas condições complementares: entre outras, o nome do autor deve ser mantido e versões
-modificadas precisam indicar claramente que foram alteradas.
+alguns termos adicionais: entre outros, o nome do autor deve ser mantido e versões modificadas
+precisam indicar claramente que foram alteradas.
 
 Todos os termos constam nos arquivos `LICENSE.txt` e `NOTICE.txt`, incluídos em cada cópia do
 programa e disponíveis junto ao [código-fonte](https://github.com/vshylov/polarpins).

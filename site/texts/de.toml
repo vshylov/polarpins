@@ -21,7 +21,7 @@ the_windows = "Die Fenster von Polar Pins"
 [hero]
 eyebrow = "Freie Software für Windows"
 title = "Ihre Fotos direkt auf dem Desktop"
-lead = "Polar Pins legt Ihre Lieblingsfotos in weißen Rahmen und mit Beschriftung auf den Windows-Desktop. Verschieben, drehen und überlappen Sie Ihre Bilder ganz frei – wie echte Fotos auf dem Schreibtisch."
+lead = "Polar Pins legt Ihre Lieblingsfotos in weißen Rahmen und mit Beschriftung auf den Windows-Desktop. Verschieben und drehen Sie Ihre Bilder ganz frei und lassen Sie sie einander überlappen – wie echte Fotos auf dem Schreibtisch."
 picture = "Ein Desktop mit sieben Fotos in weißen Rahmen, die überlappend auf dem Hintergrundbild liegen: die Mona Lisa, ein Hund am Strand, Häuser an einem Kanal, ein Faultier, eine Straße, Kürbisse und eine Treppe"
 
 [captions]
@@ -100,7 +100,7 @@ theme_text = "Fenster und Hilfe passen sich automatisch dem hellen oder dunklen 
 size = "Größe"
 size_text = "Eine einzige Programmdatei unter 5&nbsp;MB – sofort startklar, mit oder ohne Installation."
 windows = "Windows"
-windows_text = "64-Bit-Versionen von Windows 11 und Windows 10 (ab Version 1703). Bisher getestet unter Windows 11 mit einem und zwei Monitoren (125&nbsp;% und 100&nbsp;% Skalierung), auf einem Touchscreen sowie unter Windows 10 Version 22H2."
+windows_text = "64-Bit-Versionen von Windows 11 und Windows 10 (ab Version 1703). Bisher getestet unter Windows 11 mit einem und zwei Monitoren (125&nbsp;% und 100&nbsp;% Skalierung), auf einem einzigen Touchscreen sowie unter Windows 10 Version 22H2."
 
 [final]
 title = "Legen Sie Ihr erstes Foto auf den Desktop"
@@ -123,7 +123,7 @@ zip = "ZIP-Archiv herunterladen"
 store = "Microsoft Store"
 store_text = "Dasselbe Programm zu einem kleinen Preis, mit dem Sie die Weiterentwicklung unterstützen. Der Store übernimmt Installation und Updates, und dank der Signatur von Microsoft erscheint keine Sicherheitswarnung. Beachten Sie: Windows legt Fotos und Einstellungen dieser Version in einem eigenen Paketordner ab und löscht diesen beim Deinstallieren – sichern Sie Ihr Profil zuvor im Foto-Manager, wenn Sie Ihre Fotos behalten möchten."
 store_button = "Im Microsoft Store öffnen"
-profile = "Die regulär installierte Version speichert Fotos und Einstellungen unter <code>{folder}</code> und lässt sie beim Deinstallieren bestehen. Um zwischen verschiedenen Varianten zu wechseln, sichern Sie das Profil im Foto-Manager und stellen Sie es in der anderen Version wieder her. Zum Aktualisieren der portablen Version schließen Sie das Programm und entpacken das neue Archiv über den vorhandenen Ordner."
+profile = "Die regulär installierte Version speichert Fotos und Einstellungen unter <code>{folder}</code> und lässt sie beim Deinstallieren bestehen. Um von einer Version zur anderen zu wechseln, sichern Sie das Profil im Foto-Manager und stellen Sie es in der anderen wieder her. Zum Aktualisieren der portablen Version schließen Sie das Programm und entpacken das neue Archiv über den vorhandenen Ordner."
 # The words of Microsoft Edge are not quoted: how it writes them in German was not found.
 unsigned = "Da die Dateien noch nicht digital signiert sind, blendet Windows beim ersten Start des Installers oder von <code>PolarPins.exe</code> die Meldung „Der Computer wurde durch Windows geschützt“ ein: Klicken Sie auf „Weitere Informationen“ und anschließend auf „Trotzdem ausführen“. Auch Microsoft Edge kann den heruntergeladenen Installer als selten geladene Datei zurückhalten – wählen Sie in der Downloadliste aus, dass die Datei behalten werden soll."
 
@@ -132,7 +132,7 @@ eyebrow = "Erste Schritte"
 title = "Ein Blick neben die Uhr"
 steps = [
     "Polar Pins besitzt kein Hauptfenster – nach dem Start erscheint das Programmsymbol im Infobereich neben der Uhr.",
-    "Beim allerersten Start liegen bereits fünf vom Programm gezeichnete Beispielbilder in der Bildschirmmitte, darunter der geöffnete Foto-Manager. Daran können Sie in Ruhe alles ausprobieren.",
+    "Beim allerersten Start liegen in der Mitte des Hauptmonitors bereits fünf vom Programm gezeichnete Beispielbilder, und unterhalb davon ist der Foto-Manager geöffnet. An diesen Bildern können Sie in Ruhe alles ausprobieren.",
     "Klicken Sie mit der rechten Maustaste auf das Symbol und wählen Sie „Fotos hinzufügen...“, um eigene Bilder auf den Desktop zu holen.",
     "Alles Weitere erläutert der Punkt „Hilfe...“ im selben Menü.",
 ]

@@ -18,8 +18,9 @@ pubblicità, non controlla la disponibilità di aggiornamenti e non contiene cod
 La versione installata memorizza sul tuo computer, all’interno del tuo account Windows, quanto
 segue:
 
-- **Il tuo profilo**, in `%APPDATA%\PolarPins`: copie delle immagini aggiunte, disposizione delle
-  foto sul desktop e impostazioni del programma. I tuoi file originali non vengono mai modificati.
+- **Il tuo profilo**, in `%APPDATA%\PolarPins`: copie delle immagini aggiunte, la posizione delle
+  foto sul desktop, le loro didascalie e il loro aspetto, e le impostazioni del programma. I tuoi
+  file originali non vengono mai modificati.
 - **Un file di registro**, `PolarPins.log`, nella cartella del profilo (fino alla versione 0.6.0
   nella cartella del programma). Viene ricreato a ogni avvio di Polar Pins. Riporta che cosa ha
   fatto il programma e che cosa è andato storto, con numeri ma senza immagini, didascalie o nomi di
@@ -31,9 +32,9 @@ La versione portatile salva invece il profilo nella cartella `Data` accanto all�
 crea alcuna voce di avvio automatico. Ricorda che chiunque abbia accesso a quella cartella avrà
 accesso anche alle tue immagini.
 
-L’edizione del Microsoft Store conserva il profilo, con il file di registro, nella cartella che
+La versione di Microsoft Store conserva il profilo, con il file di registro, nella cartella che
 Windows le assegna per i suoi dati, sotto `%LOCALAPPDATA%\Packages`. Quando attivi “Avvia con
-Windows”, non modifica il Registro di sistema ma registra un’attività di avvio visibile tra le app
+Windows”, non modifica il Registro di sistema ma abilita un’attività di avvio visibile tra le app
 di avvio nelle Impostazioni di Windows e in Gestione attività, da dove puoi disattivarla in ogni
 momento.
 
@@ -41,16 +42,16 @@ I backup vengono salvati esclusivamente nel file che scegli e contengono copie d
 custodiscili con la stessa cura riservata alle foto originali.
 
 Per rimuovere tutto, disinstalla Polar Pins ed elimina poi la cartella del profilo. Per la versione
-portatile basta eliminare la cartella in cui l’hai estratta. Quando disinstalli l’edizione del
+portatile basta eliminare la cartella in cui l’hai estratta. Quando disinstalli la versione di
 Microsoft Store, Windows cancella automaticamente anche il relativo profilo insieme alle foto
-contenute: crea prima un backup se desideri conservarle.
+contenute: esegui prima un backup del profilo se desideri conservarle.
 
 ## Microsoft Store
 
-L’edizione distribuita sul Microsoft Store è lo stesso programma, e nemmeno questa invia nulla.
-Tuttavia Microsoft gestisce distribuzione e aggiornamenti, e Windows invia a Microsoft dati
-diagnostici sull’uso e sugli arresti anomali delle app dello Store in base alle impostazioni del
-tuo sistema (sezione “Feedback e diagnostica”). L’[informativa sulla privacy di
+La versione di Microsoft Store è lo stesso programma, e nemmeno questa invia nulla. Tuttavia
+Microsoft gestisce distribuzione e aggiornamenti, e Windows invia a Microsoft dati di diagnostica
+sull’uso e sugli arresti anomali delle app dello Store in base alle impostazioni del tuo sistema
+(sezione “Feedback e diagnostica”). L’[informativa sulla privacy di
 Microsoft](https://www.microsoft.com/privacy/privacystatement) spiega nel dettaglio quali dati
 vengono raccolti e come vengono trattati.
 
@@ -88,7 +89,7 @@ aperti nel tuo browser predefinito.
 Questo sito non utilizza cookie né strumenti di analisi e non carica risorse da siti esterni. Il
 suo unico script mostra l’ora e la data locali del tuo computer sulla barra delle applicazioni
 disegnata in due pagine, senza trasmettere alcun dato. Il sito è ospitato su Amazon Web Services,
-che tratta il tuo indirizzo IP per recapitarti le pagine. I log di accesso del server sono
+che tratta il tuo indirizzo IP per recapitarti le pagine. I registri di accesso del sito sono
 disattivati.
 
 ## Posta elettronica

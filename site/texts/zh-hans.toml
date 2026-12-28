@@ -14,14 +14,14 @@ source = "源代码"
 
 [home]
 title = "Polar Pins：把心爱的照片摆上桌面"
-description = "Polar Pins 将你喜爱的照片铺在 Windows 桌面上，配上白边相框与说明文字，就像书桌上的实体相片一样自然。"
+description = "Polar Pins 将你喜爱的照片铺在 Windows 桌面上，配上白色边框与说明文字，就像书桌上的纸质照片一样自然。"
 with_a_photo = "照片操作"
 the_windows = "Polar Pins 的窗口"
 
 [hero]
 eyebrow = "适用于 Windows 的自由软件"
 title = "把心爱的照片摆上桌面"
-lead = "Polar Pins 为你喜爱的照片加上白色边框与说明文字，直接摆放在 Windows 桌面上。像整理书桌上的实体照片一样，随手移动、微调角度、自由叠放。"
+lead = "Polar Pins 为你喜爱的照片加上白色边框与说明文字，直接摆放在 Windows 桌面上。像整理书桌上的纸质照片一样，随手移动、微调角度、自由叠放。"
 picture = "桌面上有七张带白色边框的照片，错落叠放在壁纸上：《蒙娜丽莎》、海滩上的小狗、运河边的房屋、树懒、公路、观赏南瓜和楼梯"
 
 [captions]
@@ -42,7 +42,7 @@ windows = "程序窗口"
 [arrange]
 eyebrow = "随手布置"
 title = "亲手摆出喜欢的布局"
-text = "按住照片拖动即可移位，拉动控制柄就能旋转角度或缩放大小；也可以按住 Ctrl 或 Shift 滚动鼠标滚轮。摆好位置后把照片锁定，就不怕误触挪动了。"
+text = "按住照片拖动即可移位，拉动控制柄就能旋转角度或调整大小；也可以按住 Ctrl 或 Shift 滚动鼠标滚轮。摆好位置后把照片锁定，就不怕误触挪动了。"
 turn = "<kbd>Ctrl</kbd> + 滚轮"
 turns = "旋转"
 resize = "<kbd>Shift</kbd> + 滚轮"
@@ -97,7 +97,7 @@ theme_text = "程序窗口与帮助文档会自动跟随 Windows 应用的浅色
 size = "软件体积"
 size_text = "单个可执行文件不到 5 MB，安装使用或免安装直接运行皆可。"
 windows = "系统要求"
-windows_text = "64 位 Windows 11 及 Windows 10（1703 或更新版本）。目前已在实际环境中测试过 Windows 11（单显示器，以及 125% 与 100% 缩放的双显示器）、触控屏设备及 Windows 10 22H2。"
+windows_text = "64 位 Windows 11 及 Windows 10（版本 1703 或更高版本）。目前已在实际环境中测试过 Windows 11（单显示器，以及 125% 与 100% 缩放的双显示器）、一台触摸屏设备及 Windows 10 22H2。"
 
 [final]
 title = "现在就在桌面上摆上第一张照片吧"
@@ -117,20 +117,20 @@ ways = "获取 Polar Pins"
 installer = "安装程序"
 installer_text = "仅为当前登录的 Windows 账户安装 Polar Pins，无需管理员权限。若已安装旧版可直接覆盖升级；需要时可在 Windows“设置”中像普通应用一样轻松卸载。"
 portable = "便携版"
-portable_text = "以 Zip 压缩文件提供。将其完整解压到任意具有写入权限的文件夹，运行 <code>PolarPins.exe</code> 即可。照片与设置都会保存在同目录下的 <code>Data</code> 文件夹里，方便拷入 U 盘随身携带。"
+portable_text = "以 Zip 压缩文件提供。将其完整解压到任意具有写入权限的文件夹，运行 <code>PolarPins.exe</code> 即可。照片与设置都会保存在程序旁边的 <code>Data</code> 文件夹里，方便拷入 U 盘随身携带。"
 zip = "下载 Zip 压缩文件"
 store = "Microsoft Store"
-store_text = "功能完全相同的商店版本，仅售小额费用以支持后续开发。由 Microsoft Store 负责安装与自动更新，并带有 Microsoft 数字签名，启动时不会触发系统警告。请注意：Windows 会将商店版的照片和设置存放在独立的应用目录中，卸载应用时会一并清除——若想保留数据，卸载前请先在照片管理器中备份配置文件。"
+store_text = "同一个程序，价格不高，购买即是对后续开发的支持。由 Microsoft Store 负责安装与自动更新，并带有 Microsoft 数字签名，启动时不会触发系统警告。请注意：Windows 会将 Microsoft Store 版的照片和设置存放在一个单独的文件夹中，卸载应用时会一并清除——若想保留数据，卸载前请先在照片管理器中备份配置文件。"
 store_button = "前往 Microsoft Store 查看"
-profile = "常规安装版将照片与设置保存在 <code>{folder}</code> 中，卸载程序时不会删除这些数据。若要在不同版本之间迁移，只需在照片管理器中导出配置文件备份，再到新版本中还原即可。更新便携版时，请先退出程序，再将新版压缩包解压覆盖原目录。"
-unsigned = "由于安装包与程序目前尚未添加数字签名，首次运行安装程序或 <code>PolarPins.exe</code> 时 Windows 会弹出“Windows 已保护你的电脑”提示：请依次点击“更多信息”和“仍要运行”。Microsoft Edge 下载安装程序后也可能提示该文件“通常不会下载”并将其拦截，在下载列表中选择保留即可。"
+profile = "常规安装版将照片与设置保存在 <code>{folder}</code> 中，卸载程序时不会删除这些数据。若要在常规安装版、便携版与 Microsoft Store 版之间转移照片和设置，请先在原来那一版的照片管理器中备份配置文件，再到另一版的照片管理器中还原。更新便携版时，请先退出程序，再将新版的 Zip 压缩文件解压到原来的文件夹，覆盖旧文件。"
+unsigned = "由于这些文件目前尚未添加数字签名，首次运行安装程序或 <code>PolarPins.exe</code> 时 Windows 会弹出“Windows 已保护你的电脑”提示：请依次点击“更多信息”和“仍要运行”。Microsoft Edge 下载安装程序后也可能提示该文件“通常不会下载”并将其拦截，在下载列表中选择保留即可。"
 
 [start]
 eyebrow = "快速上手"
 title = "看一眼任务栏时钟旁边"
 steps = [
-    "Polar Pins 没有传统主窗口，启动后图标会出现在任务栏右下角时钟旁的通知区域中。",
-    "首次启动时，主屏幕中央会自动铺开五张由程序绘制的示例照片，下方同时打开照片管理器，方便你直接在上面体验各项操作。",
+    "Polar Pins 没有主窗口，启动后它的图标会出现在时钟旁边的通知区域中。",
+    "首次启动时，主显示器中央会自动铺开五张由程序绘制的示例照片，下方同时打开照片管理器，方便你直接在上面体验各项操作。",
     "右键点击通知区域图标并选择“添加照片...”，就能把自己的照片摆上桌面。",
     "其余所有功能细节，都可以在同一菜单的“帮助...”中随时查阅。",
 ]

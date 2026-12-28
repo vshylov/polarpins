@@ -21,7 +21,7 @@ the_windows = "Okna programu Polar Pins"
 [hero]
 eyebrow = "Svobodný software pro Windows"
 title = "Vaše fotky přímo na ploše"
-lead = "Polar Pins rozloží vaše oblíbené fotky na plochu Windows, v bílých rámečcích a s popisky. Přesouvejte je, natáčejte a skládejte přes sebe jako skutečné fotky na stole."
+lead = "Polar Pins rozloží vaše oblíbené fotky na plochu Windows, v bílých rámečcích a s popisky. Přesouvejte je, otáčejte a skládejte přes sebe jako skutečné fotky na stole."
 picture = "Plocha se sedmi fotkami v bílých rámečcích, které se překrývají na tapetě: Mona Lisa, pes na pláži, domy u kanálu, lenochod, silnice, tykve a schodiště"
 
 [captions]
@@ -66,7 +66,7 @@ picture = "Okno Správce fotek s osmi miniaturami"
 [crop]
 eyebrow = "Editor fotek"
 title = "Vyberte ten pravý výřez"
-text = "V Editoru fotek zvolíte výřez, který má být v rámečku vidět. S kompozicí pomůže mřížka třetin nebo zlatého řezu. Obrázek tam můžete také otočit, překlopit nebo vyměnit za jiný."
+text = "V Editoru fotek zvolíte výřez, který má být v rámečku vidět. S kompozicí pomůže mřížka podle pravidla třetin nebo zlatého řezu. Obrázek tam můžete také otočit, překlopit nebo vyměnit za jiný."
 picture = "Editor fotek s vybraným výřezem Mony Lisy"
 
 [properties]
@@ -97,10 +97,10 @@ theme_text = "Okna i nápověda se automaticky přizpůsobí světlému nebo tma
 size = "Velikost"
 size_text = "Jediný spustitelný soubor do 5 MB, který funguje po instalaci i bez ní."
 windows = "Windows"
-windows_text = "64bitové Windows 11 a Windows 10 (od verze 1703). Dosud vyzkoušeno ve Windows 11 s jedním a dvěma monitory (měřítko 125&nbsp;% a 100&nbsp;%), na dotykové obrazovce a ve Windows 10 verze 22H2."
+windows_text = "64bitové Windows 11 a Windows 10 (od verze 1703). Dosud vyzkoušeno ve Windows 11 s jedním monitorem a se dvěma při měřítku 125&nbsp;% a 100&nbsp;%, na jedné dotykové obrazovce a ve Windows 10 verze 22H2."
 
 [final]
-title = "Rozložte si na plochu první fotku"
+title = "Položte si na plochu první fotku"
 
 [buttons]
 installer = "Stáhnout instalátor"
@@ -113,15 +113,15 @@ for_windows = "Pro 64bitové Windows 10 a 11"
 version = "Verze {version}"
 ways = "Jak získat Polar Pins"
 installer = "Instalátor"
-installer_text = "Nainstaluje Polar Pins pouze pro váš uživatelský účet, takže nevyžaduje oprávnění správce. Starší verzi plynule aktualizuje na místě a program lze kdykoli odinstalovat v nastavení Windows jako každou jinou aplikaci."
+installer_text = "Nainstaluje Polar Pins pouze pro váš uživatelský účet, takže nevyžaduje oprávnění správce. Starší verzi aktualizuje na místě a program lze kdykoli odinstalovat v nastavení Windows jako každou jinou aplikaci."
 portable = "Přenosná verze"
 portable_text = "Dodává se jako archiv ZIP. Rozbalte celý jeho obsah do libovolné složky s právem zápisu a spusťte <code>PolarPins.exe</code>. Fotky i nastavení se ukládají hned vedle do složky <code>Data</code>, takže je snadno přenesete kamkoli s sebou."
 zip = "Stáhnout archiv ZIP"
 store = "Microsoft Store"
-store_text = "Tentýž program za drobný poplatek, kterým podpoříte jeho vývoj. Store zajistí instalaci i automatické aktualizace a díky podpisu od Microsoftu se nezobrazují varování Windows. Pozor: u této edice Windows ukládá fotky a nastavení do oddělené složky balíčku a při odinstalaci je smaže – chcete-li si je ponechat, nejprve ve Správci fotek zálohujte profil."
+store_text = "Tentýž program za drobný poplatek, kterým podpoříte jeho vývoj. Store zajistí instalaci i automatické aktualizace a díky podpisu od Microsoftu se nezobrazují varování Windows. Pozor: fotky a nastavení této verze ukládá systém Windows do její vlastní složky a při odinstalaci je smaže – chcete-li si je ponechat, nejprve ve Správci fotek zálohujte profil."
 store_button = "Zobrazit v Microsoft Storu"
-profile = "Běžně nainstalovaná verze ukládá fotky a nastavení do složky <code>{folder}</code> a při odinstalaci programu je nemaže. Pro přechod mezi edicemi vytvořte ve Správci fotek zálohu profilu a v druhé kopii ji obnovte. Přenosnou verzi aktualizujete tak, že program ukončíte a rozbalíte nový archiv do stávající složky."
-unsigned = "Soubory zatím nejsou digitálně podepsané, proto Windows při prvním spuštění instalátoru nebo <code>PolarPins.exe</code> zobrazí okno „Systém Windows ochránil váš počítač“: klikněte na „Další informace“ a pak na „Přesto spustit“. Stažený instalátor může pozdržet i Microsoft Edge s upozorněním, že soubor „se běžně nestahuje“: v seznamu stahování zvolte jeho ponechání."
+profile = "Běžně nainstalovaná verze ukládá fotky a nastavení do složky <code>{folder}</code> a při odinstalaci programu je nemaže. Chcete-li přejít z jedné verze na druhou, vytvořte ve Správci fotek zálohu profilu a v té druhé ji obnovte. Přenosnou verzi aktualizujete tak, že program ukončíte a rozbalíte nový archiv do stávající složky."
+unsigned = "Soubory zatím nejsou digitálně podepsané, proto Windows při prvním spuštění instalátoru nebo <code>PolarPins.exe</code> zobrazí okno „Systém Windows ochránil váš počítač“: klikněte na „Další informace“ a pak na „Přesto spustit“. Stažený instalátor může pozdržet i Microsoft Edge s upozorněním, že soubor „se běžně nestahuje“: v seznamu stahování si ho ponechte."
 
 [start]
 eyebrow = "První kroky"
@@ -129,7 +129,7 @@ title = "Podívejte se k hodinám"
 steps = [
     "Polar Pins nemá hlavní okno – po spuštění se jeho ikona objeví v oznamovací oblasti vedle hodin.",
     "Při prvním spuštění čeká uprostřed hlavního monitoru pět ukázkových fotek nakreslených samotným programem a pod nimi otevřený Správce fotek. Klidně si na nich vše vyzkoušejte.",
-    "Klikněte na ikonu pravým tlačítkem myši a zvolte „Přidat fotky...“, abyste na plochu vložili vlastní snímky.",
+    "Klikněte na ikonu pravým tlačítkem myši a zvolte „Přidat fotky...“, abyste na plochu umístili vlastní fotky.",
     "Vše ostatní podrobně popisuje položka „Nápověda...“ ve stejné nabídce.",
 ]
 picture = "Nabídka ikony Polar Pins: Správce fotek, Přidat fotky, Vložit fotky, Změna velikosti a otáčení, Zamknout fotky, Výchozí styl, Nastavení, Nápověda a Ukončit"

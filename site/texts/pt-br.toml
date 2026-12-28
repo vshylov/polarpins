@@ -14,7 +14,7 @@ source = "Código-fonte"
 
 [home]
 title = "Polar Pins: suas fotos favoritas na área de trabalho"
-description = "O Polar Pins espalha suas fotos favoritas pela área de trabalho do Windows, com moldura branca e legenda, como fotos reveladas sobre a mesa."
+description = "O Polar Pins coloca suas fotos favoritas na área de trabalho do Windows, com moldura branca e legenda, como fotos reveladas sobre a mesa."
 with_a_photo = "O que fazer com suas fotos"
 the_windows = "As janelas do Polar Pins"
 
@@ -22,7 +22,7 @@ the_windows = "As janelas do Polar Pins"
 eyebrow = "Software livre para Windows"
 title = "Suas fotos favoritas na área de trabalho"
 lead = "O Polar Pins coloca suas fotos na área de trabalho do Windows, com moldura branca e legenda. Mova, gire e sobreponha cada uma livremente, como fotos de papel sobre a mesa."
-picture = "Uma área de trabalho com sete fotos em moldura branca sobrepostas no papel de parede: a Mona Lisa, um cachorro na praia, casas à beira de um canal, um bicho-preguiça, uma estrada, abóboras e uma escada"
+picture = "Uma área de trabalho com sete fotos em moldura branca que ficam sobre o papel de parede e se sobrepõem: a Mona Lisa, um cachorro na praia, casas à beira de um canal, um bicho-preguiça, uma estrada, abóboras e uma escada"
 
 [captions]
 mona_lisa = "Mona Lisa"
@@ -60,13 +60,13 @@ picture = "A mesma foto em três versões: com moldura clara e legenda, com mold
 [manager]
 eyebrow = "Gerenciador de Fotos"
 title = "Todas as suas fotos em uma janela"
-text = "O Gerenciador de Fotos reúne todas as imagens da área de trabalho. Organize na ordem que preferir, edite várias ao mesmo tempo e traga de volta as que tiverem saído da tela."
+text = "O Gerenciador de Fotos reúne todas as fotos da área de trabalho. Organize na ordem que preferir, edite várias ao mesmo tempo e traga de volta as que tiverem saído da tela."
 picture = "A janela do Gerenciador de Fotos com oito miniaturas"
 
 [crop]
 eyebrow = "Editor de Fotos"
 title = "Enquadre o que mais importa"
-text = "Escolha o recorte ideal no Editor de Fotos com a ajuda da grade da regra dos terços ou da proporção áurea. Ali você também pode girar a imagem, espelhá-la ou trocá-la por outra."
+text = "Escolha o recorte ideal no Editor de Fotos com a ajuda da grade da regra dos terços ou da proporção áurea. Ali você também pode girar a imagem, invertê-la ou trocá-la por outra."
 picture = "O Editor de Fotos com um recorte selecionado da Mona Lisa"
 
 [properties]
@@ -91,7 +91,7 @@ title = "Bom saber"
 pictures = "Formatos"
 pictures_text = "JPG, PNG, BMP, GIF e TIFF, além de WebP e HEIC quando os respectivos codecs estão presentes no Windows."
 languages = "Idiomas"
-languages_text = "Alemão, chinês (simplificado), coreano, espanhol, francês, inglês, italiano, japonês, polonês, português (do Brasil e de Portugal), russo, tcheco e ucraniano, tanto na interface quanto na ajuda. Na primeira abertura, o programa adota automaticamente o idioma do Windows, se disponível. Com exceção do russo e do ucraniano, as traduções do programa e deste site ainda não foram revisadas por falantes nativos. Novos idiomas podem ser adicionados por arquivo."
+languages_text = "Alemão, chinês (simplificado), coreano, espanhol, francês, inglês, italiano, japonês, polonês, português (do Brasil e de Portugal), russo, tcheco e ucraniano, tanto na interface quanto na ajuda. Na primeira abertura, o programa adota automaticamente o idioma do Windows, se disponível. Com exceção do russo e do ucraniano, as traduções do programa e deste site ainda não foram revisadas por falantes nativos. Outras traduções podem ser adicionadas como arquivos."
 theme = "Claro e escuro"
 theme_text = "As janelas e a ajuda acompanham automaticamente o modo claro ou escuro dos aplicativos no Windows."
 size = "Tamanho"
@@ -113,14 +113,14 @@ for_windows = "Para Windows 10 e 11 de 64 bits"
 version = "Versão {version}"
 ways = "Como baixar o Polar Pins"
 installer = "Instalador"
-installer_text = "Instala o Polar Pins apenas na sua conta de usuário, sem pedir permissão de administrador. Atualiza versões anteriores diretamente e pode ser desinstalado pelas configurações do Windows como qualquer outro aplicativo."
+installer_text = "Instala o Polar Pins apenas na sua conta de usuário, sem pedir permissão de administrador. Atualiza versões anteriores diretamente, e o Polar Pins pode ser desinstalado pelas configurações do Windows como qualquer outro aplicativo."
 portable = "Versão portátil"
 portable_text = "Distribuída em um arquivo Zip. Extraia todo o conteúdo em qualquer pasta com permissão de gravação e abra o <code>PolarPins.exe</code>. Suas fotos e configurações ficam ali mesmo, na pasta <code>Data</code>, prontas para levar em um pendrive."
 zip = "Baixar arquivo Zip"
 store = "Microsoft Store"
-store_text = "O mesmo programa por um pequeno valor para apoiar o desenvolvimento. A Microsoft Store cuida da instalação e das atualizações, e a assinatura digital da Microsoft evita alertas do Windows. Atenção: nesta edição o Windows guarda fotos e configurações em uma pasta própria e apaga tudo ao desinstalar — faça antes um backup do perfil no Gerenciador de Fotos se quiser mantê-las."
+store_text = "O mesmo programa por um pequeno valor para apoiar o desenvolvimento. A Microsoft Store cuida da instalação e das atualizações, e a assinatura digital da Microsoft evita alertas do Windows. Atenção: nesta versão o Windows guarda fotos e configurações em uma pasta própria e apaga tudo ao desinstalar — faça antes um backup do perfil no Gerenciador de Fotos se quiser mantê-las."
 store_button = "Ver na Microsoft Store"
-profile = "A versão instalada tradicional guarda fotos e configurações em <code>{folder}</code> e as mantém caso o programa seja desinstalado. Para migrar de uma edição para outra, salve um backup do perfil no Gerenciador de Fotos e restaure-o na outra cópia. Para atualizar a versão portátil, feche o programa e extraia o novo arquivo sobre a pasta atual."
+profile = "A versão instalada pelo instalador guarda fotos e configurações em <code>{folder}</code> e as mantém caso o programa seja desinstalado. Para passar de uma dessas versões para outra, faça um backup do perfil no Gerenciador de Fotos e restaure-o na outra. Para atualizar a versão portátil, feche o programa e extraia o novo arquivo sobre a pasta atual."
 unsigned = "Como os arquivos ainda não têm assinatura digital, o Windows exibe o alerta “O Windows protegeu o computador” na primeira vez que você abre o instalador ou o <code>PolarPins.exe</code>: clique em “Mais informações” e depois em “Executar assim mesmo”. O Microsoft Edge também pode reter o instalador indicando que ele “normalmente não é baixado”: escolha mantê-lo na lista de downloads."
 
 [start]
@@ -129,7 +129,7 @@ title = "Procure o ícone perto do relógio"
 steps = [
     "O Polar Pins não tem janela principal: ao ser aberto, seu ícone aparece na área de notificação, ao lado do relógio.",
     "Na primeira vez, cinco fotos de exemplo desenhadas pelo próprio programa já aparecem no centro do monitor principal, com o Gerenciador de Fotos logo abaixo. Aproveite para testar tudo nelas.",
-    "Clique com o botão direito no ícone e escolha “Adicionar fotos...” para colocar suas próprias imagens na área de trabalho.",
+    "Clique com o botão direito no ícone e escolha “Adicionar fotos...” para colocar suas próprias fotos na área de trabalho.",
     "O item “Ajuda...”, nesse mesmo menu, explica todos os detalhes.",
 ]
 picture = "O menu do ícone do Polar Pins: Gerenciador de Fotos, Adicionar fotos, Colar fotos, Redimensionar e girar, Bloquear fotos, Estilo padrão, Configurações, Ajuda e Sair"

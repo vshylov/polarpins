@@ -21,8 +21,8 @@ La version installée enregistre les éléments suivants sur votre ordinateur, s
 Windows&nbsp;:
 
 - **Votre profil**, dans `%APPDATA%\PolarPins`&nbsp;: une copie des images ajoutées, la disposition
-  des photos sur le bureau, ainsi que vos paramètres. Vos fichiers originaux ne sont jamais
-  modifiés.
+  des photos sur le bureau, leurs légendes et leur apparence, ainsi que vos paramètres. Vos
+  fichiers originaux ne sont jamais modifiés.
 - **Un journal d’exécution**, `PolarPins.log`, dans le dossier du profil (et dans le dossier du
   programme jusqu’à la version 0.6.0). Réinitialisé à chaque lancement de Polar Pins, il indique
   ce que le programme a fait et ce qui s’est mal passé, avec des nombres mais sans images,
@@ -34,7 +34,7 @@ La version portable stocke quant à elle le profil dans le dossier `Data`, juste
 l’exécutable, et ne crée pas d’entrée de démarrage. Toute personne ayant accès à ce dossier a donc
 accès à vos images.
 
-L’édition issue du Microsoft Store place le profil et le journal dans le dossier que Windows lui
+La version du Microsoft Store place le profil et le journal dans le dossier que Windows lui
 attribue pour ses données, sous `%LOCALAPPDATA%\Packages`. Pour l’option «&nbsp;Démarrer avec
 Windows&nbsp;», elle n’écrit pas dans le registre mais active une tâche de démarrage visible parmi
 les applications de démarrage dans les Paramètres de Windows et dans le Gestionnaire des tâches, où
@@ -45,16 +45,15 @@ images&nbsp;: veillez sur elle avec le même soin que sur vos photos originales.
 
 Pour tout supprimer, désinstallez Polar Pins puis supprimez le dossier de votre profil. Pour la
 version portable, supprimez le dossier dans lequel vous l’avez extraite. Lors de la désinstallation
-de l’édition du Microsoft Store, Windows supprime automatiquement son profil et toutes les photos
-qu’il contient&nbsp;: exportez une sauvegarde au préalable si vous tenez à les conserver.
+de la version du Microsoft Store, Windows supprime automatiquement son profil et toutes les photos
+qu’il contient&nbsp;: sauvegardez d’abord le profil si vous tenez à les conserver.
 
 ## Le Microsoft Store
 
-L’édition distribuée sur le Microsoft Store est exactement le même logiciel et n’envoie rien par
-elle-même. En revanche, Microsoft assure sa distribution et ses mises à jour, et Windows indique à
-Microsoft comment les applications du Store sont utilisées et quand elles subissent une
-défaillance, dans la mesure où ses paramètres le permettent (rubrique «&nbsp;Diagnostics et
-commentaires&nbsp;»). La
+La version du Microsoft Store est exactement le même logiciel et n’envoie rien par elle-même. En
+revanche, Microsoft assure sa distribution et ses mises à jour, et Windows indique à Microsoft
+comment les applications du Store sont utilisées et quand elles subissent une défaillance, dans la
+mesure où ses paramètres le permettent (rubrique «&nbsp;Diagnostics et commentaires&nbsp;»). La
 [déclaration de confidentialité de Microsoft](https://www.microsoft.com/privacy/privacystatement)
 détaille les données collectées et leur traitement.
 

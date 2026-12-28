@@ -1,10 +1,10 @@
 +++
 title = "Transferir"
-description = "Transferir o Polar Pins — requisitos de sistema e licença."
+description = "Transferir o Polar Pins — requisitos do sistema e licença."
 template = "download.html"
 +++
 
-## Requisitos de sistema
+## Requisitos do sistema
 
 - Windows 10 (versão 1703 ou posterior) ou Windows 11, de 64 bits.
 

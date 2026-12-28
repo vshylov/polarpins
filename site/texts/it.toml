@@ -33,7 +33,7 @@ slow_sunday = "Con calma"
 [layers]
 eyebrow = "Sul desktop"
 title = "Restano esattamente dove le metti"
-text = 'Le foto poggiano sopra lo sfondo e sotto le finestre dei programmi, e rimangono al loro posto anche quando mostri il desktop con <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
+text = 'Le foto stanno sopra lo sfondo e sotto le finestre dei programmi, e rimangono al loro posto anche quando mostri il desktop con <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
 picture = "Tre livelli sovrapposti: lo sfondo in basso, le foto al centro, una finestra in alto"
 wallpaper = "Lo sfondo"
 photos = "Le tue foto"
@@ -60,19 +60,19 @@ picture = "La stessa foto in tre varianti: con cornice chiara e didascalia, con 
 [manager]
 eyebrow = "Gestione foto"
 title = "Tutte le tue foto in un’unica finestra"
-text = "Gestione foto raccoglie tutte le immagini presenti sul desktop. Riordinale come preferisci, modificane diverse insieme e riporta sullo schermo quelle finite oltre il bordo."
+text = "Gestione foto raccoglie tutte le foto presenti sul desktop. Riordinale come preferisci, modificane diverse insieme e riporta sullo schermo quelle finite oltre il bordo."
 picture = "La finestra di Gestione foto con otto miniature"
 
 [crop]
 eyebrow = "Editor di foto"
 title = "Inquadra ciò che conta"
-text = "Scegli il taglio ideale nell’Editor di foto aiutandoti con la griglia dei terzi o della sezione aurea. Da lì puoi anche ruotare l’immagine, capovolgerla o sostituirla con un’altra."
+text = "Scegli il ritaglio ideale nell’Editor di foto aiutandoti con una griglia secondo la regola dei terzi o la sezione aurea. Da lì puoi anche ruotare l’immagine, capovolgerla o sostituirla con un’altra."
 picture = "L’Editor di foto con un ritaglio selezionato della Gioconda"
 
 [properties]
 eyebrow = "Proprietà"
 title = "Aggiungi qualche parola"
-text = "Scrivi una didascalia con qualsiasi carattere installato in Windows e regola lo spessore della cornice e dell’ombra. Ogni modifica appare all’istante sul desktop."
+text = "Scrivi una didascalia con qualsiasi carattere installato in Windows e regola la larghezza della cornice e la dimensione dell’ombra. Ogni modifica appare all’istante sul desktop."
 picture = "Le proprietà di una foto: didascalia, cornice e ombra"
 
 [yours]
@@ -113,27 +113,27 @@ for_windows = "Per Windows 10 e 11 a 64 bit"
 version = "Versione {version}"
 ways = "Come scaricare Polar Pins"
 installer = "Programma di installazione"
-installer_text = "Installa Polar Pins solo per il tuo account utente, senza richiedere privilegi di amministratore. Aggiorna direttamente eventuali versioni precedenti e si disinstalla dalle impostazioni di Windows come qualsiasi altra applicazione."
+installer_text = "Polar Pins viene installato solo per il tuo account utente, senza richiedere privilegi di amministratore. Un’eventuale versione precedente viene aggiornata direttamente, e il programma si può disinstallare dalle impostazioni di Windows come qualsiasi altra applicazione."
 portable = "Versione portatile"
-portable_text = "Distribuita come archivio Zip. Estrai tutto il contenuto in una cartella in cui hai permesso di scrittura e avvia <code>PolarPins.exe</code>. Foto e impostazioni restano lì accanto, nella cartella <code>Data</code>, così puoi portarle sempre con te."
+portable_text = "Distribuita come archivio Zip. Estrai tutto il contenuto in una cartella in cui hai i permessi di scrittura e avvia <code>PolarPins.exe</code>. Foto e impostazioni restano lì accanto, nella cartella <code>Data</code>, così puoi portarle sempre con te."
 zip = "Scarica l’archivio Zip"
 store = "Microsoft Store"
-store_text = "Lo stesso identico programma a un piccolo prezzo, per sostenerne lo sviluppo. Microsoft Store gestisce installazione e aggiornamenti, e la firma digitale di Microsoft evita gli avvisi di sicurezza di Windows. Nota bene: Windows salva foto e impostazioni di questa edizione in una cartella dedicata e le cancella in caso di disinstallazione — esegui prima un backup del profilo in Gestione foto se desideri conservarle."
+store_text = "Lo stesso identico programma a un piccolo prezzo, per sostenerne lo sviluppo. Microsoft Store gestisce installazione e aggiornamenti, e la firma digitale di Microsoft evita gli avvisi di sicurezza di Windows. Nota bene: Windows salva foto e impostazioni di questa versione in una cartella dedicata e le cancella in caso di disinstallazione — esegui prima un backup del profilo in Gestione foto se desideri conservarle."
 store_button = "Vedi su Microsoft Store"
-profile = "La versione installata tradizionale conserva foto e impostazioni in <code>{folder}</code> e non le cancella quando disinstalli il programma. Per passare da un’edizione all’altra, salva un backup del profilo in Gestione foto e ripristinalo nell’altra copia. Per aggiornare la versione portatile, chiudi il programma ed estrai il nuovo archivio nella stessa cartella."
+profile = "La versione installata conserva foto e impostazioni in <code>{folder}</code> e non le cancella quando disinstalli il programma. Per passare dall’una all’altra, salva un backup del profilo in Gestione foto e ripristinalo nell’altra. Per aggiornare la versione portatile, chiudi il programma ed estrai il nuovo archivio nella stessa cartella."
 # The title of the window of SmartScreen is described, not quoted: Italian pages give it both as
 # “PC protetto da Windows” and as “Windows ha protetto il PC”, and which of them Windows 11 shows
 # now was not settled. Its link and its button are the same in both. The words of Microsoft Edge
 # are not quoted either: how it writes them in Italian was not found.
-unsigned = "Poiché i file non hanno ancora una firma digitale, al primo avvio dell’installer o di <code>PolarPins.exe</code> Windows mostra un avviso di protezione del PC: fai clic su “Ulteriori informazioni” e poi su “Esegui comunque”. Anche Microsoft Edge potrebbe trattenere il file scaricato segnalandolo come scaricato di rado: scegli di mantenerlo nell’elenco dei download."
+unsigned = "Poiché i file non hanno ancora una firma digitale, al primo avvio del programma di installazione o di <code>PolarPins.exe</code> Windows mostra un avviso di protezione del PC: fai clic su “Ulteriori informazioni” e poi su “Esegui comunque”. Anche Microsoft Edge potrebbe trattenere il file scaricato segnalandolo come scaricato di rado: scegli di mantenerlo nell’elenco dei download."
 
 [start]
 eyebrow = "Primi passi"
 title = "Guarda vicino all’orologio"
 steps = [
     "Polar Pins non ha una finestra principale: una volta avviato, mostra la propria icona nell’area di notifica accanto all’orologio.",
-    "Al primo avvio troverai al centro dello schermo principale cinque foto dimostrative disegnate dal programma, con Gestione foto aperta sotto di esse. Usale pure per provare ogni funzione.",
-    "Fai clic con il tasto destro sull’icona e scegli “Aggiungi foto...” per portare le tue immagini sul desktop.",
+    "Al primo avvio troverai al centro del monitor principale cinque foto dimostrative disegnate dal programma, con Gestione foto aperta sotto di esse. Usale pure per provare ogni funzione.",
+    "Fai clic con il pulsante destro del mouse sull’icona e scegli “Aggiungi foto...” per portare le tue foto sul desktop.",
     "La voce “Guida...” dello stesso menu illustra tutto il resto.",
 ]
 picture = "Il menu dell’icona di Polar Pins: Gestione foto, Aggiungi foto, Incolla foto, Ridimensiona e ruota, Blocca foto, Stile predefinito, Impostazioni, Guida ed Esci"

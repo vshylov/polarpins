@@ -22,7 +22,7 @@ the_windows = "Las ventanas de Polar Pins"
 eyebrow = "Software libre para Windows"
 title = "Sus fotos favoritas en el escritorio"
 lead = "Polar Pins coloca sus fotos en el escritorio de Windows, con marco blanco y leyenda. Muévalas, gírelas y superpóngalas con total libertad, como si fueran copias en papel sobre su mesa."
-picture = "Un escritorio con siete fotos con marco blanco superpuestas sobre el fondo de pantalla: la Mona Lisa, un perro en la playa, casas junto a un canal, un perezoso, una carretera, calabazas y una escalera"
+picture = "Un escritorio con siete fotos con marco blanco que se superponen sobre el fondo de escritorio: la Mona Lisa, un perro en la playa, casas junto a un canal, un perezoso, una carretera, calabazas y una escalera"
 
 [captions]
 mona_lisa = "La Gioconda"
@@ -33,7 +33,7 @@ slow_sunday = "Sin prisa"
 [layers]
 eyebrow = "En el escritorio"
 title = "Siempre donde usted las deja"
-text = 'Las fotos descansan sobre el fondo de pantalla y debajo de las ventanas de sus programas, y siguen en su sitio al mostrar el escritorio con <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
+text = 'Las fotos descansan sobre el fondo de escritorio y debajo de las ventanas de sus programas, y siguen en su sitio al mostrar el escritorio con <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
 picture = "Tres capas superpuestas: abajo el fondo de escritorio, en medio las fotos y arriba una ventana"
 wallpaper = "El fondo"
 photos = "Sus fotos"
@@ -49,7 +49,7 @@ resize = "<kbd>Shift</kbd> + rueda"
 resizes = "cambia el tamaño"
 fingers = "Dos dedos"
 fingers_do = "giran, escalan y mueven"
-picture = "Una foto de la Mona Lisa girándose desde su tirador"
+picture = "Una foto de la Mona Lisa que se está girando con su tirador"
 
 [look]
 eyebrow = "Estilo propio"
@@ -60,7 +60,7 @@ picture = "La misma foto en tres variantes: con marco claro y leyenda, con marco
 [manager]
 eyebrow = "Administrador de fotos"
 title = "Todas sus fotos de un vistazo"
-text = "El Administrador de fotos reúne todas las imágenes del escritorio. Ordénelas a su manera, modifique varias al mismo tiempo y recupere las que hayan quedado fuera de la pantalla."
+text = "El Administrador de fotos reúne todas las fotos del escritorio. Ordénelas a su manera, modifique varias al mismo tiempo y recupere las que hayan quedado fuera de la pantalla."
 picture = "La ventana del Administrador de fotos con ocho miniaturas"
 
 [crop]
@@ -72,17 +72,17 @@ picture = "El Editor de fotos con un encuadre seleccionado de la Mona Lisa"
 [properties]
 eyebrow = "Propiedades"
 title = "Agregue unas palabras"
-text = "Escriba una leyenda con cualquier fuente instalada en Windows y ajuste el grosor del marco y el tamaño de la sombra. Los cambios se reflejan al instante en el escritorio."
+text = "Escriba una leyenda con cualquier fuente instalada en Windows y ajuste el ancho del marco y el tamaño de la sombra. Los cambios se reflejan al instante en el escritorio."
 picture = "Las propiedades de una foto: leyenda, marco y sombra"
 
 [yours]
 eyebrow = "Privacidad"
 title = "Nada sale de su equipo"
-lead = 'Sin cuentas, sin anuncios y sin telemetría. <a href="{privacy}">Todo lo que guarda Polar Pins</a> permanece en su ordenador.'
+lead = 'Sin cuentas, sin anuncios y sin telemetría. <a href="{privacy}">Todo lo que guarda Polar Pins</a> permanece en su equipo.'
 files = "Sus archivos originales quedan intactos"
 files_text = "Polar Pins trabaja sobre su propia copia de cada imagen. Recórtela, gírela o voltéela sin miedo: el archivo original no se toca jamás y puede cambiarle el nombre, moverlo o borrarlo cuando quiera."
 backup = "Todo en una sola copia de seguridad"
-backup_text = "Guarde todas sus fotos y ajustes en un único archivo Zip para restaurarlos cuando quiera en el mismo equipo o en otro."
+backup_text = "Guarde todas sus fotos y su configuración en un único archivo Zip para restaurarlas cuando quiera en el mismo equipo o en otro."
 free = "Software libre"
 free_text = 'El <a href="{source}">código fuente</a> se distribuye bajo la licencia <a href="{license}">GPL, versión&nbsp;3</a>.'
 
@@ -91,7 +91,7 @@ title = "Conviene saber"
 pictures = "Formatos"
 pictures_text = "JPG, PNG, BMP, GIF y TIFF, además de WebP y HEIC si Windows cuenta con los códecs correspondientes."
 languages = "Idiomas"
-languages_text = "Alemán, checo, chino (simplificado), coreano, español, francés, inglés, italiano, japonés, polaco, portugués (de Brasil y de Portugal), ruso y ucraniano, tanto en la interfaz como en la ayuda. Al iniciarse por primera vez, el programa adopta el idioma de Windows si está disponible. Salvo en ruso y ucraniano, las traducciones del programa y de este sitio aún no han sido revisadas por hablantes nativos. Es posible añadir más idiomas mediante archivos."
+languages_text = "Alemán, checo, chino (simplificado), coreano, español, francés, inglés, italiano, japonés, polaco, portugués (de Brasil y de Portugal), ruso y ucraniano, tanto en la interfaz como en la ayuda. Al iniciarse por primera vez, el programa adopta el idioma de Windows si está disponible. Salvo en ruso y ucraniano, las traducciones del programa y de este sitio aún no han sido revisadas por hablantes nativos. Es posible agregar más idiomas mediante archivos."
 theme = "Modo claro y oscuro"
 theme_text = "Las ventanas y la ayuda se adaptan automáticamente al modo claro u oscuro que Windows usa para las aplicaciones."
 size = "Tamaño"
@@ -115,12 +115,12 @@ ways = "Cómo descargar Polar Pins"
 installer = "Instalador"
 installer_text = "Instala Polar Pins únicamente en su cuenta de usuario, por lo que no solicita permisos de administrador. Actualiza cualquier versión anterior directamente, y el programa puede desinstalarse desde la configuración de Windows como cualquier otra aplicación."
 portable = "Versión portátil"
-portable_text = "Se distribuye en un archivo Zip. Extraiga todo su contenido en cualquier carpeta con permiso de escritura y ejecute <code>PolarPins.exe</code>. Sus fotos y su configuración se guardan justo al lado, en la carpeta <code>Data</code>, lista para llevarla consigo."
+portable_text = "Se distribuye en un archivo Zip. Extraiga todo su contenido en cualquier carpeta con permiso de escritura y ejecute <code>PolarPins.exe</code>. Sus fotos y su configuración se guardan justo al lado, en la carpeta <code>Data</code>, así que puede llevárselas junto con el programa."
 zip = "Descargar archivo Zip"
 store = "Microsoft Store"
-store_text = "El mismo programa por un pequeño precio, con el que apoya su desarrollo. Microsoft Store se encarga de instalarlo y mantenerlo al día, y al llevar la firma de Microsoft evita los avisos de seguridad de Windows. Tenga en cuenta que Windows guarda las fotos y ajustes de esta edición en una carpeta propia y los borra al desinstalarla: haga antes una copia de seguridad del perfil en el Administrador de fotos si desea conservarlos."
+store_text = "El mismo programa por un pequeño precio, con el que apoya su desarrollo. Microsoft Store se encarga de instalarlo y mantenerlo al día, y al llevar la firma de Microsoft evita los avisos de seguridad de Windows. Tenga en cuenta que Windows guarda las fotos y la configuración de esta versión en una carpeta propia y las borra al desinstalarla: haga antes una copia de seguridad del perfil en el Administrador de fotos si desea conservarlas."
 store_button = "Ver en Microsoft Store"
-profile = "La edición instalada convencional guarda sus fotos y ajustes en <code>{folder}</code> y no los borra al desinstalar el programa. Para migrar entre distintas ediciones, exporte una copia de seguridad del perfil en el Administrador de fotos y restáurela en la otra. Para actualizar la versión portátil, cierre el programa y extraiga el nuevo archivo sobre la carpeta existente."
+profile = "La versión instalada guarda sus fotos y su configuración en <code>{folder}</code>, y al desinstalarla no se borran. Para pasar de una de estas versiones a otra, haga una copia de seguridad del perfil en el Administrador de fotos y restáurela en la otra. Para actualizar la versión portátil, cierre el programa y extraiga el nuevo archivo sobre la carpeta existente."
 unsigned = "Como los ejecutables aún no cuentan con firma digital, Windows muestra una advertencia la primera vez que abre el instalador o <code>PolarPins.exe</code> («Windows protegió su PC»): pulse «Más información» y, a continuación, «Ejecutar de todas formas». Microsoft Edge también puede retener el instalador tras la descarga indicando que «no se descarga habitualmente»: elija conservarlo en la lista de descargas."
 
 [start]
@@ -128,8 +128,8 @@ eyebrow = "Primeros pasos"
 title = "Busque el icono junto al reloj"
 steps = [
     "Polar Pins no tiene ventana principal: al iniciarse, su icono aparece en el área de notificación, al lado del reloj.",
-    "La primera vez encontrará en el centro del monitor principal cinco fotos de muestra dibujadas por el propio programa y, debajo, el Administrador de fotos. Úselas para probarlo todo sin compromiso.",
-    "Haga clic derecho en el icono y elija «Agregar fotos...» para colocar sus propias imágenes en el escritorio.",
-    "El apartado «Ayuda...» de ese mismo menú explica en detalle el resto de funciones.",
+    "La primera vez encontrará en el centro del monitor principal cinco fotos de muestra dibujadas por el propio programa y, debajo, el Administrador de fotos. Úselas para probarlo todo.",
+    "Haga clic derecho en el icono y elija «Agregar fotos...» para colocar sus propias fotos en el escritorio.",
+    "«Ayuda...», en ese mismo menú, explica en detalle todo lo demás.",
 ]
 picture = "El menú del icono de Polar Pins: Administrador de fotos, Agregar fotos, Pegar fotos, Cambiar tamaño y girar, Bloquear fotos, Estilo predeterminado, Configuración, Ayuda y Salir"

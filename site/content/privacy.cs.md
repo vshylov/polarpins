@@ -17,7 +17,8 @@ ani telemetrii, nevyhledává aktualizace a neobsahuje žádný síťový kód.
 Nainstalovaná verze ukládá ve vašem počítači v rámci vašeho účtu Windows tyto položky:
 
 - **Váš profil** ve složce `%APPDATA%\PolarPins`: kopie přidaných obrázků, rozmístění fotek na
-  ploše a nastavení programu. Původní soubory zůstávají vždy beze změny.
+  ploše, jejich popisky a vzhled a také nastavení programu. Původní soubory zůstávají vždy beze
+  změny.
 - **Soubor protokolu** `PolarPins.log` ve složce profilu (do verze 0.6.0 ve složce programu). Při
   každém spuštění Polar Pins se přepíše od začátku. Zaznamenává, co program dělal a co se
   nepovedlo – s čísly, ale bez obrázků, popisků a názvů souborů.
@@ -28,7 +29,7 @@ Přenosná verze naproti tomu ukládá profil do složky `Data` vedle spustiteln
 záznam automatického spuštění nevytváří. Kdo má přístup k této složce, má přístup i k vašim
 obrázkům.
 
-Edice z Microsoft Storu uchovává profil i protokol ve složce, kterou jí systém Windows přiděluje
+Verze z Microsoft Storu uchovává profil i protokol ve složce, kterou jí systém Windows přiděluje
 pro její data, pod `%LOCALAPPDATA%\Packages`. Při zapnutí „Spouštět se systémem Windows“ nevytváří
 žádný záznam v registru, ale zapíná spouštěcí úlohu viditelnou mezi aplikacemi po spuštění
 v Nastavení Windows a ve Správci úloh, kde ji lze také vypnout.
@@ -37,13 +38,13 @@ Záloha se ukládá výhradně do souboru, který sami zvolíte, a obsahuje kopi
 ji stejně pečlivě jako samotné fotografie.
 
 Chcete-li odstranit všechno, odinstalujte Polar Pins a poté smažte složku profilu. U přenosné verze
-stačí smazat rozbalenou složku. Při odinstalaci edice z Microsoft Storu systém Windows automaticky
+stačí smazat rozbalenou složku. Při odinstalaci verze z Microsoft Storu systém Windows automaticky
 odstraní i její profil včetně všech uložených fotek – pokud si je chcete ponechat, vytvořte si
 předem zálohu profilu.
 
 ## Microsoft Store
 
-Edice z Microsoft Storu je tentýž program a sama o sobě rovněž nic neodesílá. Distribuci a
+Verze z Microsoft Storu je tentýž program a sama o sobě rovněž nic neodesílá. Distribuci a
 aktualizace však zajišťuje Microsoft a systém Windows předává Microsoftu diagnostiku používání a
 pádů aplikací ze Storu v rozsahu povoleném v nastavení systému (část „Diagnostika a zpětná vazba“).
 Podrobnosti o shromažďování a zpracování dat uvádí [Prohlášení společnosti Microsoft o zásadách

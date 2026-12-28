@@ -1,6 +1,6 @@
 +++
 title = "クレジット"
-description = "Polar Pins および当サイトで使用している画像の出典。"
+description = "Polar Pins および当サイトで使用している写真の出典。"
 +++
 
 ## 写真

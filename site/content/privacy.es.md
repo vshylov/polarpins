@@ -18,8 +18,9 @@ telemetría y sin publicidad, no busca actualizaciones y carece por completo de 
 La versión instalada almacena en su equipo, dentro de su cuenta de usuario de Windows, lo
 siguiente:
 
-- **Su perfil**, en `%APPDATA%\PolarPins`: copias de las imágenes añadidas, la ubicación de las
-  fotos en el escritorio y su configuración. Sus archivos originales no se modifican nunca.
+- **Su perfil**, en `%APPDATA%\PolarPins`: copias de las imágenes que usted agrega, la posición de
+  las fotos en el escritorio, sus leyendas y su aspecto, y la configuración del programa. Sus
+  archivos originales no se modifican nunca.
 - **Un archivo de registro**, `PolarPins.log`, dentro de la carpeta del perfil (y en la carpeta del
   programa hasta la versión 0.6.0). Se reinicia cada vez que arranca Polar Pins y anota lo que
   hizo el programa y lo que salió mal, con números, pero sin imágenes, leyendas ni nombres de
@@ -31,7 +32,7 @@ Por su parte, la versión portátil guarda el perfil en la carpeta `Data`, junto
 crea ninguna entrada de inicio automático. Tenga presente que cualquiera que tenga acceso a esa
 carpeta tendrá también acceso a sus imágenes.
 
-La edición de Microsoft Store conserva el perfil, junto con el archivo de registro, en la carpeta
+La versión de Microsoft Store conserva el perfil, junto con el archivo de registro, en la carpeta
 que Windows le asigna para sus datos, bajo `%LOCALAPPDATA%\Packages`. Al activar «Iniciar con
 Windows» no crea ninguna entrada en el Registro, sino que habilita una tarea de inicio que aparece
 en la lista de aplicaciones de inicio de Configuración y del Administrador de tareas, donde
@@ -41,15 +42,15 @@ Las copias de seguridad se guardan exclusivamente en el archivo que usted elija 
 de sus imágenes: protéjalas con el mismo cuidado que sus fotografías originales.
 
 Para eliminarlo todo, desinstale Polar Pins y borre a continuación la carpeta de su perfil. En la
-versión portátil basta con borrar la carpeta donde extrajo el archivo. Al desinstalar la edición
+versión portátil basta con borrar la carpeta donde extrajo el archivo. Al desinstalar la versión
 de Microsoft Store, Windows elimina automáticamente su perfil junto con las fotos que contiene:
-exporte antes una copia de seguridad si desea conservarlas.
+haga antes una copia de seguridad del perfil si desea conservarlas.
 
 ## Microsoft Store
 
-La edición distribuida en Microsoft Store es el mismo programa y tampoco envía nada. No obstante,
-Microsoft gestiona su entrega y sus actualizaciones, y Windows remite a Microsoft diagnósticos de
-uso y fallos de las aplicaciones de la tienda en función de los ajustes de su sistema (apartado
+La versión de Microsoft Store es el mismo programa y tampoco envía nada. No obstante, Microsoft
+gestiona su entrega y sus actualizaciones, y Windows remite a Microsoft diagnósticos de uso y
+fallos de las aplicaciones de la tienda en función de la configuración de Windows (apartado
 «Diagnósticos y comentarios»). En la
 [declaración de privacidad de Microsoft](https://www.microsoft.com/privacy/privacystatement) se
 detalla qué información recopila Microsoft y cómo la trata.
@@ -61,13 +62,13 @@ la tienda:
   durante cuánto tiempo, y lo han desinstalado, todo ello desglosado por día, país, tipo de
   dispositivo, versiones de Windows y de Polar Pins, así como por franja de edad y género
   declarados ante Microsoft. Estos datos no incluyen nombres ni direcciones.
-- **Fallos**: en qué punto del programa se produjo un cierre inesperado o un bloqueo, junto con
-  la fecha, el país, la versión de Windows y el modelo del equipo. Durante 30 días el autor puede
-  acceder además al informe del fallo generado por Windows, que solo se envía si usted autorizó
-  el envío de datos de diagnóstico opcionales. Dicho informe puede contener parte de lo que el
-  programa tenía en la memoria en ese instante, como un nombre de archivo o parte de una imagen.
-  El autor elimina el informe en cuanto se aclara la causa del fallo y, a más tardar, en un plazo
-  de 30 días.
+- **Fallos**: en qué punto del programa se cerró de forma inesperada o dejó de responder, junto
+  con la fecha, el país, la versión de Windows y el modelo del equipo. Durante 30 días el autor
+  puede acceder además al informe del fallo generado por Windows, que solo se envía si usted
+  autorizó el envío de datos de diagnóstico opcionales. Dicho informe puede contener parte de lo
+  que el programa tenía en la memoria en ese instante, como un nombre de archivo o parte de una
+  imagen. El autor elimina el informe en cuanto se aclara la causa del fallo y, a más tardar, en
+  un plazo de 30 días.
 - **Compras**: el pago se tramita con Microsoft, que no revela al autor ni su nombre ni los datos
   de su tarjeta o cuenta. Por cada compra o reembolso, el autor ve un identificador, la fecha, el
   importe y los impuestos, el medio de pago empleado (tarjeta, PayPal u otro), el país y,

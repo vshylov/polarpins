@@ -22,7 +22,7 @@ the_windows = "As janelas do Polar Pins"
 eyebrow = "Software livre para Windows"
 title = "As suas fotografias no ambiente de trabalho"
 lead = "O Polar Pins coloca as suas fotografias preferidas no ambiente de trabalho do Windows, com moldura branca e legenda. Mova-as, rode-as e sobreponha-as livremente, como fotografias em papel sobre a secretária."
-picture = "Um ambiente de trabalho com sete fotografias em moldura branca sobrepostas na imagem de fundo: a Mona Lisa, um cão na praia, casas junto a um canal, uma preguiça, uma estrada, abóboras e uma escada"
+picture = "Um ambiente de trabalho com sete fotografias em moldura branca, pousadas sobre a imagem de fundo e sobrepostas umas às outras: a Mona Lisa, um cão na praia, casas junto a um canal, uma preguiça, uma estrada, abóboras e uma escada"
 
 [captions]
 mona_lisa = "Mona Lisa"
@@ -33,7 +33,7 @@ slow_sunday = "Sem pressa"
 [layers]
 eyebrow = "No ambiente de trabalho"
 title = "Ficam exatamente onde as deixa"
-text = 'As fotografias pousam sobre a imagem de fundo e por baixo das janelas das aplicações, mantendo-se no lugar quando mostra o ambiente de trabalho com <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
+text = 'As fotografias ficam por cima da imagem de fundo e por baixo das janelas das aplicações, mantendo-se no lugar quando mostra o ambiente de trabalho com <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
 picture = "Três camadas sobrepostas: a imagem de fundo em baixo, as fotografias no meio e uma janela em cima"
 # "Imagem de fundo", as Windows and the text above name the wallpaper, has no room in the drawing.
 wallpaper = "Fundo"
@@ -82,7 +82,7 @@ eyebrow = "A sua privacidade"
 title = "Nada sai do seu computador"
 lead = 'Sem conta, sem publicidade, sem telemetria. <a href="{privacy}">Tudo o que o Polar Pins guarda</a> permanece no seu computador.'
 files = "Os seus ficheiros originais ficam intactos"
-files_text = "O Polar Pins trabalha com uma cópia própria de cada imagem. Recorte-a, rode-a ou inverta-a à vontade: o ficheiro original nunca é alterado, podendo mudar-lhe o nome, movê-lo ou eliminá-lo."
+files_text = "O Polar Pins trabalha com uma cópia própria de cada imagem. Recorte-a, rode-a ou inverta-a à vontade: o ficheiro original nunca é alterado, e pode mudar-lhe o nome, movê-lo ou eliminá-lo."
 backup = "Tudo numa única cópia de segurança"
 backup_text = "Guarde todas as fotografias e definições num só arquivo Zip, pronto a restaurar no mesmo computador ou noutro."
 free = "Software livre"
@@ -116,14 +116,14 @@ for_windows = "Para Windows 10 e 11 de 64&nbsp;bits"
 version = "Versão {version}"
 ways = "Como obter o Polar Pins"
 installer = "Instalador"
-installer_text = "Instala o Polar Pins apenas para a sua conta de utilizador, sem pedir permissões de administrador. Atualiza diretamente versões anteriores e pode ser desinstalado nas definições do Windows como qualquer outro programa."
+installer_text = "Instala o Polar Pins apenas para a sua conta de utilizador, sem pedir permissões de administrador. Atualiza diretamente versões anteriores, e o programa pode ser desinstalado nas definições do Windows como qualquer outro."
 portable = "Versão portátil"
 portable_text = "Disponibilizada como arquivo Zip. Extraia todo o conteúdo para uma pasta com permissão de escrita e inicie o <code>PolarPins.exe</code>. As fotografias e definições ficam mesmo ao lado, na pasta <code>Data</code>, prontas a transportar consigo."
 zip = "Transferir arquivo Zip"
 store = "Microsoft Store"
-store_text = "O mesmo programa por um valor reduzido, com o qual apoia o seu desenvolvimento. A Store trata da instalação e das atualizações, e a assinatura da Microsoft evita avisos de segurança do Windows. Nota: o Windows guarda as fotografias e definições desta edição numa pasta própria e elimina-as ao desinstalar — faça antes uma cópia de segurança do perfil no Gestor de Fotografias se as quiser conservar."
+store_text = "O mesmo programa por um valor reduzido, com o qual apoia o respetivo desenvolvimento. A Store trata da instalação e das atualizações, e a assinatura da Microsoft evita avisos de segurança do Windows. Nota: o Windows guarda as fotografias e definições desta versão numa pasta própria e elimina-as ao desinstalar — faça antes uma cópia de segurança do perfil no Gestor de Fotografias se as quiser conservar."
 store_button = "Ver na Microsoft Store"
-profile = "A versão instalada convencional guarda as fotografias e definições em <code>{folder}</code> e não as elimina ao desinstalar o programa. Para passar de uma edição para outra, crie uma cópia de segurança do perfil no Gestor de Fotografias e restaure-a na outra cópia. Para atualizar a versão portátil, feche o programa e extraia o novo arquivo por cima da pasta atual."
+profile = "A versão instalada convencional guarda as fotografias e definições em <code>{folder}</code> e não as elimina ao desinstalar o programa. Para passar de uma versão para outra, crie uma cópia de segurança do perfil no Gestor de Fotografias e restaure-a na outra. Para atualizar a versão portátil, feche o programa e extraia o novo arquivo por cima da pasta atual."
 # The words of Microsoft Edge are not quoted: how it writes them in the Portuguese of Portugal was not found.
 unsigned = "Como os ficheiros ainda não estão assinados digitalmente, o Windows apresenta o aviso «O Windows protegeu o seu PC» na primeira vez que inicia o instalador ou o <code>PolarPins.exe</code>: clique em «Mais informações» e, em seguida, em «Executar mesmo assim». O Microsoft Edge também pode reter o instalador transferido por ser um ficheiro pouco habitual: escolha mantê-lo na lista de transferências."
 
@@ -132,7 +132,7 @@ eyebrow = "Primeiros passos"
 title = "Procure o ícone junto ao relógio"
 steps = [
     "O Polar Pins não tem janela principal: após o arranque, o respetivo ícone surge na área de notificação, junto ao relógio.",
-    "Na primeira utilização, surgem no centro do monitor principal cinco fotografias de exemplo desenhadas pelo programa, com o Gestor de Fotografias aberto por baixo. Experimente tudo à vontade com elas.",
+    "Na primeira utilização, surgem no centro do monitor principal cinco fotografias de exemplo desenhadas pelo programa, com o Gestor de Fotografias aberto abaixo delas. Experimente tudo à vontade com elas.",
     "Clique com o botão direito do rato no ícone e escolha «Adicionar fotografias...» para colocar as suas próprias imagens no ambiente de trabalho.",
     "A opção «Ajuda...», nesse mesmo menu, explica tudo o resto.",
 ]
