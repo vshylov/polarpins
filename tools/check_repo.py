@@ -146,7 +146,8 @@ RECORD_NAME = re.compile(r"(\d{4})-[^/]+\.md")
 RECORD_TITLE = re.compile(r"# (\d{4})\. (.+)")
 RECORD_LINK = re.compile(r"\[[^\]]*\]\((\d{4})-[^)/#\s]*\.md(?:#[^)]*)?\)")
 NAMED_RECORD = re.compile(r"\{(\d{4})\}")
-INDEX_ROW = re.compile(r"^\| \[(\d{4})\]\([^)]*\) \| (.*) \| (.*) \|$", re.MULTILINE)
+# A row of the index: the record, its title, and the later records. No cell has a bar in it.
+INDEX_ROW = re.compile(r"^\| \[(\d{4})\]\([^)\n]*\) \| ([^|\n]*) \| ([^|\n]*) \|$", re.MULTILINE)
 # How a record says that an earlier one no longer holds as it stands. "The changes of" another
 # record are a noun, and say no such thing.
 CHANGES_ANOTHER = re.compile(r"\b(?:replaces|(?<!the )changes|adds to|takes the place of)\b")
@@ -327,6 +328,33 @@ def named(numbers: set[str]) -> str:
     return ", ".join(sorted(numbers)) or "none"
 
 
+def row_problem(number: str, name: str, title: str, later: set[str],
+                rows: dict[str, tuple[str, set[str]]]) -> str | None:
+    """What the index has wrong about a record, if anything: its row, the title in it, or the
+    later records that the row names."""
+    if number not in rows:
+        return f"{DECISIONS_INDEX}: there is no row for {name}"
+    title_in_row, named_in_row = rows[number]
+    if title_in_row != title:
+        return f"{DECISIONS_INDEX}: the row of {number} does not have the title of its record"
+    if named_in_row != later:
+        return (f"{DECISIONS_INDEX}: the row of {number} names {named(named_in_row)} as changing"
+                f" it, and the top of the record {named(later)}")
+    return None
+
+
+def changed_unsaid(number: str, name: str, tops: dict[str, tuple[str, str]]) -> list[str]:
+    """The earlier records that this one says it changes, and whose top does not name it: a
+    change is said in both."""
+    changed = {earlier
+               for sentence in re.split(r"(?<=\.) ", tops[number][1])
+               if CHANGES_ANOTHER.search(sentence)
+               for earlier in NAMED_RECORD.findall(sentence)
+               if earlier < number and earlier in tops}
+    return [f"{name}: changes {earlier}, and the top of {earlier} does not name it"
+            for earlier in sorted(changed) if f"{{{number}}}" not in tops[earlier][1]]
+
+
 def check_decisions(root: Path, files: list[str]) -> list[str]:
     records = [name for name in files
                if name.startswith(DECISIONS) and RECORD_NAME.fullmatch(name[len(DECISIONS):])]
@@ -347,23 +375,11 @@ def check_decisions(root: Path, files: list[str]) -> list[str]:
         tops[number] = (name, top)
         # The later records that it names are those that changed it or went on from it.
         later = {other for other in NAMED_RECORD.findall(top) if other > number}
-        if number not in rows:
-            problems.append(f"{DECISIONS_INDEX}: there is no row for {name}")
-        elif rows[number][0] != title.group(2):
-            problems.append(f"{DECISIONS_INDEX}: the row of {number} does not have the title of"
-                            " its record")
-        elif rows[number][1] != later:
-            problems.append(f"{DECISIONS_INDEX}: the row of {number} names {named(rows[number][1])}"
-                            f" as changing it, and the top of the record {named(later)}")
-    # "Say so in both": the record that is changed has to name the one that changes it.
-    for number, (name, top) in tops.items():
-        for sentence in re.split(r"(?<=\.) ", top):
-            if not CHANGES_ANOTHER.search(sentence):
-                continue
-            for earlier in NAMED_RECORD.findall(sentence):
-                if earlier < number and earlier in tops and f"{{{number}}}" not in tops[earlier][1]:
-                    problems.append(f"{name}: changes {earlier}, and the top of {earlier} does not"
-                                    " name it")
+        problem = row_problem(number, name, title.group(2), later, rows)
+        if problem:
+            problems.append(problem)
+    for number, (name, _) in tops.items():
+        problems += changed_unsaid(number, name, tops)
     return problems
 
 
