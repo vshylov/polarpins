@@ -15,4 +15,4 @@ Alla Gioconda si applicano le condizioni sopra indicate e non la
 [licenza di Polar Pins](@/download.it.md#license). Le icone del programma sono state disegnate
 appositamente per Polar Pins.
 
-Windows è un marchio registrato del gruppo Microsoft. Polar Pins non è affiliato a Microsoft.
+Windows è un marchio del gruppo di società Microsoft. Polar Pins non è affiliato a Microsoft.

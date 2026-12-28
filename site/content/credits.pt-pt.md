@@ -15,5 +15,5 @@ representando locais, animais nem pessoas reais.
 [a licença do Polar Pins](@/download.pt-pt.md#license). Os ícones da aplicação foram desenhados
 especialmente para o Polar Pins.
 
-Windows é uma marca registada do grupo de empresas Microsoft. O Polar Pins não está afiliado à
+Windows é uma marca comercial do grupo de empresas Microsoft. O Polar Pins não está afiliado à
 Microsoft.

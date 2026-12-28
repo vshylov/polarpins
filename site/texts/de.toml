@@ -32,7 +32,7 @@ slow_sunday = "Faulenzen"
 
 [layers]
 eyebrow = "Auf dem Desktop"
-title = "Bleiben genau dort, wo Sie sie hinlegen"
+title = "Die Fotos bleiben genau dort, wo Sie sie hinlegen"
 text = 'Die Fotos liegen über dem Hintergrundbild und unter Ihren Programmfenstern – und bleiben auch dann an ihrem Platz, wenn Sie mit <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd></span> alle Fenster minimieren.'
 picture = "Drei Ebenen übereinander: unten das Hintergrundbild, in der Mitte die Fotos, oben ein Fenster"
 # The program calls the wallpaper "Hintergrundbild", which has 15 letters: too many for this place.
@@ -96,7 +96,7 @@ pictures_text = "JPG, PNG, BMP, GIF und TIFF sowie WebP und HEIC, sofern die pas
 languages = "Sprachen"
 languages_text = "Chinesisch (vereinfacht), Deutsch, Englisch, Französisch, Italienisch, Japanisch, Koreanisch, Polnisch, Portugiesisch (Brasilien und Portugal), Russisch, Spanisch, Tschechisch und Ukrainisch – für Oberfläche und Hilfe gleichermaßen. Beim ersten Start übernimmt das Programm automatisch die Sprache von Windows, sofern sie unterstützt wird. Außer der russischen und der ukrainischen Fassung wurden die Übersetzungen des Programms und dieser Website noch nicht von Muttersprachlern gegengelesen. Weitere Übersetzungen lassen sich als Datei ergänzen."
 theme = "Hell und dunkel"
-theme_text = "Fenster und Hilfe passen sich automatisch dem hellen oder dunklen Modus von Windows an."
+theme_text = "Fenster und Hilfe passen sich automatisch dem hellen oder dunklen Modus an, den Windows für Apps verwendet."
 size = "Größe"
 size_text = "Eine einzige Programmdatei unter 5&nbsp;MB – sofort startklar, mit oder ohne Installation."
 windows = "Windows"

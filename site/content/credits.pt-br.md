@@ -15,5 +15,5 @@ A Mona Lisa segue os termos indicados acima, e não
 [a licença do Polar Pins](@/download.pt-br.md#license). Os ícones do aplicativo foram desenhados
 especialmente para o Polar Pins.
 
-Windows é uma marca registrada do grupo de empresas Microsoft. O Polar Pins não tem afiliação com a
+Windows é uma marca comercial do grupo de empresas Microsoft. O Polar Pins não tem afiliação com a
 Microsoft.

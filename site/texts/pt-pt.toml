@@ -121,7 +121,7 @@ portable = "Versão portátil"
 portable_text = "Disponibilizada como arquivo Zip. Extraia todo o conteúdo para uma pasta com permissão de escrita e inicie o <code>PolarPins.exe</code>. As fotografias e definições ficam mesmo ao lado, na pasta <code>Data</code>, prontas a transportar consigo."
 zip = "Transferir arquivo Zip"
 store = "Microsoft Store"
-store_text = "O mesmo programa por um valor reduzido, com o qual apoia o seu desenvolvimento. A Store trata da instalação e das atualizações, e a assinatura da Microsoft evita avisos de segurança do Windows. Nota: o Windows guarda as fotografias e definições desta edição numa pasta isolada e elimina-as ao desinstalar — faça antes uma cópia de segurança do perfil no Gestor de Fotografias se as quiser conservar."
+store_text = "O mesmo programa por um valor reduzido, com o qual apoia o seu desenvolvimento. A Store trata da instalação e das atualizações, e a assinatura da Microsoft evita avisos de segurança do Windows. Nota: o Windows guarda as fotografias e definições desta edição numa pasta própria e elimina-as ao desinstalar — faça antes uma cópia de segurança do perfil no Gestor de Fotografias se as quiser conservar."
 store_button = "Ver na Microsoft Store"
 profile = "A versão instalada convencional guarda as fotografias e definições em <code>{folder}</code> e não as elimina ao desinstalar o programa. Para passar de uma edição para outra, crie uma cópia de segurança do perfil no Gestor de Fotografias e restaure-a na outra cópia. Para atualizar a versão portátil, feche o programa e extraia o novo arquivo por cima da pasta atual."
 # The words of Microsoft Edge are not quoted: how it writes them in the Portuguese of Portugal was not found.

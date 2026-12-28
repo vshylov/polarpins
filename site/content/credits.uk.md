@@ -6,7 +6,7 @@ description = "Джерела зображень у Polar Pins і на цьом�
 ## Фотографії
 
 «Мона Ліза» —
-[фотографія C2RMF, відретушована Dcoetzee](https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg)
+[фотографія C2RMF, відретушована Dcoetzee](https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg),
 з Вікісховища. Вона перебуває в суспільному надбанні. Решту зображень згенеровано спеціально для
 Polar Pins за допомогою моделей Google і OpenAI: на них немає справжніх місць, тварин чи людей.
 
