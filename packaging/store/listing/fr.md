@@ -26,7 +26,7 @@ BON À SAVOIR
 • Polar Pins n’a pas de fenêtre principale. Son icône se trouve près de l’horloge, où Windows peut la masquer derrière la petite flèche. Si vous démarrez Polar Pins une seconde fois, le Gestionnaire de photos s’ouvre.
 • La première fois, cinq photos se trouvent sur le bureau pour vous permettre de tout essayer. Supprimez-les lorsque vous n’en avez plus besoin.
 • Le programme affiche les images JPG, PNG, BMP, GIF et TIFF, ainsi que WebP et HEIC si Windows dispose de leurs codecs. Une image animée reste immobile. Un côté d’une photo peut être au plus quatre fois plus long que l’autre.
-• La désinstallation de Polar Pins supprime les photos et les paramètres qu’il conserve, mais pas vos propres fichiers. Pour les garder, sauvegardez d’abord le profil dans le Gestionnaire de photos.
+• La désinstallation de Polar Pins supprime les photos et les paramètres qu’il conserve, mais pas vos propres fichiers. Pour garder vos photos et vos paramètres, sauvegardez d’abord le profil dans le Gestionnaire de photos.
 • Le programme et son aide existent en 14 langues. Les textes, sauf en anglais et en russe, ont été rédigés par un modèle d’IA, et seuls ceux en ukrainien ont pour l’instant été lus par un locuteur natif.
 • Polar Pins est un logiciel libre sous licence publique générale GNU, version 3. Le même programme est gratuit sur son site web. Si vous l’achetez ici, le Microsoft Store l’installe et le tient à jour, et vous soutenez son développement.
 
