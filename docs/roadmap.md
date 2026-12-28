@@ -200,14 +200,16 @@ item here.
   that a window draws itself in a long language, any scale but 100% in the tests of 2026-12-06, and
   a window that grows over the edge of the screen when the language changes.
 - **[The ten translations of the interface](tried.md#the-ten-translations-of-the-interface).** Not
-  tried: reading by anyone who speaks one of the ten languages. A Windows in any of them, where the
-  program has to find its language by what Windows says, where the menus are in the font of that
-  Windows, and where Setup offers its language. The keyboard letters of the menus on a keyboard.
+  tried: reading by anyone who speaks one of the ten languages but Ukrainian. A Windows in any of
+  them, where the program has to find its language by what Windows says, where the menus are in the
+  font of that Windows, and where Setup offers its language. The keyboard letters of the menus on a
+  keyboard.
   Pictures of the message windows, the list of errors, the color chooser and the progress window in
   these languages, and of the five photos of a new profile with their captions. Any scale but 125%,
   and 200% for the nine pictures that the help shows, see the next item.
 - **[The help in the ten new languages](tried.md#the-help-in-the-ten-new-languages).** Not tried:
-  reading by anyone who speaks one of the ten languages. A Windows in Japanese, Chinese or Korean:
+  reading by anyone who speaks one of the ten languages but Ukrainian. A Windows in Japanese, Chinese
+  or Korean:
   the pictures show the menus in the font that the language file names, which is what such a Windows
   should show and nobody has seen. Not known to be tried: the search with a Korean text, and a text
   typed into the search box through the input method of Japanese, Chinese or Korean.
@@ -396,7 +398,7 @@ item here.
   Not tried: the other pages for a picture over a text, windows lower than 600 px, a real screen
   wider than 1920 px, and other browsers than Edge.
 - **[The site in every language](tried.md#the-site-in-every-language).** Not tried: reading by
-  anyone who speaks one of the twelve languages that a model wrote, and the words of Windows
+  anyone who speaks one of the languages other than Russian and Ukrainian, and the words of Windows
   that the pages quote on a Windows in each language. A phone: in a window up to 375 px a title
   with a long word should be whole and smaller than the others, as "Téléchargement" is, and the
   menu of the languages should open as one column that can be scrolled where the screen is low.
@@ -584,9 +586,10 @@ terms do not measure
   page, a reader who jumps to a topic far away would not wait for its picture either, once
   half a second or so has passed, and the help would hold every picture of the page from then
   on, as it does now after the page has been read to its end.
-- Someone who speaks each of the twelve languages that an AI model translated, the ten of
-  decision 0031, Polish and Czech, reads its file, its help page and its text for the Store. Until then the README and
-  the site say that nobody has.
+- Someone who speaks each of the languages that an AI model translated, the ten of decision 0031,
+  Polish and Czech, reads its file, its help page and its text for the Store. The owner has read
+  the Ukrainian ones but for the text for the Store. Until then the README and the site say that
+  nobody has read the others.
 - The installer could hand its language over to the first start with `--language=`. Today the
   program asks Windows itself, so the two differ only for someone who chooses another language
   in Setup than Setup offers. Passing it always would lose what the program does better: a

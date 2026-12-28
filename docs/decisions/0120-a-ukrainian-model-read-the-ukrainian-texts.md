@@ -65,6 +65,9 @@ some of the Ukrainian wording of 0119.
 
 ## Consequences
 
+- **A native speaker has read the Ukrainian texts now**: the owner, on the same day, after the
+  changes. The site in every language, the README, `CONTRIBUTING.md` and the form for translations
+  say so. The other eleven languages have still not been read by one.
 - **The texts for the Microsoft Store were not read.** They have the older wording about the
   codecs, which is not wrong.
 - **The Russian home page made the same promise about the text of the caption of several photos**,

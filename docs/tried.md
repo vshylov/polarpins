@@ -1873,9 +1873,9 @@ change on the real desktop and found them good.
 
 [Decision 0031](decisions/0031-ten-more-languages-of-the-interface.md): Chinese (Simplified),
 French, German, Italian, Japanese, Korean, Portuguese as in Brazil and as in Portugal, Spanish and
-Ukrainian. **An AI model wrote them, and no native speaker has read any of them.** A word may be
-wrong, unusual or too formal, and nobody here would see it. On 2026-12-06, on a Windows 11 in
-English (`en-US`) at 125%:
+Ukrainian. **An AI model wrote them, and no native speaker has read any of them but the Ukrainian
+one, which the owner read on 2026-12-28.** A word may be wrong, unusual or too formal, and nobody
+here would see it. On 2026-12-06, on a Windows 11 in English (`en-US`) at 125%:
 
 - The tests compared every text of each file with `strings.inc`: none is missing or unknown,
   and each has the placeholders and the number of keyboard letters of the English one. A
@@ -1912,8 +1912,8 @@ English (`en-US`) at 125%:
 ### The help in the ten new languages
 
 [Decision 0032](decisions/0032-the-help-in-every-language-of-the-interface.md). **An AI model wrote
-the pages, and no native speaker has read any of them.** On 2026-12-07, on a Windows 11 in English
-(`en-US`):
+the pages, and no native speaker has read any of them but the Ukrainian one, which the owner read on
+2026-12-28.** On 2026-12-07, on a Windows 11 in English (`en-US`):
 
 - The tests compared each page with the English one: the same topics, anchors, links and
   pictures, each picture in the language of its page and built into the program. They found
@@ -4016,6 +4016,7 @@ computer of the owner, in llama.cpp.
 - One sentence of the home page was corrected after that in English and eleven more languages, and
   `tools/check_repo.py`, the check of Zola and `tools/site_widths.py` were run again and passed, as
   before.
-- The owner, who knows Ukrainian, read the texts after the changes on the same day and found them
-  good. Nobody opened the three changed messages in the program by hand, and the Ukrainian text for
-  the Store was not read.
+- The owner, a native speaker of Ukrainian, read the texts after the changes on the same day and
+  found them good. The site in every language, the README and `CONTRIBUTING.md` say so since then.
+  Nobody opened the three changed messages in the program by hand, and the Ukrainian text for the
+  Store was not read.
