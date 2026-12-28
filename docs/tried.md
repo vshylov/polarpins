@@ -2,16 +2,31 @@
 
 What has been tried, on what and how, and what was seen: by the tests, by a model that looked at
 pictures or drove a desktop, and by the owner at a real desktop. It says nothing about any other
-Windows, screen or language. What nobody has tried is in the [roadmap](roadmap.md#not-tried-yet), under the same
-titles.
+Windows, screen or language. What nobody has tried is in the
+[roadmap](roadmap.md#not-tried-yet), under the same titles.
+
+Each part begins with a line in italics that says when its trials were, on which Windows, on
+which screens and at which display scales, and by whom, so that nobody has to read the whole
+part to learn that. For a part about the site it names the browsers and the devices in place of
+the Windows. The line has only what the part below it says, and "not written down" in it means
+that the part does not say it. It names all the trials of the part together: the text says which
+of them was on which Windows and screen, and what was seen.
+
+The groups are in the order of the roadmap. The last one,
+[What the program no longer has](#what-the-program-no-longer-has), is not in the roadmap: its
+parts are about something that has been taken out of the program since they were written.
 
 Write a new trial down in its part, with its date, the Windows and the display scale, or give it
-a part of its own. If it settles something that the roadmap has as not tried, take that out
-there.
+a part of its own. Then bring the first line of that part up to date: a new part gets one, with
+the same four fields in the same order. If it settles something that the roadmap has as not
+tried, take that out there.
 
 ## Windows
 
 ### Windows 10 before version 22H2
+
+*When: 2026-12-08 · Windows: 10 Pro 22H2, build 19045.3803, in English, without its updates
+· Screen: 100%, then 125% and 200% and back while the program ran · By: the owner.*
 
 No version before 22H2 has been tried. The nearest to one is a 22H2 as it is installed, without
 its updates.
@@ -31,6 +46,10 @@ since, see
 [the icons after a change of the display scale on Windows 10](#the-icons-after-a-change-of-the-display-scale-on-windows-10).
 
 ### Windows 10 22H2 with two monitors
+
+*When: 2026-12-24 · Windows: 10 Pro 22H2, build 19045.6466, in English, in VMware · Screen: two
+monitors, 2560 x 1440 and 1920 x 1080, at 100%, the second also at 150% and 175%; the tests at 100%
+to 225% · By: the tests and a model that drove the desktop.*
 
 On 2026-12-24 a model drove the desktop of a Windows 10 Pro 22H2, build 19045.6466 in English, in
 VMware on the owner's computer, as the owner had asked: four processors of an Intel Core i9-9900K,
@@ -142,6 +161,10 @@ trust its certificate, and a Windows in another language.
 
 ### Win+D on Windows 10
 
+*When: 2026-12-24 · Windows: 10, on "the computer of the part before this one"; 11, whose build is
+not written down · Screen: two monitors at 100% on Windows 10; not written down for Windows 11 · By:
+a model and the owner.*
+
 [Decision 0108](decisions/0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md).
 On 2026-12-24 a model tried the change on the computer of the part before this one, at 100% on both
 monitors, with the same seven photos and with the 170 photos of a folder besides, 22 of all on the
@@ -187,6 +210,9 @@ their scale, and how many photos there were.
 
 ### The protections of the program file
 
+*When: 2026-12-08 · Windows: 11 build 26300; the owner also on a Windows 10, whose version is not
+written down · Screen: 125% · By: the tests and the owner.*
+
 [Decision 0040](decisions/0040-the-program-file-asks-windows-for-its-protections.md). On 2026-12-08
 the tests passed with them on Windows 11 build 26300 with an Intel Core i7-1360P at 125%, where
 Windows turned on both Control Flow Guard and shadow stacks, and the real help window showed its
@@ -195,6 +221,10 @@ had been asked to (photos on the real desktop, adding photos from files, the hel
 and said that everything worked, on Windows 10 too.
 
 ### The frame of a window in the corner of the screen
+
+*When: 2026-12-17 · Windows: 11 build 26300; Windows Sandbox, build 26100 · Screen: 1920 x 1080 at
+125% in the sandbox, through Remote Desktop; not written down for the owner · By: a model and the
+owner.*
 
 [Decision 0077](decisions/0077-a-window-has-no-frame-while-it-is-shown.md). On 2026-12-17 the owner,
 on Windows 11 build 26300, saw the frame of a window flash in another place now and then before the
@@ -242,6 +272,10 @@ He was asked to open and close the Crop Board and the properties of a photo some
 the Photo Manager, and to watch the top left corner of the screen. He found that all is well now.
 
 ### The white boxes of a window that opens
+
+*When: 2026-12-28 · Windows: Windows Sandbox, build 26100; not written down for the computers of the
+owner · Screen: 1920 x 1080 at 125% in the sandbox, through Remote Desktop; not written down for the
+owner · By: a model and the owner.*
 
 [Decision 0122](decisions/0122-a-window-opens-with-a-picture-of-itself.md). On 2026-12-28 the owner
 reported that on some of his computers the controls of the photo properties, the Crop Board and the
@@ -297,6 +331,10 @@ Windows and their display scales.
 
 ### A second start of the program
 
+*When: 2026-12-22 · Windows: Windows Sandbox, Windows 11 build 26100.10251; the owner's Windows 11
+· Screen: 125% in the sandbox; not written down for the owner · By: the tests, a model and the
+owner.*
+
 [Decision 0101](decisions/0101-a-second-start-shows-the-photo-manager-of-the-copy-that-runs.md).
 On 2026-12-22, in Windows Sandbox, whose Windows 11 said that it is build 26100.10251, at 125%:
 
@@ -322,6 +360,10 @@ Photo Manager opened. Not noted: from where he started it, and whether the windo
 before.
 
 ### The dark palette
+
+*When: 2026-12-25 to 2026-12-26 · Windows: 11 build 26300; Windows Sandbox, build 26100; 10 Pro
+22H2, build 19045.6466, in VMware; a Windows 10 of the owner, whose version is not written down
+· Screen: 125%; the owner also at 100%, 150%, 175% and 200% · By: the tests, a model and the owner.*
 
 [Decision 0112](decisions/0112-a-dark-palette-in-the-tones-of-windows-11.md). On 2026-12-25, on
 Windows 11 build 26300 at 125%, where Windows had its applications light and its taskbar dark,
@@ -544,6 +586,10 @@ repository.
 
 ### Backups, profiles and language files that nobody thought of
 
+*When: 2026-12-08 to 2026-12-13 · Windows: 11 build 26300; Windows Sandbox · Screen: two monitors in
+a Remote Desktop session, 2560 x 1440 at 125% and 1920 x 1080 at 100%; one of 2560 x 1440 at 125% in
+the sandbox · By: the tests, a model and the owner.*
+
 [Decision 0041](decisions/0041-the-readers-of-files-from-elsewhere-are-fuzzed.md). On 2026-12-08
 `tools/fuzz.ps1` ran each of its five targets for five minutes, twice, and `profile` once more after
 the second round. The three faults that they found are fixed (see the decision). The fuzz targets
@@ -627,6 +673,9 @@ pixels each way, places a billion pixels away, and several of these at once.
 
 ### A portable copy
 
+*When: 2026-12-16 · Windows: 11 build 26300; not written down for the other computer of the owner
+· Screen: 125% · By: the tests, a model and the owner.*
+
 Since 2026-12-16 a folder `Data` beside the program is its profile
 ([decision 0071](decisions/0071-a-folder-data-beside-the-program-is-its-profile.md)). Tried on that
 day, on Windows 11 build 26300 at 125%, on hidden desktops:
@@ -653,6 +702,9 @@ day, on Windows 11 build 26300 at 125%, on hidden desktops:
   whether the help was opened there are not written down.
 
 ### Pictures too large for the memory of the computer, and exceptions that nobody has thought of
+
+*When: 2026-12-11 to 2026-12-15 · Windows: 11 build 26300 · Screen: not written down · By: the
+tests, a model and the owner.*
 
 [Decision 0049](decisions/0049-an-exception-that-cannot-go-on-ends-the-program-with-a-line-in-the-log.md).
 No computer was short of memory for this: on 2026-12-11 memory was refused on purpose, on Windows 11
@@ -749,6 +801,9 @@ too, which ends it by decision 0049.
 
 ### Lists and language files with far more lines than the program writes
 
+*When: 2026-12-11 to 2026-12-12 · Windows: 11 build 26300 · Screen: not written down · By: the tests
+and a model.*
+
 [Decision 0002](decisions/0002-nothing-slow-on-the-ui-thread.md). They are read on the thread that
 the desktop waits for, and anyone can make one. Each key was looked for among all the others of its
 section, and since 2026-12-11 a section with more than 32 keys has an index of them. Tried on that
@@ -790,6 +845,8 @@ program was not started with such a file, and would stand still for that long ea
 
 ### Names of devices in a list of photos, in the settings and in a backup
 
+*When: 2026-12-11 · Windows: 11 build 26300 · Screen: not written down · By: the tests and a model.*
+
 Windows keeps names such as `NUL`, `CON`, `COM1` and `LPT1` for devices, and since 2026-12-11 a
 picture or a language with such a name is none (`core::IsPlainFileName`). Tried on that day, on
 Windows 11 build 26300:
@@ -824,6 +881,8 @@ list can name the picture of another photo outright as well.
 
 ### The extension of a restored picture
 
+*When: 2026-12-11 · Windows: 11 build 26300 · Screen: not written down · By: the tests and a model.*
+
 [Decision 0050](decisions/0050-a-restored-picture-keeps-only-the-extension-of-a-picture.md). Since
 2026-12-11 it is kept only if it is one of a picture format that the program knows, and the photo is
 restored either way. Tried on that day, on Windows 11 build 26300:
@@ -851,6 +910,9 @@ restored either way. Tried on that day, on Windows 11 build 26300:
   each in a bench. Unpacking their pictures takes far longer.
 
 ### A new picture is on disk before it gets its name
+
+*When: 2026-12-12 · Windows: 11 build 26300, on an SSD with NTFS · Screen: not written down · By:
+the tests and a model.*
 
 Since 2026-12-12 a picture that the program writes, or copies in place of another, is flushed before
 the move that gives it its name, and that move is written through, as the lists of the profile
@@ -904,6 +966,9 @@ file has it for the moment before the program takes it away
 
 ### The list of the photos put together in core
 
+*When: 2026-12-14 · Windows: 11 build 26300; not written down for the owner · Screen: 125%, in a
+Remote Desktop session; not written down for the owner · By: the tests, a model and the owner.*
+
 Since 2026-12-14 `core::PhotoList` has the order of the Photo Manager and the photos without a
 window, which `PhotoDesk` and `PhotoIntake` had before
 ([decision 0063](decisions/0063-what-the-list-of-the-photos-has-besides-the-windows-is-in-core.md)).
@@ -938,6 +1003,10 @@ session with somebody connected through Remote Desktop:
   not said.
 
 ### Every record in the list of the photos
+
+*When: 2026-12-14 · Windows: 11 build 26300; Windows Sandbox; not written down for the owner
+· Screen: 125%, in a Remote Desktop session; 2560 x 1440 at 125% in the sandbox; not written down
+for the owner · By: the tests, a model and the owner.*
 
 Since 2026-12-14 `core::PhotoList` has the record of every photo and the order on the desktop,
 and a photo window writes to the record of the list
@@ -983,6 +1052,9 @@ session with somebody connected through Remote Desktop:
 
 ### Closing while photos are being added
 
+*When: 2026-12-12 · Windows: 11 build 26300 · Screen: not written down · By: the tests, a model and
+the owner.*
+
 [Decision 0051](decisions/0051-photos-that-are-being-added-when-the-program-closes-are-kept.md).
 Since 2026-12-12 a new photo that the loader has finished when the program closes is put into the
 list. Tried on that day, on Windows 11 build 26300, on hidden desktops:
@@ -1023,6 +1095,9 @@ program that is ended, not closed, still leaves pictures without photos.
 
 ### Closing inside a menu, and saving after closing
 
+*When: 2026-12-12 · Windows: 11 build 26300 · Screen: not written down · By: the tests and the
+owner.*
+
 Since 2026-12-12 the menu of a photo is shown from the main window, not from the message handler of
 the photo's window, which closing destroys, and nothing is saved once closing has saved for the last
 time. Tried on that day, on Windows 11 build 26300, on hidden desktops:
@@ -1062,6 +1137,10 @@ is not saved. The time that the request for a menu waits in the queue was not me
 message more.
 
 ### The messages that were boxes of Windows
+
+*When: 2026-12-25 · Windows: 11 build 26300; Windows Sandbox, build 26100; not written down for the
+owner · Screen: 125%; 2560 x 1440 at 125% in the sandbox; not written down for the owner · By: the
+tests, a model and the owner.*
 
 Since 2026-12-25 the program shows no message box of Windows: a folder of the profile that
 cannot be made has a message of the program, and so has the question whether to try again when
@@ -1135,6 +1214,9 @@ Not tried: see [the roadmap](roadmap.md).
 
 ### The log off the thread of the photo windows
 
+*When: 2026-12-12 · Windows: 11 build 26300 · Screen: not written down · By: the tests, a model and
+the owner.*
+
 Since 2026-12-12 the log writes its file on a thread of its own
 ([decision 0052](decisions/0052-the-log-is-written-on-a-thread-of-its-own.md)). Tried on that day,
 on Windows 11 build 26300:
@@ -1182,6 +1264,9 @@ C++ exception, may be missing from the file.
 
 ### The help asked for again while it opens
 
+*When: 2026-12-12 · Windows: 11 build 26300 · Screen: not written down · By: the tests and the
+owner.*
+
 Since 2026-12-12 a window of the help that is opening takes what was asked for meanwhile as soon as
 it is open. Tried on that day, on Windows 11 build 26300, on hidden desktops:
 
@@ -1212,28 +1297,11 @@ it is open. Tried on that day, on Windows 11 build 26300, on hidden desktops:
   to the topic of the Crop Board. He found that all works as it should. Which of the two he
   did is not written down.
 
-### A browser of the help that does not take a handler
-
-Since 2026-12-13 the help closes a browser that refuses the filter or one of the seven handlers that
-it gets when it is ready, and shows the text that it has for a missing browser
-([decision 0057](decisions/0057-a-help-browser-that-does-not-take-a-handler-is-closed.md)). Nobody
-has seen a browser refuse one, so the refusal was made up. Tried on that day, on Windows 11 build
-26300 at 125%, on hidden desktops, with the program itself, a profile of its own and the real
-browser:
-
-- The program as it was, built without the filter and the handler that give the browser its
-  page: the help window showed the page of the browser about `polarpins-help.example`, a site
-  whose address could not be found.
-- With the change, and `E_FAIL` in the place of the same two calls: the help window had no
-  window of the browser any more, and showed the text. "Home" was gray. The program ran on and
-  closed as usual.
-- With the change and nothing made up: the page was there, as before.
-
-That test is not kept, for the reason in [the part above](#the-help-asked-for-again-while-it-opens):
-the tests had the help without its browser. Since 2026-12-19 the help has no browser, and none
-of this code: see [the help without a browser](#the-help-without-a-browser).
-
 ### The help without a browser
+
+*When: 2026-12-19 · Windows: 11 build 26300; Windows Sandbox, Windows 11 build 26100; a Windows 10
+in VMware; CI · Screen: 100%, 125% and 200%; the owner also on a display of 360 Hz and over two
+monitors · By: the tests, a model and the owner.*
 
 Since 2026-12-19 the program reads, lays out and draws the page of its help itself, and has no
 browser ([decision 0083](decisions/0083-the-program-reads-the-pages-of-its-help-itself.md),
@@ -1308,6 +1376,9 @@ day, on Windows 11 build 26300 at 125% unless something else is said:
   integration tests and 75 smoke tests each time, none failed and none skipped.
 
 ### The help for screen readers
+
+*When: 2026-12-19 to 2026-12-24 · Windows: 11 build 26300; Windows Sandbox, build 26100; 10 22H2
+· Screen: 100% and 125%; on Windows 10 also 150% · By: the tests, a model and the owner.*
 
 Since 2026-12-19 screen readers get the page of the help as a tree of UI Automation
 ([decision 0087](decisions/0087-screen-readers-get-the-help-page-as-a-tree-of-ui-automation.md)).
@@ -1429,6 +1500,11 @@ Windows 11. That screen readers are told when Tab takes the keyboard to another 
 page changes its language and when its text changes: no test listens for these events.
 
 ### The pictures of the help that the program draws
+
+*When: 2026-12-26 to 2026-12-27 · Windows: 11 build 26300; Windows Sandbox of the same build; 10,
+build 19045.6466, in English, in VMware · Screen: 100% and 125%; eight scales from 100% to 300% in
+the sandbox; two monitors and 100% to 225% on Windows 10; the owner at several scales, not all of
+them written down · By: the tests, a model and the owner.*
 
 [Decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md). Tried on
 2026-12-26, on Windows 11 build 26300, on the computer that it was written on at 100% and
@@ -1670,24 +1746,10 @@ desktop, by the owner" below.
 
 Not tried: see [the roadmap](roadmap.md#the-help).
 
-### The pictures of the help as PNG and JPEG XR files
-
-[Decision 0086](decisions/0086-the-pictures-of-the-help-are-png-and-jpeg-xr-files.md). On
-2026-12-19 the 130 pictures were packed again from the PNG files of 2026-12-17, made at 200%:
-60 became JPEG XR files and 70 stayed PNG files, the same that WebP had packed with losses and
-without. The six WebP copies for the site and the README were the files that the help had
-before, byte for byte. In Windows Sandbox the tests decoded every one of the 130, and the
-wallpaper and the logo. In pictures of the help window at 125%, a menu, which is a PNG file, and
-the photos on the desktop, a JPEG XR file, looked as before.
-On the same day `tools/make_screenshots.ps1 -Scale 200` made all the pictures again in Windows
-Sandbox and packed them: the same 60 and 70, 7198 KB as before, no page changed, and the six
-copies for the site were again the files that the help had. Zola 0.22.1 built the site from
-them, after `tools/site_assets.py`.
-The owner looked at the pictures with photos at 100% and at 200% that day, when he tried
-[the help without a browser](#the-help-without-a-browser), and had nothing to say against
-them.
-
 ### The help on the desktop
+
+*When: 2026-12-04, and on or after 2026-12-05 · Windows: not written down · Screen: 125%; panes from
+200 to 2545 px wide in headless Edge · By: a model and the owner.*
 
 [Decision 0018](decisions/0018-the-help-stands-on-the-desktop.md), and
 [decision 0025](decisions/0025-the-text-of-the-help-stays-in-the-middle.md) for a wide pane. On
@@ -1708,20 +1770,13 @@ real desktop, also in a maximized window with a light and a dark contrast theme 
   page. Without it, the search marks a key in the sheet and brings it into view.
 - The owner tried the help in the program on the real desktop and found it good.
 
-### The pictures of the help as WebP files
-
-[Decision 0020](decisions/0020-the-pictures-of-the-help-are-webp-files.md). On 2026-12-04 the real
-help window on a hidden desktop at 200% loaded all 20 of them, on both pages, at their full sizes.
-Pieces of the Crop Board and the Photo Manager with text were compared with the PNG files at one
-pixel to one, and Zola built the site from the WebP files. On the same day the owner looked at the
-pictures in the help window on a real screen, at 100% and at 200%, in a wide and in a narrow pane,
-and found them good. The published site was the same as a build of `main`, file by file. Since
-2026-12-19 the help has other files: see
-[the pictures of the help as PNG and JPEG XR files](#the-pictures-of-the-help-as-png-and-jpeg-xr-files).
-
 ## Fonts and captions
 
 ### The list of fonts with thousands of them
+
+*When: 2026-12-12 · Windows: 11 build 26300; Windows Sandbox, Windows 11 build 26100; a Windows 10
+in VMware · Screen: the owner at 125% on Windows 11 and at 100% on Windows 10 · By: the tests, a
+model and the owner.*
 
 The properties of a photo list the fonts whenever they open, on the thread of the windows. Since
 2026-12-12 `win::ListFontFaces` takes what DirectWrite keeps about all fonts
@@ -1777,6 +1832,10 @@ DirectWrite opened its file. Tried on that day:
 
 ### The open list of fonts
 
+*When: 2026-12-12 to 2026-12-13 · Windows: 11 build 26300, on a laptop and on a desktop computer; 10
+22H2 in VMware · Screen: 125% on Windows 11, and 200% there for the owner; 100% on Windows 10 · By:
+a model and the owner.*
+
 It shows each name in its own font, thirty lines at a time, and `DrawTextW` took milliseconds for
 every font that the program had not written in before. Since 2026-12-13 a name is written letter
 after letter as its font has them, without kerning and ligatures, unless it needs more than that
@@ -1831,6 +1890,10 @@ took 350 ms to open and 370 to 590 ms a page; the new one was not measured with 
 
 ### The names of fonts in the field of the font list
 
+*When: 2026-12-08 · Windows: 10 22H2; 11 build 26300; Windows Sandbox, Windows 11 build 26100
+· Screen: 125% on Windows 11; 100% and 200% in the sandbox; 100% in the owner's picture of Windows
+10 · By: the tests, a model and the owner.*
+
 On 2026-12-08 the owner saw on Windows 10 22H2 that the field in the properties of a photo cut the
 names of some fonts at the bottom, at every scale. Each name is in its own font, and the field put
 the cell of that font in its middle, which in fonts such as Segoe Print is higher than the field.
@@ -1844,6 +1907,10 @@ pixel. On the same day the owner chose fonts in that field on the same Windows 1
 name whole; his picture shows Segoe Print at 100%.
 
 ### Captions laid out by DirectWrite, with emoji in their colors
+
+*When: 2026-12-07 to 2026-12-08 · Windows: 11 in English (en-US); Windows Sandbox; 10 22H2 · Screen:
+125%; 200% for a bench and for the pictures of the help; 100% on Windows 10 · By: the tests, a model
+and the owner.*
 
 [Decision 0037](decisions/0037-captions-are-laid-out-by-directwrite.md). On 2026-12-07, on a Windows
 11 in English (`en-US`):
@@ -1879,6 +1946,9 @@ captions on Windows 10 22H2 at 100%, in their colors, see
 
 ### The letters of a caption where its font puts them
 
+*When: 2026-12-08 · Windows: 11 in English (en-US); Windows Sandbox · Screen: 125%; 200% for the
+pictures of the help · By: the tests, a model and the owner.*
+
 [Decision 0039](decisions/0039-the-letters-of-a-caption-stand-where-its-font-puts-them.md). On
 2026-12-08, on a Windows 11 in English (`en-US`) at 125%:
 
@@ -1907,6 +1977,9 @@ captions on Windows 10 22H2 at 100%, in their colors, see
 
 ### Room for the texts of other languages than English and Russian
 
+*When: 2026-12-06 to 2026-12-07 · Windows: not written down · Screen: 100% and 125% for the tests;
+200% for the pictures of the help · By: the tests, a model and the owner.*
+
 [Decision 0028](decisions/0028-windows-take-their-widths-from-their-texts.md).
 [The ten translations of the interface](#the-ten-translations-of-the-interface) says what was tried
 with the translations that came after it. On 2026-12-06 the tests opened the message windows, the
@@ -1928,6 +2001,9 @@ at 200%, and the model looked at five of them. The owner opened the options of a
 change on the real desktop and found them good.
 
 ### The ten translations of the interface
+
+*When: 2026-12-06 to 2026-12-07, and 2026-12-28 for the Ukrainian texts · Windows: 11 in English
+(en-US) · Screen: 125% · By: the tests, a model and the owner.*
 
 [Decision 0031](decisions/0031-ten-more-languages-of-the-interface.md): Chinese (Simplified),
 French, German, Italian, Japanese, Korean, Portuguese as in Brazil and as in Portugal, Spanish and
@@ -1969,6 +2045,10 @@ here would see it. On 2026-12-06, on a Windows 11 in English (`en-US`) at 125%:
 
 ### The help in the ten new languages
 
+*When: 2026-12-07, and 2026-12-28 for the Ukrainian page · Windows: 11 in English (en-US); Windows
+Sandbox · Screen: 100%; 200% for the pictures made in the sandbox; "another display scale" of the
+owner, which is not named · By: the tests, a model and the owner.*
+
 [Decision 0032](decisions/0032-the-help-in-every-language-of-the-interface.md). **An AI model wrote
 the pages, and no native speaker has read any of them but the Ukrainian one, which the owner read on
 2026-12-28.** On 2026-12-07, on a Windows 11 in English (`en-US`):
@@ -2008,6 +2088,9 @@ the pages, and no native speaker has read any of them but the Ukrainian one, whi
   its messages.
 
 ### Setup in the twelve languages
+
+*When: 2026-12-07 · Windows: Windows Sandbox, Windows 11 build 26100, in English (en-US) · Screen:
+100% and 125% in the light theme, 200% in the dark one · By: a model.*
 
 [Decision 0031](decisions/0031-ten-more-languages-of-the-interface.md). **An AI model wrote the four
 texts of Polar Pins in `polarpins.iss`, and no native speaker has read them;** the other texts are
@@ -2053,6 +2136,9 @@ the uninstaller removed the folder. The model looked at every picture:
 
 ### Polish
 
+*When: 2026-12-07 · Windows: 11 in English (en-US); Windows Sandbox · Screen: 125%; in the sandbox
+200% for the pictures of the help and 100% for Setup · By: the tests, a model and the owner.*
+
 [Decision 0035](decisions/0035-polish-is-built-in.md). Polish came after the languages of the parts
 above. **An AI model wrote the language file, the help page and the four texts in Setup, and no
 native speaker has read them.** On 2026-12-07, on a Windows 11 in English (`en-US`) at 125%:
@@ -2081,6 +2167,9 @@ native speaker has read them.** On 2026-12-07, on a Windows 11 in English (`en-U
   which windows he opened or which keys he pressed.
 
 ### Czech
+
+*When: 2026-12-07 · Windows: 11 in English (en-US); Windows Sandbox · Screen: 125%; in the sandbox
+200% for the pictures of the help and 100% for Setup · By: the tests, a model and the owner.*
 
 [Decision 0036](decisions/0036-czech-is-built-in.md). Czech came after Polish. **An AI model wrote
 the language file, the help page and the four texts in Setup, and no native speaker has read them.**
@@ -2112,6 +2201,10 @@ On 2026-12-07, on a Windows 11 in English (`en-US`) at 125%:
   which windows he opened or which keys he pressed.
 
 ### The texts of every language, read again
+
+*When: 2026-12-23 to 2026-12-27, and 2026-12-28 for the Ukrainian texts · Windows: 11 in English
+(en-US); Windows Sandbox · Screen: 125%; 200% for the pictures of the help; 100% for the texts that
+were measured · By: the tests, several models and the owner.*
 
 [Decision 0103](decisions/0103-a-model-read-the-texts-of-every-language-again.md). On 2026-12-23
 the owner asked for the translations, the English texts and the help pages to be gone through.
@@ -2205,6 +2298,10 @@ Not tried: see [roadmap.md](roadmap.md#languages).
 
 ### A first start on a Windows that is not in English
 
+*When: 2026-12-06 to 2026-12-22 · Windows: 11 in English (en-US); Windows Sandbox, build
+26100.10251, with English and Russian · Screen: not written down · By: the tests and the owner; not
+written down for 2026-12-22.*
+
 [Decision 0029](decisions/0029-a-new-profile-starts-in-the-language-of-windows.md). On 2026-12-06,
 on a Windows 11 in English (`en-US`), the tests started the program with new profiles on hidden
 desktops. With a language file in the profile that names the language of that Windows, the program
@@ -2226,6 +2323,10 @@ Only the log was read: no window was looked at.
 ## Monitors and display scales
 
 ### Several monitors with different display scales, and moving photos between them
+
+*When: 2026-12-05 to 2026-12-27 · Windows: 11 build 26300 on 2026-12-27; not written down for
+2026-12-05 · Screen: two monitors, 2560 x 1440 at 125% and 1920 x 1080 at 125% and at 100%; the
+owner through Remote Desktop and without it · By: the tests and the owner.*
 
 On 2026-12-05 they were tried with a primary monitor of 2560 x 1440 at 125% and one of 1920 x 1080
 on its left, first at 125% and then at 100%. All the tests passed with both. Temporary tests on a
@@ -2308,6 +2409,11 @@ written down, and why it happened is not known.
 
 ### A Remote Desktop session that is closed and opened again
 
+*When: 2026-12-06 to 2026-12-17 · Windows: Windows Sandbox, Windows 11 build 26100; 11 build 26300
+· Screen: one monitor of 2560 x 1440 at 125% in the sandbox, once 1280 x 720 at 100%, and 200% for
+one test; the owner's two monitors, 2560 x 1440 at 125% and 1920 x 1080 at 100% · By: the tests, a
+model and the owner.*
+
 [Decision 0030](decisions/0030-photos-keep-their-monitors-while-nobody-is-connected.md). On
 2026-12-06 it was tried in Windows Sandbox, on Windows 11 build 26100, in a Remote Desktop session
 with one monitor of 2560 x 1440 at 125%. A copy of `tools/sandbox_session`, changed for that day and
@@ -2351,6 +2457,10 @@ finds it ([lessons](lessons.md#other-techniques)). That test passed in both stat
 
 ### The tray icon after a change of the display scale
 
+*When: 2026-12-04 to 2026-12-05 · Windows: not written down · Screen: 100% to 300% in the tests; the
+owner at 100%, 125%, 150% and 200%, and with two monitors at 125% and 100% · By: the tests and the
+owner.*
+
 On 2026-12-04 the tests loaded its glyph for scales from 100% to 300%, and again after changes from
 125% to 150% and to 100%, with the sizes of a small icon at those scales. On the same day the owner
 changed the scale of the screen while the program ran, from 125% to 100%, 150%, 200% and back to
@@ -2359,6 +2469,9 @@ changed the scale of the screen while the program ran, from 125% to 100%, 150%, 
 the primary one, which takes the notification area there: the icon was always sharp.
 
 ### An icon that the notification area refused at first
+
+*When: 2026-12-22 · Windows: Windows Sandbox, Windows 11 build 26100.10251 · Screen: 125% · By: the
+tests.*
 
 No Explorer that refuses an icon was at hand, so this was tried with the tests alone, on
 2026-12-22 in Windows Sandbox (Windows 11, build 26100.10251) at 125%. Their notification area
@@ -2374,6 +2487,10 @@ looks for the window took for one that answers. The copies of the smoke tests, o
 a taskbar, ran as before.
 
 ### The icons after a change of the display scale on Windows 10
+
+*When: 2026-12-08 · Windows: 10 22H2, build 19045.3803; 11 build 26300 · Screen: 100%, 125% and 200%
+on Windows 10; 100%, 125%, 150% and 200% on Windows 11, with a second monitor at 100% · By: the
+tests and the owner.*
 
 On 2026-12-08 the owner started the program at 100% on Windows 10 22H2 (build 19045.3803) and
 changed the scale to 125% and 200%: the icon in the notification area and the one of the Photo
@@ -2393,6 +2510,10 @@ window that gets the picture it has tells the taskbar nothing.
 
 ### The dot of a slider's thumb at every display scale
 
+*When: 2026-12-15 · Windows: Windows Sandbox for two pictures; otherwise not written down · Screen:
+125%; every scale from 96 to 480 DPI in the tests · By: the tests and a model; the owner saw the
+fault.*
+
 On 2026-12-15 the owner saw at 125% that the dot of a thumb lay half a pixel aside: in the
 properties of a photo while a slider was pressed, and in the status bar of the Photo Manager at
 rest. Since then the dot is placed in the middle of its disc in fractions of a pixel. The tests
@@ -2408,6 +2529,9 @@ were not looked at.
 
 ### The mark of the photo that leads a selection in the Photo Manager
 
+*When: 2026-12-04 · Windows: 11, whose build is not written down · Screen: 125% · By: the tests and
+the owner.*
+
 [Decision 0019](decisions/0019-the-lead-of-a-selection-has-a-denser-tile.md). On 2026-12-04 the
 tests looked at the tiles of a real list on a hidden desktop at 125%, with the blue accent: with and
 without the focus, under the pointer, at four sizes of the thumbnails, and after clicks, clicks with
@@ -2419,6 +2543,10 @@ that ring in both themes, with the Photo Manager as the window in use, and found
 picture of the help was made with a scale of 200% that was pretended on a screen at 125%.
 
 ### The buttons of the Photo Manager for the selected photos
+
+*When: 2026-12-16 to 2026-12-24 · Windows: 11 build 26300; Windows Sandbox; 10 22H2, in another part
+· Screen: 125%; 200% for pictures made in the sandbox; texts measured at six scales from 100% to
+225% · By: the tests, a model and the owner.*
 
 On 2026-12-16 the toolbar got the buttons "Properties" and "Change picture and crop". The tests
 clicked them on a hidden desktop, on Windows 11 build 26300 at 125%, by messages to the toolbar.
@@ -2442,6 +2570,10 @@ were made again at 200% in Windows Sandbox. The owner tried the new order on Win
 day and found it good.
 
 ### The icons of the toolbars, drawn for the program
+
+*When: 2026-12-25 to 2026-12-26 · Windows: 11 build 26300; Windows Sandbox; a Windows 11 and a
+Windows 10 of the owner, whose versions are not written down · Screen: 125% for the model; the owner
+at 100% to 200%; 200% for the pictures of the help · By: the tests, a model and the owner.*
 
 On 2026-12-25 the toolbars and the contents of the help got icons that were drawn for Polar
 Pins, in place of the Fugue icons
@@ -2495,6 +2627,10 @@ icon, or at a scale above 200%.
 
 ### Randomize in the Photo Manager
 
+*When: 2026-12-21 · Windows: Windows Sandbox; the owner's desktop, whose Windows is not written
+down, and a Windows 10 of his · Screen: 2560 x 1440 at 125% in the sandbox; the owner at 100%, 125%,
+150% and 200%, and with two monitors at different scales · By: the tests, a model and the owner.*
+
 [Decision 0095](decisions/0095-randomize-changes-each-photo-visibly-and-a-little.md). On 2026-12-21
 the unit tests drew thousands of changes from fixed seeds: every turn, resize and shift lay within
 its range, both ways came about as often, and a photo at an edge of the work area, or beyond it,
@@ -2534,6 +2670,9 @@ Nobody who speaks the languages has read the new texts of the menus and the help
 
 ### Photos that change together, drawn a part at a time
 
+*When: 2026-12-21 · Windows: Windows Sandbox; not written down for the owner · Screen: 2560 x 1440
+at 125% in the sandbox; not written down for the owner · By: the tests, a model and the owner.*
+
 [Decision 0096](decisions/0096-photos-that-change-together-are-drawn-a-part-at-a-time.md).
 **Measured** on 2026-12-21 in the same way as in the section before, with the same 150 photos:
 
@@ -2559,6 +2698,9 @@ both while the session was connected and after its connection was closed.
 found that the Photo Manager no longer hangs.
 
 ### The properties of many photos, drawn a part at a time
+
+*When: 2026-12-21 · Windows: Windows Sandbox; not written down for the owner · Screen: 2560 x 1440
+at 125% in the sandbox; not written down for the owner · By: the tests, a model and the owner.*
 
 [Decision 0098](decisions/0098-the-properties-draw-their-photos-a-part-at-a-time-too.md).
 **Measured** on 2026-12-21 in the same way, with the same 150 photos, all of them in one window of
@@ -2589,6 +2731,10 @@ if the pointer were still over it or the button still down. He tried for a long 
 stick again, and could not.
 
 ### A menu that is opened while the photos come
+
+*When: 2026-12-25 · Windows: 11 build 26300; Windows Sandbox, build 26100; a Windows 10 of the
+owner, which he did not name · Screen: 125%, on 2560 x 1440 in the sandbox; the owner at 100% and
+125% · By: the tests, a model and the owner.*
 
 [Decision 0113](decisions/0113-the-windows-are-painted-between-the-parts-of-long-work.md). On
 2026-12-25 the owner had seen the menu of the icon in the notification area as a plain light
@@ -2674,6 +2820,9 @@ keep it empty for that long.
 
 ### Submenus with nothing to choose
 
+*When: 2026-12-21 · Windows: Windows Sandbox; not written down for the owner · Screen: 125% in the
+sandbox; not written down for the owner · By: the tests and the owner.*
+
 On 2026-12-21 a test on a hidden desktop told the Photo Manager that its "Photo" menu opens, as
 Windows tells it, with no photo selected, then one, then two, then none again: "Make same" and
 "Randomize" were gray exactly while nothing in them could be chosen, and the sizes of the
@@ -2684,6 +2833,8 @@ real menu. All the tests passed in Windows Sandbox at 125% while the session was
 all of it well.
 
 ### The Photo Manager with many photos, while it opens
+
+*When: 2026-12-15 · Windows: 11 build 26300 · Screen: 125% · By: the tests, a model and the owner.*
 
 [Decision 0068](decisions/0068-the-photo-manager-is-filled-before-it-shows.md). On 2026-12-15 the
 owner recorded the window with his profile of 153 photos, on Windows 11 build 26300 at 125%. What
@@ -2715,6 +2866,9 @@ very well.
 
 ### The Photo Manager while a backup is restored
 
+*When: 2026-12-15 · Windows: "the same computer", which the part does not name · Screen: not written
+down · By: the tests, a model and the owner.*
+
 [Decision 0069](decisions/0069-photos-have-their-tiles-while-they-are-loading.md). On 2026-12-15 a
 backup of the same 153 photos, 360 MB, was restored into an empty profile with the Photo Manager
 open, on the same computer and in the same way. The program wrote a line into its log for each
@@ -2743,6 +2897,9 @@ works very well.
 
 ### The default style and its window
 
+*When: 2026-12-05 · Windows: not written down · Screen: 125% and 200% · By: the tests, a model and
+the owner.*
+
 [Decision 0021](decisions/0021-new-photos-take-a-default-style.md). On 2026-12-05 the tests opened
 the window on a hidden desktop at 125%, looked at its sample on the screen after changes of the
 style and of the picture, and ran the program there: a photo dropped into the Photo Manager took the
@@ -2760,6 +2917,10 @@ its new item, and was looked at in windows of 1024 and 375 px.
 
 ### Disabled labels in smooth letters
 
+*When: 2026-12-20 · Windows: 11; Windows Sandbox; 10 22H2, in another part · Screen: "the scale of
+his screen" for the owner, which is not named; 200% for the pictures made in the sandbox · By: the
+tests, a model and the owner.*
+
 On 2026-12-20 the label Text in the properties of several photos was written in smooth gray
 letters, as the text of a disabled toolbar button is; before, Windows embossed it. The tests print
 a disabled label of the toolkit and that of the properties window, and failed without the change.
@@ -2770,6 +2931,9 @@ with two contrast themes, a light and a dark one, and found them all good. For W
 [Windows 10 22H2 with two monitors](#windows-10-22h2-with-two-monitors).
 
 ### A photo added on top of another one
+
+*When: 2026-12-15 · Windows: 11 build 26300; 10 22H2, in another part · Screen: not written down
+· By: the tests, a model and the owner.*
 
 Until 2026-12-15 only the second and the later ones of several photos that were added together were
 turned from the photo below. One that was dropped or pasted alone covered that photo exactly. Copies
@@ -2784,6 +2948,10 @@ times. The answer was that everything works as it should. For Windows 10 see
 [Windows 10 22H2 with two monitors](#windows-10-22h2-with-two-monitors).
 
 ### Many photos added on top of another one
+
+*When: 2026-12-15 to 2026-12-18 · Windows: 11 build 26300; Windows Sandbox, build 26100; 10 22H2, in
+another part · Screen: 2560 x 1440 at 125%; the owner also in a Remote Desktop session with two
+monitors · By: the tests, a model and the owner.*
 
 [Decision 0070](decisions/0070-many-photos-added-on-another-one-are-a-heap.md). On 2026-12-15 the
 owner dropped very many photos at once on the real desktop and found the last ones upside down. On
@@ -2816,6 +2984,9 @@ photo, with photos of its size. The answer, with a picture of the heap, was that
 
 ### The size of a photo without its shadow, and upright photos on whole pixels
 
+*When: 2026-12-05 · Windows: not written down · Screen: 100%, 125%, 150% and 200% · By: the tests, a
+model and the owner.*
+
 [Decision 0026](decisions/0026-the-side-of-a-photo-does-not-count-its-shadow.md). On 2026-12-05 a
 bench that was not committed drew the sample of the default style at 100%, 125%, 150% and 200% with
 every width of the shadow, with the code before and after, and the pictures and the levels of the
@@ -2833,6 +3004,10 @@ at 90 degrees on the wallpaper.
 
 ### The first photos of a new profile
 
+*When: 2026-12-05 to 2026-12-08 · Windows: 10 22H2 on 2026-12-08; not written down for 2026-12-05
+· Screen: 125% for the tests; not written down for the owner · By: the tests, a model and the
+owner.*
+
 [Decision 0027](decisions/0027-the-first-photos-are-drawn-by-the-program.md). On 2026-12-05 the
 smoke tests started the program with an empty profile folder on a hidden desktop at 125%: it kept
 five photos at the places and in the order of the layout, with pictures that were, pixel for pixel,
@@ -2849,6 +3024,9 @@ at which display scales. On 2026-12-08 the owner saw a first start on Windows 10
 [Windows 10 before version 22H2](#windows-10-before-version-22h2).
 
 ### The pointer while the photos come
+
+*When: 2026-12-16 · Windows: 11 build 26300; Windows Sandbox, build 26100 · Screen: 125% in the
+sandbox; not written down for the owner · By: the tests, a model and the owner.*
 
 On 2026-12-16 the owner saw the pointer flicker between the arrow and the arrow with a ring while
 the photos of his profile came, over the windows of all programs, on Windows 11 build 26300.
@@ -2881,6 +3059,10 @@ Explorer, and to look whether the ring comes once at the start and not again. Th
 flicker any more.
 
 ### The memory while the photos come
+
+*When: 2026-12-19 to 2026-12-20 · Windows: 11 build 26300; Windows Sandbox, build 26100 · Screen:
+2560 x 1440 at 125% in the sandbox; not written down for the owner · By: the tests, a model and the
+owner.*
 
 On 2026-12-19 the owner saw Task Manager show Polar Pins with 224.5 MB right after the start with
 his profile of 153 photos, and with 5.4 MB a little later, on Windows 11 build 26300.
@@ -2947,6 +3129,9 @@ to turn a photo with the wheel right after: the most memory that he saw was 8.5 
 
 ### The desk of the photos without Explorer
 
+*When: 2026-12-14 · Windows: 11 build 26300; Windows Sandbox · Screen: 125%, in a Remote Desktop
+session; 2560 x 1440 at 125% in the sandbox · By: the tests.*
+
 Since 2026-12-14 the integration tests have a desk with the windows of its photos
 (`test_photo_desk.cpp`). Until then no test had made one: a hidden desktop has no Explorer, so the
 program finds no window there to own the photos, and the smoke tests run it without a single
@@ -2995,6 +3180,9 @@ in a session with somebody connected through Remote Desktop:
 
 ### The shade after a click on the desktop
 
+*When: 2026-12-15 · Windows: 11 build 26300; Windows Sandbox, build 26100 · Screen: 100%; 1920 x
+1080 in the sandbox · By: the tests and a model; the owner saw the fault.*
+
 [Decision 0066](decisions/0066-a-window-told-that-it-is-not-active-is-not-the-foreground-window.md).
 On 2026-12-15 the owner saw the other photos stay dimmed after the properties of a photo had lost
 the foreground, on Windows 11 build 26300, also with the window of another program in front of
@@ -3039,6 +3227,10 @@ them. Tried on that day:
   session with somebody connected through Remote Desktop, and none was skipped.
 
 ### An editor that opens in the background
+
+*When: 2026-12-23 · Windows: Windows Sandbox, build 26100; 11 build 26300 · Screen: 2560 x 1440 at
+200% in the sandbox, and 125% for the tests there; not written down for the owner · By: the tests, a
+model and the owner.*
 
 [Decision 0106](decisions/0106-a-window-tells-that-its-title-is-drawn-as-active.md). On 2026-12-23
 two of three pictures for the Store showed a Crop Board in the foreground and the other photos
@@ -3106,6 +3298,10 @@ bright, when it was the first window after the sign-in. Tried on that day in Win
 
 ### The order of the photos that Windows undoes, and a heap moved one window at a time
 
+*When: 2026-12-15 · Windows: 11 build 26300; Windows Sandbox, build 26100 · Screen: 2560 x 1440 at
+100% in the sandbox; 100% for the tests; the owner through Remote Desktop, at a scale that is not
+written down · By: the tests, a model and the owner.*
+
 On 2026-12-15 the owner tried the change of
 [the shade after a click on the desktop](#the-shade-after-a-click-on-the-desktop) on his desktop,
 Windows 11 build 26300 through Remote Desktop, with some thirty photos that lie on one another,
@@ -3171,6 +3367,10 @@ say how). With the program of that morning, and with it as it is now:
   session with somebody connected through Remote Desktop, and none was skipped.
 
 ### All the photos of a large heap gone for a moment
+
+*When: 2026-12-15 · Windows: 11 build 26300; Windows Sandbox, which says that it is build 26100
+· Screen: 2560 x 1440 at 125%; the owner through Remote Desktop · By: the tests, a model and the
+owner.*
 
 Later on 2026-12-15 the owner tried the change above on his desktop, Windows 11 build 26300
 through Remote Desktop, 2560 x 1440 at 125%, with a profile of 153 photos that lie in a heap.
@@ -3261,6 +3461,11 @@ four runs of the same steps as it grew, the last one with the program as it is n
 ## Touch screens
 
 ### A touch screen
+
+*When: 2026-12-24 · Windows: not written down for the computer with the touch screen; Windows
+Sandbox, build 26100.10251; 11 build 26300 · Screen: a touch screen whose scale is not written down;
+2560 x 1440 at 125% in the sandbox; 125% and 200% for a test of the help · By: the tests, a model
+and the owner.*
 
 On 2026-12-24 the owner tried version 0.6.1 on a computer with a touch screen. Which computer,
 which Windows and which display scale was not written down.
@@ -3398,6 +3603,9 @@ can be hit.
 
 ### A new computer
 
+*When: 2026-12-28 · Windows: 11 Pro build 26300, and its sandbox · Screen: not written down · By:
+the tests and a model.*
+
 On 2026-12-28 a model wrote [developing.md](developing.md) on the owner's computer, a Windows 11 Pro
 build 26300 that has all the tools, and ran most of its commands in a fresh clone of `main` at
 `698c411`, with PowerShell 7.6.11, Visual Studio Community 2026 18.13, CMake 4.5.2, Python 3.15.2,
@@ -3419,6 +3627,11 @@ The names of the packages were looked up with `winget show`, and which component
 ## Releases
 
 ### The files of a release, which are not signed
+
+*When: 2026-12-20 to 2026-12-28 · Windows: Windows Sandbox, Windows 11 build 26100 and 26100.10251;
+10 22H2 in a virtual machine; the owner's Windows 11, build 26300 where Defender was asked; the
+runners of GitHub · Screen: 125% in the sandbox; not written down for the owner · By: the tests, a
+model and the owner.*
 
 On 2026-12-20 the owner rehearsed a release in the private repository, as
 [releasing.md](releasing.md#making-a-release) says: the tag `v0.6.0-rc1` on `main` at `29c7ffc`.
@@ -3655,6 +3868,9 @@ the notes of `[0.8.1]`. The program has 4 576 256 bytes, as many as that of 0.8.
 
 ### A package for the Microsoft Store
 
+*When: 2026-12-22 · Windows: Windows Sandbox, build 26100.10251 · Screen: 125% · By: the tests and a
+model.*
+
 On 2026-12-22 the program of 0.6.0, unchanged, was packed as an MSIX package with `makeappx`, signed
 in Windows Sandbox with a certificate made there, and installed there for a user who is no
 administrator, on Windows build 26100.10251 at 125%. The scripts were not kept in the repository.
@@ -3749,6 +3965,9 @@ The Store itself has not seen the package.
 
 ### The pictures for the page in the Microsoft Store
 
+*When: 2026-12-23 to 2026-12-26 · Windows: Windows Sandbox, build 26100 · Screen: not written down
+· By: a model.*
+
 On 2026-12-23 `tools/make_store_screenshots.ps1` made the six pictures in all 14 languages, 84 PNG
 files, in Windows Sandbox on build 26100, with the program as it was after
 [decision 0104](decisions/0104-a-second-model-read-the-texts-of-every-language.md).
@@ -3794,6 +4013,9 @@ The owner has not seen this set.
 
 ### The site open to everyone
 
+*When: 2026-12-22 · Windows: servers outside the network of the owner, and the owner's computer; no
+browser is named · Screen: not written down · By: not written down.*
+
 The owner opened the site on 2026-12-22, with an empty `AllowedIps`. Then, over IPv4:
 
 - From servers outside the network of the owner, the home page, the page for downloading and the
@@ -3809,12 +4031,18 @@ The domain has its IPv6 addresses again, but nothing was opened over IPv6: that 
 
 ### The site outside Edge
 
+*When: not written down · Windows: Edge and Chrome on Windows; Chrome on the Linux of a GitHub
+runner · Screen: 27 widths from 320 to 1920 px, in windows 800 px high · By: a model.*
+
 Its pages were looked at in Edge on Windows, at several widths, in both themes and with the policy
 of the real site. `tools/site_widths.py` measures them in Edge and Chrome on Windows, and for a pull
 request in Chrome on the Linux of a GitHub runner, at 27 widths from 320 to 1920 px, in windows 800
 px high.
 
 ### The photos of the first screen that change places
+
+*When: 2026-12-16 · Windows: Edge and Chrome on Windows; Firefox; the browser of a Galaxy S26 Ultra
+· Screen: windows from 390 to 1920 px wide; 100% and 125% · By: a model and the owner.*
 
 On 2026-12-16, in Edge and in Chrome on Windows, without a window, with the policy of the real site.
 The pointer went between the Mona Lisa and the dog every 60 to 700 ms, and over all the photos at
@@ -3832,6 +4060,9 @@ browser of a Galaxy S26 Ultra, and found the motion right in both.
 
 ### The captions of the site as pictures
 
+*When: 2026-12-16 · Windows: Edge and Chrome on Windows; a Galaxy S26 Ultra · Screen: 100%, 125% and
+200%; a window 412 px wide · By: a model and the owner.*
+
 On 2026-12-16, in Edge on Windows, without a window and with the policy of the real site. All seven
 captions of the home page and the page for downloading were put beside those of the old pages, at
 100%, 125% and 200%, and three parts of the home page in a window 412 px wide. The letters have the
@@ -3844,6 +4075,10 @@ On the same day the owner looked at the published site on a Galaxy S26 Ultra: "S
 "October" are in the two handwritings that they have on Windows.
 
 ### The clock of the site
+
+*When: 2026-12-23 to 2026-12-24 · Windows: the browser of the Claude desktop app, which is Chromium
+156, and Edge 159, on Windows 11 · Screen: 125%; windows from 320 to 1440 px wide · By: a model and
+the owner.*
 
 On 2026-12-23, on Windows 11 at 125%, in the browser of the Claude desktop app, which is Chromium
 156 and names American English and Russian as its languages. A model tried it, and no person has
@@ -3898,6 +4133,11 @@ the Claude desktop app:
 
 ### The note under the buttons of the site
 
+*When: 2026-12-24 · Windows: the browser of the Claude desktop app, which is Chromium 156, and Edge
+159, on Windows 11; a Galaxy S26 Ultra, whose browser is not written down; the runner of GitHub
+· Screen: 125% on Windows; a window taken to be 412 px wide on the phone · By: a model and the
+owner.*
+
 The note "Version 0.6.0, for 64-bit Windows 10 and 11" stands under the buttons at the top of the
 home page and in its last card. On 2026-12-24 the owner looked at the published site on a Galaxy
 S26 Ultra: the note of the last card had "11" alone in its second line. From the picture of that
@@ -3936,12 +4176,18 @@ about the same length. The browser was not written down.
 
 ### The site in the fonts of other systems
 
+*When: not written down · Windows: a browser on Windows that is not named; Chrome on Linux on the
+runner of GitHub · Screen: 27 widths from 320 to 1920 px · By: not written down.*
+
 The pages ask for Segoe UI and Sitka, which only Windows has. With Arial, Tahoma, Verdana, Georgia,
 Courier New, Lucida Sans Unicode and Comic Sans MS in place of Segoe UI, on Windows, no text leaves
 its window or lies over another at 27 widths from 320 to 1920 px, and no page is wider than its
 window. The same holds on the runner of GitHub, where Chrome on Linux sets the pages in DejaVu Sans.
 
 ### The site with larger letters
+
+*When: not written down · Windows: Edge on Windows; the runner of GitHub · Screen: 27 widths from
+320 px on, with letters of 16 to 32 px · By: a model.*
 
 A reader can set the size of the letters in the browser: 16 px as it comes, up to 24 px in the
 settings of Chrome and Edge. With 18, 20, 24 and 32 px, in Edge on Windows, no text leaves its
@@ -3958,6 +4204,9 @@ of 414 px.
 
 ### The site with smaller letters
 
+*When: not written down · Windows: Edge on Windows · Screen: 27 widths, with letters of 6 to 15 px;
+pages looked at from 320 to 1920 px wide · By: a model.*
+
 The same settings go down to 12 px, "Small", and 9 px, "Very small". With every size from 6 to 15
 px, in Edge on Windows, the check finds nothing at its 27 widths, and with 9 and 12 px the same
 holds with Arial, Tahoma, Verdana, Georgia, Courier New and Comic Sans MS in place of Segoe UI. With
@@ -3973,6 +4222,9 @@ the same when both were taken again. The check for a pull request does not measu
 `python tools/site_widths.py --letters 9` does.
 
 ### Pictures and words of the site in each other's way
+
+*When: 2026-12-04 · Windows: Edge on Windows · Screen: widths from 320 to 5120 px, with letters of 9
+to 24 px · By: a model.*
 
 The check compares texts with texts, and a picture that has to be seen whole with the boxes around
 it. It does not see a photo over a text, or a text over a bright part of the wallpaper. For those
@@ -4006,6 +4258,10 @@ the rest when both were taken again. Known: in windows about 175rem wide and fro
 the first line of the title. It is light, not white, and the title can be read.
 
 ### The site in every language
+
+*When: 2026-12-27 to 2026-12-28 · Windows: Edge 159 and Chrome 159 on Windows 11; the browser of the
+Claude desktop app, which is Chromium; Windows Sandbox for the tests of the program · Screen: 20 and
+27 widths from 320 to 1920 px; 125% in the sandbox · By: the tests, several models and the owner.*
 
 On 2026-12-27 a model, Claude Fable 5.2, gave the site a part for each of the thirteen other
 languages of the program ([decision 0118](decisions/0118-the-site-is-in-every-language-of-the-program.md)),
@@ -4168,3 +4424,69 @@ Microsoft Store and those of Setup
   `zola --root site check --skip-external-links` and `tools/site_widths.py` passed again, the
   last in Edge 159 with letters of 16 and 24 px. Setup was not compiled: no Inno Setup was at
   hand, and one sentence of its Portuguese text changed.
+
+## What the program no longer has
+
+What these parts are about is no longer in the program: the help had a browser, WebView2, until
+2026-12-19, and its pictures of the program were files until the program began to draw them
+itself. The parts are kept because they say what was tried before the change, and because a
+decision record may link to one of them.
+
+### A browser of the help that does not take a handler
+
+*When: 2026-12-13 · Windows: 11 build 26300 · Screen: 125% · By: the tests, in a test that is not
+kept.*
+
+Since 2026-12-13 the help closes a browser that refuses the filter or one of the seven handlers that
+it gets when it is ready, and shows the text that it has for a missing browser
+([decision 0057](decisions/0057-a-help-browser-that-does-not-take-a-handler-is-closed.md)). Nobody
+has seen a browser refuse one, so the refusal was made up. Tried on that day, on Windows 11 build
+26300 at 125%, on hidden desktops, with the program itself, a profile of its own and the real
+browser:
+
+- The program as it was, built without the filter and the handler that give the browser its
+  page: the help window showed the page of the browser about `polarpins-help.example`, a site
+  whose address could not be found.
+- With the change, and `E_FAIL` in the place of the same two calls: the help window had no
+  window of the browser any more, and showed the text. "Home" was gray. The program ran on and
+  closed as usual.
+- With the change and nothing made up: the page was there, as before.
+
+That test is not kept, for the reason in
+[the help asked for again while it opens](#the-help-asked-for-again-while-it-opens): the tests had
+the help without its browser. Since 2026-12-19 the help has no browser, and none of this code: see
+[the help without a browser](#the-help-without-a-browser).
+
+### The pictures of the help as PNG and JPEG XR files
+
+*When: 2026-12-19 · Windows: Windows Sandbox · Screen: pictures made at 200%, and looked at in the
+help at 125%; the owner at 100% and 200% · By: the tests, a model and the owner.*
+
+[Decision 0086](decisions/0086-the-pictures-of-the-help-are-png-and-jpeg-xr-files.md). On
+2026-12-19 the 130 pictures were packed again from the PNG files of 2026-12-17, made at 200%:
+60 became JPEG XR files and 70 stayed PNG files, the same that WebP had packed with losses and
+without. The six WebP copies for the site and the README were the files that the help had
+before, byte for byte. In Windows Sandbox the tests decoded every one of the 130, and the
+wallpaper and the logo. In pictures of the help window at 125%, a menu, which is a PNG file, and
+the photos on the desktop, a JPEG XR file, looked as before.
+On the same day `tools/make_screenshots.ps1 -Scale 200` made all the pictures again in Windows
+Sandbox and packed them: the same 60 and 70, 7198 KB as before, no page changed, and the six
+copies for the site were again the files that the help had. Zola 0.22.1 built the site from
+them, after `tools/site_assets.py`.
+The owner looked at the pictures with photos at 100% and at 200% that day, when he tried
+[the help without a browser](#the-help-without-a-browser), and had nothing to say against
+them.
+
+### The pictures of the help as WebP files
+
+*When: 2026-12-04 · Windows: not written down · Screen: 200% on a hidden desktop; the owner at 100%
+and 200% · By: a model and the owner.*
+
+[Decision 0020](decisions/0020-the-pictures-of-the-help-are-webp-files.md). On 2026-12-04 the real
+help window on a hidden desktop at 200% loaded all 20 of them, on both pages, at their full sizes.
+Pieces of the Crop Board and the Photo Manager with text were compared with the PNG files at one
+pixel to one, and Zola built the site from the WebP files. On the same day the owner looked at the
+pictures in the help window on a real screen, at 100% and at 200%, in a wide and in a narrow pane,
+and found them good. The published site was the same as a build of `main`, file by file. Since
+2026-12-19 the help has other files: see
+[the pictures of the help as PNG and JPEG XR files](#the-pictures-of-the-help-as-png-and-jpeg-xr-files).
