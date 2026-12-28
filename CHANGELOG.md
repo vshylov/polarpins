@@ -7,6 +7,15 @@ release.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-28
+
+Better texts in Chinese, Italian, Japanese, Korean, Polish, Russian and Ukrainian. The program does
+what 0.8.0 does, and in the other languages its texts are the same. The installer updates every
+version since 0.6.0 and keeps its photos and settings. The files are not signed yet, so Windows
+warns about them when they are first started: in "Windows protected your PC", click "More info",
+and then "Run anyway". Microsoft Edge may also hold the installer back after downloading it, as a
+file that "isn't commonly downloaded": keep it in the list of downloads.
+
 ### Changed
 
 - The Chinese, Japanese and Korean texts and help pages read better in 47 lines. Two more AI
