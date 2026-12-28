@@ -27,7 +27,7 @@ DOBRÉ VĚDĚT
 • Při prvním spuštění leží na ploše pět fotek, na kterých si můžete všechno vyzkoušet. Až je nebudete potřebovat, odstraňte je.
 • Program zobrazuje obrázky JPG, PNG, BMP, GIF a TIFF a také WebP a HEIC, pokud má systém Windows jejich kodeky. Animované obrázky se nehýbou. Jedna strana fotky může být nejvýše čtyřikrát delší než druhá.
 • Odinstalováním Polar Pins se odstraní fotky a nastavení, které program uchovává, ale ne vaše vlastní soubory. Pokud o fotky a nastavení nechcete přijít, nejprve ve Správci fotek zálohujte profil.
-• Program i jeho nápověda jsou ve 14 jazycích. Texty ve všech jazycích kromě angličtiny a ruštiny napsal model umělé inteligence a žádný rodilý mluvčí je zatím nečetl.
+• Program i jeho nápověda jsou ve 14 jazycích. Texty ve všech jazycích kromě angličtiny a ruštiny napsal model umělé inteligence a rodilý mluvčí z nich zatím četl jen ukrajinské.
 • Polar Pins je svobodný software pod licencí GNU General Public License, verze 3. Stejný program je na jeho webu zdarma. Když si ho koupíte zde, Microsoft Store ho nainstaluje a bude ho aktualizovat a vy podpoříte jeho vývoj.
 
 ## Features

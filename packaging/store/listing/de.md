@@ -27,7 +27,7 @@ GUT ZU WISSEN
 • Beim ersten Start liegen fünf Fotos auf dem Desktop, an denen Sie alles ausprobieren können. Löschen Sie sie, wenn Sie sie nicht mehr brauchen.
 • Das Programm zeigt Bilder in den Formaten JPG, PNG, BMP, GIF und TIFF sowie WebP und HEIC, wenn Windows die Codecs dafür hat. Animierte Bilder stehen still. Eine Seite eines Fotos darf höchstens viermal so lang sein wie die andere.
 • Beim Deinstallieren von Polar Pins werden die Fotos und Einstellungen gelöscht, die das Programm aufbewahrt, nicht aber Ihre eigenen Dateien. Wenn Sie die Fotos und Einstellungen behalten möchten, sichern Sie vorher das Profil im Foto-Manager.
-• Das Programm und seine Hilfe gibt es in 14 Sprachen. Die Texte in allen Sprachen außer Englisch und Russisch hat ein KI-Modell geschrieben, und noch kein Muttersprachler hat sie gelesen.
+• Das Programm und seine Hilfe gibt es in 14 Sprachen. Die Texte in allen Sprachen außer Englisch und Russisch hat ein KI-Modell geschrieben, und davon hat ein Muttersprachler bisher nur die ukrainischen gelesen.
 • Polar Pins ist freie Software unter der GNU General Public License, Version 3. Auf der Website von Polar Pins gibt es dasselbe Programm kostenlos. Wenn Sie es hier kaufen, installiert der Microsoft Store es und hält es aktuell, und Sie unterstützen seine Entwicklung.
 
 ## Features

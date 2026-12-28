@@ -27,7 +27,7 @@ BOM SABER
 • Da primeira vez, há cinco fotografias no ambiente de trabalho para experimentar tudo. Elimine-as quando já não precisar delas.
 • O programa mostra imagens JPG, PNG, BMP, GIF e TIFF, e ainda WebP e HEIC, se o Windows tiver os respetivos codecs. As imagens animadas ficam paradas. Um lado da fotografia pode ser, no máximo, quatro vezes mais comprido do que o outro.
 • Ao desinstalar o Polar Pins, são eliminadas as fotografias e definições que ele guarda, mas não os seus próprios ficheiros. Para as manter, faça antes uma cópia de segurança do perfil no Gestor de Fotografias.
-• O programa e a ajuda estão em 14 idiomas. Os textos, exceto em inglês e em russo, foram escritos por um modelo de IA, e ainda nenhum falante nativo os leu.
+• O programa e a ajuda estão em 14 idiomas. Os textos, exceto em inglês e em russo, foram escritos por um modelo de IA e, até agora, só os ucranianos foram lidos por um falante nativo.
 • O Polar Pins é software livre sob a Licença Pública Geral GNU, versão 3. O mesmo programa é gratuito no site do Polar Pins. Se o comprar aqui, a Microsoft Store instala-o e mantém-no atualizado, e a sua compra apoia o desenvolvimento do programa.
 
 ## Features

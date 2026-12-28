@@ -4017,6 +4017,7 @@ computer of the owner, in llama.cpp.
   `tools/check_repo.py`, the check of Zola and `tools/site_widths.py` were run again and passed, as
   before.
 - The owner, a native speaker of Ukrainian, read the texts after the changes on the same day and
-  found them good. The site in every language, the README and `CONTRIBUTING.md` say so since then.
+  found them good. The site in every language, the README, `CONTRIBUTING.md` and the descriptions
+  for the Microsoft Store say so since then.
   Nobody opened the three changed messages in the program by hand, and the Ukrainian text for the
   Store was not read.
