@@ -7,6 +7,11 @@ natural rather than translated from English.
 It follows up on
 [decision 0118](0118-the-site-is-in-every-language-of-the-program.md), and changes one point of
 what [website.md](../website.md#languages) said about Italian.
+[Decision 0120](0120-a-ukrainian-model-read-the-ukrainian-texts.md) changes some of its Ukrainian
+wording, and [decision
+0121](0121-a-translated-privacy-page-promises-what-the-english-one-promises.md) some of its wording
+in all thirteen languages: the rewording had changed what the privacy pages promise, and they say
+again what the English one says.
 
 ## Context
 

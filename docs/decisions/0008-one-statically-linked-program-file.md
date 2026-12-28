@@ -3,6 +3,8 @@
 Accepted, 2026-11.
 Since [decision 0085](0085-the-help-shows-its-page-without-a-browser.md) the program has no
 loader of WebView2 and needs no WebView2 Runtime: what this record says about them is history.
+[Decision 0100](0100-the-log-is-in-the-folder-of-the-profile.md) replaces what it says about the
+place of the log: `PolarPins.log` is in the folder of the profile, not beside the program.
 
 ## Context
 

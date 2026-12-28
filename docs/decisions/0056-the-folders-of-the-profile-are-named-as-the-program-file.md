@@ -1,6 +1,10 @@
 # 0056. The folders of the profile are named as the program file, without a space
 
 Accepted, 2026-12. The owner decided it on 2026-12-13, before the first release.
+Since [decision 0085](0085-the-help-shows-its-page-without-a-browser.md) the help has no browser,
+and since [decision 0090](0090-nothing-removes-what-webview2-left.md) the program has nothing in
+`%LOCALAPPDATA%`: `win::LocalDataDirectory` is gone, and the uninstaller removes no folder there.
+The name of the folder of the profile holds.
 
 ## Context
 

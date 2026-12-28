@@ -3,6 +3,8 @@
 Accepted, 2026-12. Since
 [0107](0107-the-site-has-one-script-for-the-clock-of-its-taskbar.md) the site has one script, for
 the clock of its taskbar, and its policy allows scripts that are files of the site.
+The site has been looked at in Firefox and on a phone since: see [what has been
+tried](../tried.md#the-site).
 
 ## Context
 

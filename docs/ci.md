@@ -11,7 +11,7 @@
 | Coverage | Builds Debug and measures coverage against the minimums in `tools/coverage.ps1` |
 | Analysis | Sends the code and the coverage to SonarQube Cloud, after "Coverage" |
 | Fuzzing | Runs `tools/fuzz.ps1 -Seconds 30`: builds the fuzz targets and runs each for half a minute. If one stops, the inputs that stopped it and the logs can be downloaded for a week (`fuzz-crashes`) |
-| CI result | Succeeds only if all the others but "Analysis" did, or were not needed. It is the check that [`main` will require](#protecting-main). |
+| CI result | Succeeds only if all the others but "Analysis" did, or were not needed. It is the check that [`main` requires](#protecting-main). |
 
 - **Documents only:** a pull request that changes nothing but `docs/` and the `.md` files at the top
   is not built. If the list of files cannot be read in full, it is built.
@@ -134,7 +134,7 @@ How it works:
   only the folders in `sonar.sources` are analyzed.
 - SonarQube Cloud keeps what it found in each C++ file, and analyzes only the files that have
   changed: two to six minutes. When GitHub gives the job another version of its image than the
-  last run on `main` had, nothing of that fits, and all 113 files are analyzed again, for 9 to 19
+  last run on `main` had, nothing of that fits, and all the files are analyzed again, for 9 to 19
   minutes. That happened to 4 of 31 runs in 2026-12. A job cannot choose its image, and for some
   days GitHub hands out the old one and the new one in turns.
 - **"CI result" does not wait for the analysis**, see

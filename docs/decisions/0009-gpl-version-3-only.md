@@ -1,6 +1,11 @@
 # 0009. Polar Pins is under the GNU GPL, version 3 only
 
 Accepted, 2026-12.
+Since 2026-12 the loader of WebView2, the photos from Pexels and the icons of others are gone
+([decision 0085](0085-the-help-shows-its-page-without-a-browser.md), [decision
+0072](0072-the-photos-of-the-help-are-made-with-image-models.md), [decision
+0115](0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)): of the parts by others,
+`NOTICE.txt` now lists the runtime libraries of Visual C++ and the Mona Lisa.
 
 ## Context
 

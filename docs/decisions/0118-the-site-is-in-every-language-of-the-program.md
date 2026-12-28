@@ -4,6 +4,10 @@ Accepted, 2026-12. The owner asked for it on 2026-12-27, and chose among the opt
 [Decision 0119](0119-the-texts-of-the-site-are-reworded-in-thirteen-languages.md) follows up on
 it on 2026-12-28 and rewords the translated pages so that they do not follow the English texts
 word for word.
+[Decision 0121](0121-a-translated-privacy-page-promises-what-the-english-one-promises.md) follows up
+on it for the privacy pages, which say what the English one says, sentence by sentence. Since
+[decision 0120](0120-a-ukrainian-model-read-the-ukrainian-texts.md) a native speaker has read the
+Ukrainian texts as well.
 
 ## Context
 

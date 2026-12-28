@@ -3,6 +3,8 @@
 Accepted, 2026-12. The owner had seen the frame of a window flash in another place before the
 window showed, most of all with the Crop Board opened from the Photo Manager, and asked for a remedy
 on 2026-12-17. The first one took away the border alone, and he then saw the shadow flash.
+[Decision 0122](0122-a-window-opens-with-a-picture-of-itself.md) follows up on it: `ShowFramed` also
+gives the window a picture of itself with all its controls, for its first moment.
 
 ## Context
 

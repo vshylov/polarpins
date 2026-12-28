@@ -4,6 +4,8 @@ Accepted, 2026-12. The owner asked for it on 2026-12-23. It changes what
 [0014](0014-the-site-shows-a-desktop.md) and
 [0073](0073-the-photos-of-the-first-screen-change-places-as-paper-does.md) say about scripts: until
 now the site had none.
+The owner has deployed the stack since, and has seen the clock on the published site: see [what has
+been tried](../tried.md#the-clock-of-the-site).
 
 ## Context
 

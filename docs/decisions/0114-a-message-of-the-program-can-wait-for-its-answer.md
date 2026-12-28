@@ -2,6 +2,9 @@
 
 Accepted, 2026-12. The owner asked on 2026-12-25 for the two message boxes of Windows to be
 replaced. How they are replaced was chosen by the model that wrote the code.
+It changes what [decision 0010](0010-a-profile-that-cannot-be-read-or-saved.md) says of a message
+box at exit, and ends the list of what [decision
+0112](0112-a-dark-palette-in-the-tones-of-windows-11.md) left light.
 
 ## Context
 

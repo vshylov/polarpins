@@ -194,12 +194,13 @@ terms asked for:
 
 - An OSI-approved license for all components, and no proprietary ones, except System Libraries as
   the GPL defines them. The GPL is such a license. The loader of WebView2, for which no public
-  source code was found, and the photos from Pexels are gone since 2026-12
+  source code was found, the photos from Pexels and the icons under Creative Commons Attribution
+  3.0 are gone since 2026-12
   ([decision 0085](decisions/0085-the-help-shows-its-page-without-a-browser.md),
-  [decision 0072](decisions/0072-the-photos-of-the-help-are-made-with-image-models.md)). What is
-  left of others in the program are the runtime libraries of Visual C++ and the icons, which are
-  under Creative Commons Attribution 3.0, not under a license for software. Ask about them when
-  applying.
+  [decision 0072](decisions/0072-the-photos-of-the-help-are-made-with-image-models.md),
+  [decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)).
+  What is left of others in the program are the runtime libraries of Visual C++ and the photograph
+  of the Mona Lisa, which is in the public domain: `NOTICE.txt` lists both.
 - A project that has been released in the form that is to be signed, and that has "a certain
   verifiable reputation" if it is a program.
 - Files built from the source code in a verifiable way, two-factor authentication for everyone in

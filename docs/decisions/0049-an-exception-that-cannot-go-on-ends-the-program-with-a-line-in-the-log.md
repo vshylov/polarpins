@@ -2,6 +2,9 @@
 
 Accepted, 2026-12. The owner chose it on 2026-12-11 among three ways that he was shown, after the
 review of that day.
+[Decision 0100](0100-the-log-is-in-the-folder-of-the-profile.md) replaces what it says about the
+place of the log: it is in the folder of the profile. Since [decision
+0085](0085-the-help-shows-its-page-without-a-browser.md) the help has no handlers of WebView2.
 
 ## Context
 

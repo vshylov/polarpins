@@ -2,6 +2,9 @@
 
 Accepted, 2026-12. The owner chose it on 2026-12-20, after a lawyer advised it. It replaces
 [decision 0082](0082-contributions-come-under-version-3-and-later-and-are-signed-off.md).
+Since [decision 0115](0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md) the program
+has no Fugue Icons. Dependabot can still open its pull requests ([decision
+0081](0081-the-public-repository-begins-with-one-commit.md)).
 
 ## Context
 

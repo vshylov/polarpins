@@ -2,10 +2,14 @@
 
 Accepted, 2026-11.
 [Decision 0112](0112-a-dark-palette-in-the-tones-of-windows-11.md) replaces one point of it: since
-2026-12-25 the program has a dark palette, which for now only `--theme=dark` turns on.
+2026-12-25 the program has a dark palette, and follows the mode of Windows unless `--theme=dark`
+or `--theme=light` names one.
 [Decision 0115](0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md) replaces what it
 says of the toolbar icons: they are frames of drawings of the program's own, one for each size,
-and a disabled button on the dark bars shows a shade of its icon. The rest of this record holds.
+and a disabled button on the dark bars shows a shade of its icon. Since
+[decision 0085](0085-the-help-shows-its-page-without-a-browser.md) the help has no browser: the
+program draws its page itself, in the colors of a contrast theme too. The rest of this record
+holds.
 
 ## Context
 

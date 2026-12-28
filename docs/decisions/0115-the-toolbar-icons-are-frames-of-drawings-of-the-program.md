@@ -6,6 +6,7 @@ built that drew the drawings in the program, and chose after its measurements th
 reads frames of them. The model that wrote the code drew the icons. The owner looked at them on
 2026-12-26 and found them excellent, but for the book and the page of the contents of the help,
 which were drawn again as he asked.
+It replaces what [decision 0007](0007-own-chrome-and-controls.md) says of the toolbar icons.
 
 ## Context
 

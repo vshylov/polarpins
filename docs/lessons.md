@@ -200,22 +200,25 @@ holds.
 
 ### Measuring the Z-order
 
-1. Copy a profile and start `PolarPins.exe --profile=COPY`. The photos appear on the real desktop.
-   Never use the real profile. When done, run `PolarPins.exe --quit` and wait for the process to end
-   before the next start. A second copy starts nothing: it has the first one show its Photo Manager,
-   and ends
+1. Do it in Windows Sandbox, where Explorer is the real one and the photos appear in front of
+   nobody: [Windows Sandbox and Remote Desktop](#windows-sandbox-and-remote-desktop) says how a
+   script starts the program there, clicks, presses Win+D and notes the windows. On the desktop of
+   the person at the computer, ask first. Either way, copy a profile and start
+   `PolarPins.exe --profile=COPY`, and never use the real profile. When done, run
+   `PolarPins.exe --quit` and wait for the process to end before the next start. A second copy
+   starts nothing: it has the first one show its Photo Manager, and ends
    ([decision 0101](decisions/0101-a-second-start-shows-the-photo-manager-of-the-copy-that-runs.md)).
-   So first see that no copy of the person at the computer runs there, whose Photo Manager would
-   open in front of them.
+   So on the computer first see that no copy of the person runs there, whose Photo Manager would
+   open in front of them, and which `--quit` would close.
 2. Walk the top-level windows about every millisecond with `EnumWindows` and note the visible ones
    of the class `PolarPins.Photo`. `EnumWindows` fixes its list before you check visibility, so a
    single walk may show an order that never was. Count only what two walks in a row agree on.
 3. List all visible windows, not just the photos. The whole stack has to lie right above `Progman`.
-4. For states **during** a move, link a bench with `PhotoDesk` (see below), let it call
-   `BringToFront` and `SendToBack`, and watch from a second thread. Every pair of windows must
-   always stand as it did before the move or as it does after it.
+4. For states **during** a move, link [a bench](#a-bench-that-compares-old-and-new-code) with
+   `PhotoDesk`, let it call `BringToFront` and `SendToBack`, and watch from a second thread. Every
+   pair of windows must always stand as it did before the move or as it does after it.
 
-A drag with a real mouse, Win+D and a restart of Explorer have to be checked by hand.
+A drag with a real mouse and a restart of Explorer have to be checked by hand.
 
 ## Standard controls
 
@@ -675,8 +678,8 @@ of it.
   passed. `WindowIcons` copies what it loads with `CopyIcon`, so that every picture is its own.
   A test that needs the system at 100% can run on a thread made unaware with
   `SetThreadDpiAwarenessContext`.
-- **To test several scales,** let a background script read the DPI, each time in a new process, and
-  run the tests after every change.
+- **To test several scales,** run `tools/tests_in_sandbox.ps1` with `-Scale`, as in `-Scale 200`:
+  the session in the sandbox has that scale, and no setting of the computer changes.
 
 ## DWM, themes and contrast
 
@@ -688,8 +691,8 @@ of it.
   `DWMWA_EXTENDED_FRAME_BOUNDS`. The outermost pixels are black. With `DWMWA_CAPTION_COLOR` set, so
   is the top row. The tool for the pictures of the help did all of this, until the program drew
   them itself ([decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)):
-  `tools/help_shots/stage.cpp` of the commit before has the code. For a quick look use 0 and
-  keep only the client area.
+  `tools/help_shots/stage.cpp` of the commit before, `c0190ad~1`, has the code. For a quick look
+  use 0 and keep only the client area.
 - **A window that is never shown draws itself into a picture, all but its title bar.**
   `WM_PRINT` with `PRF_NONCLIENT | PRF_CLIENT | PRF_ERASEBKGND | PRF_CHILDREN` gave the client
   area, the controls and the menu bar of every window of the program pixel for pixel as the
@@ -731,16 +734,17 @@ of it.
 - **A window can lose its active frame while it is captured.** In a session that had just begun in
   Windows Sandbox, while a full build and the tests ran on the computer, the Photo Manager came
   out once in three runs with the gray title buttons of an inactive window, and its tiles as
-  usual. The stage checks `WS_ACTIVECAPTION` of `GetWindowInfo` before every capture, and sends
-  `WM_NCACTIVATE` again if it is gone. A `WM_NCACTIVATE` with `FALSE`, posted after the first
-  one, shows that the check works: without it, every window with a frame came out inactive. One
-  of five such runs coincided with a hang of the screen for about two minutes, which looked like
-  one of DWM and passed when the owner pressed the power button. The logs of Windows showed
-  nothing, so whether the run caused it is not known. The run before it gave a disabled label
-  that was almost white, which did not come again.
+  usual. The stage of the tool, which captured the windows then, checked `WS_ACTIVECAPTION` of
+  `GetWindowInfo` before every capture, and sent `WM_NCACTIVATE` again if it was gone. A
+  `WM_NCACTIVATE` with `FALSE`, posted after the first one, showed that the check worked:
+  without it, every window with a frame came out inactive. One of five such runs coincided with a
+  hang of the screen for about two minutes, which looked like one of DWM and passed when the owner
+  pressed the power button. The logs of Windows showed nothing, so whether the run caused it is
+  not known. The run before it gave a disabled label that was almost white, which did not come
+  again.
 - **Capturing a menu:** a timer runs inside its modal loop. Message 0x01E5 selects an item, and
   `MF_HILITE` shows whether it worked. Use `PrintWindow` with 0, then `EndMenu`
-  (`tools/help_shots/scenes.cpp` of the commit before decision 0116).
+  (`tools/help_shots/scenes.cpp` of the commit before decision 0116, `c0190ad~1`).
 - **A picture of a real menu is right only in a session that was signed in at its scale.** The
   pictures of the help were captured from real menus until the program drew them itself, with
   the rows that Windows 11 has in a session that began at each scale (`core/window_look.cpp`).
@@ -778,8 +782,6 @@ of it.
   itself. The controls of Windows keep the real theme. In a test, `SPI_GETHIGHCONTRAST` alone is
   enough for what the program does differently (`ContrastTheme` in
   `tests/integration/contrast_theme.hpp`).
-  For the help page, start Edge with `--force-high-contrast`. It shows what disappears and what
-  gets a border, but not the colors of the theme.
 - **A contrast theme can be light,** as "High Contrast White" of Windows 10 and "Desert" of
   Windows 11 are. Choose a drawing for a dark or a light ground by the color of the ground
   (`win::IsLightColor`), not by whether a contrast theme is on: the white icon of the program
@@ -1270,7 +1272,7 @@ where things are. For a picture of the window, the program itself will do, and a
 file drives it from a thread that has moved to a hidden desktop with `SetThreadDesktop`:
 
 1. Start `PolarPins.exe --profile=...` there, with a profile whose `options.ini` has
-   `[HelpBrowser] Maximized=1`, and `[Program] Language=russian` for the other page.
+   `[HelpBrowser] Maximized=1`, and `[Program] Language=russian` for the page of another language.
 2. Post `kDeferredCommandMessage` of `src/app/main_window_messages.hpp` with `Command::Help`
    to the window of the class `PolarPins.Main`, again and again until a window of the class
    `PolarPins.Sdi` is there: the program takes the command only when it has started.
@@ -1720,9 +1722,9 @@ a window before.
 - **The first visible window of a program costs more on a hidden desktop.** Windows then starts its
   text services in the program itself (`msctfmonitor.dll`), with a thread and windows of their
   own, and ends them with the last visible window. In 2026-12 taking away the empty window of
-  `win::EndStartFeedback` took 56 ms there, and 2 ms on the real desktop. So time a start on the
-  real desktop, with windows that are transparent, and do not count the windows of a program
-  without looking whose they are.
+  `win::EndStartFeedback` took 56 ms there, and 2 ms on the real desktop. So time a start on a
+  real desktop, that of Windows Sandbox or the computer's own with windows that are transparent,
+  and do not count the windows of a program without looking whose they are.
 - **A hidden desktop has the monitors of the session.** With several of them, a temporary test can
   move a photo window across the edge a pixel at a time and back: `CenterIn` as a drag moves it,
   `MoveTopCenterTo` as a drop does. After each step compare the monitor of its record with
@@ -2093,8 +2095,7 @@ a window before.
 ### A bench that compares old and new code
 
 1. Get the old version into another folder (`git archive` or `git worktree`) and build
-   `polarpins_app` in Release there. A version from before 2026-12-19 downloads the WebView2
-   SDK, unless `-DFETCHCONTENT_SOURCE_DIR_WEBVIEW2` points to a folder that has it.
+   `polarpins_app` in Release there.
 2. Write one `.cpp` file and compile it twice, with the headers (`/I src`) and the
    `build/Release/polarpins_*.lib` of each version. Run `cl` after `vcvars64.bat`, with the flags of
    the project (`polarpins_build` in `CMakeLists.txt`) and `/MT`. The libraries have no list of the
@@ -2183,9 +2184,11 @@ a window before.
 
 ## Build and tools
 
-- **A running `PolarPins.exe` cannot be replaced.** Close it with `PolarPins.exe --quit` before
-  building. Otherwise the linker fails, and tests started afterwards run the **old** program. Check
-  that the build succeeded before you believe them.
+- **A running `PolarPins.exe` cannot be replaced.** Close a copy that you started with
+  `PolarPins.exe --quit` before building, and ask before closing one of the person at the computer,
+  or build in another folder meanwhile, as `tools/tests_in_sandbox.ps1 -Build` does. Otherwise the
+  linker fails, and tests started afterwards run the **old** program. Check that the build
+  succeeded before you believe them.
 - **Do not edit sources while a build is running.** An object file compiled from the old text can
   end up newer than the edited file. MSBuild then keeps it, and the new tests never run, although
   everything passes. Check that the names of the new tests appear in the output.
@@ -2328,9 +2331,9 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
 - **A caret blinks, so a picture of the screen has it or has it not, by chance.** In 2026-12 four
   of the 14 pictures of the properties for the Store had the caret in the field of the caption.
   Waiting until two pictures in a row are the same does not help: the caret is there for half a
-  second and away for half a second. `HideCaret` is for the thread that owns the window, which
-  `polarpins_help_shots` is, as it makes its windows itself. A script that takes pictures of the
-  running program asks `GetGUIThreadInfo` where the window in front has its caret:
+  second and away for half a second. `HideCaret` is for the thread that owns the window, and no
+  other can call it. A script that takes pictures of the running program asks `GetGUIThreadInfo`
+  where the window in front has its caret:
   `tools/store_shots/desk.ps1` leaves that place out when it compares two pictures, and saves
   one in which the place looks like the field beside it. The flag `GUI_CARETBLINKING` does not
   say whether the caret is there at the moment: it was set in every answer.
@@ -2491,10 +2494,9 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
 - **The help pages and the language files are UTF-8 with a signature** (BOM). Some editors and tools
   drop it when they rewrite a file, and some write a new file without one. The sources are UTF-8
   without one, and all line ends are LF (`.gitattributes`). A help page without the signature still
-  looks right in the browser, which is told the encoding with the page. But the program reads the
-  list of topics out of the same bytes, and takes them for the code page of Windows
-  (`win::DecodeText`): three of the ten new pages were first written without the signature, and the
-  only sign was a test that looked for the names of the interface in their text.
+  looks right in an editor and in a browser. But the program takes its bytes for the code page of
+  Windows (`win::DecodeText`): three of the ten new pages were first written without the
+  signature, and the only sign was a test that looked for the names of the interface in their text.
   `HelpPagesBeginWithTheMarkOfTheirEncoding` asks every page for it now.
 - **The log has CRLF line ends,** because it is written in text mode.
 - **PowerShell splats a single string letter by letter.** A pipeline that gives one item gives a
@@ -2532,7 +2534,8 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   `ProgramLogsNextToItselfInADeepFolder`.
 - **A program started from a packaged app (MSIX) may get a redirected `%APPDATA%`** and work with
   another copy of the profile. This also happens to programs started by some agent tools. Use
-  `--profile` for tests, and start the real program from an ordinary terminal.
+  `--profile` for tests, and leave it to the person to start the real program, from an ordinary
+  terminal.
 - **Windows reckons `%APPDATA%` from the variable `USERPROFILE`,** as long as nobody has moved the
   folder elsewhere. A program that is started with another value there has its `%APPDATA%` and
   `%LOCALAPPDATA%` in that folder, so a test can start Polar Pins without `--profile=` and never

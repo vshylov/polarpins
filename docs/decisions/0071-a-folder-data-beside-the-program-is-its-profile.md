@@ -1,6 +1,13 @@
 # 0071. A folder Data beside the program is its profile
 
 Accepted, 2026-12. The owner chose it on 2026-12-16, before the first release.
+Three later decisions change points of it. Since [decision
+0085](0085-the-help-shows-its-page-without-a-browser.md) there is no data of a help browser, in
+`Data` or elsewhere. Since [decision
+0099](0099-the-package-for-the-store-has-a-profile-of-its-own.md) a copy in a package of the Store
+has its profile in the folder that Windows keeps for it, and does not look for `Data`. Since
+[decision 0101](0101-a-second-start-shows-the-photo-manager-of-the-copy-that-runs.md) a second copy
+has the running one show its Photo Manager before it ends.
 
 ## Context
 

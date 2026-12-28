@@ -4,6 +4,10 @@ Accepted, 2026-12. [Decision 0025](0025-the-text-of-the-help-stays-in-the-middle
 what it says about a pane from 1000 px: the sheet is in the middle of a wide pane too, and the
 pictures are in the text. The form of a topic and the second picture of the four photos, which
 the consequences below name, went with that.
+Since [decision 0084](0084-direct2d-and-directwrite-draw-the-page-of-the-help.md) and [decision
+0085](0085-the-help-shows-its-page-without-a-browser.md) the program lays the page out and draws it
+itself, with the numbers of `core/help_look`: it has no style sheet, no script and no SVG file any
+more, and the wallpaper is a picture that `tools/make_help_ground.py` makes of the file of the site.
 
 ## Context
 

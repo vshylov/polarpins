@@ -1,9 +1,9 @@
 # 0038. Polar Pins is for Windows 10 from version 1703, though only 22H2 has been tried
 
 Accepted, 2026-12. The owner decided it on 2026-12-08, after he had tried the program on
+Windows 10 22H2.
 Since [decision 0085](0085-the-help-shows-its-page-without-a-browser.md) the help needs no
 WebView2 Runtime, on any Windows.
-Windows 10 22H2.
 
 ## Context
 

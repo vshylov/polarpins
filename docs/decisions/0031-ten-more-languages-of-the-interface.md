@@ -2,6 +2,13 @@
 
 Accepted, 2026-12. The pictures were made on a hidden desktop at a display scale of 125%, on a
 Windows 11 in English (`en-US`) without any language pack.
+Since [decision 0032](0032-the-help-in-every-language-of-the-interface.md) each of these languages
+has a help page of its own. Models have read the texts again since ([decision
+0103](0103-a-model-read-the-texts-of-every-language-again.md), [decision
+0104](0104-a-second-model-read-the-texts-of-every-language.md), [decision
+0117](0117-two-more-models-read-the-chinese-japanese-and-korean-texts.md), [decision
+0120](0120-a-ukrainian-model-read-the-ukrainian-texts.md)), and the owner, a native speaker, has
+read the Ukrainian ones.
 
 ## Context
 

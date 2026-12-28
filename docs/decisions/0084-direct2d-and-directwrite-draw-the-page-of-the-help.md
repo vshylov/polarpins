@@ -3,6 +3,8 @@
 Accepted, 2026-12. The owner chose it on 2026-12-19. The step that follows is
 [decision 0085](0085-the-help-shows-its-page-without-a-browser.md): since then the style sheet
 is gone, and `core/help_look` alone has the numbers.
+Since [decision 0116](0116-the-program-draws-the-pictures-of-its-help.md) `src/render/title_bar.cpp`
+draws with Direct2D as well.
 
 ## Context
 

@@ -1,6 +1,8 @@
 # 0063. What the list of the photos has besides the windows is in one class of core
 
 Accepted, 2026-12. The owner chose it on 2026-12-14.
+[Decision 0064](0064-every-photo-has-its-record-in-the-list-and-its-window-writes-to-it.md) is the
+next step: since then the list has the record of every photo, also of one with a window.
 
 ## Context
 

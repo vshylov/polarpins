@@ -2,6 +2,11 @@
 
 Accepted, 2026-12. The pictures were made in Windows Sandbox at a display scale of 200%, on a
 Windows 11 in English (`en-US`) without any language pack.
+Since [decision 0085](0085-the-help-shows-its-page-without-a-browser.md) the help has no browser,
+and the terms of Microsoft for WebView2 are gone from the pages. Since [decision
+0116](0116-the-program-draws-the-pictures-of-its-help.md) the program draws the pictures of a page
+itself, in its language: no language has picture files of its own, and `tools/pack_help_pictures.py`
+is gone. That the help has a page in every language holds.
 
 ## Context
 

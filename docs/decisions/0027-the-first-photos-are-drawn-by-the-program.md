@@ -1,6 +1,9 @@
 # 0027. A new profile starts with five photos, which the program draws itself
 
 Accepted, 2026-12. The numbers are from one computer, in Release.
+[Decision 0029](0029-a-new-profile-starts-in-the-language-of-windows.md) changes one consequence: a
+new profile starts in the language of Windows, and the captions of the first photos are in it. Since
+[decision 0085](0085-the-help-shows-its-page-without-a-browser.md) the help uses no WebView2.
 
 ## Context
 

@@ -3,6 +3,8 @@
 Accepted, 2026-11.
 [Decision 0108](0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md) adds what
 happens when the desktop gets another window while Explorer runs on, as on Windows 10.
+Windows 10 and monitors with different display scales have been tried since: see [what has been
+tried](../tried.md#windows).
 
 ## Context
 
