@@ -2335,6 +2335,50 @@ that is only in that list, without Windows showing itself in it, was not named t
 same holds in a package, see [a package for the Microsoft Store](#a-package-for-the-microsoft-store).
 Only the log was read: no window was looked at.
 
+### Where to write to the author
+
+*When: 2026-12-29, and 2026-12-23 for the mail · Windows: Windows Sandbox for the tests; Edge 159
+on Windows 11 for the site · Screen: 125% in the sandbox; windows from 320 to 1920 px for the site
+· By: the tests and two models; the owner for the mail.*
+
+On 2026-12-29 the help got the topic "Feedback" under "About the program", in each of its fourteen
+pages, and the home page of the site a row of that name under "Good to know", in each of its
+fourteen languages. Both name `support@polarpins.com` and the forms of the repository at GitHub.
+Version 1.0.0 is to bring remarks and wishes, and until then neither the help nor the site said
+where to send them.
+
+- **The texts.** A model wrote the English ones and the thirteen others, each as its page speaks
+  to its reader, with the words that the privacy page of the language has for the author, the
+  account and the form. Another copy of the model, which was given the changed lines and the pages
+  and nothing of how they were written, read the thirteen against the English ones. It found no
+  mistake of grammar, spelling or punctuation, and 21 edits went in after it: the Polish sentence
+  about the account, which read as "to this account" at first, and the Polish title, which read as
+  "reviews"; a stiff turn and the word for "everyone" in Japanese; "something" where Spanish,
+  French, Italian, Japanese, Korean and both kinds of Portuguese had "a feature" for what a reader
+  misses; and the same words on both sides of a colon in Chinese. It said that it can judge
+  Korean, Japanese and Chinese least. **No native speaker has read any of these texts,** the
+  Russian and the Ukrainian ones among them.
+- **The new test was seen to fail once.** `HelpPagesSayWhereToWriteToTheAuthor` named
+  `help_de.htm` and the address when the German page had lost it.
+- **All the tests ran in Windows Sandbox at 125%:** 568 of `polarpins_tests`, 800 of
+  `polarpins_integration_tests` and 83 of `polarpins_smoke_tests`, with no failed check and none
+  skipped. `HelpPageViewFindsEveryLinkWhereItStands` counts the links of a page, which are 48 now,
+  and found the new one where it stands on every page, in a pane of 440 and of 1000 pixels. The
+  program that they ran was seen to hold the new texts. `tools/check_repo.py` and
+  `tools/format.py --check` passed.
+- **The site.** `tools/site_widths.py` passed for the 57 pages in Edge 159 on Windows 11, with
+  letters of 16 and of 24 px, and once more with Verdana in place of the three fonts of the style
+  sheet. A model looked at the row in a preview of the site: in English, Russian, Polish and
+  Japanese in a window of 776 px, and in Ukrainian in one of 375 px. Its title stands beside the
+  text, or over it in the narrow window, as those of the other rows do, and its two links lead to
+  the address and to the forms.
+- **Nobody looked at the topic in the help window.** The tests read the pages and lay them out,
+  and no picture of the window was taken.
+- **Mail.** On 2026-12-23 the owner said that a trial letter to `support@polarpins.com` had come to
+  his inbox. Nothing was sent to the address on 2026-12-29.
+
+Not tried: see [roadmap.md](roadmap.md#languages).
+
 ## Monitors and display scales
 
 ### Several monitors with different display scales, and moving photos between them

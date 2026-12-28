@@ -229,6 +229,11 @@ item here.
 - **[A first start on a Windows that is not in English](tried.md#a-first-start-on-a-windows-that-is-not-in-english).**
   Not tried: a Windows that shows its texts in any other language than English or Russian, the
   windows of the program after such a start, which nobody looked at, and Windows 10.
+- **[Where to write to the author](tried.md#where-to-write-to-the-author).** Not tried: reading by
+  anyone who speaks the languages, Russian and Ukrainian among them. The topic in the help window,
+  which nobody has looked at. A letter to the address from the mailbox of someone else, and an
+  answer to it. What GitHub shows someone without an account who follows the link to the forms.
+  The row of the home page in Firefox and Safari and on a real phone.
 
 ### Monitors and display scales
 

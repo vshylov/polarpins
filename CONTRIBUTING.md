@@ -19,6 +19,9 @@ not accepted, but your help is welcome as an issue:
   the public domain, under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), so that
   it can be used in Polar Pins under any terms, without attribution.
 
+Without an account at GitHub, write to [support@polarpins.com](mailto:support@polarpins.com). The
+help of the program names both ways, under "Feedback".
+
 ## Trying a translation
 
 A translation can be tried without building anything. Copy

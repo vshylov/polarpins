@@ -98,6 +98,8 @@ size = "Velikost"
 size_text = "Jediný spustitelný soubor do 5 MB, který funguje po instalaci i bez ní."
 windows = "Windows"
 windows_text = "64bitové Windows 11 a Windows 10 (od verze 1703). Dosud vyzkoušeno ve Windows 11 s jedním monitorem a se dvěma při měřítku 125&nbsp;% a 100&nbsp;%, na jedné dotykové obrazovce a ve Windows 10 verze 22H2."
+feedback = "Zpětná vazba"
+feedback_text = 'Pokud něco nefunguje, něco vám chybí nebo některý text nezní ve vašem jazyce dobře, napište na <a href="mailto:support@polarpins.com">support@polarpins.com</a> nebo vyplňte <a href="{issues}">formulář na GitHubu</a>, kde si ho může přečíst kdokoli.'
 
 [final]
 title = "Položte si na plochu první fotku"

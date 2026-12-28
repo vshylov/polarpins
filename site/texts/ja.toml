@@ -99,6 +99,8 @@ size = "サイズ"
 size_text = "5 MB 未満の実行ファイル 1 つだけで動作し、インストールしてもしなくても使えます。"
 windows = "対応 OS"
 windows_text = "64 ビット版の Windows 11 および Windows 10（バージョン 1703 以降）。これまでに Windows 11（シングル モニター、および表示スケール 125%・100% のデュアル モニター）、タッチ スクリーン 1 台、Windows 10 バージョン 22H2 で動作確認しています。"
+feedback = "フィードバック"
+feedback_text = 'うまく動かない点、足りないもの、お使いの言語で不自然に感じる表現などがあれば、<a href="mailto:support@polarpins.com">support@polarpins.com</a> にメールを送るか、<a href="{issues}">GitHub のフォーム</a>に記入してください。フォームに書いた内容は誰でも読むことができます。'
 
 [final]
 title = "最初の 1 枚をデスクトップに飾ろう"

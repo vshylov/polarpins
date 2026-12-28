@@ -98,6 +98,8 @@ size = "Tamanho"
 size_text = "Um único executável com menos de 5 MB, pronto para usar instalado ou direto da pasta."
 windows = "Windows"
 windows_text = "Windows 11 e Windows 10 (versão 1703 ou superior) de 64 bits. Testado até o momento no Windows 11 com um e dois monitores (escalas de 125% e 100%), em uma tela sensível ao toque e no Windows 10 versão 22H2."
+feedback = "Comentários"
+feedback_text = 'Se algo não funcionar, se você sentir falta de alguma coisa ou se um texto soar mal no seu idioma, escreva para <a href="mailto:support@polarpins.com">support@polarpins.com</a> ou preencha um <a href="{issues}">formulário no GitHub</a>, onde qualquer pessoa pode ler.'
 
 [final]
 title = "Coloque sua primeira foto na área de trabalho"

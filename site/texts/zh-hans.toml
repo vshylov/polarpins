@@ -98,6 +98,8 @@ size = "软件体积"
 size_text = "单个可执行文件不到 5 MB，安装使用或免安装直接运行皆可。"
 windows = "系统要求"
 windows_text = "64 位 Windows 11 及 Windows 10（版本 1703 或更高版本）。目前已在实际环境中测试过 Windows 11（单显示器，以及 125% 与 100% 缩放的双显示器）、一台触摸屏设备及 Windows 10 22H2。"
+feedback = "意见反馈"
+feedback_text = '如果程序运行有问题、缺少你需要的功能，或者某处文字在你的语言里读起来不通顺，请发送邮件至 <a href="mailto:support@polarpins.com">support@polarpins.com</a>，或填写 <a href="{issues}">GitHub 表单</a>，表单内容所有人都能看到。'
 
 [final]
 title = "现在就在桌面上摆上第一张照片吧"

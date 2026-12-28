@@ -98,6 +98,8 @@ size = "파일 크기"
 size_text = "5MB 미만의 단일 실행 파일로, 설치해서 쓰거나 설치 없이 바로 실행할 수 있습니다."
 windows = "운영체제"
 windows_text = "64비트 Windows 11 및 Windows 10(버전 1703 이상). 현재까지 Windows 11(모니터 1대 및 배율 125%·100% 듀얼 모니터), 터치 스크린 1대, Windows 10 버전 22H2 환경에서 동작을 확인했습니다."
+feedback = "피드백"
+feedback_text = '제대로 작동하지 않는 부분이 있거나, 부족한 점이 있거나, 사용하는 언어의 텍스트가 어색하게 읽히면 <a href="mailto:support@polarpins.com">support@polarpins.com</a>으로 메일을 보내거나 <a href="{issues}">GitHub 양식</a>을 작성해 주세요. 양식에 작성한 내용은 누구나 읽을 수 있습니다.'
 
 [final]
 title = "지금 바탕 화면에 첫 사진을 올려 보세요"

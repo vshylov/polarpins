@@ -98,6 +98,8 @@ size = "Poids"
 size_text = "Un unique exécutable de moins de 5&nbsp;Mo, utilisable avec ou sans installation."
 windows = "Windows"
 windows_text = "Windows 11 et Windows 10 (version 1703 ou ultérieure) en 64&nbsp;bits. Testé jusqu’ici sous Windows 11 avec un et deux écrans (échelles de 125&nbsp;% et 100&nbsp;%), sur un seul écran tactile, ainsi que sous Windows 10 version 22H2."
+feedback = "Commentaires"
+feedback_text = 'Si quelque chose ne fonctionne pas, s’il vous manque quelque chose ou si un texte sonne mal dans votre langue, écrivez à <a href="mailto:support@polarpins.com">support@polarpins.com</a> ou remplissez un <a href="{issues}">formulaire sur GitHub</a>, où tout le monde peut le lire.'
 
 [final]
 title = "Posez votre première photo sur le bureau"
