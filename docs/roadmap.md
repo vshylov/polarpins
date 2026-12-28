@@ -399,7 +399,11 @@ item here.
   wider than 1920 px, and other browsers than Edge.
 - **[The site in every language](tried.md#the-site-in-every-language).** Not tried: reading by
   anyone who speaks one of the languages other than Russian and Ukrainian, and the words of Windows
-  that the pages quote on a Windows in each language. A phone: in a window up to 375 px a title
+  that the pages quote on a Windows in each language. A model that read every text on 2026-12-28
+  left these to such a reader: the Polish headline, whose word for "right on" also reads as
+  "straight", the Chinese heading of "Good to know", which the text for the Store shares, and the
+  name of the page "Diagnostics & feedback" of Windows in Italian, Korean and Portuguese as in
+  Portugal. A phone: in a window up to 375 px a title
   with a long word should be whole and smaller than the others, as "Téléchargement" is, and the
   menu of the languages should open as one column that can be scrolled where the screen is low.
   Firefox and Safari, where the menu should open and close with a click on its globe, and where

@@ -4048,5 +4048,17 @@ Microsoft Store and those of Setup
 - **Two Russian messages** were changed after that, as the Ukrainian ones had been: they say that
   a photo could not be added, where they said that it may not be. The tests with `Language` in
   their names ran in Windows Sandbox at 125%, 6 of `polarpins_tests`, 40 of
-  `polarpins_integration_tests` and 3 of `polarpins_smoke_tests`, and passed. The other tests
-  were not run again, and nobody opened the two messages in the program.
+  `polarpins_integration_tests` and 3 of `polarpins_smoke_tests`, and passed. Nobody opened the
+  two messages in the program.
+- **The other remarks** were corrected then, at the owner's word, by the same copies: the
+  mistakes that were left on the site, its words where they were not those of the help, four
+  sentences of the help, four of the texts for the Microsoft Store and one of Setup. The English
+  privacy page got the captions and the looks of the photos, and every translation with it.
+  Left were what only someone who speaks the language can judge, see the record, and matters of
+  taste.
+- **The checks after that.** All the tests ran in Windows Sandbox at 125%, with nobody
+  disconnected: 568 of `polarpins_tests`, 798 of `polarpins_integration_tests` and 83 of
+  `polarpins_smoke_tests`, with no failed check and none skipped. `python tools/check_repo.py`,
+  `zola --root site check --skip-external-links` and `tools/site_widths.py` passed again, the
+  last in Edge 159 with letters of 16 and 24 px. Setup was not compiled: no Inno Setup was at
+  hand, and one sentence of its Portuguese text changed.
