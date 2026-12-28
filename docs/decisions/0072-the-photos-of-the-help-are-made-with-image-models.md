@@ -56,7 +56,8 @@ about the license is milder, and nothing says which of the two counts. The small
   the same form". On 2026-12-16 the six were laid beside the photos that they began with: the
   houses, the road, the antelope and the gourds are others, and the dog and the staircase are the
   nearest, with another pose and shore, and another wall and railing. That they are new works is
-  our reading, not that of a lawyer ([roadmap](../roadmap.md#before-the-first-copy-is-sold)).
+  our reading, not that of a lawyer. What a lawyer said of the six on 2026-12-20 is in
+  [decision 0094](0094-only-the-owner-changes-polar-pins.md).
 - The files carry the mark of their origin that the models put into them (C2PA). It is left there.
 - The photos of Pexels are still in the history, as small copies in `site/pictures`. That history
   stays private: the public repository begins with one commit

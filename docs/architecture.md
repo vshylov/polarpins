@@ -12,6 +12,76 @@ ordinary windows to manage them. This is the map of its code.
 Paths are relative to the root of the repository. The headers describe their classes in more
 detail. Where this file and the code disagree, the code is right and this file needs a fix.
 
+## Contents
+
+- [1. Layers](#1-layers): what each layer may include, and the other targets of the build.
+- [2. `core`: the model](#2-core-the-model): the files of the model, the geometry and the file
+  formats.
+- [3. `win`: the layer over WinAPI](#3-win-the-layer-over-winapi): windows, the desktop, files,
+  threads, the log, and what the program asks Windows about.
+- [4. `render`: drawing and pictures](#4-render-drawing-and-pictures): decoding pictures, and
+  drawing a photo and the page of the help.
+- [5. `ui`: windows and controls](#5-ui-windows-and-controls): what belongs in the toolkit, and what
+  beside it.
+  - [5.1 The windows, and what they share with `app`](#51-the-windows-and-what-they-share-with-app):
+    the windows of the photos, the Photo Manager, the Crop Board, the dialogs, the help, the menus
+    and the texts.
+  - [5.2 `toolkit`: what the windows are made of](#52-toolkit-what-the-windows-are-made-of): the
+    bases of the windows, the palette and the controls.
+- [6. `app`: the program](#6-app-the-program): the main window, the profile, the loader, backups and
+  the command line.
+- [7. Threads](#7-threads): which threads there are, and why the UI thread must not wait.
+  - [7.1 How threads talk](#71-how-threads-talk): queues and posted messages, work that is done a
+    part at a time, the help and the log.
+  - [7.2 What the loader promises](#72-what-the-loader-promises): the order of its work, and how far
+    ahead it works.
+  - [7.3 Exceptions](#73-exceptions): which end an action, and which end the program.
+  - [7.4 The file writer](#74-the-file-writer): the order of its operations, and what it does when
+    one fails.
+- [8. Photo windows on the desktop](#8-photo-windows-on-the-desktop): their owner, drawing, order,
+  dimming, Explorer and the monitors.
+  - [8.1 The icon in the notification area](#81-the-icon-in-the-notification-area): its glyph, and
+    how it comes back.
+  - [8.2 The icons of the windows](#82-the-icons-of-the-windows): their sizes, and when they are
+    loaded anew.
+- [9. Main flows](#9-main-flows): what happens, step by step.
+  - [9.1 Start](#91-start): one copy for a session, opening the profile, and a profile that cannot
+    be opened.
+  - [9.2 Loading photos](#92-loading-photos): from `photos.ini` to the windows.
+  - [9.3 Adding photos](#93-adding-photos): files and pasted pictures, and where a new photo goes.
+  - [9.4 Editing](#94-editing): the properties, the default style, the Crop Board, and a picture
+    that is saved again.
+  - [9.5 Saving and deleting](#95-saving-and-deleting): when the two files are written, and why the
+    list goes first.
+  - [9.6 Saving a backup](#96-saving-a-backup): the files that stay in place meanwhile.
+  - [9.7 Restoring a backup](#97-restoring-a-backup): the order that protects the profile.
+  - [9.8 Closing](#98-closing): what is finished, what is saved, and in which order.
+  - [9.9 The first photos of a new profile](#99-the-first-photos-of-a-new-profile): when a profile
+    is new, and how its five photos are made.
+  - [9.10 The thumbnails of the Photo Manager](#910-the-thumbnails-of-the-photo-manager): tiles
+    first, thumbnails as they come.
+- [10. The profile](#10-the-profile): where it is, its files, and the format of the INI files.
+- [11. Pixels and scales](#11-pixels-and-scales): physical and logical pixels, and the size of a
+  photo.
+- [12. Files built into the program](#12-files-built-into-the-program): how the program finds them.
+  - [12.1 The help](#121-the-help): the help in one place, in the order in which a page becomes a
+    picture on the screen: [the pages](#the-pages), [reading a page](#reading-a-page),
+    [layout and drawing](#layout-and-drawing), [the pane and the window](#the-pane-and-the-window),
+    [the pictures that the program draws](#the-pictures-that-the-program-draws) and
+    [screen readers](#screen-readers).
+  - [12.2 Languages](#122-languages): the texts, the language files, the built-in languages, and the
+    language of a new profile.
+  - [12.3 Icons](#123-icons): the drawings, and the frames of the toolbar icons.
+  - [12.4 The widths of windows, and access letters](#124-the-widths-of-windows-and-access-letters):
+    what every language needs of the windows and the menus.
+- [13. Windows: classes and lifetime](#13-windows-classes-and-lifetime): the window classes, and why
+  closing, menus and dialogs wait for a posted message.
+- [14. Where to change what](#14-where-to-change-what): what to change to add a text, a language, a
+  setting, a command and more.
+
+In sections 1 to 6, a table says in a sentence or two what each file is for, and the list under the
+table says more about some of the files.
+
 ## 1. Layers
 
 ```
@@ -33,7 +103,8 @@ core  <-  win  <-  render  <-  ui  <-  app
 - `render` takes little from `win`: `win::LayerBitmap`, `win::StartThread` for the thread that
   draws the pictures of the help ahead, and `win::MoveFileOnceOnDisk` for a picture that it saves.
 - In `ui`, the folder `toolkit` has what the windows are made of, and includes none of them
-  (section 5). It is a folder of the layer, not a layer: `tools/check_repo.py` checks it as well.
+  ([section 5](#5-ui-windows-and-controls)). It is a folder of the layer, not a layer:
+  `tools/check_repo.py` checks it as well.
 - Only `src/render/help_page_view.cpp` and `src/render/title_bar.cpp` draw with Direct2D, and only
   `src/ui/help_pane.cpp`, `help_pane_access.cpp` and `help_pane_text.cpp` use UI Automation.
 - `polarpins_app` holds the parts of the program below its main window, which the integration tests
@@ -50,13 +121,26 @@ Other targets in `CMakeLists.txt`:
 | Target | What it is |
 | --- | --- |
 | `polarpins_code` | What all the code shares: the folder of its headers, its definitions and its warnings, and `/MP`, with which the compiler takes several files at a time |
-| `polarpins_build` | `polarpins_code` and the protections of the program file that all the other targets get: Control Flow Guard, shadow stacks and libraries from System32 only ([decision 0040](decisions/0040-the-program-file-asks-windows-for-its-protections.md)). `POLARPINS_LIBRARIES_FROM_SYSTEM32=OFF` leaves out the last, for `tools/coverage.ps1` only |
-| `polarpins_fuzzed`, `polarpins_fuzz_*` | `core` and the decoding of text compiled again with libFuzzer and AddressSanitizer, and the fuzz targets of `tests/fuzz` that `tools/fuzz.ps1` runs ([decision 0041](decisions/0041-the-readers-of-files-from-elsewhere-are-fuzzed.md)). Not a part of the usual build, without the protections of `polarpins_build`, and left out of the compiler commands for SonarQube Cloud |
+| `polarpins_build` | `polarpins_code` and the protections of the program file that all the other targets get: Control Flow Guard, shadow stacks and libraries from System32 only ([decision 0040](decisions/0040-the-program-file-asks-windows-for-its-protections.md)) |
+| `polarpins_fuzzed`, `polarpins_fuzz_*` | `core` and the decoding of text compiled again with libFuzzer and AddressSanitizer, and the fuzz targets of `tests/fuzz` that `tools/fuzz.ps1` runs ([decision 0041](decisions/0041-the-readers-of-files-from-elsewhere-are-fuzzed.md)). Not a part of the usual build |
 | `polarpins_tests`, `polarpins_integration_tests`, `polarpins_smoke_tests` | The tests |
-| `polarpins_test_code` | What keeps the compiler from optimizing the code of these three, also in Release ([decision 0075](decisions/0075-the-tests-are-built-for-speed-of-building-and-run-side-by-side.md)). `POLARPINS_PRECOMPILED_HEADERS=ON`, for `tools/coverage.ps1` only, gives them and the layers precompiled headers |
+| `polarpins_test_code` | What keeps the compiler from optimizing the code of these three, also in Release ([decision 0075](decisions/0075-the-tests-are-built-for-speed-of-building-and-run-side-by-side.md)) |
 | `polarpins_help_shots` | Has the program draw the pictures of its help into files (`ui::DrawHelpScene`), in every language, for the site and for the sizes that the pages say: `tools/make_screenshots.ps1` runs it. Not a part of the usual build |
 | `polarpins_icon_frames` | Draws the frames of the toolbar icons from their drawings, with Direct2D, when `tools/draw_toolbar_icons.py` runs it ([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)). A part of the usual build, so that a change that breaks it is noticed |
-| `polarpins_sandbox_session` | Holds a Remote Desktop session at a display scale of its own, out of sight, so that `tools/make_screenshots.ps1 -Scale` can make the pictures in Windows Sandbox. When asked with files, it closes the connection and opens it again, so that `tools/tests_in_sandbox.ps1` can run the tests there, also while nobody is connected. `tools/release_in_sandbox.ps1` tries the files of a release there, and `tools/make_store_screenshots.ps1` makes the pictures for the Store. Not a part of the usual build |
+| `polarpins_sandbox_session` | Holds a Remote Desktop session at a display scale of its own, out of sight, so that `tools/make_screenshots.ps1 -Scale` can make the pictures in Windows Sandbox. Not a part of the usual build |
+
+More about some of these targets:
+
+- **`polarpins_build`.** `POLARPINS_LIBRARIES_FROM_SYSTEM32=OFF` leaves out the last of the
+  protections, the libraries from System32 only, for `tools/coverage.ps1` only.
+- **`polarpins_fuzzed`, `polarpins_fuzz_*`.** They are without the protections of `polarpins_build`,
+  and left out of the compiler commands for SonarQube Cloud.
+- **`polarpins_test_code`.** `POLARPINS_PRECOMPILED_HEADERS=ON`, for `tools/coverage.ps1` only,
+  gives the three test programs and the layers precompiled headers.
+- **`polarpins_sandbox_session`.** When asked with files, it closes the connection and opens it
+  again, so that `tools/tests_in_sandbox.ps1` can run the tests there, also while nobody is
+  connected. `tools/release_in_sandbox.ps1` tries the files of a release there, and
+  `tools/make_store_screenshots.ps1` makes the pictures for the Store.
 
 ## 2. `core`: the model
 
@@ -64,28 +148,28 @@ Other targets in `CMakeLists.txt`:
 | --- | --- |
 | `photo.hpp` | `PhotoId`, `PhotoStyle`, `PhotoPlacement`, `CropRatio` and the limits of a photo's size and shape |
 | `photo_layout` | `ComputePhotoSize`: a photo without its shadow, from its side length. `ComputePhotoLayout`: every rectangle of a photo and of its window, in physical pixels. `HitPhoto`, `HitGrip`, and `GripIsUnderFinger` for the larger target that the grip has for a finger |
-| `photo_gestures` | Turning and resizing by the grip and with the mouse wheel, and what two fingers of a touch screen do with a photo: `ContinueTwoFingerDrag` resizes, turns and moves it at once ([decision 0111](decisions/0111-a-photo-follows-two-fingers-itself.md)), and `SteadyPlacement` keeps it as it is for what would change it by less than half a pixel |
+| `photo_gestures` | Turning and resizing by the grip and with the mouse wheel, and what two fingers of a touch screen do with a photo (`ContinueTwoFingerDrag`, `SteadyPlacement`) |
 | `photo_stack` | `PhotoStack`: the order on the desktop and "natural shuffling". The list of the photos has one |
-| `photo_list` | `PhotoList`: the photos of the profile. The record of every photo, with a window or without one, the order and the tiles of the Photo Manager (`Tiles`), the order on the desktop, and the list for `photos.ini` ([decision 0064](decisions/0064-every-photo-has-its-record-in-the-list-and-its-window-writes-to-it.md)). Besides: photos lost off the screen, "make same size" |
+| `photo_list` | `PhotoList`: the photos of the profile. The record of every photo, with a window or without one, the order and the tiles of the Photo Manager (`Tiles`), the order on the desktop, and the list for `photos.ini`. Besides: photos lost off the screen, "make same size" |
 | `photo_style` | Limits of the style, its defaults, a summary of the styles of several photos, and the look without a caption that the default style and a new photo take |
-| `placement` | `MonitorBounds`: which monitor a photo belongs to, by its name or its origin, how it follows a changed one or another one and keeps its own while the session is disconnected, which one a new photo takes then (`MonitorForNewPhoto`), which numbers a screen could have (`CouldBeAScreen`), where a new or dropped photo goes, and how "Randomize" changes a photo (`RandomlyTurned`, `RandomlyResized`, `RandomShift`, [decision 0095](decisions/0095-randomize-changes-each-photo-visibly-and-a-little.md)) |
+| `placement` | `MonitorBounds`: which monitor a photo belongs to, by its name or its origin, how it follows a changed one or another one, where a new or dropped photo goes, and how "Randomize" changes a photo |
 | `shading` | Which photos stay bright while some are being edited |
 | `window_order` | Which windows of a row can stay where they are while it gets into another order, so that as few as it takes are moved |
 | `geometry`, `window_placement`, `scaling.hpp` | Points, polygons, rectangles, rounding like `MulDiv` |
 | `pixel_buffer` | `PixelBuffer` (premultiplied BGRA, top-down), EXIF orientation, cropping, the one table of picture formats |
 | `crop_model`, `crop_view` | The Crop Board: the selection and the transforms; zoom, scrolling, handles, the larger targets that the handles have for a finger (`CropHandleUnderFinger`), and `CropGrid` |
-| `profile_format` | `PhotoRecord`, and `AppOptions`: the `Settings` that the Settings window shows, and what the program remembers by itself (`PhotoManagerState`, `HelpGeometry`, `OptionsCollapsed`, the recent colors, the default style). `AutoStartMode`. How they are read and written: `DescribeOptions` and `DescribeStyle` name each key once, for both directions ([decision 0061](decisions/0061-the-keys-of-the-options-are-named-once-and-the-settings-are-one-part.md)). The names inside a profile, and the numbers that new photos can have |
+| `profile_format` | `PhotoRecord`, and `AppOptions`: the `Settings` that the Settings window shows, and what the program remembers by itself. `AutoStartMode`. How they are read and written (`DescribeOptions`, `DescribeStyle`). The names inside a profile, and the numbers that new photos can have |
 | `profile_backup` | What a backup has in it, finding the profile in an archive, `PlanRestore` |
 | `ini_document` | `IniDocument`: an INI file in memory that keeps the order of sections and keys, and finds a section by its name, and a key of a section with more than 32 of them, without a search |
 | `zip_format`, `inflate`, `crc32` | Zip archives, read and written through `ByteSource` and `ByteSink`, so they touch no file |
-| `language_file`, `ui_text` | Translations and their placeholders, the name and the font of a language, `LanguageForLocales`: the language for the languages that Windows is in, error lists, captions cut to a width, the baseline that keeps the letters of a line whole, and which text stands letter by letter, so that a font can write it without Windows shaping it |
+| `language_file`, `ui_text` | Translations and their placeholders, the name and the font of a language, `LanguageForLocales`: the language for the languages that Windows is in, error lists, and captions cut to a width |
 | `status_columns` | `LayoutStatusColumns`: the columns of a status bar, which give way to a text that is wider than its column |
-| `help_contents` | The topics of the help, read from the contents of a page, the name under which the program has a file of a page, and what a link of the help may open: a site on the web, over HTTPS |
-| `help_page` | `ReadHelpPage`: a page of the help as blocks of text and pictures (`HelpPage`), with the bold words, keys and links of each text, and what the page has that the reader does not know. The help window reads its page with it, and the tests every page ([decision 0083](decisions/0083-the-program-reads-the-pages-of-its-help-itself.md)) |
-| `help_look`, `help_text` | How the help page looks, in numbers, which are those of the style sheet that the pages had while a browser showed them: `HelpLookFor` gives the sizes that change with the width of the pane, `HelpFrameOf` the room of a block and of its text, `HelpFigureOf` and `HelpFigureOfSize` the box of a picture, `HelpLettersOf` the font of a text. `HelpTextForLayout` gives the text of a block as DirectWrite gets it, with marks without a width where it would break a line at another place than the browser did, and says where the parts of the text are in it |
-| `help_reading` | The text of a page of the help as a screen reader reads it (`HelpReading`): every block a paragraph, a picture as what it shows, and where each letter, run of one look, word, line and paragraph begins, with the lines of the layout. See [decision 0088](decisions/0088-screen-readers-read-the-help-page-as-text.md) |
-| `help_access` | What the parts of a page of the help are to a screen reader (`HelpAccessTree`): the page, its headings with their levels, texts, lists around their items, pictures named by what they show, and the links of each block. See [decision 0087](decisions/0087-screen-readers-get-the-help-page-as-a-tree-of-ui-automation.md) |
-| `help_search`, `help_travel` | Finding words in the texts of a page (`FindHelpWords`), and moving about a page: the place of the reader as a block and a part of it (`HelpPlace`), which holds in another layout and in the page of another language, the way back and forward as a browser has it (`HelpHistory`), and the links in the order that the keyboard takes them (`NextHelpLink`) |
+| `help_contents` | The topics of the help, read from the contents of a page, the name under which the program has a file of a page, and what a link of the help may open: a site on the web, over HTTPS. See [12.1](#121-the-help) |
+| `help_page` | `ReadHelpPage`: a page of the help as blocks of text and pictures (`HelpPage`). See [12.1](#reading-a-page) |
+| `help_look`, `help_text` | How the help page looks, in numbers (`HelpLookFor`), and the text of a block as DirectWrite gets it (`HelpTextForLayout`). See [12.1](#layout-and-drawing) |
+| `help_reading` | `HelpReading`: the text of a page of the help as a screen reader reads it. See [12.1](#screen-readers) |
+| `help_access` | `HelpAccessTree`: what the parts of a page of the help are to a screen reader. See [12.1](#screen-readers) |
+| `help_search`, `help_travel` | Finding words in the texts of a page (`FindHelpWords`), and moving about a page (`HelpPlace`, `HelpHistory`, `NextHelpLink`). See [12.1](#the-pane-and-the-window) |
 | `font_families` | `FontCatalog`: the faces of the installed fonts as families with weights. `MatchAskWeights`: the weight to ask the system for under the name of a face |
 | `color`, `color_field`, `recent_colors` | Colors, their contrast, and the model of the color chooser |
 | `manager_tiles`, `status_slider`, `value_slider` | The geometry of drawn controls |
@@ -93,28 +177,47 @@ Other targets in `CMakeLists.txt`:
 | `welcome` | The five photos of a new profile: their shapes, the order they lie in, and `MakeWelcomeLayout`, which puts them above the Photo Manager in the middle of a work area |
 | `touch` | `FingerTrace`: which messages of the mouse are of a finger on a touch screen, or of the pointer that Windows leaves where the finger was. `ExactPlace`: where a finger is between two pixels, from the finer units of its screen |
 | `vector_path`, `blur` | What their pictures are drawn with: `ParsePath` reads the path data of an SVG drawing, and `BlurPixels` blurs a `PixelBuffer` |
-| `window_look` | A window and a menu of Windows 11 in numbers, measured at eight display scales, for the pictures of the help ([decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)): `TitleBarLookFor` and `LayOutTitleBar` say where the icon, the title and the three symbols of a title bar are, also in a contrast theme, `TitleSymbolMask` draws a symbol, and `MenuLookFor` and `LayOutMenu` give the rows of a menu |
-| `screen_picture` | What a picture of a part of the screen is put together with: cutting and laying pictures over each other, the round corners, the line and the shadow of a window of Windows 11 (`ReplaceEdges`, `WithShadow`), the frame of a selection (`DrawMarquee`), and `TrimmedToLogicalPixels`, which gives a picture a size in whole logical pixels |
+| `window_look` | A window and a menu of Windows 11 in numbers, measured at eight display scales, for the pictures of the help (`TitleBarLookFor`, `MenuLookFor`). See [12.1](#the-pictures-that-the-program-draws) |
+| `screen_picture` | What a picture of a part of the screen is put together with: cutting and laying pictures over each other, the round corners, the line and the shadow of a window of Windows 11, and the frame of a selection. See [12.1](#the-pictures-that-the-program-draws) |
+
+More about some of these files:
+
+- **`photo_gestures`.** `ContinueTwoFingerDrag` resizes, turns and moves a photo at once
+  ([decision 0111](decisions/0111-a-photo-follows-two-fingers-itself.md)), and `SteadyPlacement`
+  keeps it as it is for what would change it by less than half a pixel.
+- **`photo_list`.** Every photo has its record in the list, and its window writes to it:
+  [decision 0064](decisions/0064-every-photo-has-its-record-in-the-list-and-its-window-writes-to-it.md).
+- **`placement`.** A photo keeps its own monitor while the session is disconnected, and
+  `MonitorForNewPhoto` says which one a new photo takes then. `CouldBeAScreen` says which numbers a
+  screen could have. "Randomize" changes a photo with `RandomlyTurned`, `RandomlyResized` and
+  `RandomShift`
+  ([decision 0095](decisions/0095-randomize-changes-each-photo-visibly-and-a-little.md)).
+- **`profile_format`.** What the program remembers by itself is `PhotoManagerState`, `HelpGeometry`,
+  `OptionsCollapsed`, the recent colors and the default style. `DescribeOptions` and `DescribeStyle`
+  name each key once, for both directions
+  ([decision 0061](decisions/0061-the-keys-of-the-options-are-named-once-and-the-settings-are-one-part.md)).
+- **`ui_text`.** Besides, the baseline that keeps the letters of a line whole, and which text stands
+  letter by letter, so that a font can write it without Windows shaping it.
 
 ## 3. `win`: the layer over WinAPI
 
 | Files | What they do |
 | --- | --- |
 | `com_object` | `ComObject`: the counting of references and `QueryInterface` of a COM object of the program with the interfaces given, which the parts of the help for screen readers are. It takes the place of WRL's `RuntimeClass`, whose depth analyzers count against a class |
-| `window` | `Window` owns an `HWND` and routes its messages to `OnMessage`. `Destroy` first cuts the object off from its messages. `ShowFramed` shows a window that has a frame, so that Windows 11 does not draw the frame in the corner of the screen first ([decision 0077](decisions/0077-a-window-has-no-frame-while-it-is-shown.md)), and so that the window is seen with all its controls from the first moment on (`FirstPicture`). `ChangeOwner` gives it another owner and leaves it as it is. `EndStartFeedback`: the pointer does not get the ring of a starting program with every window that is shown. `PaintWindowsOfThread` paints the windows of the thread that wait for it, without waiting for Windows to ask them |
-| `failure` | `FailWithException`: for an exception that has come to the end of a window procedure or of a thread. It writes what was thrown to the log and ends the program, see section 7. `StartThread` starts every thread of the program |
+| `window` | `Window` owns an `HWND` and routes its messages to `OnMessage`. `Destroy` first cuts the object off from its messages. Besides: `ShowFramed`, `ChangeOwner`, `EndStartFeedback` and `PaintWindowsOfThread` |
+| `failure` | `FailWithException`: for an exception that has come to the end of a window procedure or of a thread. It writes what was thrown to the log and ends the program, see [section 7.3](#73-exceptions). `StartThread` starts every thread of the program |
 | `desktop` | `FindDesktopRoot`: the window that owns the photos. `DesktopWatch`: tells when the icons have gone into another one ([decision 0108](decisions/0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md)). Monitors, the primary one, and work areas |
-| `first_picture` | `FirstPicture`: a window draws itself and its controls into it while it still is hidden, and the picture goes into the window as soon as that is visible, over the places of the controls as well. Without it those places are white until each control has painted itself ([decision 0122](decisions/0122-a-window-opens-with-a-picture-of-itself.md)) |
+| `first_picture` | `FirstPicture`: a window draws itself and its controls into it while it still is hidden, and the picture goes into the window as soon as that is visible, over the places of the controls as well ([decision 0122](decisions/0122-a-window-opens-with-a-picture-of-itself.md)) |
 | `layer_bitmap` | `LayerBitmap`: the 32-bit bitmap for `UpdateLayeredWindow` |
 | `wheel_grab` | `WheelGrab`: keeps the wheel with a photo, see [decision 0006](decisions/0006-wheel-grab-window.md) |
-| `touch` | `MouseIsAFinger`: asks `core::FingerTrace` about a message of the mouse, by the mark that Windows gives those that it makes from a touch. `Window` asks about every message of its windows, so that the trace of the thread is whole. `TakeTwoFingers` has Windows tell a window of two fingers in `WM_GESTURE` and leave one finger to the mouse, and `TwoFingersOf` reads such a message. `TakeNoGestures` has Windows make nothing of several fingers, and `FingersOf` reads from a `WM_POINTERDOWN` or `WM_POINTERUPDATE` where all the fingers on the window are at that moment, each as exactly as its screen tells: a photo that follows two fingers needs both from one message |
+| `touch` | `MouseIsAFinger`: asks `core::FingerTrace` about a message of the mouse, by the mark that Windows gives those that it makes from a touch. What several fingers do on a window: `TakeTwoFingers`, `TwoFingersOf`, `TakeNoGestures` and `FingersOf` |
 | `async_file_writer` | `AsyncFileWriter`: writes and removes the files of the profile on a thread of its own |
 | `background_task` | `BackgroundTask`: one long job on a thread, with progress and canceling. It keeps what the job threw (`failure`) |
 | `file_io` | Reading text, `WriteTextFileAtomic`, `MoveFileOnceOnDisk` for a file that someone else has written, `ExecutablePath`, the standard folders |
 | `random_access_file` | `RandomAccessFile`: the file side of the zip code |
 | `content` | `FindContent`: files built into the program |
 | `accent_color`, `taskbar_theme` | The accent color of Windows; whether the applications of Windows are dark (`AppsAreDark`), whether the taskbar is light, its scale, whether it answers at once, and the message `TaskbarCreated` |
-| `dark_mode` | What Windows draws of a window of the program, in its dark colors: the title bar (`UseDarkTitleBar`), the menus of the whole program (`UseDarkMenus`), and the scroll bars and what Windows draws whole with a theme (`UseDarkTheme`). What the program draws itself is dark by `chrome::Palette`, see section 5.2 and [decision 0112](decisions/0112-a-dark-palette-in-the-tones-of-windows-11.md) |
+| `dark_mode` | What Windows draws of a window of the program, in its dark colors: the title bar (`UseDarkTitleBar`), the menus of the whole program (`UseDarkMenus`), and the scroll bars and what Windows draws whole with a theme (`UseDarkTheme`) |
 | `ui_languages` | `PreferredUiLanguages`: the languages that Windows shows its own texts in, in the user's order |
 | `font_faces` | `ListFontFaces`: the names, and the weights to ask for under them, from GDI, the families and weights from the set of fonts of DirectWrite, which opens no font for it. `FontNameIn`: one name of a font as DirectWrite keeps it, or nothing if DirectWrite does not give it |
 | `tray_icon`, `window_icons` | The notification area icon and its glyph; the icons of a window, in the sizes for its scale |
@@ -122,20 +225,50 @@ Other targets in `CMakeLists.txt`:
 | `package`, `startup_task` | Whether the program runs from an MSIX package, the folder for its data, and the startup task that takes the place of the entry in the registry there |
 | `auto_start`, `handles` | The startup entry, RAII owners of Win32/GDI/COM handles (`UniqueHandle`, `UniqueMenu`, `UniqueIcon`, `UniqueFont`, `UniqueBrush`, `UniqueBitmap`, `UniqueDc`, `UniqueAccel`, `UniqueImageList`, `UniqueCoTaskMem`, `ScopedSelectObject`) |
 
+More about some of these files:
+
+- **`window`.** `ShowFramed` shows a window that has a frame, so that Windows 11 does not draw the
+  frame in the corner of the screen first
+  ([decision 0077](decisions/0077-a-window-has-no-frame-while-it-is-shown.md)), and so that the
+  window is seen with all its controls from the first moment on (`FirstPicture`). `ChangeOwner`
+  gives it another owner and leaves it as it is. `EndStartFeedback`: the pointer does not get the
+  ring of a starting program with every window that is shown. `PaintWindowsOfThread` paints the
+  windows of the thread that wait for it, without waiting for Windows to ask them.
+- **`first_picture`.** Without the picture, the places of the controls are white until each control
+  has painted itself.
+- **`touch`.** `Window` asks `MouseIsAFinger` about every message of its windows, so that the trace
+  of the thread is whole. `TakeTwoFingers` has Windows tell a window of two fingers in `WM_GESTURE`
+  and leave one finger to the mouse, and `TwoFingersOf` reads such a message. `TakeNoGestures` has
+  Windows make nothing of several fingers, and `FingersOf` reads from a `WM_POINTERDOWN` or
+  `WM_POINTERUPDATE` where all the fingers on the window are at that moment, each as exactly as its
+  screen tells: a photo that follows two fingers needs both from one message.
+- **`dark_mode`.** What the program draws itself is dark by `chrome::Palette`, see
+  [section 5.2](#52-toolkit-what-the-windows-are-made-of) and
+  [decision 0112](decisions/0112-a-dark-palette-in-the-tones-of-windows-11.md).
+
 ## 4. `render`: drawing and pictures
 
 | Files | What they do |
 | --- | --- |
-| `image_codec` | `ImageCodec`: decodes at the size that is needed, turns by EXIF, crops, saves JPEG and PNG. It also decodes a picture that is built into the program, at its own size or at the size that it is shown in, and tells its size without decoding it. One per thread, after COM has been initialized there. It throws nothing: a picture too large for the memory of the computer, or for the 32 bits that WIC counts its bytes in, cannot be read or saved, and the error says that it is too large (`ImageError::TooLarge`, `SaveResult::tooLarge`), since nothing is wrong with its file. A saved file is on disk before it gets its name, unless the caller can make it again (`WaitForDisk`) |
+| `image_codec` | `ImageCodec`: decodes at the size that is needed, turns by EXIF, crops, saves JPEG and PNG. One per thread, after COM has been initialized there |
 | `picture` | `Picture`: the pixels that a photo is drawn from now. They may be dropped and asked for again |
 | `photo_renderer` | `RenderPhoto` draws a whole photo into a `LayerBitmap`. `PaintedOutset` is how far it paints outside its rectangle |
 | `caption_outline` | `CaptionOutlines`: a caption laid out by DirectWrite, as GDI+ paths, with an emoji as layers of their own colors. See [decision 0037](decisions/0037-captions-are-laid-out-by-directwrite.md) |
-| `help_page_view` | `HelpPageView`: a page of the help laid out for a pane by DirectWrite and drawn into a bitmap of the pane by Direct2D, in logical pixels of the page. It gets its pictures by name from a function, and tells where a topic opens, which link is at a point where a part of a text lies, where the lines of a block begin and which place of its text is under a point. It draws the link under the pointer, the one that the keyboard is on and what a search has found, and has the colors of a contrast theme, or a dark sheet in a dark window when it is told of one (`SetDark`: `render` cannot ask the palette). One thread makes and uses it, with COM started: `ui::HelpPane` has one. See [decision 0084](decisions/0084-direct2d-and-directwrite-draw-the-page-of-the-help.md). A picture that the program draws comes from a second function, by the name of its scene (`HelpScenePictures`): `DrawScenesFor` has those drawn that a part of the page shows, and `NeedsLayout` says that one came out in another size than the page gave it room for. `SetDark`, `SetContrast` and `ForgetScenes` drop the pictures, which are drawn again as the program looks then, and `SetScenes` gives it other ones, as for another language. A page that scrolls must not wait for a picture: with `MakeAhead`, the pictures that take long are made on a thread of their own (`help_pictures_ahead`), those that the program draws and the wallpaper at the sizes in which it lies under a picture. `LookAhead` says which the pane is near, up to two of its heights away, and `ReadyAPicture` takes one that is made: `HelpPane` calls the first whenever it has drawn the page, and the second by a timer while the page rests, since a picture of another size than the page gave it has the page laid out again |
-| `help_pictures_ahead` | `HelpPicturesAhead`: pictures by their names, made on a thread of its own in the order that they are wanted in, and kept until they are taken or no longer wanted. Its window is told of each. Whoever asks for one that is not made makes it, and waits only for the one that is being made. The thread has COM, and is on the desktop of the thread that it was started from |
-| `title_bar` | `DrawTitleBar`: the title bar of a window of Windows 11 as a picture, for the pictures of the help: the icon, the title written by DirectWrite where `core::LayOutTitleBar` puts it, and the symbols of the buttons, or their boxes in a contrast theme |
+| `help_page_view` | `HelpPageView`: a page of the help laid out for a pane by DirectWrite and drawn into a bitmap of the pane by Direct2D, in logical pixels of the page. See [12.1](#layout-and-drawing) |
+| `help_pictures_ahead` | `HelpPicturesAhead`: pictures by their names, made on a thread of its own in the order that they are wanted in, and kept until they are taken or no longer wanted. See [12.1](#the-pictures-that-the-program-draws) |
+| `title_bar` | `DrawTitleBar`: the title bar of a window of Windows 11 as a picture, for the pictures of the help. See [12.1](#the-pictures-that-the-program-draws) |
 | `handle` | `DrawHandle`: the one look of everything that is dragged on a picture |
 | `welcome_pictures` | `DrawWelcomePicture` and `DrawSamplePicture`: the first photos and the default-style sample, drawn with GDI+ at any size. See [decision 0027](decisions/0027-the-first-photos-are-drawn-by-the-program.md) |
 | `gdiplus.hpp`, `gdiplus_session` | Including GDI+ under `NOMINMAX`; its start and end |
+
+More about some of these files:
+
+- **`image_codec`.** `ImageCodec` also decodes a picture that is built into the program, at its own
+  size or at the size that it is shown in, and tells its size without decoding it. It throws
+  nothing: a picture too large for the memory of the computer, or for the 32 bits that WIC counts
+  its bytes in, cannot be read or saved, and the error says that it is too large
+  (`ImageError::TooLarge`, `SaveResult::tooLarge`), since nothing is wrong with its file. A saved
+  file is on disk before it gets its name, unless the caller can make it again (`WaitForDisk`).
 
 ## 5. `ui`: windows and controls
 
@@ -153,49 +286,80 @@ A new file goes into the toolkit if several windows are made of it and it knows 
 | `photo_desk` | `PhotoDesk`: the windows of the photos of the list. Giving a photo its window and taking it away, putting the windows in the order of the list, locking, dimming, coming back after Explorer restarts, and what the Photo Manager does to several photos at once ("Make same", "Randomize") |
 | `shade_wall` | `ShadeWall`: the translucent layer that dims photos |
 | `photo_editors` | `PhotoEditors`: the open properties, Crop Board and delete windows, one for each set of photos, and the one window of the default style |
-| `photo_manager`, `photo_drag_window` | `PhotoManagerWindow`: the list with thumbnails (`ComposeThumbnailCell`, and `ComposePlaceholderCell` until one is there, 9.10), dragging (`PhotoDragWindow`), operations on several photos. `LeadId` is the photo that the others follow, and its tile is marked while two or more are selected |
-| `crop_board`, `crop_canvas` | `CropBoardWindow`, and `CropCanvas` (talking back through `CropCanvasHost`) for the picture inside it. The canvas also tells what two fingers do on a touch screen: they zoom and move the picture. And it tells the board whether a finger or the mouse has come down, for the handle that is meant |
+| `photo_manager`, `photo_drag_window` | `PhotoManagerWindow`: the list with thumbnails (`ComposeThumbnailCell`, and `ComposePlaceholderCell` until one is there, [9.10](#910-the-thumbnails-of-the-photo-manager)), dragging (`PhotoDragWindow`), operations on several photos |
+| `crop_board`, `crop_canvas` | `CropBoardWindow`, and `CropCanvas` (talking back through `CropCanvasHost`) for the picture inside it. The canvas also tells what two fingers do on a touch screen: they zoom and move the picture |
 | `properties_window`, `color_chooser` | The look of a photo or of the default style, which has a sample photo beside its rows, the list of fonts and that of font weights, each line in its own font, the color chooser |
-| `options_window` | The Settings window, `OptionsWindow`: the settings (`core::Settings`), in sections that can be collapsed. OK gives them back as a whole. In English the window and its item in the menu of the notification icon are called "Settings", and the names in the code keep the older word ([decision 0062](decisions/0062-the-window-of-the-settings-is-called-settings-in-english.md)) |
+| `options_window` | The Settings window, `OptionsWindow`: the settings (`core::Settings`), in sections that can be collapsed. OK gives them back as a whole |
 | `message_window`, `confirm_delete_window`, `progress_window` | Messages, the question before deleting, progress. A message can wait for its answer, with the other windows of the thread disabled (`OpenAndWait`). The bar of the progress window is a control of Windows, which the window draws itself in the dark palette |
-| `help_host`, `help_window` | The help on its own thread; its contents, its search box and its page, which get the colors of the palette from it: the tree is a control of Windows in a theme of its own, and the search box one that the program draws (`StyleComboBoxWithField`). The program tells the host what the pictures of the page need to know of it (`HelpSceneSetting`: the languages, and the icons of the notification area), again when the language changes |
-| `help_scenes` | `DrawHelpScene`: a picture of the help by its name, drawn now, for the thread of the help and the one that makes its pictures ahead. `HelpScenes` lists the thirteen. Each makes what it shows, such as the Photo Manager with eight photos of `resources/help/photos`, and takes its picture |
-| `window_picture`, `menu_picture` | What the pictures of the help are taken with. `PictureOfWindow`: a window of the program that was told to stay hidden (`TopLevelWindow::KeepHidden`) draws itself into a picture (`WM_PRINT`), and gets the title bar, the corners, the line and the shadow of Windows 11 around it. `PictureOfPart` gives a part of a control, `DrawPointer` the arrow of the mouse. `DrawMenu`: a menu of the program drawn as Windows 11 draws it, in the light, the dark and the contrast colors, with the item under the pointer marked |
-| `help_pane` | `HelpPane`: the page in the help window, a child window with a `render::HelpPageView`. It scrolls with the wheel, the keys and its bar, follows the links with the mouse and the keyboard, marks what a search has found, keeps the way back and forward, and stays at its place when the window gets another width or the page another language. Its window tells it of a contrast theme and of the dark palette, for the page and for its scroll bar. `DrawAhead` draws the page for a size that the pane is going to have, before its window is shown ([decision 0085](decisions/0085-the-help-shows-its-page-without-a-browser.md)). It has its view make the pictures near the page ahead, and stops that when its window goes |
-| `help_pane_access` | `HelpPaneAccess`: the page of a `HelpPane` for screen readers, as a document of UI Automation that its window gives (`WM_GETOBJECT`), with a tree of parts and its text (`ui/help_pane_text`). The parts are those of `core::HelpAccessTree`, each where the pane shows it; a link can be clicked and takes the keyboard, and any part can be brought into the pane. It keeps the place where a screen reader has put the reader, until the reader moves about the page by hand (`ReaderMoved`, [decision 0109](decisions/0109-a-screen-reader-puts-the-reader-at-a-place-of-the-help.md)). A new page or a pane that is gone leaves the old parts answering nothing ([decision 0087](decisions/0087-screen-readers-get-the-help-page-as-a-tree-of-ui-automation.md)) |
-| `help_pane_text` | The parts of the text of a page for screen readers (`MakeHelpTextRange`): a range of `core::HelpReading` that a screen reader moves by letters, words, lines and paragraphs, reads, compares, asks where it is on the screen and puts the reader at ([decision 0088](decisions/0088-screen-readers-read-the-help-page-as-text.md)) |
-| `commands.hpp` | `Command`: what the menu of a photo, the menu of the tray icon and the Photo Manager ask the program to do, each thing under one name. `CommandId` is its number for a menu item, a button or a key, and the items that are the business of a window alone have numbers from `kFirstOwnCommand` on |
+| `help_host`, `help_window` | `HelpHost` and `HelpWindow`: the help on its own thread; its contents, its search box and its page. See [12.1](#the-pane-and-the-window) |
+| `help_scenes` | `DrawHelpScene`: a picture of the help by its name, drawn now, for the thread of the help and the one that makes its pictures ahead. `HelpScenes` lists the thirteen. See [12.1](#the-pictures-that-the-program-draws) |
+| `window_picture`, `menu_picture` | What the pictures of the help are taken with: `PictureOfWindow`, `PictureOfPart`, `DrawPointer` and `DrawMenu`. See [12.1](#the-pictures-that-the-program-draws) |
+| `help_pane` | `HelpPane`: the page in the help window, a child window with a `render::HelpPageView`. See [12.1](#the-pane-and-the-window) |
+| `help_pane_access` | `HelpPaneAccess`: the page of a `HelpPane` for screen readers, as a document of UI Automation that its window gives (`WM_GETOBJECT`), with a tree of parts and its text (`ui/help_pane_text`). See [12.1](#screen-readers) |
+| `help_pane_text` | The parts of the text of a page for screen readers (`MakeHelpTextRange`). See [12.1](#screen-readers) |
+| `commands.hpp` | `Command`: what the menu of a photo, the menu of the tray icon and the Photo Manager ask the program to do, each thing under one name. `CommandId` is its number for a menu item, a button or a key |
 | `menus`, `dialogs`, `clipboard` | Menus of the photos and the tray icon, file dialogs, the clipboard and dropped files |
 | `sounds` | Whether the messages make the sounds of Windows: not with `--no-sounds`, as the smoke tests start the program |
 | `strings`, `strings.inc` | Every text of the interface, `strings::Format`, and the current language with its font |
+
+More about some of these files:
+
+- **`photo_manager`.** `LeadId` is the photo that the others follow, and its tile is marked while
+  two or more are selected.
+- **`crop_canvas`.** The canvas also tells the board whether a finger or the mouse has come down,
+  for the handle that is meant.
+- **`options_window`.** In English the window and its item in the menu of the notification icon are
+  called "Settings", and the names in the code keep the older word
+  ([decision 0062](decisions/0062-the-window-of-the-settings-is-called-settings-in-english.md)).
+- **`commands.hpp`.** The items that are the business of a window alone have numbers from
+  `kFirstOwnCommand` on.
 
 ### 5.2 `toolkit`: what the windows are made of
 
 | Files | What they do |
 | --- | --- |
-| `top_level_window` | `TopLevelWindow`: shared base of `SdiWindow` and `DialogWindow` for DPI scaling, window icons, focus restoration, activation and close lifecycle. A new window waits hidden in the corner of the work area that it opens in (`WorkAreaAt`), so that it has the scale of that monitor from the start. `ShowOpened` shows a window for the first time, when everything in it has been laid out and has its texts: what changes after that is seen to change. `KeepHidden` makes a window for a picture of it: it is laid out as ever, and never shown, activated or given the keyboard |
+| `top_level_window` | `TopLevelWindow`: shared base of `SdiWindow` and `DialogWindow` for DPI scaling, window icons, focus restoration, activation and close lifecycle |
 | `keyboard` | `HasKeyboard`: whether a control is to be drawn as the one that has the keyboard, which it is with the focus, and in a window that is kept hidden or is just being shown if the window noted it (`NoteKeyboard`) |
 | `sdi_window` | `SdiWindow`: the base of the Photo Manager, the Crop Board and the help, with a menu, toolbars and a status bar. When a menu opens, an item of it that opens a submenu is gray if nothing in the submenu can be chosen |
 | `dialog_window` | `DialogWindow`: the base of the dialogs. Controls are placed in logical pixels, and `TextWidth` and `ButtonWidth` measure the room for their texts |
-| `chrome` | `Palette`, the colors that windows and controls share, in a light set and a dark one (`UseDarkPalette`, which also asks Windows for its dark menus: `Application` turns it on while the applications of Windows are dark, or as `--theme=` says), shared drawing (`FillSolidRect`, `PaintOffScreen`), and `InterfaceFont`: the font of Windows, or the one that the language asks for |
+| `chrome` | `Palette`, the colors that windows and controls share, in a light set and a dark one (`UseDarkPalette`), shared drawing (`FillSolidRect`, `PaintOffScreen`), and `InterfaceFont`: the font of Windows, or the one that the language asks for |
 | `menu_bar`, `status_strip` | The menu bar and the status bar of `SdiWindow` |
-| `push_button`, `check_box`, `combo_box`, `edit_box`, `label`, `slider`, `tool_button`, `hover` | The look of standard controls, see [decision 0007](decisions/0007-own-chrome-and-controls.md). `StyleLabel` writes the text of a disabled label, which the system embosses. Lists take the wheel only with the focus. `StyleComboBoxWithField` draws a list with a field to type in as a text field with an arrow. `DrawComboBoxItem` draws the lines of an owner-drawn list, and writes those that are each in a font of their own letter after letter (`ItemText::Plain`, [decision 0053](decisions/0053-the-names-in-the-lists-of-fonts-are-written-letter-after-letter.md)). `TrackHover` marks a control as under the pointer, or a list only while the pointer is over its arrow (`HoverPart::Arrow`), and `KeepFingersFromHover` stands before a control of Windows that marks itself: neither takes a finger on a touch screen for a pointer |
+| `push_button`, `check_box`, `combo_box`, `edit_box`, `label`, `slider`, `tool_button`, `hover` | The look of standard controls, see [decision 0007](decisions/0007-own-chrome-and-controls.md) |
 | `toolbar_icons` | Image lists with the toolbar icons, read from their frames in `resources/icons/toolbar`, and with what a disabled button shows in a contrast theme and on the dark bars ([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)) |
+
+More about some of these files:
+
+- **`top_level_window`.** A new window waits hidden in the corner of the work area that it opens in
+  (`WorkAreaAt`), so that it has the scale of that monitor from the start. `ShowOpened` shows a
+  window for the first time, when everything in it has been laid out and has its texts: what changes
+  after that is seen to change. `KeepHidden` makes a window for a picture of it: it is laid out as
+  ever, and never shown, activated or given the keyboard.
+- **`chrome`.** `UseDarkPalette` also asks Windows for its dark menus: `Application` turns it on
+  while the applications of Windows are dark, or as `--theme=` says.
+- **`label`.** `StyleLabel` writes the text of a disabled label, which the system embosses.
+- **`combo_box`.** Lists take the wheel only with the focus. `StyleComboBoxWithField` draws a list
+  with a field to type in as a text field with an arrow. `DrawComboBoxItem` draws the lines of an
+  owner-drawn list, and writes those that are each in a font of their own letter after letter
+  (`ItemText::Plain`,
+  [decision 0053](decisions/0053-the-names-in-the-lists-of-fonts-are-written-letter-after-letter.md)).
+- **`hover`.** `TrackHover` marks a control as under the pointer, or a list only while the pointer
+  is over its arrow (`HoverPart::Arrow`), and `KeepFingersFromHover` stands before a control of
+  Windows that marks itself: neither takes a finger on a touch screen for a pointer.
 
 ## 6. `app`: the program
 
 | Files | What they do |
 | --- | --- |
 | `main.cpp` | Starting, `--quit`, the single instance, COM and GDI+ |
-| `application` | `Application`: the hidden main window. It owns everything else and holds the flows of section 9 |
+| `application` | `Application`: the hidden main window. It owns everything else and holds the flows of [section 9](#9-main-flows) |
 | `main_window_messages.hpp` | The messages that the program sends to that window, in a header for the smoke tests, which post some of them |
-| `alerts` | `Alerts`: the message windows in which the program says why the profile cannot be opened or made, what has failed, what cannot be saved, and what a backup or a Crop Board has to tell. Each kind has one window. `AskToSaveAgain` is the question at exit, which waits for its answer. `FileErrorReason` words the errors of Windows for them |
+| `alerts` | `Alerts`: the message windows in which the program says why the profile cannot be opened or made, what has failed, what cannot be saved, and what a backup or a Crop Board has to tell. Each kind has one window |
 | `program_tray_icon` | `ProgramTrayIcon`: the icon beside the clock with the glyph for the taskbar as it is now, or with the icon of the program if the glyph cannot be loaded. It offers the icon again to a notification area that has refused it, and writes to the log what the notification area did |
 | `backup_coordinator` | `BackupCoordinator` and `BackupCoordinatorHost`: orchestrates saving and restoring backups, progress, confirmation and handoff of restored profiles |
 | `photo_intake` | `PhotoIntake`: tracks abandoned photos, batch progress windows and aggregated batch error messages |
 | `photo_loader` | `PhotoLoader`: a pool of threads that copy, decode, change and draw pictures, returning a `PhotoResult` variant (`PhotoLoaded`, `PictureDecoded`, `PictureChanged`) |
 | `loader_results` | `LoaderResults`: the results that the main window has taken from the loader and not handled yet, those for photos that are there first, and the slice of time after which input and other messages get their turn |
-| `paint_pace` | `PaintPace`: has the windows of the thread painted before each part of work that comes message after message, the results of the loader and the photos that are drawn anew together, and not again for 30 ms once some were ([decision 0113](decisions/0113-the-windows-are-painted-between-the-parts-of-long-work.md)) |
+| `paint_pace` | `PaintPace`: has the windows of the thread painted before each part of work that comes message after message, and not again for 30 ms once some were ([decision 0113](decisions/0113-the-windows-are-painted-between-the-parts-of-long-work.md)) |
 | `photo_tasks` | What the loader is asked for, one function for each task, with the places of the picture and of the thumbnail in the profile: `ListedPhotoTask`, `AddedPhotoTask`, `WelcomePhotoTask`, `DisplayTask`, `ThumbnailTask`, `CropBoardTask` and `ChangedPictureTask` |
 | `profile` | `Profile`: the folder of the profile and its `AsyncFileWriter`. It changes nothing until `Open` has read the profile |
 | `backup_archive` | `SaveBackup`, `UnpackBackup`, `InstallBackup`, `DiscardBackup`. None of them changes the profile's lists |
@@ -203,6 +367,13 @@ A new file goes into the toolkit if several windows are made of it and it knows 
 | `command_line` | The options of the command line, listed in `command_line.hpp` |
 | `profile_place` | `FindProfile`: which folder the profile of this run is in, and whether the run may start with Windows (`ProfilePlace`) |
 | `startup` | `Startup`: what the option "Start with Windows" does with the entry of this copy, and what the settings show of it |
+
+More about some of these files:
+
+- **`alerts`.** `AskToSaveAgain` is the question at exit, which waits for its answer.
+  `FileErrorReason` words the errors of Windows for the message windows.
+- **`paint_pace`.** The work that comes message after message is the results of the loader and the
+  photos that are drawn anew together.
 
 `version.hpp` is made by CMake from `src/app/version.hpp.in`, and the manifest of the program
 from `src/app/app.manifest.in`, both in `generated` of the build folder. The version is set
@@ -216,10 +387,13 @@ once, in the `project` command of `CMakeLists.txt`.
 | Loader | 1 to 4 | MTA | `PhotoLoader`, each thread with an `ImageCodec` of its own |
 | File writer | 1 | None | `AsyncFileWriter`, owned by `Profile` |
 | Backup | 0 or 1 | None | `BackgroundTask`, for saving, unpacking or putting a backup in place |
-| Help | 0 or 1 | STA | `HelpHost` and `HelpWindow`: the page is read, laid out and drawn there, and so are the pictures that it shows before they were made ahead, from windows of the program that are made on this thread and never shown (`ui::DrawHelpScene`). UI Automation asks the parts of the page there, for screen readers |
-| Pictures of the help | 0 or 1 | STA | `render::HelpPicturesAhead`, owned by the view of the page: draws the pictures that the page is near, from windows that are made on this thread and never shown, and decodes the wallpaper at the sizes that lie under them. It has no messages to take: a window lives there only while its picture is drawn |
+| Help | 0 or 1 | STA | `HelpHost` and `HelpWindow`: the page is read, laid out and drawn there, and so are the pictures that it shows before they were made ahead (`ui::DrawHelpScene`). UI Automation asks the parts of the page there, for screen readers |
+| Pictures of the help | 0 or 1 | STA | `render::HelpPicturesAhead`, owned by the view of the page: draws the pictures that the page is near, and decodes the wallpaper at the sizes that lie under them. It has no messages to take: a window lives there only while its picture is drawn |
 | Startup task | 0 or 1 | MTA | `win::StartupTask`, in a package only: asks Windows about the startup task and changes it |
 | Log | 1 | None | `Logger`: opens `PolarPins.log` and writes its lines |
+
+Each of the two threads of the help draws the pictures from windows of the program that are made on
+that thread and never shown. [Section 12.1](#121-the-help) describes the help.
 
 **The UI thread must not wait for the disk or for another process.** Photo windows share an input
 queue with Explorer, so a busy UI thread freezes the mouse and the keyboard of the desktop. See
@@ -229,7 +403,7 @@ the last line of the log after an exception. The properties of a photo list the 
 whenever they open (`win::ListFontFaces`), from what GDI and DirectWrite keep about them and
 without opening a font: a millisecond or two, and 25 to 60 ms with 5000 fonts installed.
 
-How threads talk:
+### 7.1 How threads talk
 
 - A worker puts its result into a queue and posts one message. The window takes everything that is
   there: `PhotoLoader::TakeResults`, `BackgroundTask::TakeProgress`. A quick worker cannot flood
@@ -273,6 +447,8 @@ How threads talk:
   is after an exception and when Windows shuts down
   ([decision 0052](decisions/0052-the-log-is-written-on-a-thread-of-its-own.md)).
 
+### 7.2 What the loader promises
+
 What `PhotoLoader` promises, and its tests check:
 
 - Photos come back in the order they were queued, however long each one takes.
@@ -296,7 +472,9 @@ What `PhotoLoader` promises, and its tests check:
   thumbnail that cannot be made is removed, so it never shows another picture or another crop.
 - `Stop` finishes the work under way and all the picture changes that were asked for.
 
-**Exceptions.** The program throws none, but the standard library does when memory is refused,
+### 7.3 Exceptions
+
+The program throws none, but the standard library does when memory is refused,
 as it is for a picture too large for the computer. See
 [decision 0049](decisions/0049-an-exception-that-cannot-go-on-ends-the-program-with-a-line-in-the-log.md).
 
@@ -318,6 +496,8 @@ as it is for a picture too large for the computer. See
   `win::StartThread`, which does the same for what comes to the end of the thread. Nothing is
   saved then: what was being done is half done.
 
+### 7.4 The file writer
+
 `AsyncFileWriter` does its operations in order. A new text replaces a queued one only if that is the
 last operation queued for the file, so a write never moves ahead of a later removal. A text that
 cannot be written keeps its place and is tried again every second. Only what depends on it waits:
@@ -330,8 +510,8 @@ removal is not checked.
 ## 8. Photo windows on the desktop
 
 - A photo is a layered top-level window without a frame and without a taskbar button. It is
-  **owned** by the top-level window that holds `SHELLDLL_DefView`. That is `Progman`, or a `WorkerW`:
-  on Windows 10 while Win+D shows the desktop. `win::FindDesktopRoot` finds it.
+  **owned** by the top-level window that holds `SHELLDLL_DefView`. That is `Progman`, or a
+  `WorkerW`: on Windows 10 while Win+D shows the desktop. `win::FindDesktopRoot` finds it.
 - An owned window stays above its owner, so `HWND_BOTTOM` puts a photo right above the desktop.
   All photos together lie there, under the windows of other programs. They do not take the focus.
 - The photo is drawn into a `LayerBitmap` and given to the system with `UpdateLayeredWindow`. The
@@ -395,8 +575,8 @@ removal is not checked.
   the lost windows again.
 - **When the icons go into another window** while Explorer runs on, as on Windows 10 with every
   Win+D and back, the old owner is still there. Windows tells `win::DesktopWatch`, which posts
-  `kDesktopMovedMessage`, and `PhotoDesk::EnsureAttached` puts the photos over the new desktop window
-  (`PhotoDesk::LieOnDesktop`) and gives it to them and to the layer for their owner
+  `kDesktopMovedMessage`, and `PhotoDesk::EnsureAttached` puts the photos over the new desktop
+  window (`PhotoDesk::LieOnDesktop`) and gives it to them and to the layer for their owner
   (`win::Window::ChangeOwner`). They keep their windows, and nothing is drawn
   ([decision 0108](decisions/0108-the-photos-follow-the-icons-into-another-window-of-the-desktop.md)).
 - **Monitors.** `WM_DISPLAYCHANGE` and `WM_DPICHANGED` lead to `PhotoDesk::OnDisplayChanged`. A
@@ -414,29 +594,34 @@ removal is not checked.
   photo of a batch that is still loading takes the monitor of the photos that are there
   (`core::MonitorForNewPhoto`,
   [decision 0080](decisions/0080-a-photo-added-while-nobody-is-connected-takes-the-monitor-of-the-others.md)).
-- **The tray icon** has the glyph for the color and the scale of the taskbar (`TrayGlyph`, with
-  `TaskbarIsLight` and `TaskbarDpi`). When its scale changes, the taskbar only stretches the
-  picture it has, and `LoadIconMetric` would keep the scale at which the program started. So
-  `ProgramTrayIcon::Refresh` runs on `WM_SETTINGCHANGE`, `WM_SYSCOLORCHANGE`,
-  `WM_DISPLAYCHANGE`, `WM_DPICHANGED` and `TaskbarCreated`, and hands over a new picture only if
-  the color or the size has changed. On `TaskbarCreated`, `TrayIcon::Restore` gives the icon its
-  picture again with `NIM_MODIFY`, and adds it only if the notification area has lost it: Explorer
-  of Windows 10 sends that message also after a change of the scale, with the icon still there.
-  The log says which it was. Explorer can also refuse the icon while its taskbar is there, as when
-  it is busy right after a sign-in, and then announces nothing later. So the timer of the owner
-  calls `ProgramTrayIcon::OfferAgain` every 2 s: while the icon is awaited and the taskbar answers
-  `WM_NULL` within 50 ms (`win::TaskbarAnswers`), `Restore` runs again. A taskbar that does not
-  answer is asked nothing, since `Shell_NotifyIcon` would wait for it for seconds, on the thread
-  of the photos. An icon that was added by an answer that came too late is found by `NIM_MODIFY`
-  and told the version of its messages then.
-- **The icons of the windows** on their title bars and taskbar buttons are those of
-  `win::WindowIcons`, in the sizes for the scale of each window. `TopLevelWindow` (shared by
-  `SdiWindow` and `DialogWindow`) loads them anew when a window is made, on `WM_DPICHANGED` and on
-  `TaskbarCreated`: the taskbar fetches the icon of a button only when the window gets another
-  picture. `WindowIcons` copies what it loads, because at a system scale of 100% Windows hands out
-  the same 32-pixel icon each time.
 - **Files** can be dropped on a photo, on the Photo Manager or on the Crop Board. A drop on the
   desktop itself belongs to Explorer.
+
+### 8.1 The icon in the notification area
+
+The tray icon has the glyph for the color and the scale of the taskbar (`TrayGlyph`, with
+`TaskbarIsLight` and `TaskbarDpi`). When its scale changes, the taskbar only stretches the picture
+it has, and `LoadIconMetric` would keep the scale at which the program started. So
+`ProgramTrayIcon::Refresh` runs on `WM_SETTINGCHANGE`, `WM_SYSCOLORCHANGE`, `WM_DISPLAYCHANGE`,
+`WM_DPICHANGED` and `TaskbarCreated`, and hands over a new picture only if the color or the size has
+changed. On `TaskbarCreated`, `TrayIcon::Restore` gives the icon its picture again with
+`NIM_MODIFY`, and adds it only if the notification area has lost it: Explorer of Windows 10 sends
+that message also after a change of the scale, with the icon still there. The log says which it was.
+Explorer can also refuse the icon while its taskbar is there, as when it is busy right after a
+sign-in, and then announces nothing later. So the timer of the owner calls
+`ProgramTrayIcon::OfferAgain` every 2 s: while the icon is awaited and the taskbar answers `WM_NULL`
+within 50 ms (`win::TaskbarAnswers`), `Restore` runs again. A taskbar that does not answer is asked
+nothing, since `Shell_NotifyIcon` would wait for it for seconds, on the thread of the photos. An
+icon that was added by an answer that came too late is found by `NIM_MODIFY` and told the version of
+its messages then.
+
+### 8.2 The icons of the windows
+
+The icons of the windows on their title bars and taskbar buttons are those of `win::WindowIcons`, in
+the sizes for the scale of each window. `TopLevelWindow` (shared by `SdiWindow` and `DialogWindow`)
+loads them anew when a window is made, on `WM_DPICHANGED` and on `TaskbarCreated`: the taskbar
+fetches the icon of a button only when the window gets another picture. `WindowIcons` copies what it
+loads, because at a system scale of 100% Windows hands out the same 32-pixel icon each time.
 
 ## 9. Main flows
 
@@ -454,8 +639,8 @@ removal is not checked.
    removes what an interrupted restore has left, and copies the list to `photos.ini.bak`.
 3. `Start`: the tray icon appears and the loader starts. A new profile gets its language from
    Windows, or from `--language` (`Application::FirstLanguage`, see
-   [section 12](#12-files-built-into-the-program)). The language, the accent, the startup entry and the
-   modes of the desk follow the options, then the photos are queued.
+   [section 12.2](#122-languages)). The language, the accent, the startup entry and the modes of
+   the desk follow the options, then the photos are queued.
 4. `--restore` or `--backup` starts, if one was given. Neither asks any questions. Without them, a
    new profile gets its first photos ([section 9.9](#99-the-first-photos-of-a-new-profile)).
 5. Two timers start: the check of the owner (2 s) and the release of memory (2.5 s). In the message
@@ -491,9 +676,10 @@ does not stand in for it.
    its size on the screen alone, otherwise large enough for the thumbnail too. That size is
    `core::DisplaySideFor`: the side of the photo on the monitor that the desk will give it among
    those that there are, at the size that this monitor allows, and not the side or the monitor of
-   the list, which may be those of another screen or of none (section 10). A window that needs
-   more pixels than it got asks for them (`OnPhotoPixelsNeeded`). The loader keeps at most 16
-   photos ahead of those that have been handled (`PhotoLoader::Handled`).
+   the list, which may be those of another screen or of none
+   ([section 10](#10-the-profile)). A window that needs more pixels than it got asks for them
+   (`OnPhotoPixelsNeeded`). The loader keeps at most 16 photos ahead of those that have been
+   handled (`PhotoLoader::Handled`).
 3. Each result adds a window on top of the others. `PhotoDesk::AddPhoto` tells the list that the
    photo has a window now (`PhotoList::Show`), and the window gets the record that the list
    keeps.
@@ -509,8 +695,8 @@ does not stand in for it.
    [decision 0017](decisions/0017-photos-at-most-four-times-as-long-as-wide.md)). Then it copies the
    file to `images` and makes the thumbnail, also if there is one of the number already. A pasted
    bitmap is checked before it gets a number, and saved as PNG. That file is on disk before it
-   gets its name (9.4), since the program has the only copy. A file that is copied is not
-   waited for: whoever added it still has it.
+   gets its name ([9.4](#94-editing)), since the program has the only copy. A file that is
+   copied is not waited for: whoever added it still has it.
 3. `PlaceNewPhoto` puts the photo near the others and gives it the default style
    (`AppOptions::defaultStyle`). A photo added on top of another one continues the place and the
    look of that photo instead, without the caption, and is turned by 3 degrees from it. The first
@@ -519,7 +705,7 @@ does not stand in for it.
    [decision 0070](decisions/0070-many-photos-added-on-another-one-are-a-heap.md)).
 4. The errors of a batch are shown together when it ends.
 5. A photo is in the list once its result has been handled. If the program closes before that,
-   closing handles it (9.8).
+   closing handles it ([9.8](#98-closing)).
 
 ### 9.4 Editing
 
@@ -547,8 +733,8 @@ does not stand in for it.
   extension, and with it the name of the file, may change. The order is then: the new file, the list
   that names it, the removal of the old file. A name that the picture has had, or that another file
   in `images` has, gets a number instead, as in `00001-2.jpg`. Such a file may be a picture that no
-  record names (section 10). Windows takes `00001.JPG` and `00001.jpg` for one file, so the
-  loader asks the disk instead of comparing names.
+  record names ([section 10](#10-the-profile)). Windows takes `00001.JPG` and `00001.jpg` for
+  one file, so the loader asks the disk instead of comparing names.
 - **A new picture is on disk before it gets its name.** Written or copied, it goes to a `.tmp`
   file, which is flushed and then takes the name in one step, as the lists do
   (`win::MoveFileOnceOnDisk`). Where the name stays, that step replaces the old picture, and
@@ -652,7 +838,7 @@ Closing can come while a menu of the program is open, and then it runs inside th
 hands on every message: `--quit` posts `WM_CLOSE`, and Windows sends `WM_ENDSESSION` when it shuts
 down. `Shutdown` closes the menu (`EndMenu`), and the code that showed it does nothing with its
 command. That is why the menu of a photo is not shown from the message handler of the photo's
-window, which step 5 destroys (section 13).
+window, which step 5 destroys ([section 13](#13-windows-classes-and-lifetime)).
 
 After step 4 nothing is saved again (`lastSaveDone_` in `SaveNow`). From step 5 on the desk has no
 photos, and a list made of it would have none. When Windows shuts down, the program runs on after
@@ -675,8 +861,8 @@ photos and opens the Photo Manager, unless `--no-welcome`, `--restore` or `--bac
    the size of the options. On a screen that is too low for that, the photos first shrink to 180,
    then the window to a height of 360, then the photos to 72, and at last the window to 240.
 2. Every photo gets the next number and a `PhotoTask` (`WelcomePhotoTask`) whose `source` holds a
-   callable that calls `render::DrawWelcomePicture`. The loader runs it on one of its threads and goes on as with a
-   pasted bitmap: a PNG file of 1280 pixels in `images`, and a thumbnail.
+   callable that calls `render::DrawWelcomePicture`. The loader runs it on one of its threads and
+   goes on as with a pasted bitmap: a PNG file of 1280 pixels in `images`, and a thumbnail.
 3. The tasks are queued from the bottom photo to the top one (`core::kWelcomeStack`), since each
    result adds a window on top. The order of the Photo Manager is set before that, from left to
    right. The five tasks form a `LoadBatch` without a progress window, so each photo is saved as
@@ -687,7 +873,7 @@ photos and opens the Photo Manager, unless `--no-welcome`, `--restore` or `--bac
 From then on these are photos like any other, and nothing tells them from the photos that the user
 adds. The profile is no longer new once a photo or the options are saved, so they never come again.
 If the program closes while it makes them, those whose pictures are stored are kept as any photo
-that is being added is (9.8), and the others do not come either.
+that is being added is ([9.8](#98-closing)), and the others do not come either.
 
 ### 9.10 The thumbnails of the Photo Manager
 
@@ -695,12 +881,13 @@ that is being added is (9.8), and the others do not come either.
    the whole window has been painted, each photo with its caption and with the sign of a picture
    in place of the thumbnail. All the photos without a thumbnail share that one picture of the
    image list (`kNoThumbnail`).
-2. A photo that is still loading (9.2, 9.7) has a tile with the sign, too. It cannot be selected,
-   so that no command, no drag and no window gets a photo that is not on the desk
+2. A photo that is still loading ([9.2](#92-loading-photos), [9.7](#97-restoring-a-backup)) has
+   a tile with the sign, too. It cannot be selected, so that no command, no drag and no window
+   gets a photo that is not on the desk
    ([decision 0069](decisions/0069-photos-have-their-tiles-while-they-are-loading.md)).
 3. For each photo on the desk it asks for a thumbnail (`OnManagerThumbnailNeeded`), and after a
-   change of their size for those in view first. The loader reads them from `thumbs`, or the picture itself
-   where there is none (`ThumbnailTask`), before it goes on with photos.
+   change of their size for those in view first. The loader reads them from `thumbs`, or the
+   picture itself where there is none (`ThumbnailTask`), before it goes on with photos.
 4. Each thumbnail that comes gets a picture of its own in the image list. While they come without
    a pause, the window paints what it owes every 15 ms by itself, see
    [decision 0068](decisions/0068-the-photo-manager-is-filled-before-it-shows.md).
@@ -720,9 +907,9 @@ folder that Windows keeps for the package (`win::PackageDataDirectory`)
 ([0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)). It never has the
 one in `%APPDATA%`, not even when Windows does not name that folder: it then has none.
 
-Otherwise the program keeps nothing in `%LOCALAPPDATA%`. Builds of 2026-12 had the help in WebView2, which
-left a folder `WebView2` there or in the profile. No version with it was released, and nothing
-reads or removes that folder now
+Otherwise the program keeps nothing in `%LOCALAPPDATA%`. Builds of 2026-12 had the help in
+WebView2, which left a folder `WebView2` there or in the profile. No version with it was
+released, and nothing reads or removes that folder now
 ([0090](decisions/0090-nothing-removes-what-webview2-left.md)).
 
 | Name | What it is | In a backup |
@@ -740,10 +927,10 @@ The format:
 
 - The INI files are written as UTF-16 LE with a signature and CRLF. UTF-8 with a signature and the
   ANSI code page can be read too.
-- Both files start with `[Format]`, `Version=2` (`kProfileFormatVersion`). If either file has a later
-  version, the profile is not opened. A `photos.ini` with neither a version nor a photo is damaged,
-  and one with photos but no version is an old one. A restore refuses a `photos.ini` without a
-  version or with a later one.
+- Both files start with `[Format]`, `Version=2` (`kProfileFormatVersion`). If either file has a
+  later version, the profile is not opened. A `photos.ini` with neither a version nor a photo is
+  damaged, and one with photos but no version is an old one. A restore refuses a `photos.ini`
+  without a version or with a later one.
 - Every photo has a section named by its number of five to nine digits: `[00001]`. A section with a
   longer number is not read, nor one whose number an earlier section has given, as `[00000001]`
   after `[00001]`. **The order of the sections is the order of the Photo Manager.**
@@ -773,13 +960,13 @@ The format:
   both. The photo stays and gets the name of its number, `00001.bmp`, as without the key. The
   extension of the name can be any, or missing: a picture that is added keeps the one that its
   file had, and the decoder goes by what is in a file. Only a restored picture loses an
-  extension that is not of a picture (9.7).
+  extension that is not of a picture ([9.7](#97-restoring-a-backup)).
   `ReadPhotoRecords` sees to that, for a profile and for a backup, so no record in the program has
   a path or a device for its picture.
 - A single number is read with a point or a comma, and written with a point. Values of the look that
   are out of range are clamped. A missing key gives the default, and so does a number that is not
-  finite or is larger than 1,000,000,000, as in a damaged file; in a list of numbers, such as a color or
-  `CropRatio`, one of them makes the whole value missing.
+  finite or is larger than 1,000,000,000, as in a damaged file; in a list of numbers, such as a
+  color or `CropRatio`, one of them makes the whole value missing.
 - The place, the side and the monitor of a photo are read as the file has them, within those
   1,000,000,000: a side below zero, or a monitor with a scale of a billion, is still a number.
   Nothing uses them as they are. The desk gives the photo one of the monitors that there are and a
@@ -803,16 +990,17 @@ The format:
 from one counter, and their pictures are named after those. `Profile::Open` first moves the counter
 past the photos in the list. Then it lists `images`. `PhotoIdOfPicture` gives the number that a name
 begins with, as in `00001-2.jpg`, and `IdCounterClearOf` moves the counter on until that number and
-the million after it are free. A file with a number far above the counter does not move it. Otherwise
-one such file could take the counter past nine digits. If `images` cannot be listed, the profile is
-not opened, as when a file cannot be read. See
+the million after it are free. A file with a number far above the counter does not move it.
+Otherwise one such file could take the counter past nine digits. If `images` cannot be listed,
+the profile is not opened, as when a file cannot be read. See
 [decision 0010](decisions/0010-a-profile-that-cannot-be-read-or-saved.md#consequences).
 
 **Changed pictures do not replace them either.** When a change gives a picture another name,
-`PhotoLoader` adds a number to it while a file of that name is there (section 9.4). The counter does
-not look at `thumbs`, so a thumbnail of a new number may be left from another picture. The loader
-therefore makes the thumbnail of every new or restored photo (`PhotoTask::isNewPicture`). Only the
-photos of the list keep the one that is there.
+`PhotoLoader` adds a number to it while a file of that name is there
+([section 9.4](#94-editing)). The counter does not look at `thumbs`, so a thumbnail of a new
+number may be left from another picture. The loader therefore makes the thumbnail of every new
+or restored photo (`PhotoTask::isNewPicture`). Only the photos of the list keep the one that is
+there.
 
 ## 11. Pixels and scales
 
@@ -842,52 +1030,183 @@ photos of the list keep the one that is there.
 them by name. The integration tests contain them too. They compare the list with the code, so an
 unused or a missing file fails a test.
 
-**Help.** `help.htm` in English and a page for each language file, such as `help_ru.htm`, then
-the wallpaper and the logo that a page stands on, and the photos that its pictures show.
+### 12.1 The help
 
-- The program reads a page itself (`core::ReadHelpPage`) and draws it
-  (`render::HelpPageView`, in `ui::HelpPane`): a page is in a small part of HTML, and has
-  nothing that the reader does not know
-  ([0083](decisions/0083-the-program-reads-the-pages-of-its-help-itself.md),
-  [0084](decisions/0084-direct2d-and-directwrite-draw-the-page-of-the-help.md),
-  [0085](decisions/0085-the-help-shows-its-page-without-a-browser.md)).
-- **The program draws the pictures of a page itself,** when the page shows them, in the
-  language, the palette and the display scale that it has then
-  ([0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)). A page names one as
-  `<img src="scene:photo_wnds" width="669" height="315">`, with the size that it has room for
-  until it is drawn, in logical pixels. `ui::DrawHelpScene` draws it on the thread of the help:
-  a window of the program that is made for the picture and never shown (`ui/window_picture`),
-  a menu that the program draws as Windows 11 does (`ui/menu_picture`), or photos as the
-  desktop shows them. `render::HelpPageView` asks for a picture when it shows it, and the pane
-  lays the page out again where one came out in another size than the page said. The eight
-  photos in the pictures are files of the program, in `resources/help/photos`: smaller copies,
-  by `tools/make_help_photos.py`, of those in `tools/help_shots/photos`.
-- `tools/make_screenshots.ps1` has the program draw all the pictures into files. It writes
-  their sizes into the pages, and keeps copies as WebP files in `site/pictures/screenshots` of
-  those that the README and the site show (`tools/pack_site_pictures.py`). A file that the view
-  asks for, as `logo.png`, the program has under its name alone (`core::HelpFileName`).
-- `wallpaper.jxr` and `logo.png` are pictures of `site/pictures/wallpaper.svg` and of
-  `resources/icons/app/app-48.svg`, which `tools/make_help_ground.py` makes.
+The files of the help are `help.htm` in English and a page for each language file, such as
+`help_ru.htm`, then the wallpaper and the logo that a page stands on, and the photos that its
+pictures show.
+
+The program reads a page itself (`core::ReadHelpPage`) and draws it (`render::HelpPageView`, in
+`ui::HelpPane`): a page is in a small part of HTML, and has nothing that the reader does not know
+([0083](decisions/0083-the-program-reads-the-pages-of-its-help-itself.md),
+[0084](decisions/0084-direct2d-and-directwrite-draw-the-page-of-the-help.md),
+[0085](decisions/0085-the-help-shows-its-page-without-a-browser.md)).
+
+The parts below follow a page on its way to the screen. Which threads the help has, and how they
+talk with the others, is in [section 7](#7-threads).
+
+#### The pages
+
 - The language key `HelpBrowser.Page` names the page of a language.
-- A page of another language has the lines of the English one, with the same tags, ids, classes
-  and links, and says its language in `<html lang>`, which is one of the `Locale=` names of its
-  language file. It names menus, items, buttons and options as that file does. The tests compare
-  the pages with each other and with the language files. See
+- A page of another language has the lines of the English one, with the same tags, ids, classes and
+  links, and says its language in `<html lang>`, which is one of the `Locale=` names of its language
+  file. It names menus, items, buttons and options as that file does. The tests compare the pages
+  with each other and with the language files. See
   [decision 0032](decisions/0032-the-help-in-every-language-of-the-interface.md).
-- The contents are the first comment of a page, one `Title=anchor` per line, with leading spaces
-  for nesting. An anchor is the `id` of its heading. `%APPNAME%` is replaced by the name of the
-  program.
-- A topic is its heading, then its picture in a `figure` if it has one, then the text. In a pane
-  of 760 px and wider the page is a sheet of 800 px in the middle of the wallpaper, and the
-  pictures stay in the text. See
-  [decision 0018](decisions/0018-the-help-stands-on-the-desktop.md) and
-  [decision 0025](decisions/0025-the-text-of-the-help-stays-in-the-middle.md).
+- The contents are the first comment of a page, one `Title=anchor` per line, with leading spaces for
+  nesting. An anchor is the `id` of its heading. `%APPNAME%` is replaced by the name of the program.
+- A topic is its heading, then its picture in a `figure` if it has one, then the text.
 - The class of a `figure` says what is under the picture: `photo` for photos on the desktop,
   `taskbar` for the picture that ends with a piece of the taskbar, and `piece` for a part of a
-  window, which lies on the color of the taskbar. `core::ReadHelpPage` names any other class as
-  a problem, and the tests allow a page of the program none.
+  window, which lies on the color of the taskbar. `core::ReadHelpPage` names any other class as a
+  problem, and the tests allow a page of the program none.
+- `wallpaper.jxr` and `logo.png` are pictures of `site/pictures/wallpaper.svg` and of
+  `resources/icons/app/app-48.svg`, which `tools/make_help_ground.py` makes.
+- A file that the view asks for, as `logo.png`, the program has under its name alone
+  (`core::HelpFileName`).
 
-**Languages.** `ui/strings.inc` lists every text: an identifier, a key, the English text with `{}`
+#### Reading a page
+
+- **`core/help_page`.** `ReadHelpPage`: a page of the help as blocks of text and pictures
+  (`HelpPage`), with the bold words, keys and links of each text, and what the page has that the
+  reader does not know. The help window reads its page with it, and the tests every page
+  ([decision 0083](decisions/0083-the-program-reads-the-pages-of-its-help-itself.md)).
+- **`core/help_contents`.** The topics of the help, read from the contents of a page, the name under
+  which the program has a file of a page, and what a link of the help may open: a site on the web,
+  over HTTPS.
+
+#### Layout and drawing
+
+- **`core/help_look`, `core/help_text`.** How the help page looks, in numbers, which are those of
+  the style sheet that the pages had while a browser showed them: `HelpLookFor` gives the sizes that
+  change with the width of the pane, `HelpFrameOf` the room of a block and of its text,
+  `HelpFigureOf` and `HelpFigureOfSize` the box of a picture, `HelpLettersOf` the font of a text.
+  `HelpTextForLayout` gives the text of a block as DirectWrite gets it, with marks without a width
+  where it would break a line at another place than the browser did, and says where the parts of the
+  text are in it.
+- **`render/help_page_view`.** `HelpPageView`: a page of the help laid out for a pane by DirectWrite
+  and drawn into a bitmap of the pane by Direct2D, in logical pixels of the page. It gets its
+  pictures by name from a function, and tells where a topic opens, which link is at a point, where a
+  part of a text lies, where the lines of a block begin and which place of its text is under a
+  point. It draws the link under the pointer, the one that the keyboard is on and what a search has
+  found, and has the colors of a contrast theme, or a dark sheet in a dark window when it is told of
+  one (`SetDark`: `render` cannot ask the palette). One thread makes and uses it, with COM started:
+  `ui::HelpPane` has one. See
+  [decision 0084](decisions/0084-direct2d-and-directwrite-draw-the-page-of-the-help.md).
+- In a pane of 760 px and wider the page is a sheet of 800 px in the middle of the wallpaper, and
+  the pictures stay in the text. See
+  [decision 0018](decisions/0018-the-help-stands-on-the-desktop.md) and
+  [decision 0025](decisions/0025-the-text-of-the-help-stays-in-the-middle.md).
+
+#### The pane and the window
+
+- **`ui/help_pane`.** `HelpPane`: the page in the help window, a child window with a
+  `render::HelpPageView`. It scrolls with the wheel, the keys and its bar, follows the links with
+  the mouse and the keyboard, marks what a search has found, keeps the way back and forward, and
+  stays at its place when the window gets another width or the page another language. Its window
+  tells it of a contrast theme and of the dark palette, for the page and for its scroll bar.
+  `DrawAhead` draws the page for a size that the pane is going to have, before its window is shown
+  ([decision 0085](decisions/0085-the-help-shows-its-page-without-a-browser.md)). It has its view
+  make the pictures near the page ahead, and stops that when its window goes.
+- **`core/help_search`, `core/help_travel`.** Finding words in the texts of a page
+  (`FindHelpWords`), and moving about a page: the place of the reader as a block and a part of it
+  (`HelpPlace`), which holds in another layout and in the page of another language, the way back and
+  forward as a browser has it (`HelpHistory`), and the links in the order that the keyboard takes
+  them (`NextHelpLink`).
+- **`ui/help_host`, `ui/help_window`.** The help on its own thread; its contents, its search box and
+  its page, which get the colors of the palette from it: the tree is a control of Windows in a theme
+  of its own, and the search box one that the program draws (`StyleComboBoxWithField`). The program
+  tells the host what the pictures of the page need to know of it (`HelpSceneSetting`: the
+  languages, and the icons of the notification area), again when the language changes.
+- How the UI thread asks for a topic (`HelpHost::Show`), and what the threads of the help wait for,
+  is in [7.1](#71-how-threads-talk).
+
+#### The pictures that the program draws
+
+- **The program draws the pictures of a page itself,** when the page shows them, in the language,
+  the palette and the display scale that it has then
+  ([0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)). A page names one as
+  `<img src="scene:photo_wnds" width="669" height="315">`, with the size that it has room for until
+  it is drawn, in logical pixels. `ui::DrawHelpScene` draws it on the thread of the help: a window
+  of the program that is made for the picture and never shown (`ui/window_picture`), a menu that the
+  program draws as Windows 11 does (`ui/menu_picture`), or photos as the desktop shows them.
+  `render::HelpPageView` asks for a picture when it shows it, and the pane lays the page out again
+  where one came out in another size than the page said. The eight photos in the pictures are files
+  of the program, in `resources/help/photos`: smaller copies, by `tools/make_help_photos.py`, of
+  those in `tools/help_shots/photos`.
+- **`ui/help_scenes`.** `DrawHelpScene`: a picture of the help by its name, drawn now, for the
+  thread of the help and the one that makes its pictures ahead. `HelpScenes` lists the thirteen.
+  Each makes what it shows, such as the Photo Manager with eight photos of `resources/help/photos`,
+  and takes its picture.
+- **`ui/window_picture`, `ui/menu_picture`.** What the pictures of the help are taken with.
+  `PictureOfWindow`: a window of the program that was told to stay hidden
+  (`TopLevelWindow::KeepHidden`) draws itself into a picture (`WM_PRINT`), and gets the title bar,
+  the corners, the line and the shadow of Windows 11 around it. `PictureOfPart` gives a part of a
+  control, `DrawPointer` the arrow of the mouse. `DrawMenu`: a menu of the program drawn as
+  Windows 11 draws it, in the light, the dark and the contrast colors, with the item under the
+  pointer marked.
+- **`core/window_look`.** A window and a menu of Windows 11 in numbers, measured at eight display
+  scales, for the pictures of the help
+  ([decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)): `TitleBarLookFor`
+  and `LayOutTitleBar` say where the icon, the title and the three symbols of a title bar are, also
+  in a contrast theme, `TitleSymbolMask` draws a symbol, and `MenuLookFor` and `LayOutMenu` give the
+  rows of a menu.
+- **`core/screen_picture`.** What a picture of a part of the screen is put together with: cutting
+  and laying pictures over each other, the round corners, the line and the shadow of a window of
+  Windows 11 (`ReplaceEdges`, `WithShadow`), the frame of a selection (`DrawMarquee`), and
+  `TrimmedToLogicalPixels`, which gives a picture a size in whole logical pixels.
+- **`render/title_bar`.** `DrawTitleBar`: the title bar of a window of Windows 11 as a picture, for
+  the pictures of the help: the icon, the title written by DirectWrite where `core::LayOutTitleBar`
+  puts it, and the symbols of the buttons, or their boxes in a contrast theme.
+- **`render/help_page_view`.** A picture that the program draws comes to `HelpPageView` from a
+  second function, by the name of its scene (`HelpScenePictures`): `DrawScenesFor` has those drawn
+  that a part of the page shows, and `NeedsLayout` says that one came out in another size than the
+  page gave it room for. `SetDark`, `SetContrast` and `ForgetScenes` drop the pictures, which are
+  drawn again as the program looks then, and `SetScenes` gives it other ones, as for another
+  language. A page that scrolls must not wait for a picture: with `MakeAhead`, the pictures that
+  take long are made on a thread of their own (`help_pictures_ahead`), those that the program draws
+  and the wallpaper at the sizes in which it lies under a picture. `LookAhead` says which the pane
+  is near, up to two of its heights away, and `ReadyAPicture` takes one that is made: `HelpPane`
+  calls the first whenever it has drawn the page, and the second by a timer while the page rests,
+  since a picture of another size than the page gave it has the page laid out again.
+- **`render/help_pictures_ahead`.** `HelpPicturesAhead`: pictures by their names, made on a thread
+  of its own in the order that they are wanted in, and kept until they are taken or no longer
+  wanted. Its window is told of each. Whoever asks for one that is not made makes it, and waits only
+  for the one that is being made. The thread has COM, and is on the desktop of the thread that it
+  was started from.
+- `tools/make_screenshots.ps1` has the program draw all the pictures into files. It writes their
+  sizes into the pages, and keeps copies as WebP files in `site/pictures/screenshots` of those that
+  the README and the site show (`tools/pack_site_pictures.py`).
+
+#### Screen readers
+
+- **`core/help_access`.** What the parts of a page of the help are to a screen reader
+  (`HelpAccessTree`): the page, its headings with their levels, texts, lists around their items,
+  pictures named by what they show, and the links of each block. See
+  [decision 0087](decisions/0087-screen-readers-get-the-help-page-as-a-tree-of-ui-automation.md).
+- **`core/help_reading`.** The text of a page of the help as a screen reader reads it
+  (`HelpReading`): every block a paragraph, a picture as what it shows, and where each letter, run
+  of one look, word, line and paragraph begins, with the lines of the layout. See
+  [decision 0088](decisions/0088-screen-readers-read-the-help-page-as-text.md).
+- **`ui/help_pane_access`.** `HelpPaneAccess`: the page of a `HelpPane` for screen readers, as a
+  document of UI Automation that its window gives (`WM_GETOBJECT`), with a tree of parts and its
+  text (`ui/help_pane_text`). The parts are those of `core::HelpAccessTree`, each where the pane
+  shows it; a link can be clicked and takes the keyboard, and any part can be brought into the pane.
+  It keeps the place where a screen reader has put the reader, until the reader moves about the page
+  by hand (`ReaderMoved`,
+  [decision 0109](decisions/0109-a-screen-reader-puts-the-reader-at-a-place-of-the-help.md)). A new
+  page or a pane that is gone leaves the old parts answering nothing
+  ([decision 0087](decisions/0087-screen-readers-get-the-help-page-as-a-tree-of-ui-automation.md)).
+- **`ui/help_pane_text`.** The parts of the text of a page for screen readers (`MakeHelpTextRange`):
+  a range of `core::HelpReading` that a screen reader moves by letters, words, lines and paragraphs,
+  reads, compares, asks where it is on the screen and puts the reader at
+  ([decision 0088](decisions/0088-screen-readers-read-the-help-page-as-text.md)).
+- The parts are COM objects of the program (`win::ComObject`), and UI Automation asks them on the
+  thread of the help ([section 7](#7-threads)).
+
+### 12.2 Languages
+
+`ui/strings.inc` lists every text: an identifier, a key, the English text with `{}`
 placeholders, and a shortcut. A language file has `[Main] Name=` and `[Strings]`, where `%s`, `%d`
 and `%i` are the placeholders and `\n` is a line break. A translation with another number of
 placeholders gives way to the English text. A file in the profile replaces a built-in language of
@@ -925,6 +1244,22 @@ title bars are drawn by Windows in its own font. Of the built-in languages, Japa
 same fonts for Japanese and Chinese, in `[LangOptions]` of `packaging/windows/polarpins.iss`, and
 none for Korean: see [decision 0034](decisions/0034-setup-names-fonts-and-a-dark-picture.md).
 
+### 12.3 Icons
+
+`resources/icons` has the drawings, with a README for each set. A toolbar icon is drawn
+three times, for a grid of 16, 20 and 24 pixels, and the program reads frames of the drawings: a
+PNG file of each icon at each of the ten sizes that an icon of 16 logical pixels has at the display
+scales of Windows from 100% to 400% (`core::kIconFrames`). `tools/draw_toolbar_icons.py` writes the
+drawings and has `polarpins_icon_frames` draw the frames. At a size that has no frame, as at a
+custom scale, the program makes the icon from the next larger one
+([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)). The
+icon of the program and those of the notification area are `.ico` files made by
+`tools/make_icon.ps1`. So are the notes in `resources/notes`, the icons of the test programs and
+the tools ([decision 0078](decisions/0078-the-tests-and-the-tools-have-notes-for-icons.md)).
+`PolarPins.exe` has none of them.
+
+### 12.4 The widths of windows, and access letters
+
 No window has a width that fits one language. A dialog measures its labels and buttons
 (`DialogWindow::TextWidth`, `ButtonWidth`) and lays itself out again in `OnLanguageChanged`, with
 the widths that it had in English as the least ones. Which list of the options has the longest
@@ -940,18 +1275,6 @@ text. No two items of one level of a menu may have the same letter: pressing it 
 the selection between them. The tests walk the real menu bars of the Photo Manager, the Crop Board
 and the help window in every language (`tests/integration/menu_letters.hpp`). The menus of a photo
 and of the notification icon have no access letters.
-
-**Icons.** `resources/icons` has the drawings, with a README for each set. A toolbar icon is drawn
-three times, for a grid of 16, 20 and 24 pixels, and the program reads frames of the drawings: a
-PNG file of each icon at each of the ten sizes that an icon of 16 logical pixels has at the display
-scales of Windows from 100% to 400% (`core::kIconFrames`). `tools/draw_toolbar_icons.py` writes the
-drawings and has `polarpins_icon_frames` draw the frames. At a size that has no frame, as at a
-custom scale, the program makes the icon from the next larger one
-([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)). The
-icon of the program and those of the notification area are `.ico` files made by
-`tools/make_icon.ps1`. So are the notes in `resources/notes`, the icons of the test programs and
-the tools ([decision 0078](decisions/0078-the-tests-and-the-tools-have-notes-for-icons.md)).
-`PolarPins.exe` has none of them.
 
 ## 13. Windows: classes and lifetime
 
@@ -984,10 +1307,10 @@ the tools ([decision 0078](decisions/0078-the-tests-and-the-tools-have-notes-for
 | --- | --- |
 | A text | `ui/strings.inc` and every file in `resources/languages` |
 | A label, a button or a check box in a dialog | Measure its text with `TextWidth` or `ButtonWidth`, place it in `OnLanguageChanged` too, and try the window with `test::CheckTextRoomAsLanguagesChange` |
-| A built-in language | A file in `resources/languages` that names its languages of Windows with `Locale=`, and a help page of its own, both in `content.rc`. `tools/make_screenshots.ps1` writes into the page how large its pictures are in that language. `kBuiltIn` in `language_catalog.cpp`. Its lines in the tests `BuiltInLanguagesFollowEnglish` and `EveryLanguageOfWindowsGetsItsBuiltInLanguage`. The installer, `packaging/windows/polarpins.iss`, with a font in `[LangOptions]` if its pages need one, the manifest of the package for the Store, `packaging/windows/AppxManifest.xml`, which `tools/check_repo.py` compares with the files, the text for the Store in `packaging/store/listing` and the words in its pictures, `tools/store_shots/captions.toml`, and the lists of languages in the README, the changelog, the site and every help page. Look at pictures of its windows, see [lessons.md](lessons.md) |
-| A setting | A member of `core::Settings`, its line in `DescribeOptions` of `core/profile_format.cpp`, its key in the test `OptionsAreWrittenToTheKeysThatProfilesHave`, and its row in `OptionsWindow`: the control, what it shows and what `Apply` reads from it. `Application::ApplySettings` only if something has to happen at once when it changes ([decision 0061](decisions/0061-the-keys-of-the-options-are-named-once-and-the-settings-are-one-part.md)). What the program remembers by itself is a member of `AppOptions` and a line in `DescribeOptions` |
+| A built-in language | A file in `resources/languages`, a help page of its own, and every place that lists the languages: the steps are under the table |
+| A setting | A member of `core::Settings` and its row in `OptionsWindow`: the steps are under the table |
 | A property of a photo | `PhotoStyle`, its line in `DescribeStyle` of `core/profile_format.cpp`, the renderer, `StyleSummary` and `PropertiesWindow`. The default style gets it with them |
-| A command of a menu | `Command` in `ui/commands.hpp`, for the menus of the photos and of the tray icon and for the Photo Manager alike ([decision 0060](decisions/0060-the-commands-have-one-list-and-each-place-does-them-its-own-way.md)). Then the item in `ui/menus.cpp`, or the item, the key and the case in `PhotoManagerWindow`, with the number that `CommandId` gives. Then what is done, in `ShowMenuOfPhoto`, `OnTrayEvent`, `RunDeferredCommand` or `OnManagerCommand` of `Application`. The smoke tests post the commands by their names, so the place in the list is free |
+| A command of a menu | `Command` in `ui/commands.hpp`, its item, and what is done in `Application`: the steps are under the table |
 | A toolbar icon | `ToolbarIcon` and `ResourceStem`, its drawing in `tools/draw_toolbar_icons.py`, which writes the drawings and the frames, and a line for each frame in `content.rc` |
 | A test program or a tool | `polarpins_note` in `CMakeLists.txt` gives it an icon. For a new one, a drawing in `resources/icons/notes` and its line in `tools/make_icon.ps1`. `tools/check_repo.py` refuses a program that has no note |
 | A help topic | The comment, and a heading that has its `id`, in the page of every language |
@@ -996,6 +1319,55 @@ the tools ([decision 0078](decisions/0078-the-tests-and-the-tools-have-notes-for
 | A picture format | `kPictureFormats` in `core/pixel_buffer.cpp`. Windows needs a WIC codec for it |
 | Something dragged on a picture | Draw it with `render::DrawHandle` and `chrome::HandleColorsOf` |
 | A window | A file beside the others in `src/ui`, on `DialogWindow` or `SdiWindow` of `ui/toolkit` |
-| A control | A file in `ui/toolkit`, which includes none of the windows. Take its colors from `chrome::Palette`, black and white too, which are its `ink` and its `paper`, and no system color that Windows keeps light in its dark mode. Look at all of its states, in the light palette, in the dark one and in a contrast theme |
+| A control | A file in `ui/toolkit`, with its colors from `chrome::Palette`: the steps are under the table |
 | Slow work | `PhotoLoader` for pictures, `BackgroundTask` for anything else |
 | A picture for the first start | A scene in `render/welcome_pictures.cpp`, its shape and place in `kPhotos` of `core/welcome.cpp`, `WelcomePicture` and `kWelcomeStack`, and a caption in `WelcomePhotoTask` of `app/photo_tasks.cpp` if it has one |
+
+**A built-in language:**
+
+1. A file in `resources/languages` that names its languages of Windows with `Locale=`, and a help
+   page of its own, both in `content.rc`. `tools/make_screenshots.ps1` writes into the page how
+   large its pictures are in that language.
+2. `kBuiltIn` in `language_catalog.cpp`.
+3. Its lines in the tests `BuiltInLanguagesFollowEnglish` and
+   `EveryLanguageOfWindowsGetsItsBuiltInLanguage`.
+4. The installer, `packaging/windows/polarpins.iss`, with a font in `[LangOptions]` if its pages
+   need one.
+5. The manifest of the package for the Store, `packaging/windows/AppxManifest.xml`, which
+   `tools/check_repo.py` compares with the files.
+6. The text for the Store in `packaging/store/listing` and the words in its pictures,
+   `tools/store_shots/captions.toml`.
+7. The lists of languages in the README, the changelog, the site and every help page.
+8. The site in that language: its texts, its pages, its captions and its pictures of the windows,
+   as [website.md](website.md#languages) says. `tools/check_repo.py` compares them with the files.
+9. Look at pictures of its windows, see [lessons.md](lessons.md).
+
+**A setting:**
+
+1. A member of `core::Settings`.
+2. Its line in `DescribeOptions` of `core/profile_format.cpp`.
+3. Its key in the test `OptionsAreWrittenToTheKeysThatProfilesHave`.
+4. Its row in `OptionsWindow`: the control, what it shows and what `Apply` reads from it.
+5. `Application::ApplySettings` only if something has to happen at once when it changes
+   ([decision 0061](decisions/0061-the-keys-of-the-options-are-named-once-and-the-settings-are-one-part.md)).
+
+What the program remembers by itself is a member of `AppOptions` and a line in `DescribeOptions`.
+
+**A command of a menu:**
+
+1. `Command` in `ui/commands.hpp`, for the menus of the photos and of the tray icon and for the
+   Photo Manager alike
+   ([decision 0060](decisions/0060-the-commands-have-one-list-and-each-place-does-them-its-own-way.md)).
+2. The item in `ui/menus.cpp`, or the item, the key and the case in `PhotoManagerWindow`, with the
+   number that `CommandId` gives.
+3. What is done, in `ShowMenuOfPhoto`, `OnTrayEvent`, `RunDeferredCommand` or `OnManagerCommand`
+   of `Application`.
+
+The smoke tests post the commands by their names, so the place in the list is free.
+
+**A control:**
+
+1. A file in `ui/toolkit`, which includes none of the windows.
+2. Take its colors from `chrome::Palette`, black and white too, which are its `ink` and its `paper`,
+   and no system color that Windows keeps light in its dark mode.
+3. Look at all of its states, in the light palette, in the dark one and in a contrast theme.

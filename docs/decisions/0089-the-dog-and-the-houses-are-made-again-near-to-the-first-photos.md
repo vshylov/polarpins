@@ -39,8 +39,8 @@ better than the new ones.
   are those of an autumn evening, with flowers on the railing and a street lamp. The dog is cut
   in another way, stands on a log, and has the tag of Polar Pins on its collar. Google also puts
   an invisible mark into the pixels of what its models make (SynthID), so no pixel of them is
-  one of Pexels that was edited. The lawyer of the
-  [roadmap](../roadmap.md#before-the-first-copy-is-sold) looks at them with the other four.
+  one of Pexels that was edited. A lawyer looked at them with the other four:
+  [decision 0094](0094-only-the-owner-changes-polar-pins.md) has what was said.
 - 44 pictures of the help show one of the two and are made again, as are two WebP copies for the
   site and the README, and the small copies in `site/pictures`. The other 86 pictures are the same,
   byte for byte.

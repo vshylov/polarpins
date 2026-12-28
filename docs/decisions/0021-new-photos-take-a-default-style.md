@@ -80,6 +80,6 @@ photo, the owner chose the one with the sample.
   about 245% the sample is made larger than its picture and is a little soft.
 - `Command::DefaultStyle` stands after `Close` in its list, not beside `Options`: the smoke tests
   posted the numbers of the commands, written out. They take them from the list now, so a
-  command can stand anywhere in it ([lessons](../lessons.md#other-techniques)).
+  command can stand anywhere in it ([lessons](../lessons.md#driving-the-program-from-outside)).
 - What was tried with the window, by the tests and by the owner, is in
   [tried.md](../tried.md#the-default-style-and-its-window).

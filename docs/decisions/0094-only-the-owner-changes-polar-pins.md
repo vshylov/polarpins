@@ -23,6 +23,22 @@ advice of a lawyer on that:
 - So contributions should either not be accepted at all, with wishes coming as issues, or come
   under a contributor license agreement. Least trouble comes from the first.
 
+The lawyer had been asked to look at `NOTICE.txt` ([decision 0009](0009-gpl-version-3-only.md)), at
+the terms of a contribution, and at what a copy that is sold asks of these. That had waited until
+copies were to be sold: the owner is the licensor of what is published, so a fault in `NOTICE.txt`
+would stand in the way of those who share Polar Pins rather than of the owner. Of what else is in
+the program, the lawyer said:
+
+- The six photos that were made after photos from Pexels
+  ([decision 0072](0072-the-photos-of-the-help-are-made-with-image-models.md),
+  [decision 0089](0089-the-dog-and-the-houses-are-made-again-near-to-the-first-photos.md)) are no
+  cause for worry. The terms of Pexels forbid selling its photos or making another collection of
+  them, and a few photos without people in a repository would give no ground for a complaint, not
+  even those of Pexels themselves with their authors named. The marks that Google puts in what its
+  models make (SynthID) make a complaint less likely still.
+- Fugue Icons, which the program had then, are fine. They have been changed, but that their author
+  complains is very unlikely.
+
 Since 2026-02 GitHub can let only the collaborators of a repository open pull requests.
 
 ## Decision
@@ -61,9 +77,9 @@ requests.** [CONTRIBUTING.md](../../CONTRIBUTING.md) says so.
   would have to be decided again then.
 - Anyone can still fork Polar Pins and change it under the GPL, but their changes come into Polar
   Pins only as the owner writes them again.
-- The public repository lets only its collaborators open pull requests (see the
-  [roadmap](../roadmap.md#before-the-first-public-release)). Whether Dependabot can still open
-  its own has to be seen there.
+- The public repository lets only its collaborators open pull requests
+  ([decision 0081](0081-the-public-repository-begins-with-one-commit.md) says how it was made).
+  Whether Dependabot can still open its own had to be seen there: it can.
 - On 2026-12-20 the lawyer read the form, which then asked for an allowance to use the text on any
   terms. It was found fine on the whole, but someone could have changed their mind: the lawyer
   suggested to make the allowance irrevocable, or to dedicate the text to the public domain under

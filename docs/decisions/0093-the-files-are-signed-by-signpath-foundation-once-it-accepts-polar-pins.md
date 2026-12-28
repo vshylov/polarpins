@@ -32,7 +32,7 @@ which is not a license for software.
 
 **The files of a release are signed by SignPath Foundation as soon as it accepts Polar Pins. Until
 then they are not signed.** The owner applies once people use Polar Pins in numbers that can be
-seen. What has to be done before is on the [roadmap](../roadmap.md#once-people-use-polar-pins).
+seen. What has to be done before is on the [roadmap](../roadmap.md#signing-the-files).
 
 Copies in the Microsoft Store are signed by Microsoft and need none of this.
 

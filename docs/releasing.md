@@ -209,4 +209,4 @@ terms asked for:
 
 The certificate is issued to SignPath Foundation, which Windows then shows as the publisher, and
 each signing is approved by hand. The steps are on the
-[roadmap](roadmap.md#once-people-use-polar-pins).
+[roadmap](roadmap.md#signing-the-files).

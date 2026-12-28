@@ -5,7 +5,42 @@ else is said, behavior of Windows was seen on Windows 11 build 26300 in 2026-11.
 may behave differently. Add an item only if it will bite again, and remove it when it no longer
 holds.
 
+An item names a trap in bold, and then says what happened, what the remedy is and what the remedy is
+called in the code. Read the parts that fit your work:
+
+| When you work on ... | Read |
+| --- | --- |
+| a window that opens or is shown | [Showing a window](#showing-a-window), [Activation, the foreground and menus](#activation-the-foreground-and-menus), [Several monitors](#several-monitors) |
+| the order of the photos on the desktop | [The order of the photos](#the-order-of-the-photos), [What Windows does to the order](#what-windows-does-to-the-order), [The desktop that owns the photos](#the-desktop-that-owns-the-photos), [Measuring the Z-order](#measuring-the-z-order) |
+| a control | [Standard controls](#standard-controls), [What controls and windows repaint](#what-controls-and-windows-repaint), [A box with a field and a list](#a-box-with-a-field-and-a-list) |
+| a menu or a menu bar | [Activation, the foreground and menus](#activation-the-foreground-and-menus), [When Windows paints](#when-windows-paints), [The menu bar and the line under it](#the-menu-bar-and-the-line-under-it), [The mode of Windows and its accent color](#the-mode-of-windows-and-its-accent-color) |
+| touch | [Touch screens](#touch-screens) |
+| painting | [Painting](#painting), [Drawing with GDI+](#drawing-with-gdi) |
+| fonts and letters | [Fonts and their weights](#fonts-and-their-weights), [Sizes and text of a control](#sizes-and-text-of-a-control), [The letters of a caption](#the-letters-of-a-caption), [Letters and drawings by DirectWrite and Direct2D](#letters-and-drawings-by-directwrite-and-direct2d) |
+| scale and monitors | [Scale](#scale) |
+| the icon of the program, the taskbar and the notification area | [Icons, the taskbar and the notification area](#icons-the-taskbar-and-the-notification-area) |
+| the dark palette and contrast themes | [Contrast themes](#contrast-themes), [The mode of Windows and its accent color](#the-mode-of-windows-and-its-accent-color), [The dark palette](#the-dark-palette), [A box with a field and a list](#a-box-with-a-field-and-a-list), [The menu bar and the line under it](#the-menu-bar-and-the-line-under-it) |
+| pictures and captions | [GDI+ and WIC](#gdi-and-wic) |
+| pictures of the windows, as for the help and the Store | [Capturing a window](#capturing-a-window), [What a captured picture depends on](#what-a-captured-picture-depends-on), [Pictures of windows that are never shown](#pictures-of-windows-that-are-never-shown), [Pictures of the screen in the sandbox](#pictures-of-the-screen-in-the-sandbox) |
+| the help | [The help and its pages](#the-help-and-its-pages) |
+| screen readers | [Screen readers and UI Automation](#screen-readers-and-ui-automation) |
+| texts and translations | [Pages, texts and translations](#pages-texts-and-translations), [Other languages on the site](#other-languages-on-the-site), [Languages in a test](#languages-in-a-test) |
+| the site | [The site](#the-site) |
+| a test | [Testing](#testing): its first parts, from [Where the tests run](#where-the-tests-run) to [Breaking the code on purpose](#breaking-the-code-on-purpose), and then the parts about what the test touches |
+| a test on a hidden desktop | [Real windows on a hidden desktop](#real-windows-on-a-hidden-desktop), [Exceptions and other threads on a hidden desktop](#exceptions-and-other-threads-on-a-hidden-desktop), [A window station of its own](#a-window-station-of-its-own), [Reading pixels back in a test](#reading-pixels-back-in-a-test), [The pointer, clicks and sounds in a test](#the-pointer-clicks-and-sounds-in-a-test), [Stand-ins for Explorer and for the monitors](#stand-ins-for-explorer-and-for-the-monitors) |
+| a test of the whole program | [Driving the program from outside](#driving-the-program-from-outside), [Profiles and starts of the program](#profiles-and-starts-of-the-program), [Looking at the real help window](#looking-at-the-real-help-window) |
+| the speed or the memory of something | [Speed in a test](#speed-in-a-test), [Memory in a test](#memory-in-a-test), [A bench that compares old and new code](#a-bench-that-compares-old-and-new-code), [Speed and memory of the help](#speed-and-memory-of-the-help) |
+| the profile, its pictures and other files | [Pictures, their files and their memory](#pictures-their-files-and-their-memory), [Files and disks in a test](#files-and-disks-in-a-test), [File names, paths and the profile folder](#file-names-paths-and-the-profile-folder), [Fuzzing](#fuzzing) |
+| Windows Sandbox | [Windows Sandbox and Remote Desktop](#windows-sandbox-and-remote-desktop) |
+| the build | [MSBuild and CMake](#msbuild-and-cmake), [C++ and the headers of Windows](#c-and-the-headers-of-windows), [Resource scripts, icons and pictures](#resource-scripts-icons-and-pictures) |
+| CI | [SonarQube Cloud and GitHub](#sonarqube-cloud-and-github), [The coverage script](#the-coverage-script), [Where the tests run](#where-the-tests-run) |
+| a script | [Git Bash and PowerShell](#git-bash-and-powershell), [Python scripts](#python-scripts) |
+| a task done through an agent | [Pictures and pages that pass through an agent](#pictures-and-pages-that-pass-through-an-agent), [File names, paths and the profile folder](#file-names-paths-and-the-profile-folder) |
+| file names and encodings | [Encodings and line ends](#encodings-and-line-ends), [File names, paths and the profile folder](#file-names-paths-and-the-profile-folder) |
+
 ## Windows and Z-order
+
+### Showing a window
 
 - **`SW_SHOWNA` raises a top-level window above all others.** Photos then cover the programs. Use
   `SW_SHOWNOACTIVATE`, which leaves the Z-order alone.
@@ -42,6 +77,19 @@ holds.
   owner saw it at once. `SystemParametersInfoW` with `SPI_SETDROPSHADOW` turns the shadows on. With
   `DWMFRAMEINTERVAL` = 15 under `Terminal Server\WinStations`, set before the session begins, it has
   60 pictures a second.
+- **In a program that Explorer has started, each window that is shown gives the pointer the ring
+  of a starting program,** until any thread of the program looks at its messages next. It does not
+  end after some seconds: it was the same 20 seconds after the start. With 153 photos the pointer
+  flickered about 150 times, over the windows of all programs. `STARTF_FORCEONFEEDBACK` for
+  `CreateProcessW` brings about the same, and a start without that flag nothing of it.
+  `SetWindowPos` and `DeferWindowPos` that show a window do the same as `ShowWindow`. It ends for
+  good when a window is made with `WS_VISIBLE`. No top-level window of the program is, so
+  `win::EndStartFeedback` makes an empty one before all others. This was found by trying, in 2026-12 on the builds 26100 and
+  26300, and is not documented: what Microsoft writes about the flag says that the first
+  `GetMessage` ends the ring.
+
+### The order of the photos
+
 - **Move only the windows that are out of place.** Hanging every window under the one before it
   moves the whole heap to let one photo sink to its place: one `SetWindowPos` for every photo
   that it passes, and the photo lies over them until the last one has moved. In 2026-12, with
@@ -56,6 +104,42 @@ holds.
 - **The window that belongs on top has none to be hung under.** It goes under the highest one,
   which then goes under it. Hung under a window lower down, it had the whole stack rebuilt under
   it, and a bench saw a wrong order in 602 of 979 states.
+- **Which photo goes first depends on the way.** Down to the desktop it is the lowest one, and up
+  from behind it the top one. The other way round each photo passes over those that it belongs under,
+  and the screen can show it.
+- **Several windows in one request are moved in the order of the request, and faster.**
+  `BeginDeferWindowPos`, `DeferWindowPos` and `EndDeferWindowPos` take top-level windows, which
+  have the same parent. 154 windows put right over the desktop that way took 3 to 17 ms, and
+  50 to 65 ms one after another. From the lowest window up, each under the window that lies over the
+  desktop, no photo lies over one that it belongs under at any moment
+  (`PhotoDesk::LieOnDesktop`).
+- **`HWND_TOP` does not put a window over all others from a program in the background.** In tests
+  with nothing above the desktop that had been raised, photos stayed under it: on Windows 10 those of
+  the program itself, and on Windows Server 2025, which CI runs, also those of the test program.
+  Name the window that they are to go under. On a real desktop there always is one, the taskbar if
+  nothing else, and `StandInDesktop` has one too.
+- **`SetWindowPos` can leave a window where it is and return no error.** On a hidden desktop a photo
+  that was to go right under the top photo, over a window that had just been raised between the two,
+  stayed behind that window each time it was asked. Right under the window above the top photo it
+  went. Look at the order afterwards, as `PhotoDesk::LieOnDesktop` does.
+- **Ask for the order of the windows once, with `EnumWindows`.** A walk from window to window is of
+  no single moment. `GetWindow`, one window after another, takes hundreds of calls, and while Win+D
+  is at work each can wait for it. What the first of them said need not be true at the last. A walk
+  through the windows with `FindWindowExW` can meet a window twice. Each call asks for the next
+  window after the one before: a window that the program puts lower between two calls comes again,
+  and one that it puts higher is left out. A new photo gets its window under the top photo, and then
+  the top one goes under it (`PhotoDesk::AddPhoto`, `ApplyOrder`): a walk that has met the top
+  window and the new one under it meets the top one again, if that happens in between. In 2026-12
+  `PhotosFollowTheIconsOfTheDesktopAtOnce` counted three photos as shown that way while two had
+  windows. Its list of the windows from before then had two of them, the third photo came 18 ms
+  later, and the check at the end of the test, that the windows are the same as before, failed: once
+  in about 150 runs on CI. Take the windows from one `EnumWindows`, also to count them
+  (`PhotoWindows` in `tests/smoke/test_startup.cpp`, `WindowsOfTheDesk` in `test_photo_desk.cpp`).
+  And `EnumWindows` fixes its list before you check visibility, so a single walk may show an order
+  that never was. Count only what two walks in a row agree on.
+
+### What Windows does to the order
+
 - **Windows moves all that the desktop owns, with one request, from the top window down.** It
   does so whenever their owner is moved in the Z-order: when the desktop becomes the active
   window, as after a click on it or when the last window of the program closes, when Win+D
@@ -105,22 +189,9 @@ holds.
   owner under the lowest of its windows: when they refused to go down in a test, the window
   that stood in for the desktop stayed under them. Explorer's own desktop went down without
   them in the Sandbox.
-- **Several windows in one request are moved in the order of the request, and faster.**
-  `BeginDeferWindowPos`, `DeferWindowPos` and `EndDeferWindowPos` take top-level windows, which
-  have the same parent. 154 windows put right over the desktop that way took 3 to 17 ms, and
-  50 to 65 ms one after another. From the lowest window up, each under the window that lies over the
-  desktop, no photo lies over one that it belongs under at any moment
-  (`PhotoDesk::LieOnDesktop`).
-- **In a program that Explorer has started, each window that is shown gives the pointer the ring
-  of a starting program,** until any thread of the program looks at its messages next. It does not
-  end after some seconds: it was the same 20 seconds after the start. With 153 photos the pointer
-  flickered about 150 times, over the windows of all programs. `STARTF_FORCEONFEEDBACK` for
-  `CreateProcessW` brings about the same, and a start without that flag nothing of it.
-  `SetWindowPos` and `DeferWindowPos` that show a window do the same as `ShowWindow`. It ends for
-  good when a window is made with `WS_VISIBLE`. No top-level window of the program is, so
-  `win::EndStartFeedback` makes an empty one before all others. This was found by trying, in 2026-12 on the builds 26100 and
-  26300, and is not documented: what Microsoft writes about the flag says that the first
-  `GetMessage` ends the ring.
+
+### The desktop that owns the photos
+
 - **The owner of a photo can vanish without a message.** See
   [decision 0001](decisions/0001-photo-windows-owned-by-the-desktop.md).
 - **On Windows 10 the desktop has two windows in turn.** While Win+D shows the desktop,
@@ -135,35 +206,12 @@ holds.
   where it lay, also under its new owner, until something moves it. If the owner is being raised at
   that moment, Windows has its list of what goes along already, and the window stays behind for good:
   look again a moment later.
-- **`HWND_TOP` does not put a window over all others from a program in the background.** In tests
-  with nothing above the desktop that had been raised, photos stayed under it: on Windows 10 those of
-  the program itself, and on Windows Server 2025, which CI runs, also those of the test program.
-  Name the window that they are to go under. On a real desktop there always is one, the taskbar if
-  nothing else, and `StandInDesktop` has one too.
-- **`SetWindowPos` can leave a window where it is and return no error.** On a hidden desktop a photo
-  that was to go right under the top photo, over a window that had just been raised between the two,
-  stayed behind that window each time it was asked. Right under the window above the top photo it
-  went. Look at the order afterwards, as `PhotoDesk::LieOnDesktop` does.
-- **Ask for the order of the windows once, with `EnumWindows`.** `GetWindow`, one window after
-  another, takes hundreds of calls, and while Win+D is at work each can wait for it. What the first
-  of them said need not be true at the last.
-- **Which photo goes first depends on the way.** Down to the desktop it is the lowest one, and up
-  from behind it the top one. The other way round each photo passes over those that it belongs under,
-  and the screen can show it.
-- **`UpdateLayeredWindow` on another monitor can deliver `WM_DPICHANGED` from inside the call.**
-  `PhotoWindow` guards against that with `refreshing_`.
-- **A window without the focus does not hear that a key was released.** Make every step complete in
-  itself, or use a timer. See [decision 0006](decisions/0006-wheel-grab-window.md).
-- **A menu opened in a window's message handler still runs inside it,** and its loop hands on
-  every message meanwhile: a posted `WM_CLOSE`, a timer, `WM_ENDSESSION`. What they destroy is
-  destroyed under the handler that waits for the menu, and closing the program cannot wait for
-  it. So show a menu from the handler of a window that outlives it: a photo asks for its menu,
-  and the main window shows it (`kPhotoMenuMessage`). Post commands that show a dialog or delete
-  a photo. Windows shutting down does not close the menu, so `Application::Shutdown` ends it
-  (`EndMenu`). That takes effect when the loop of the menu runs again. The question at exit
-  waits before that, and the menu goes because the question disables the windows of the
-  thread, as the message box of Windows did before it: tried with the windows left enabled,
-  the menu stayed beside the question.
+- **Win+D minimizes only the windows that can be minimized.** One without a minimize button, as
+  the properties of a photo, is put under the desktop in the Z-order instead, and is not
+  minimized: `IsIconic` says no, and the window is behind `Progman` in what `EnumWindows` lists.
+
+### Activation, the foreground and menus
+
 - **`GetForegroundWindow` can still name a window that has just been told that it is no longer
   the active one.** The photos are owned by the desktop window of Explorer, so the thread of the
   program shares its input queue with the thread of that window. When the desktop takes over, as
@@ -194,9 +242,18 @@ holds.
   something at the activation that depends on `IsIconic` decides it too early now and then.
   `TopLevelWindow` tells its activation handler also when `WM_WINDOWPOSCHANGED` finds the window
   minimized or back from it.
-- **Win+D minimizes only the windows that can be minimized.** One without a minimize button, as
-  the properties of a photo, is put under the desktop in the Z-order instead, and is not
-  minimized: `IsIconic` says no, and the window is behind `Progman` in what `EnumWindows` lists.
+- **A window without the focus does not hear that a key was released.** Make every step complete in
+  itself, or use a timer. See [decision 0006](decisions/0006-wheel-grab-window.md).
+- **A menu opened in a window's message handler still runs inside it,** and its loop hands on
+  every message meanwhile: a posted `WM_CLOSE`, a timer, `WM_ENDSESSION`. What they destroy is
+  destroyed under the handler that waits for the menu, and closing the program cannot wait for
+  it. So show a menu from the handler of a window that outlives it: a photo asks for its menu,
+  and the main window shows it (`kPhotoMenuMessage`). Post commands that show a dialog or delete
+  a photo. Windows shutting down does not close the menu, so `Application::Shutdown` ends it
+  (`EndMenu`). That takes effect when the loop of the menu runs again. The question at exit
+  waits before that, and the menu goes because the question disables the windows of the
+  thread, as the message box of Windows did before it: tried with the windows left enabled,
+  the menu stayed beside the question.
 
 ### Measuring the Z-order
 
@@ -211,8 +268,9 @@ holds.
    So on the computer first see that no copy of the person runs there, whose Photo Manager would
    open in front of them, and which `--quit` would close.
 2. Walk the top-level windows about every millisecond with `EnumWindows` and note the visible ones
-   of the class `PolarPins.Photo`. `EnumWindows` fixes its list before you check visibility, so a
-   single walk may show an order that never was. Count only what two walks in a row agree on.
+   of the class `PolarPins.Photo`. Count only what two walks in a row agree on: a single walk may
+   show an order that never was, as "Ask for the order of the windows once" under
+   [The order of the photos](#the-order-of-the-photos) says.
 3. List all visible windows, not just the photos. The whole stack has to lie right above `Progman`.
 4. For states **during** a move, link [a bench](#a-bench-that-compares-old-and-new-code) with
    `PhotoDesk`, let it call `BringToFront` and `SendToBack`, and watch from a second thread. Every
@@ -221,6 +279,8 @@ holds.
 A drag with a real mouse and a restart of Explorer have to be checked by hand.
 
 ## Standard controls
+
+### Buttons, keys and the pointer
 
 - **A quick second click on a button with `BS_NOTIFY` comes as `BN_DOUBLECLICKED`** and does not
   press it. For a button where every click counts, turn `WM_LBUTTONDBLCLK` into `WM_LBUTTONDOWN`
@@ -232,33 +292,35 @@ A drag with a real mouse and a restart of Explorer have to be checked by hand.
   goes. Use `TrackHover` and `IsHovered`.
 - **A control that has captured the mouse gets `WM_MOUSEMOVE` from outside too,** such as an open
   list. Hover counts only inside the client area.
-- **A control keeps the handle of its font, not the font.** When a window makes its fonts again,
-  for another scale or another language, every control has to get the new one with `WM_SETFONT`
-  before it measures or paints. With the handle of a deleted font it uses the font of the system,
-  and half the texts of a dialog no longer fit.
 - **Windows gives the wheel to the control under the pointer,** with the focus or without, while
   "Scroll inactive windows when I hover over them" is on, as it is by default. A list there changes
   its choice while the page around it should scroll. `TakeWheelOnlyWithFocus` hands the wheel on to
   the parent. A list with `CBS_DROPDOWN` holds the focus in its field, which passes the wheel on to
   the list.
-- **A toolbar measures an autosized button only when it is added.** After a change of font, language
-  or DPI, remove the buttons and add them again. A maximized window may get no `WM_SIZE` after
-  `WM_DPICHANGED`, so do the layout yourself.
-- **A toolbar draws the text of a disabled button** without smoothing, in `COLOR_BTNSHADOW`. Custom
-  draw colors do not change that. The program wipes it and draws it again in `CDDS_ITEMPOSTPAINT`.
-  The place in `DrawDisabledToolText` was measured with nine sets of sizes.
-- **A static control embosses the text of a disabled label** with `DrawState`: without smoothing,
-  in `COLOR_BTNSHADOW`, over a copy in `COLOR_BTNHIGHLIGHT` a pixel lower and to the right. The
-  colors of `WM_CTLCOLORSTATIC` do not change that. `StyleLabel` writes the text itself while the
-  label is disabled. A test that prints an enabled label must give it a background color with
-  `SetBkColor`, as a dialog does: otherwise the text stands on a white cell of its own.
-- **Separators of a toolbar ignore `CDDS_ITEMPREPAINT`.** Paint over them in `CDDS_POSTPAINT`.
 - **A window hears `WM_CONTEXTMENU` for its children as well.** A child that shows no menu passes
   the message on to its parent, and Windows asks a window itself for its title bar, where
   `DefWindowProc` then shows the menu of the window. `wParam` names the window that was clicked.
   The Crop Board opened the menu of its picture for all of them, also over its toolbar, its
   status bar and its title bar. Look at `wParam` before a menu is shown, and leave the rest to
   `DefWindowProc`. A finger held on a touch screen is a right click, so it showed there first.
+
+### Toolbars and labels
+
+- **A toolbar measures an autosized button only when it is added.** After a change of font, language
+  or DPI, remove the buttons and add them again. A maximized window may get no `WM_SIZE` after
+  `WM_DPICHANGED`, so do the layout yourself.
+- **A toolbar draws the text of a disabled button** without smoothing, in `COLOR_BTNSHADOW`. Custom
+  draw colors do not change that. The program wipes it and draws it again in `CDDS_ITEMPOSTPAINT`.
+  The place in `DrawDisabledToolText` was measured with nine sets of sizes.
+- **Separators of a toolbar ignore `CDDS_ITEMPREPAINT`.** Paint over them in `CDDS_POSTPAINT`.
+- **A static control embosses the text of a disabled label** with `DrawState`: without smoothing,
+  in `COLOR_BTNSHADOW`, over a copy in `COLOR_BTNHIGHLIGHT` a pixel lower and to the right. The
+  colors of `WM_CTLCOLORSTATIC` do not change that. `StyleLabel` writes the text itself while the
+  label is disabled. A test that prints an enabled label must give it a background color with
+  `SetBkColor`, as a dialog does: otherwise the text stands on a white cell of its own.
+
+### List views and image lists
+
 - **A list view repaints only its own rectangle of an item.** Whatever you draw has to fit in it.
   `LVS_NOLABELWRAP` would stretch the item over its neighbors, so the control gets a caption that
   is already cut, and a tooltip shows the whole one.
@@ -293,8 +355,13 @@ A drag with a real mouse and a restart of Explorer have to be checked by hand.
   pixel that was neither clear nor opaque came out darker than it was drawn. Nobody saw that in
   the Fugue icons, which have few such pixels. A test that compared a list with the drawing it
   was made from found it: what `ImageList_GetImageInfo` hands out is what the list kept.
-- **Sizes that are rounded one by one may add up to a pixel too many** at a fractional scale, and
-  something is cut. Leave a spare pixel, as `kValueSliderHeight` does.
+
+### Sizes and text of a control
+
+- **A control keeps the handle of its font, not the font.** When a window makes its fonts again,
+  for another scale or another language, every control has to get the new one with `WM_SETFONT`
+  before it measures or paints. With the handle of a deleted font it uses the font of the system,
+  and half the texts of a dialog no longer fit.
 - **Do not inherit the geometry of a system control** when drawing something in its place. Compare
   the distances with the program's own controls beside it.
 - **`DT_VCENTER` centers the cell of a font, not its letters.** The cell has room for accents and
@@ -360,6 +427,8 @@ Seen on Windows 11 build 26100 in Windows Sandbox in 2026-12, with touches that 
 injected, and by the owner on a touch screen, with version 0.6.1 and with the changes that came
 of it.
 
+### A finger as a mouse
+
 - **Windows makes messages of the mouse from a finger, and leaves its pointer where the finger
   was.** A tap is a move, a button down and a button up, all when the finger goes. A finger that
   is held for about a second is a right click when it goes, with `WM_CONTEXTMENU` after it. A
@@ -381,6 +450,22 @@ of it.
   window with a menu bar of Windows: a bare one showed it too. Two ways around it changed
   nothing there: keeping `WM_NCMOUSEMOVE` of a finger from `DefWindowProc`, and sending it
   `WM_NCMOUSELEAVE` when the menu had closed. The mark goes with the next touch elsewhere.
+- **A finger does not hit what a pointer hits.** A handle of the selection on the Crop Board has
+  a target of 14 logical pixels for the pointer, which is 3 to 4 mm. The owner's finger came down
+  beside it more often than on it, and moved the selection. Windows asks for 40 logical pixels
+  for what fingers are to hit. A finger that comes down takes the nearest handle within 22 of
+  its place, inside the selection no deeper than a quarter of its shorter side, so that a small
+  selection keeps a middle to move it by (`core::CropHandleUnderFinger`). The edge then keeps the
+  distance that it had to the finger: it would jump by up to those 22 otherwise, with the first
+  move. The pointer of a mouse has its targets as before. The grip of a photo, a disc of 18 for
+  the pointer, has the same 44 for a finger (`core::GripIsUnderFinger`), and what is dragged by
+  the grip has always kept its distance to the pointer. Beyond the edge of the photo a finger
+  finds the grip only as far as its window is not transparent, which is the rim and the shadow
+  of the disc, about 13 logical pixels from its middle: farther out, a touch goes to what lies
+  under the photo.
+
+### Two fingers
+
 - **By itself, Windows makes the wheel and the scroll bars of two fingers.** A window that does
   not ask otherwise gets `WM_GESTURE`, and `DefWindowProc` turns two fingers that spread into
   `WM_MOUSEWHEEL` with `MK_CONTROL`, and one finger that moves in a window with scroll bars into
@@ -432,22 +517,9 @@ of it.
   that only moved it. `core::SteadyPlacement` leaves the size, the angle and the place of a photo
   as they are while they would change by less than half a pixel on the screen, and the photo is
   not drawn for such a message.
-- **A finger does not hit what a pointer hits.** A handle of the selection on the Crop Board has
-  a target of 14 logical pixels for the pointer, which is 3 to 4 mm. The owner's finger came down
-  beside it more often than on it, and moved the selection. Windows asks for 40 logical pixels
-  for what fingers are to hit. A finger that comes down takes the nearest handle within 22 of
-  its place, inside the selection no deeper than a quarter of its shorter side, so that a small
-  selection keeps a middle to move it by (`core::CropHandleUnderFinger`). The edge then keeps the
-  distance that it had to the finger: it would jump by up to those 22 otherwise, with the first
-  move. The pointer of a mouse has its targets as before. The grip of a photo, a disc of 18 for
-  the pointer, has the same 44 for a finger (`core::GripIsUnderFinger`), and what is dragged by
-  the grip has always kept its distance to the pointer. Beyond the edge of the photo a finger
-  finds the grip only as far as its window is not transparent, which is the rim and the shadow
-  of the disc, about 13 logical pixels from its middle: farther out, a touch goes to what lies
-  under the photo.
-- **The list of the photos has the size of a photo with its shadow.** A probe that reads
-  `photos.ini` finds `SideLength` larger by the width of the shadow than the limit that the code
-  names: 392 for the 384 of a third of the screen.
+
+### Touches in a test
+
 - **Windows sends no `WM_GESTURE` that it has not made.** `SendMessage` with anything else in
   `lParam` fails with `ERROR_INVALID_HANDLE`, and the window hears nothing. A test calls the
   procedure of the window instead (`CallWindowProc`), and stands in for `GetGestureInfo` and
@@ -460,6 +532,8 @@ of it.
   a test ends with a move of the mouse at another place.
 
 ## Painting
+
+### When Windows paints
 
 - **A hidden window is never painted.** To see real painting, show it on a hidden desktop (below).
 - **Windows asks for painting only when no message waits, posted ones included.** Results that
@@ -491,6 +565,9 @@ of it.
   `PhotoDesk::DrawWaiting` alone: after a second "Randomize", "Angle" within ten seconds. A
   test of that way that resized the photos, once and then twice, passed when the way was
   broken: the results of the loader did what the test was looking for.
+
+### What controls and windows repaint
+
 - **A trackbar repaints only its own old and new thumb,** at once (`TBM_SETPOS` with redraw, keys).
   If you draw something else, bits of the old thumb stay. `slider.cpp` invalidates the whole control
   in every `WM_PAINT`. A drag sets the value without redrawing, then calls `UpdateWindow` **before**
@@ -528,6 +605,9 @@ of it.
 - **Changes of a themed button fade.** If the shape changes, both show at once. Take the theme away
   (`SetWindowTheme(button, L"", L"")`). In a session where `SPI_GETCLIENTAREAANIMATION` gave 0
   nothing faded, so the fading could not be shown there. The test checks that there is no theme.
+
+### Fonts and their weights
+
 - **GDI has only regular and bold for a family.** A weight of 600 thickens "Segoe UI" by a pixel and
   widens the words. Use the family "Segoe UI Semibold" (`chrome::HeadingFont`). To see which font
   you really got, select it and ask `GetTextFaceW` and `tmWeight`. `GetObject` returns only what you
@@ -559,6 +639,8 @@ of it.
 
 ## Scale
 
+### Trying other scales
+
 - **Tests depend on the scale of the monitor,** since a hidden desktop takes it over. The
   [roadmap](roadmap.md#not-tried-yet) says at which scales they have passed. At 200% four tests once
   failed for reasons of their own: one mistook a shadow for a grid line, one looked at a pixel only
@@ -570,6 +652,39 @@ of it.
   edge is rounded for the scale by itself. Give a window of a test its size in logical pixels,
   derive distances from the same constants as the code, count colors with a tolerance, and check
   in the test that its assumption holds.
+- **To test several scales,** run `tools/tests_in_sandbox.ps1` with `-Scale`, as in `-Scale 200`:
+  the session in the sandbox has that scale, and no setting of the computer changes.
+- **For windows at 96 DPI on another screen,** call
+  `SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_UNAWARE)` before you create them.
+  `PrintWindow` then gives a picture that has not been resized. Other scales cannot be had this way,
+  and the picture has an extra line under the title, so use it only to look.
+- **Replacing `GetDpiForWindow` through the import table** is only good if the value is the real
+  scale. With any other, parts of Windows keep the real one, and tests fail for no reason. For one
+  help picture it did work, with a change of `tools/help_shots` that was not committed: at 192 on
+  a screen at 125%, the tiles of the Photo Manager came out pixel for pixel as in the picture made
+  at a real 200%. The picture of the whole window did not: its frame kept the real scale. Compare
+  with an older picture before you trust such a one.
+- **Draw a new shape at many scales in one picture,** such as 96 to 288 DPI. A monitor shows only
+  one scale at a time.
+
+### Sizes and shapes that follow the scale
+
+- **Whatever follows the edge of a photo has to grow with the scale.** The dimming layer once kept
+  an outline of two pixels, and above 100% a light rim showed around dimmed photos. It now uses
+  `render::PaintedOutset`. A photo without a frame still leaves a thin dark line on a light
+  wallpaper. That is known.
+- **A shape in the middle of another is half a pixel aside when one size is odd and the other
+  even.** Each size is rounded for the scale on its own, and two such sizes have no middle in
+  common on whole pixels. The dot of a slider's thumb was placed by halves in whole pixels, and at
+  125% it lay half a pixel aside while a slider of a dialog was pressed, and at rest in the status
+  bar; its ring was a pixel wider on two sides. A round shape that is smoothed may lie on a
+  fraction of a pixel: place it by the middle of the other in `float`, as `DrawSliderThumb` and
+  `render::DrawHandle` do. A thin straight bar would blur there, so the track of a slider keeps
+  whole pixels, and at some scales lies half a pixel above or below the middle of the thumb. GDI+
+  itself moves a smoothed shape by about a tenth of a pixel, so a test compares the middles of
+  two shapes drawn alike (`SliderThumbHasItsDotInTheMiddleAtEveryScale`).
+- **Sizes that are rounded one by one may add up to a pixel too many** at a fractional scale, and
+  something is cut. Leave a spare pixel, as `kValueSliderHeight` does.
 - **A tree keeps the indent of the largest pictures it ever had.** It makes its indent as wide
   as its pictures when it gets wider ones, and leaves it when it gets narrower ones: after a
   change of the scale from 200% to 100%, every level of the contents of the help stood about
@@ -577,10 +692,9 @@ of it.
   (`TVM_SETINDENT`): the tree takes the narrowest for its pictures, which it also begins with,
   23 px at 125% for pictures of 20 px. Whatever a control works out from what it is given may
   only grow: try the way from a large scale to a small one, not only the other way.
-- **Whatever follows the edge of a photo has to grow with the scale.** The dimming layer once kept
-  an outline of two pixels, and above 100% a light rim showed around dimmed photos. It now uses
-  `render::PaintedOutset`. A photo without a frame still leaves a thin dark line on a light
-  wallpaper. That is known.
+
+### Several monitors
+
 - **A photo placed by another point than its center can slip back over the edge between monitors.**
   It takes the size for the monitor of its center, and the new size moves the center. Anything
   that places a photo so has to settle on one monitor, as `core::PlaceTopCenterAt` does.
@@ -597,6 +711,12 @@ of it.
 - **The origin of a monitor does not name it.** Making another monitor the primary one moves every
   origin, and the new primary one then lies where the old one did. Know a monitor by
   `MonitorBounds::device`, and look at its origin only when the name is not there.
+- **The screen of several monitors is not a rectangle.** Asking whether the part of a photo beyond
+  the left edge is on the screen, and then the part beyond the top, counts the corner twice, and
+  moves a photo off the edge between two monitors that both show it. Ask about the whole photo
+  after each move that you try, as `core::ShiftOntoScreen` does.
+- **`UpdateLayeredWindow` on another monitor can deliver `WM_DPICHANGED` from inside the call.**
+  `PhotoWindow` guards against that with `refreshing_`.
 - **A session that nobody is connected to has one monitor, named `WinDisc`,** in place of all the
   real ones: after a Remote Desktop connection was closed without a sign-out, when `quser` shows
   the session as `Disc`. Agents often work then, so the tests have to pass then as well, and a
@@ -615,37 +735,22 @@ of it.
   ([decision 0030](decisions/0030-photos-keep-their-monitors-while-nobody-is-connected.md)). A
   session that came back with a smaller screen had a window with a title moved onto it by
   Windows, but not one without (`WS_POPUP`), as a photo is.
-- **The screen of several monitors is not a rectangle.** Asking whether the part of a photo beyond
-  the left edge is on the screen, and then the part beyond the top, counts the corner twice, and
-  moves a photo off the edge between two monitors that both show it. Ask about the whole photo
-  after each move that you try, as `core::ShiftOntoScreen` does.
-- **Draw a new shape at many scales in one picture,** such as 96 to 288 DPI. A monitor shows only
-  one scale at a time.
-- **A shape in the middle of another is half a pixel aside when one size is odd and the other
-  even.** Each size is rounded for the scale on its own, and two such sizes have no middle in
-  common on whole pixels. The dot of a slider's thumb was placed by halves in whole pixels, and at
-  125% it lay half a pixel aside while a slider of a dialog was pressed, and at rest in the status
-  bar; its ring was a pixel wider on two sides. A round shape that is smoothed may lie on a
-  fraction of a pixel: place it by the middle of the other in `float`, as `DrawSliderThumb` and
-  `render::DrawHandle` do. A thin straight bar would blur there, so the track of a slider keeps
-  whole pixels, and at some scales lies half a pixel above or below the middle of the thumb. GDI+
-  itself moves a smoothed shape by about a tenth of a pixel, so a test compares the middles of
-  two shapes drawn alike (`SliderThumbHasItsDotInTheMiddleAtEveryScale`).
-- **For windows at 96 DPI on another screen,** call
-  `SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_UNAWARE)` before you create them.
-  `PrintWindow` then gives a picture that has not been resized. Other scales cannot be had this way,
-  and the picture has an extra line under the title, so use it only to look.
-- **Replacing `GetDpiForWindow` through the import table** is only good if the value is the real
-  scale. With any other, parts of Windows keep the real one, and tests fail for no reason. For one
-  help picture it did work, with a change of `tools/help_shots` that was not committed: at 192 on
-  a screen at 125%, the tiles of the Photo Manager came out pixel for pixel as in the picture made
-  at a real 200%. The picture of the whole window did not: its frame kept the real scale. Compare
-  with an older picture before you trust such a one.
+
+### Icons, the taskbar and the notification area
+
 - **`LoadIconMetric` follows the system scale,** which can differ from the scale of a window, and
   keeps the value it had when the program started. The tray icon and the icons of the windows,
   loaded that way, blurred after a change of the scale: the taskbar and the title bar only stretch
   the picture they were given. Load them with `LoadIconWithScaleDown` at `SM_CXSMICON` and
   `SM_CXICON` for the scale of the taskbar or of the window, as `TrayGlyph` and `WindowIcons` do.
+- **`LoadIconWithScaleDown` can hand out a shared icon.** Where the system scale is 100%, it gives
+  for 32 pixels, the `SM_CXICON` of that scale, the icon that `LoadIcon` shares: the same handle
+  every time, which `DestroyIcon` reports as destroyed and leaves alone. Measured on 2026-12-08 on
+  Windows 11 (build 26300), in Windows Sandbox at 100% and on a thread unaware of scales at 125%;
+  at 125% itself no size came twice. The CI runner, at 100%, caught it, while the tests at 125%
+  passed. `WindowIcons` copies what it loads with `CopyIcon`, so that every picture is its own.
+  A test that needs the system at 100% can run on a thread made unaware with
+  `SetThreadDpiAwarenessContext`.
 - **`TaskbarCreated` does not mean that the icon is gone.** Explorer of Windows 10 sends it also
   after a change of the display scale, with every icon of the notification area still there:
   on 2026-12-08 the log on Windows 10 22H2 (build 19045) showed it about 1.2 seconds after each of
@@ -670,67 +775,37 @@ of it.
   the taskbar is told, make a window of a test the shell of a desktop of its own, with
   `SetShellWindow`, `SetTaskmanWindow` and `RegisterShellHookWindow`: without the first two, which
   user32 exports and does not document, no message comes (`test_window_icons.cpp`).
-- **`LoadIconWithScaleDown` can hand out a shared icon.** Where the system scale is 100%, it gives
-  for 32 pixels, the `SM_CXICON` of that scale, the icon that `LoadIcon` shares: the same handle
-  every time, which `DestroyIcon` reports as destroyed and leaves alone. Measured on 2026-12-08 on
-  Windows 11 (build 26300), in Windows Sandbox at 100% and on a thread unaware of scales at 125%;
-  at 125% itself no size came twice. The CI runner, at 100%, caught it, while the tests at 125%
-  passed. `WindowIcons` copies what it loads with `CopyIcon`, so that every picture is its own.
-  A test that needs the system at 100% can run on a thread made unaware with
-  `SetThreadDpiAwarenessContext`.
-- **To test several scales,** run `tools/tests_in_sandbox.ps1` with `-Scale`, as in `-Scale 200`:
-  the session in the sandbox has that scale, and no setting of the computer changes.
+- **Explorer keeps old icons of a program file.** After changing the icon, call `SHChangeNotify`
+  with `SHCNE_UPDATEITEM` for the file and then with `SHCNE_ASSOCCHANGED`.
 
 ## DWM, themes and contrast
 
-- **`MENUINFO.hbrBack` is ignored** by a themed menu bar. See
-  [decision 0007](decisions/0007-own-chrome-and-controls.md).
+### Capturing a window
+
 - **Capturing a window on a hidden desktop:** `PrintWindow` with `PW_RENDERFULLCONTENT` gives the
   frame of Windows 11, and with 0 that of Windows 7. At times the client area comes out black, so
-  wait for two equal captures in a row and drop those that are mostly black. Cut along
-  `DWMWA_EXTENDED_FRAME_BOUNDS`. The outermost pixels are black. With `DWMWA_CAPTION_COLOR` set, so
-  is the top row. The tool for the pictures of the help did all of this, until the program drew
-  them itself ([decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)):
-  `tools/help_shots/stage.cpp` of the commit before, `c0190ad~1`, has the code. For a quick look
-  use 0 and keep only the client area.
-- **A window that is never shown draws itself into a picture, all but its title bar.**
-  `WM_PRINT` with `PRF_NONCLIENT | PRF_CLIENT | PRF_ERASEBKGND | PRF_CHILDREN` gave the client
-  area, the controls and the menu bar of every window of the program pixel for pixel as the
-  screen of a hidden desktop had them, at 125%, with nothing on the screen for a moment
-  (`ui/window_picture.cpp`). What it does not give:
-  - **The title bar of Windows 11.** It is drawn by DWM, for a window on the screen. The
-    classes of UxTheme that sound like it are no help: `Window` has the caption and the buttons
-    of Windows 7, and `DWMWindow` almost nothing. `DwmGetWindowAttribute` with
-    `DWMWA_CAPTION_BUTTON_BOUNDS` answers for a hidden window too, with numbers that do not fit
-    it. The program draws the bar from numbers measured on real windows (`core/window_look`).
-  - **A menu.** The window of a menu (`#32768`) lives only inside the loop of `TrackPopupMenu`.
-    Outside it every message goes to `DefWindowProc`, and one that was made hidden had a size
-    of 0 by 0. The program draws its menus for a picture itself (`ui/menu_picture.cpp`).
-  - **The first layout.** A window gets its first `WM_SIZE` when it is shown. One that never
-    is had a status bar of one pixel: `SdiWindow` lays its bars out by itself then.
-  - **The light line under a dark menu bar,** which the program covers when the window is
-    painted, comes back in the picture: `WM_PRINT` is another path. And with a contrast theme
-    Windows writes the names of the menu bar gray for it, as of a window that is not the
-    active one, whatever `WM_NCACTIVATE` said before. Both are put right for the picture.
-- **Nothing may get the focus in a window that is not shown.** The first `SetFocus` in a hidden
-  window, on a thread other than the one whose window the user worked in, took the foreground
-  from that window for 0.1 to 0.2 s, in each of three runs in Windows Sandbox at 150%: it lost
-  its active title, the keyboard and the mouse capture. The process had the last input, so
-  Windows let it. Without any activation or focus, three runs at 200% changed nothing in 567
-  to 595 looks at the foreground each. A window that is kept hidden only notes the control that would
-  have the keyboard, and the controls ask `HasKeyboard`, not `GetFocus`, when they draw
-  (`ui/toolkit/keyboard`).
-- **Windows begins the title of a window by the strokes of its first letter, not by the
-  origin of the text.** The strokes begin in the same column of pixels whatever the letter: a
-  "P", which has two pixels of room before its stem at 175%, begins a pixel earlier than a "C"
-  with one. For DirectWrite, which puts a text by its origin, the origin is that column plus
-  the left overhang of the laid out text (`IDWriteTextLayout::GetOverhangMetrics`, below zero
-  for room), rounded up to a whole pixel (`render/title_bar.cpp`). Measure the column on a
-  title whose first letter fills it: at 175% the "C" of "Crop Board" has 0.96 pixels of room,
-  its first column is a twentieth of a stroke, and a picture shows the title one pixel later.
-  With that number three of five titles came out a pixel to the right. "Settings" showed the
-  right one, and a small program that printed the overhangs of all five at the eight sizes
-  showed why.
+  wait for two equal captures in a row and drop those that are mostly black. A capture can also be
+  from the middle of a painting: `PrintWindow` with `PW_RENDERFULLCONTENT` has the window paint
+  itself anew first, then it waits about 35 ms for DWM, and up to one picture in a hundred was from
+  the middle of that painting, with the light line under the menu bar not covered yet. Two equal
+  pictures in a row do not rule that out: in 400 new windows it was wrong twice in a row once, and a
+  test of that line failed so now and then in 2026-12. A test that needs such a picture looks again
+  until it is right, and what the window itself has painted is read without a capture, as the next
+  item says. Cut along `DWMWA_EXTENDED_FRAME_BOUNDS`. The outermost pixels are black. With
+  `DWMWA_CAPTION_COLOR` set, so is the top row. The tool for the pictures of the help did all of
+  this, until the program drew them itself
+  ([decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)):
+  `tools/help_shots/stage.cpp` of the commit before, `c0190ad~1`, has the code. For a quick look use
+  0 and keep only the client area.
+- **What a message has painted on a frame is read from `GetWindowDC`,** as `OnTheWindow` of
+  `test_photo_manager.cpp` does, at once after the message. `WM_PRINT` draws the frame anew and
+  leaves out what the window painted over it, and `PrintWindow` with `PW_RENDERFULLCONTENT` has the
+  window paint itself anew first: `WM_PAINT` came with `WM_NCPAINT` inside it, and a red row drawn
+  into the window before was in none of 130 rounds of pictures. Its picture can also be from the
+  middle of that painting, as "Capturing a window on a hidden desktop" above says. The test of the
+  line under the menu bar that failed for that also could not see what `WM_NCACTIVATE` left. Only
+  what DWM draws itself, such as the title bar of Windows 11, needs `PrintWindow` (`Composed`), in a
+  test that looks again until it is right.
 - **A window can lose its active frame while it is captured.** In a session that had just begun in
   Windows Sandbox, while a full build and the tests ran on the computer, the Photo Manager came
   out once in three runs with the gray title buttons of an inactive window, and its tiles as
@@ -742,9 +817,15 @@ of it.
   pressed the power button. The logs of Windows showed nothing, so whether the run caused it is
   not known. The run before it gave a disabled label that was almost white, which did not come
   again.
+- **Capturing the taskbar:** `PrintWindow` of the window `Shell_TrayWnd` with flag 2
+  (`PW_RENDERFULLCONTENT`), after making the thread Per-Monitor V2 aware. It worked where copying
+  from the screen failed.
 - **Capturing a menu:** a timer runs inside its modal loop. Message 0x01E5 selects an item, and
   `MF_HILITE` shows whether it worked. Use `PrintWindow` with 0, then `EndMenu`
   (`tools/help_shots/scenes.cpp` of the commit before decision 0116, `c0190ad~1`).
+
+### What a captured picture depends on
+
 - **A picture of a real menu is right only in a session that was signed in at its scale.** The
   pictures of the help were captured from real menus until the program drew them itself, with
   the rows that Windows 11 has in a session that began at each scale (`core/window_look.cpp`).
@@ -764,18 +845,72 @@ of it.
   ([decision 0024](decisions/0024-the-pictures-of-the-help-are-made-in-windows-sandbox.md)).
 - **The picture of the Crop Board depends on the clipboard.** Its button Paste is enabled while the
   clipboard has a picture (`ClipboardHasBitmap`), and its icon is in color then. Windows Sandbox
-  shares no clipboard with the computer, so the pictures made there have the button gray. Two
-  sets of pictures that are made on the desktop to be compared, as before and after a change of
-  the colors, have to be made one right after the other: 16 of 17 were the same, byte for byte,
-  and the one of the Crop Board differed in that button alone, until both sets were made again.
-  Some hours apart, six of 27 pictures of the same code differed by one level in the letters
-  that Windows smooths in a menu and in a list. For the older code, check it out into a folder
-  of its own with `git worktree add` and build it there, so that both tools are at hand.
+  shares no clipboard with the computer, so the pictures made there have the button gray, as long as
+  nothing is redirected to the session of Remote Desktop there: with the clipboard shared, a picture
+  that the owner had copied made Paste available on the Crop Board, and two pictures of the help
+  came out otherwise. Two sets of pictures that are made on the desktop to be compared, as before
+  and after a change of the colors, have to be made one right after the other: 16 of 17 were the
+  same, byte for byte, and the one of the Crop Board differed in that button alone, until both sets
+  were made again. Some hours apart, six of 27 pictures of the same code differed by one level in
+  the letters that Windows smooths in a menu and in a list. For the older code, check it out into a
+  folder of its own with `git worktree add` and build it there, so that both tools are at hand.
+
+### Pictures of windows that are never shown
+
+- **A window that is never shown draws itself into a picture, all but its title bar.**
+  `WM_PRINT` with `PRF_NONCLIENT | PRF_CLIENT | PRF_ERASEBKGND | PRF_CHILDREN` gave the client
+  area, the controls and the menu bar of every window of the program pixel for pixel as the
+  screen of a hidden desktop had them, at 125%, with nothing on the screen for a moment
+  (`ui/window_picture.cpp`). What it does not give:
+  - **The title bar of Windows 11.** It is drawn by DWM, for a window on the screen. The
+    classes of UxTheme that sound like it are no help: `Window` has the caption and the buttons
+    of Windows 7, and `DWMWindow` almost nothing. `DwmGetWindowAttribute` with
+    `DWMWA_CAPTION_BUTTON_BOUNDS` answers for a hidden window too, with numbers that do not fit
+    it. The program draws the bar from numbers measured on real windows (`core/window_look`).
+  - **A menu.** The window of a menu (`#32768`) lives only inside the loop of `TrackPopupMenu`.
+    Outside it every message goes to `DefWindowProc`, and one that was made hidden had a size
+    of 0 by 0. The program draws its menus for a picture itself (`ui/menu_picture.cpp`).
+  - **The first layout.** A window gets its first `WM_SIZE` when it is shown. One that never
+    is had a status bar of one pixel: `SdiWindow` lays its bars out by itself then.
+  - **The light line under a dark menu bar,** which the program covers when the window is
+    painted, comes back in the picture: `WM_PRINT` is another path. And with a contrast theme
+    Windows writes the names of the menu bar gray for it, as of a window that is not the
+    active one, whatever `WM_NCACTIVATE` said before. Both are put right for the picture.
+- **`WM_PRINT` with `PRF_CHILDREN` prints the highest control first.** One that lies on another, as
+  the search field of the help lies on a toolbar, is then under it in the picture.
+  `win::FirstPicture` prints the controls itself, from the lowest one on.
+- **`WM_PRINT` without `PRF_NONCLIENT` puts the controls at other places than the window:** the
+  client area begins in the corner of the picture then, and the controls are as far from it as from
+  the corner of the whole window. All tests but the eye missed it in 2026-12. Now one compares the
+  picture of a window with what the window prints.
 - **A window taller than the screen** needs a larger `ptMaxTrackSize` after the window's own handler
   of `WM_GETMINMAXINFO` (`AllowAnySize` in `ui/window_picture.cpp`).
-- **Capturing the taskbar:** `PrintWindow` of the window `Shell_TrayWnd` with flag 2
-  (`PW_RENDERFULLCONTENT`), after making the thread Per-Monitor V2 aware. It worked where copying
-  from the screen failed.
+- **Nothing may get the focus in a window that is not shown.** The first `SetFocus` in a hidden
+  window, on a thread other than the one whose window the user worked in, took the foreground
+  from that window for 0.1 to 0.2 s, in each of three runs in Windows Sandbox at 150%: it lost
+  its active title, the keyboard and the mouse capture. The process had the last input, so
+  Windows let it. Without any activation or focus, three runs at 200% changed nothing in 567
+  to 595 looks at the foreground each. A window that is kept hidden only notes the control that would
+  have the keyboard, and the controls ask `HasKeyboard`, not `GetFocus`, when they draw
+  (`ui/toolkit/keyboard`).
+- **Windows begins the title of a window by the strokes of its first letter, not by the
+  origin of the text.** The strokes begin in the same column of pixels whatever the letter: a
+  "P", which has two pixels of room before its stem at 175%, begins a pixel earlier than a "C"
+  with one. For DirectWrite, which puts a text by its origin, the origin is that column plus
+  the left overhang of the laid out text (`IDWriteTextLayout::GetOverhangMetrics`, below zero
+  for room), rounded up to a whole pixel (`render/title_bar.cpp`). Measure the column on a
+  title whose first letter fills it: at 175% the "C" of "Crop Board" has 0.96 pixels of room,
+  its first column is a twentieth of a stroke, and a picture shows the title one pixel later.
+  With that number three of five titles came out a pixel to the right. "Settings" showed the
+  right one, and a small program that printed the overhangs of all five at the eight sizes
+  showed why.
+- **Windows 10 has no Segoe Fluent Icons.** Its font of symbols is Segoe MDL2 Assets, with the
+  same symbols under the same numbers. GDI+ says nothing about a font that is not there and
+  writes with another one, in which a symbol is the narrow box of a missing letter. Ask
+  `Gdiplus::FontFamily::IsAvailable` first, as `SymbolFont` in `ui/help_scenes.cpp` does.
+
+### Contrast themes
+
 - **To see a contrast theme without switching it on for everyone,** replace `GetSysColor`,
   `GetSysColorBrush` and `SystemParametersInfoW` (for `SPI_GETHIGHCONTRAST`) in the import table of
   a test tool. Keep the address of the real function and call that one, or the replacement calls
@@ -788,10 +923,6 @@ of it.
   could not be seen on the white taskbar of a picture of the help. And ask a control for its
   color, not a pixel of it: with a contrast theme Windows 10 marks a selected item of a list up
   to its edges.
-- **Windows 10 has no Segoe Fluent Icons.** Its font of symbols is Segoe MDL2 Assets, with the
-  same symbols under the same numbers. GDI+ says nothing about a font that is not there and
-  writes with another one, in which a symbol is the narrow box of a missing letter. Ask
-  `Gdiplus::FontFamily::IsAvailable` first, as `SymbolFont` in `ui/help_scenes.cpp` does.
 - **A pretended contrast theme shows where things are, not how well they are seen.** A real one
   fills a selected item of a list with its highlight, and the color of the text can be close to
   that: in "Desert" it is 32, 32, 32 on 144, 57, 9, and in "Night sky" 255, 238, 50 on
@@ -800,11 +931,35 @@ of it.
 - **Darkening a color does nothing on black.** Use `core::ShadeApart`, not `core::Shade`.
 - **A disabled toolbar icon can vanish on black.** In a contrast theme, and only there, the toolbar
   gets a list of silhouettes. Any other time it grays its icons itself.
+
+### The mode of Windows and its accent color
+
 - **Windows announces a new accent color several times:** `WM_SETTINGCHANGE` with
-  `ImmersiveColorSet` and `WM_DWMCOLORIZATIONCOLORCHANGED`. `Application` waits 250 ms after the
-  last one. Reading it needs COM, or `RoActivateInstance` fails with `CO_E_NOTINITIALIZED`. If the
-  main thread is in an STA, it works on any thread.
+  `ImmersiveColorSet` and `WM_DWMCOLORIZATIONCOLORCHANGED`. It tells of a change of its mode as of
+  its accent color: `WM_SETTINGCHANGE` with `ImmersiveColorSet`, several times. `Application` waits
+  250 ms after the last one, then takes the accent color, reads `AppsUseLightTheme`
+  (`win::AppsAreDark`) and gives the palette the mode. Reading the accent color needs COM, or
+  `RoActivateInstance` fails with `CO_E_NOTINITIALIZED`. If the main thread is in an STA, it works
+  on any thread. A program that is started to be looked at names its palette with `--theme=`, or it
+  looks as the Windows of whoever runs it.
 - **The taskbar follows `SystemUsesLightTheme`,** not `AppsUseLightTheme`. The two can differ.
+- **The dialog for files follows the mode of Windows,** not the program: dark while the
+  applications of Windows are dark, also for a program that asks for nothing. A message box of
+  Windows is light in either mode, so the program shows none: a message that has to wait for
+  its answer is one of its own windows
+  ([decision 0114](decisions/0114-a-message-of-the-program-can-wait-for-its-answer.md)).
+- **Windows 10 draws the title bar of the active window anew only with `WM_NCACTIVATE`.** After a
+  change of `DWMWA_USE_IMMERSIVE_DARK_MODE` it keeps its color, and neither `SWP_FRAMECHANGED` nor
+  `RDW_FRAME` helps, until another window comes to the front. `win::UseDarkTitleBar` hands
+  `DefWindowProc` the message with `FALSE` and then `TRUE`. When every window is told of a new mode,
+  something of Windows draws the frames anew too, at times after the program has changed its own,
+  and the fault does not show. To see it, tell only the window `PolarPins.Main`.
+- **A menu keeps the look it had when the first window was made.** Number 135 of `uxtheme.dll`
+  alone changes the menus only before that. Later it needs number 136 after it
+  (`win::UseDarkMenus`).
+
+### The dark palette
+
 - **The system colors stay light in the dark mode of Windows.** `COLOR_WINDOW`,
   `COLOR_WINDOWTEXT`, `COLOR_GRAYTEXT` and `COLOR_BTNTEXT` are what they are in the light mode,
   and Windows answers `WM_CTLCOLOREDIT` and `WM_CTLCOLORLISTBOX` with them. In the dark palette
@@ -812,56 +967,27 @@ of it.
   answers the two messages itself.
 - **A toolbar writes the text of its buttons in `COLOR_BTNTEXT`.** It takes another color from
   `clrText` when `CDDS_ITEMPREPAINT` is answered with `TBCDRF_USECDCOLORS` too. The text of a
-  disabled button it writes in the shadow color whatever it is told: that one is drawn over.
+  disabled button it writes in the shadow color whatever it is told: that one is drawn over, as "A
+  toolbar draws the text of a disabled button" under [Toolbars and labels](#toolbars-and-labels)
+  says.
 - **A list view keeps the colors it was given** when the colors of Windows change. The Photo
   Manager gives its list those of the palette again in `OnPaletteChanged`.
 - **A tone of the bars does not show on a sheet in the dark palette.** `hover` is 49 and a sheet
   43. A control that lies on a sheet as well as on the bars lays the ink over what is behind it,
   as the plain button does.
-- **Windows tells of a change of its mode as of its accent color:** `WM_SETTINGCHANGE` with
-  `ImmersiveColorSet`, several times. `Application` waits for the last one, reads
-  `AppsUseLightTheme` (`win::AppsAreDark`) and gives the palette the mode. A program that is
-  started to be looked at names its palette with `--theme=`, or it looks as the Windows of
-  whoever runs it.
-- **Windows 10 draws the title bar of the active window anew only with `WM_NCACTIVATE`.** After a
-  change of `DWMWA_USE_IMMERSIVE_DARK_MODE` it keeps its color, and neither `SWP_FRAMECHANGED` nor
-  `RDW_FRAME` helps, until another window comes to the front. `win::UseDarkTitleBar` hands
-  `DefWindowProc` the message with `FALSE` and then `TRUE`. When every window is told of a new mode,
-  something of Windows draws the frames anew too, at times after the program has changed its own,
-  and the fault does not show. To see it, tell only the window `PolarPins.Main`.
-- **Windows draws a line under a menu bar,** in the row above the client area, in the color of a
-  light menu. No message asks a window to draw it. `SdiWindow` paints over it after
-  `WM_NCPAINT` and `WM_NCACTIVATE` have been handled.
-- **On Windows 10 that line can be a row higher or lower.** It depends on the display scale at
-  which the program was started (`GetDpiForSystem`) and on that of the window: seen from the first
-  row of the client area it is at -1 while the two are the same, at -2 from 125% to 175% and from
-  225% to 150%, and at 0 from 125% to 200%, from 150% to 200% and from 150% to 125%. At 0 it lies
-  on the client area: painting the window hides it, and the next `WM_NCACTIVATE` brings it back.
-  The row at -1 is then not drawn at all, and shows what was there before, in a picture black. The
-  line can end a pixel before the edges of the window, so it is not to be looked for in the last
-  column, and the light ground of the menu bar two pixels beyond the bar that Windows names. A
-  window on a second monitor with another scale is such a case, too. To see it, start the program
-  at one scale and change the scale while it runs: a program that was started at the new scale
-  shows nothing. `StrayFrameLine` of the tests draws the line at another row.
-- **`WM_PRINT` with `PRF_CHILDREN` prints the highest control first.** One that lies on another, as
-  the search field of the help lies on a toolbar, is then under it in the picture.
-  `win::FirstPicture` prints the controls itself, from the lowest one on.
-- **`WM_PRINT` without `PRF_NONCLIENT` puts the controls at other places than the window:** the
-  client area begins in the corner of the picture then, and the controls are as far from it as from
-  the corner of the whole window. All tests but the eye missed it in 2026-12. Now one compares the
-  picture of a window with what the window prints.
-- **A menu keeps the look it had when the first window was made.** Number 135 of `uxtheme.dll`
-  alone changes the menus only before that. Later it needs number 136 after it
-  (`win::UseDarkMenus`).
-- **The dialog for files follows the mode of Windows,** not the program: dark while the
-  applications of Windows are dark, also for a program that asks for nothing. A message box of
-  Windows is light in either mode, so the program shows none: a message that has to wait for
-  its answer is one of its own windows
-  ([decision 0114](decisions/0114-a-message-of-the-program-can-wait-for-its-answer.md)).
 - **`DarkMode_Explorer` gives a progress bar a white bar.** `DarkMode_DarkTheme` has a proper
   one, on the builds of Windows 11 that have that class. The progress window draws the bar
   itself in the dark palette, in the place of the control's `WM_PAINT`, and leaves the counting
   to the control.
+- **A tree is told to go back to the colors of Windows with -1,** for `TreeView_SetBkColor` and
+  `TreeView_SetTextColor`, and answers with -1 while it has them.
+- **`render` cannot ask the palette,** which is in `ui`. The page of the help is told that its
+  window is dark, as it is told of a contrast theme.
+- **A palette made by hand in a test has no colors but those it is given.** The disc of a thumb
+  is `thumb`, the dot of a handle `handle`, and both are black in a `Palette{}`.
+
+### A box with a field and a list
+
 - **The dark theme of Windows for a box with a field and a list has a bright frame.**
   `DarkMode_CFD`, the theme of the dialog for files, draws it at 155 around a band of 56, where
   the bars are 32 and a field 25, and with square corners. `DarkMode_Explorer` has nothing for
@@ -885,30 +1011,29 @@ of it.
   the frame, the gap before the arrow and the arrow. Marked as a whole, it lit its arrow up over
   the frame and not over the text. A press on the frame or in the gap gives the keyboard to the
   field and opens no list. `TrackHover` with `HoverPart::Arrow` marks it only over the arrow.
-- **A tree is told to go back to the colors of Windows with -1,** for `TreeView_SetBkColor` and
-  `TreeView_SetTextColor`, and answers with -1 while it has them.
-- **`render` cannot ask the palette,** which is in `ui`. The page of the help is told that its
-  window is dark, as it is told of a contrast theme.
-- **What a message has painted on a frame is read from `GetWindowDC`,** as `OnTheWindow` of
-  `test_photo_manager.cpp` does, at once after the message. `WM_PRINT` draws the frame anew and
-  leaves out what the window painted over it, and `PrintWindow` with `PW_RENDERFULLCONTENT` has
-  the window paint itself anew first: `WM_PAINT` came with `WM_NCPAINT` inside it, and a red row
-  drawn into the window before was in none of 130 rounds of pictures. Then it waits about 35 ms
-  for DWM, and up to one picture in a hundred was from the middle of that painting, with the
-  light line under the menu bar not covered yet. Two equal pictures in a row do not rule that
-  out: in 400 new windows it was wrong twice in a row once, and a test of that line failed so now
-  and then in 2026-12. That test also could not see what `WM_NCACTIVATE` left. Only what DWM
-  draws itself, such as the title bar of Windows 11, needs `PrintWindow` (`Composed`), in a test
-  that looks again until it is right.
-- **A palette made by hand in a test has no colors but those it is given.** The disc of a thumb
-  is `thumb`, the dot of a handle `handle`, and both are black in a `Palette{}`.
-- **The focus ring depends on the last input.** A new window shows it if the keyboard was used last,
-  and a hidden desktop, where nobody uses the mouse, always does. Set it with `WM_UPDATEUISTATE`
-  (`ShowKeyboardCues` in the tests) before you look at pixels near the ring.
-- **Explorer keeps old icons of a program file.** After changing the icon, call `SHChangeNotify`
-  with `SHCNE_UPDATEITEM` for the file and then with `SHCNE_ASSOCCHANGED`.
+
+### The menu bar and the line under it
+
+- **`MENUINFO.hbrBack` is ignored** by a themed menu bar. See
+  [decision 0007](decisions/0007-own-chrome-and-controls.md).
+- **Windows draws a line under a menu bar,** in the row above the client area, in the color of a
+  light menu. No message asks a window to draw it. `SdiWindow` paints over it after
+  `WM_NCPAINT` and `WM_NCACTIVATE` have been handled.
+- **On Windows 10 that line can be a row higher or lower.** It depends on the display scale at
+  which the program was started (`GetDpiForSystem`) and on that of the window: seen from the first
+  row of the client area it is at -1 while the two are the same, at -2 from 125% to 175% and from
+  225% to 150%, and at 0 from 125% to 200%, from 150% to 200% and from 150% to 125%. At 0 it lies
+  on the client area: painting the window hides it, and the next `WM_NCACTIVATE` brings it back.
+  The row at -1 is then not drawn at all, and shows what was there before, in a picture black. The
+  line can end a pixel before the edges of the window, so it is not to be looked for in the last
+  column, and the light ground of the menu bar two pixels beyond the bar that Windows names. A
+  window on a second monitor with another scale is such a case, too. To see it, start the program
+  at one scale and change the scale while it runs: a program that was started at the new scale
+  shows nothing. `StrayFrameLine` of the tests draws the line at another row.
 
 ## GDI+ and WIC
+
+### Drawing with GDI+
 
 - **GDI+ draws one thing at a time in a process.** More threads that draw take the same total time.
 - **`DrawImage` leaves ragged edges when it is turned.** Bring the picture to its size in a bitmap
@@ -934,13 +1059,9 @@ of it.
   the outer pixels with nothing. `ImageAttributes::SetWrapMode(WrapModeTileFlipXY)` mirrors them
   instead. `SoftLayer` in `welcome_pictures.cpp` needs it: a soft shape is drawn into a bitmap a
   few times smaller than the picture, blurred with `core::BlurPixels` and stretched over it.
-- **A picture that one thread has open cannot be replaced.** `MoveFileEx` then fails. That is why a
-  picture change runs alone.
-- **WIC and GDI count the bytes of a picture in 32 bits.** `CopyPixels` and `WritePixels` take
-  the size of the memory as a `UINT`, and the header of a bitmap has a `DWORD` for it. Four bytes
-  for each of 2^30 pixels are 2^32, which is 0 in 32 bits: for a picture of 32768 by 32768
-  pixels the program first asked for 4 GB and filled them with zeros, and WIC then refused the
-  size. Count in 64 bits and refuse before anything is asked for (`core::BytesOfRows`).
+
+### Pictures, their files and their memory
+
 - **WIC goes by the first bytes of a file, not by its name,** and a picture of a profile can
   have any extension or none: the window for adding pictures has "All files", and a picture
   keeps the extension of the file that it was added from. So the extension is no way to tell a
@@ -953,6 +1074,19 @@ of it.
   with the rest of the picture missing, and the PNG even with only its first 200 bytes. Only a
   JPEG that ended before its pixels began was refused. A test that wants an error from the
   decoder needs such a file (`JpegThatEndsBeforeItsPixelsCannotBeRead`).
+- **A picture that one thread has open cannot be replaced.** `MoveFileEx` then fails. That is why a
+  picture change runs alone.
+- **A stream of WIC opens its file itself and gives no handle to it.** So a file that an encoder
+  has written can be flushed to disk only after WIC has let go of it, through a handle of one's
+  own (`win::MoveFileOnceOnDisk`). `IStream::Commit` of that stream returns `S_OK`, and nothing
+  says whether it flushes. `CopyFileW` does not flush either. A file that is renamed without
+  that can come out of a power failure with its new name and nothing in it: Windows keeps what
+  is written in memory for some seconds, and writes the name down on its own.
+- **WIC and GDI count the bytes of a picture in 32 bits.** `CopyPixels` and `WritePixels` take
+  the size of the memory as a `UINT`, and the header of a bitmap has a `DWORD` for it. Four bytes
+  for each of 2^30 pixels are 2^32, which is 0 in 32 bits: for a picture of 32768 by 32768
+  pixels the program first asked for 4 GB and filled them with zeros, and WIC then refused the
+  size. Count in 64 bits and refuse before anything is asked for (`core::BytesOfRows`).
 - **A vector that is made larger fills the new part with zeros,** so the memory of a whole
   picture is not only asked for but touched, before a single pixel is read.
 - **The memory of a picture is held more than once while it is changed:** as it is read, as it is
@@ -960,21 +1094,9 @@ of it.
   wants it when it is saved. Each of these can be refused when the one before was not, so
   catching the first refusal alone, as `ImageCodec::Decode` once did, covers the least likely
   case of a picture that is only a little too large.
-- **`small` is a macro** in `rpcndr.h`, which comes with the COM headers. Do not use it as a name.
-  So is `interface`, which stands for `struct`: a variable of that name gave errors about a
-  conversion, lines away. So are `far` and `near`, which stand for nothing. The test of the
-  help pane had a `small` and a `far` in it on its first day, and the test of its screen
-  readers a `near` and a `far`.
-- **UI Automation needs the COM headers, which `WIN32_LEAN_AND_MEAN` leaves out of
-  `windows.h`.** Without `<ole2.h>` before `<UIAutomation.h>`, `interface` is no macro, and the
-  errors point into the Windows SDK as if it were broken.
-- **A COM object of several interfaces is a `win::ComObject`, not a `Microsoft::WRL::RuntimeClass`.**
-  RuntimeClass builds a hierarchy of seven classes and more for three interfaces, which
-  SonarQube Cloud counts against the class (S110). It also has a member named `value`, which a
-  parameter of that name hides: `/W4` reports it (C4458), and the build takes that for an error.
-- **The `&` of a `ComPtr` is not its address:** it gives the place for what the pointer holds, to
-  hand to a function that fills it. For a list of such pointers, as the brushes of
-  `HelpPageView`, take `std::addressof`.
+
+### The letters of a caption
+
 - **GDI+ text knows no color fonts.** `GraphicsPath::AddString` drew the sign that asks for a
   colored emoji (U+FE0F) as a box, and an emoji beyond the first 65,536 code points as a box, as
   it takes no other font for it. Captions are laid out by DirectWrite for that, see
@@ -1005,26 +1127,114 @@ of it.
   the glyph runs, and compare them with the widths of the glyphs alone: what differs is kerning.
   A browser tells the same without a program: a page that measures each letter with
   `Range.getBoundingClientRect`, at a font size of 1000 px, read with
-  `msedge --headless=new --dump-dom` and a `--user-data-dir` of its own.
-- **A stream of WIC opens its file itself and gives no handle to it.** So a file that an encoder
-  has written can be flushed to disk only after WIC has let go of it, through a handle of one's
-  own (`win::MoveFileOnceOnDisk`). `IStream::Commit` of that stream returns `S_OK`, and nothing
-  says whether it flushes. `CopyFileW` does not flush either. A file that is renamed without
-  that can come out of a power failure with its new name and nothing in it: Windows keeps what
-  is written in memory for some seconds, and writes the name down on its own.
+  `msedge --headless=new --dump-dom` and a `--user-data-dir` of its own, as
+  [A browser without a window](#a-browser-without-a-window) says.
 
 ## The help and its pages
 
-- **What the UI thread asks of the help can come at any moment of the help thread.** A topic
-  that was asked for after the thread had taken the first one, and before `HelpHost` knew the
-  window, stayed where it was put: the open window was not told, and the thread found the topic
-  when the window had closed and opened the help again. The real program on a hidden desktop,
-  where a window on a new thread can take two seconds to show, still lost a request made 1.9 s
-  after the frame was there. When one thread takes what another one leaves for it, go through
-  every place where the first can be at that time, and decide for each where the thing goes.
-- **`HelpHost` says that the help has closed before the window is gone.** It posts its message
-  while the `HelpWindow` still lives, so `IsWindow` just after the message may still say yes. A
-  test waits for the window to go.
+### Pages, texts and translations
+
+- **A page can have only what `core::ReadHelpPage` knows.**
+  `HelpPagesAreReadByTheProgramWithoutAProblem` names the line of a tag, an attribute or a class
+  that the reader does not know, of a `<` or an `&` that is written as itself, and of a block
+  that is not closed. For something new in a page, teach the reader first, then the code that
+  draws: [decision 0083](decisions/0083-the-program-reads-the-pages-of-its-help-itself.md).
+- **The pages of all languages have the same blocks,** with as many keys, bold words and links
+  in each: `HelpPagesHaveTheSameBlocksInEveryLanguage`. The window counts on it: a reader who
+  changes the language stays at the same block of the other page.
+- **A name of the interface that the English page gets wrong was passed over,** because the test
+  that compares the names skips what is no text of the program. When the option "Allow dropping
+  photos on the desktop" got that name, one of the places where the page names it kept the old
+  one, "Allow dropping photos to desktop". `EnglishHelpQuotesTheInterfaceAndLittleElse`
+  now takes whatever the page has in quotation marks or in bold for a text of the interface or
+  for one of the few other things that it lists. Add to that list when the page quotes
+  something new.
+- **Read the decisions before you change a word of a translation.** In 2026-12 a model read each
+  language again, and eleven models that knew nothing of each other asked for the same change:
+  the word that Windows has for its settings as the name of the Settings window.
+  [Decision 0062](decisions/0062-the-window-of-the-settings-is-called-settings-in-english.md) had
+  left exactly that to a speaker of each language. The edits went in and out again, and in once
+  more when the owner had chosen them, and the pictures were made three times. A review finds
+  what reads wrong, not what was chosen:
+  [decision 0103](decisions/0103-a-model-read-the-texts-of-every-language-again.md) lists the
+  words that are a choice.
+- **Change the texts of many pages with a list of edits and a script,** not by hand: for each
+  edit the old text, which has to stand exactly once in its file, and the new one. The script
+  reads and writes bytes, so the signature and the line ends stay
+  ([Shell and encoding](#shell-and-encoding)), and the list can be read, taken in part and
+  applied again. After a rename, look for the other name of the same option: one has a longer
+  name in the Settings window and a shorter one in a menu, and the page uses each in its place.
+
+### The layout of a page
+
+- **A wide pane is no reason to spread the page.** For a day a wide pane had the text at its left
+  and the pictures on the desktop at its right. A short topic beside a tall picture left a gap
+  in the text, and the reader of a maximized window looked to the left all the time. A mock-up
+  of one screen shows neither. The text is in the middle now, with the pictures in it: see
+  [decision 0025](decisions/0025-the-text-of-the-help-stays-in-the-middle.md). Before the owner
+  chooses a layout, show it scrolled through a short topic and a long one, at the size of the
+  owner's screen.
+- **The lines of a page depend on the fonts of the computer.** Segoe UI Variable is not on
+  Windows 10, and `render::HelpPageView` takes what there is. So the tests ask nothing that a
+  font decides, such as where a line breaks or how high a text is: they ask the view where a
+  thing is, and then the pane to be there. Whether a page looks as the browser showed it was
+  compared with headless Edge, outside the tests, while the page still had its style sheet: it
+  gave the place of every block (`getBoundingClientRect`), and the view gave the same.
+- **The pane lays its page out before it has its size,** for a width of one pixel when its
+  scroll bar does not fit at that scale, and keeps the place of that layout. Above the first
+  block a place was a part of the height of that block, and the room there is 20 px in a
+  narrow pane and 30 px in a wide one: at 100% every pane opened 10 px down. The tests had
+  only run at 125%, CI found it. A place above the first block is now a part of the room
+  there. Run the tests of a new window at 100% as well (`tools/tests_in_sandbox.ps1 -Scale
+  100`), and with another `-Build` while a copy of the program from `build` is running.
+- **The browser counted in 64ths of a pixel and dropped the rest.** A line of 14 px times 1.55
+  was 21.6875 px high for it, not 21.7. Over the 450 lines of a page that was 5 px. The numbers
+  of `core/help_look` are those of the style sheet that the pages had, so they are cut the same
+  way.
+
+### Letters and drawings by DirectWrite and Direct2D
+
+- **A space of zero width goes before the space, not after it.** It lets a line break where
+  DirectWrite would not, as between `”` and `(`. After the space, the space is no longer at the
+  end of its line and takes room there: one word then went to the next line that the browser
+  had kept.
+- **DirectWrite counts the space at the end of a line into the box of what stands there.** A
+  link that went on in the next line was underlined under that space as well.
+  `HelpPageView::PiecesOf` takes it off.
+- **The gray smoothing of Direct2D has few shades.** With
+  `D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE` the edge of a letter had 17 shades, and at 200% only 5:
+  the owner saw steps along the letters there, and at 125% edges that looked unusual. The
+  rendering mode, the grid fit, the contrast and the gamma change nothing of it. ClearType with
+  a level of color of zero (`CreateCustomRenderingParams`, and
+  `D2D1_TEXT_ANTIALIAS_MODE_CLEARTYPE`) draws gray letters in more than a hundred shades, as
+  dark as headless Edge has the same text, and as fast. `DWRITE_PIXEL_GEOMETRY_FLAT` does not
+  do that: Direct2D still gave the letters their colors. Direct2D drops ClearType inside a
+  layer (`PushLayer`), so no text of the page is drawn in one.
+- **Compare smoothed letters by their shades, not by eye.** A picture enlarged five times shows
+  steps in any text. What told the page from the browser was a count: of the pixels of three
+  lines of text, how many have each tenth of the ink, and how many shades there are at all. The
+  letters of the browser had a smooth row of tenths, and the page had nothing in six of the ten
+  at 200%.
+- **Direct2D draws an SVG drawing as large as its root says, not as large as its target.** With
+  a `width` and a `height` on the root, a drawing of 16 units stays 16 pixels wide in a picture
+  of 32. With a `viewBox` alone it fills the size that `CreateSvgDocument` is given: the
+  drawings of the toolbar icons have no size for that. What Direct2D does not know, such as
+  text, filters, masks and style sheets, it leaves out without a word: look at a drawing as
+  Direct2D draws it (`out/toolbar-icons/preview.png`), not only in a browser.
+- **The first SVG drawing of Direct2D costs a process time and memory.** Measured on
+  2026-12-25, when the program drew its toolbar icons itself for a day: the first drawing in a
+  process 13 to 15 ms, and 45 ms in Windows Sandbox, the first of every later factory 4 ms, and
+  each drawing after that 0.3 to 1 ms. A list of five icons took 7 ms, where decoding five
+  small PNG files takes 0.2 to 0.35 ms. The first drawing also brings `D3D10Warp.dll`,
+  `d3d11.dll`, `dxgi.dll` and `XmlLite.dll` into the process, for any target, also a bitmap of
+  WIC: in a program that did nothing else, 6 MB more of private memory while the factory lived
+  and 3 MB after it was gone. The Photo Manager opened that much later, and a smoke test that
+  wants it open before the restored photos are loaded failed in Windows Sandbox. So a tool
+  draws the icons before the build, and the program reads frames
+  ([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)).
+
+### The pictures of a page
+
 - **Windows reads no WebP file unless a program of the Store is there.** The codec is not a
   part of Windows: on the computers that the program was made on it was there, and in Windows
   Sandbox WIC opened none of the pictures (`0x88982F8B`). Every Windows reads PNG, JPEG XR and
@@ -1054,110 +1264,30 @@ of it.
 - **The wallpaper and the logo of the help are pictures of two drawings.** The program reads no
   SVG file. After a change of `site/pictures/wallpaper.svg` or of
   `resources/icons/app/app-48.svg`, run `tools/make_help_ground.py`: nothing else notices.
-- **A wide pane is no reason to spread the page.** For a day a wide pane had the text at its left
-  and the pictures on the desktop at its right. A short topic beside a tall picture left a gap
-  in the text, and the reader of a maximized window looked to the left all the time. A mock-up
-  of one screen shows neither. The text is in the middle now, with the pictures in it: see
-  [decision 0025](decisions/0025-the-text-of-the-help-stays-in-the-middle.md). Before the owner
-  chooses a layout, show it scrolled through a short topic and a long one, at the size of the
-  owner's screen.
-- **A page can have only what `core::ReadHelpPage` knows.**
-  `HelpPagesAreReadByTheProgramWithoutAProblem` names the line of a tag, an attribute or a class
-  that the reader does not know, of a `<` or an `&` that is written as itself, and of a block
-  that is not closed. For something new in a page, teach the reader first, then the code that
-  draws: [decision 0083](decisions/0083-the-program-reads-the-pages-of-its-help-itself.md).
-- **The pages of all languages have the same blocks,** with as many keys, bold words and links
-  in each: `HelpPagesHaveTheSameBlocksInEveryLanguage`. The window counts on it: a reader who
-  changes the language stays at the same block of the other page.
-- **Read the decisions before you change a word of a translation.** In 2026-12 a model read each
-  language again, and eleven models that knew nothing of each other asked for the same change:
-  the word that Windows has for its settings as the name of the Settings window.
-  [Decision 0062](decisions/0062-the-window-of-the-settings-is-called-settings-in-english.md) had
-  left exactly that to a speaker of each language. The edits went in and out again, and in once
-  more when the owner had chosen them, and the pictures were made three times. A review finds
-  what reads wrong, not what was chosen:
-  [decision 0103](decisions/0103-a-model-read-the-texts-of-every-language-again.md) lists the
-  words that are a choice.
-- **Change the texts of many pages with a list of edits and a script,** not by hand: for each
-  edit the old text, which has to stand exactly once in its file, and the new one. The script
-  reads and writes bytes, so the signature and the line ends stay
-  ([Shell and encoding](#shell-and-encoding)), and the list can be read, taken in part and
-  applied again. After a rename, look for the other name of the same option: one has a longer
-  name in the Settings window and a shorter one in a menu, and the page uses each in its place.
-- **A name of the interface that the English page gets wrong was passed over,** because the test
-  that compares the names skips what is no text of the program. When the option "Allow dropping
-  photos on the desktop" got that name, one of the places where the page names it kept the old
-  one, "Allow dropping photos to desktop". `EnglishHelpQuotesTheInterfaceAndLittleElse`
-  now takes whatever the page has in quotation marks or in bold for a text of the interface or
-  for one of the few other things that it lists. Add to that list when the page quotes
-  something new.
-- **The lines of a page depend on the fonts of the computer.** Segoe UI Variable is not on
-  Windows 10, and `render::HelpPageView` takes what there is. So the tests ask nothing that a
-  font decides, such as where a line breaks or how high a text is: they ask the view where a
-  thing is, and then the pane to be there. Whether a page looks as the browser showed it was
-  compared with headless Edge, outside the tests, while the page still had its style sheet: it
-  gave the place of every block (`getBoundingClientRect`), and the view gave the same.
-- **A space of zero width goes before the space, not after it.** It lets a line break where
-  DirectWrite would not, as between `”` and `(`. After the space, the space is no longer at the
-  end of its line and takes room there: one word then went to the next line that the browser
-  had kept.
-- **DirectWrite counts the space at the end of a line into the box of what stands there.** A
-  link that went on in the next line was underlined under that space as well.
-  `HelpPageView::PiecesOf` takes it off.
-- **The pane lays its page out before it has its size,** for a width of one pixel when its
-  scroll bar does not fit at that scale, and keeps the place of that layout. Above the first
-  block a place was a part of the height of that block, and the room there is 20 px in a
-  narrow pane and 30 px in a wide one: at 100% every pane opened 10 px down. The tests had
-  only run at 125%, CI found it. A place above the first block is now a part of the room
-  there. Run the tests of a new window at 100% as well (`tools/tests_in_sandbox.ps1 -Scale
-  100`), and with another `-Build` while a copy of the program from `build` is running.
+- **A headless Edge window is never narrower than 500 px.** `tools/make_help_ground.py` cuts the
+  logo out of a wider page. Give Edge its own `--user-data-dir`, as
+  [A browser without a window](#a-browser-without-a-window) says, and the scale with
+  `--force-device-scale-factor`.
 - **Whatever is kept by its size is kept once for every size.** The view kept each decoded
   picture under its block and its width. A pane that is narrower than a picture shows it as
   wide as its room, so every step of a drag of the frame left another picture of some
   megabytes, until the help closed. It keeps one for each block now, the last that it drew.
-- **The browser counted in 64ths of a pixel and dropped the rest.** A line of 14 px times 1.55
-  was 21.6875 px high for it, not 21.7. Over the 450 lines of a page that was 5 px. The numbers
-  of `core/help_look` are those of the style sheet that the pages had, so they are cut the same
-  way.
-- **A headless Edge window is never narrower than 500 px.** `tools/make_help_ground.py` cuts the
-  logo out of a wider page. Give Edge its own `--user-data-dir`, and the scale with
-  `--force-device-scale-factor`.
-- **The gray smoothing of Direct2D has few shades.** With
-  `D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE` the edge of a letter had 17 shades, and at 200% only 5:
-  the owner saw steps along the letters there, and at 125% edges that looked unusual. The
-  rendering mode, the grid fit, the contrast and the gamma change nothing of it. ClearType with
-  a level of color of zero (`CreateCustomRenderingParams`, and
-  `D2D1_TEXT_ANTIALIAS_MODE_CLEARTYPE`) draws gray letters in more than a hundred shades, as
-  dark as headless Edge has the same text, and as fast. `DWRITE_PIXEL_GEOMETRY_FLAT` does not
-  do that: Direct2D still gave the letters their colors. Direct2D drops ClearType inside a
-  layer (`PushLayer`), so no text of the page is drawn in one.
-- **Direct2D draws an SVG drawing as large as its root says, not as large as its target.** With
-  a `width` and a `height` on the root, a drawing of 16 units stays 16 pixels wide in a picture
-  of 32. With a `viewBox` alone it fills the size that `CreateSvgDocument` is given: the
-  drawings of the toolbar icons have no size for that. What Direct2D does not know, such as
-  text, filters, masks and style sheets, it leaves out without a word: look at a drawing as
-  Direct2D draws it (`out/toolbar-icons/preview.png`), not only in a browser.
-- **The first SVG drawing of Direct2D costs a process time and memory.** Measured on
-  2026-12-25, when the program drew its toolbar icons itself for a day: the first drawing in a
-  process 13 to 15 ms, and 45 ms in Windows Sandbox, the first of every later factory 4 ms, and
-  each drawing after that 0.3 to 1 ms. A list of five icons took 7 ms, where decoding five
-  small PNG files takes 0.2 to 0.35 ms. The first drawing also brings `D3D10Warp.dll`,
-  `d3d11.dll`, `dxgi.dll` and `XmlLite.dll` into the process, for any target, also a bitmap of
-  WIC: in a program that did nothing else, 6 MB more of private memory while the factory lived
-  and 3 MB after it was gone. The Photo Manager opened that much later, and a smoke test that
-  wants it open before the restored photos are loaded failed in Windows Sandbox. So a tool
-  draws the icons before the build, and the program reads frames
-  ([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)).
-- **A smoke test may hold only because one thing is faster than another.**
-  `RestoredPhotosHaveTheirTilesAtOnce` passes alone, and on a fast computer, also with a Photo
-  Manager that opens 50 ms later. It failed only in a full run in Windows Sandbox. When a test
-  that has nothing to do with a change fails there, look for what the change made slower before
-  calling the test flaky, and run `main` in the same way to compare.
-- **Compare smoothed letters by their shades, not by eye.** A picture enlarged five times shows
-  steps in any text. What told the page from the browser was a count: of the pixels of three
-  lines of text, how many have each tenth of the ink, and how many shades there are at all. The
-  letters of the browser had a smooth row of tenths, and the page had nothing in six of the ten
-  at 200%.
+
+### The thread of the help
+
+- **What the UI thread asks of the help can come at any moment of the help thread.** A topic
+  that was asked for after the thread had taken the first one, and before `HelpHost` knew the
+  window, stayed where it was put: the open window was not told, and the thread found the topic
+  when the window had closed and opened the help again. The real program on a hidden desktop,
+  where a window on a new thread can take two seconds to show, still lost a request made 1.9 s
+  after the frame was there. When one thread takes what another one leaves for it, go through
+  every place where the first can be at that time, and decide for each where the thing goes.
+- **`HelpHost` says that the help has closed before the window is gone.** It posts its message
+  while the `HelpWindow` still lives, so `IsWindow` just after the message may still say yes. A
+  test waits for the window to go.
+
+### Speed and memory of the help
+
 - **A picture of the help costs its making when it is first shown, and the page stands still
   that long.** As files, in 2026-12, the six PNG pictures of a page took 0.4 to 2.7 ms each,
   the seven JPEG XR ones 8 to 41 ms, and the wallpaper 100 ms at any size. Drawn by the
@@ -1179,31 +1309,18 @@ of it.
     its way has the wallpaper from another of its sizes until its own is made
     (`ShowsAStandIn`). Only under a picture, and only on the way: behind the page nobody would
     ever replace it, and a page that rests would show the change.
-  - A window is made on the desktop of its thread, and a thread begins on the desktop of the
-    program, not on the one that the thread of a test has moved to. So the thread moves
-    itself (`SetThreadDesktop`) before it makes anything.
+  - A window is made on the desktop of its thread, and a new thread is not on the desktop of a test:
+    see "A thread that the code under test starts is not on that desktop" under [Exceptions and
+    other threads on a hidden desktop](#exceptions-and-other-threads-on-a-hidden-desktop). So the
+    thread moves itself (`SetThreadDesktop`) before it makes anything.
   - What such a thread draws from must be its own. It gets a function with a copy of the
     setting of the pictures, and another function when the setting changes: the one that the
     thread of the help had, which read a member of the help window, would have been read and
     written at once.
-- **To see how long the thread of a window stands still, ask it from another program.** A
-  probe that is not kept turned the wheel over the help of the real program, on a hidden
-  desktop in Windows Sandbox, with a posted `WM_MOUSEWHEEL` every 25 or 50 ms, and sent the
-  pane `WM_NULL` with `SendMessageTimeout` every few milliseconds. A sent message is answered
-  between two messages of the thread, so the longest answer is the longest that the thread did
-  in one go, and the program is measured as it is built, with nothing added. To see what a
-  drawing alone costs, draw the page from end to end in steps of 60 pixels and time each
-  drawing, with and without a rest now and then. Not every long answer is a picture. On the
-  hidden desktop of that probe, the program of before and the changed one both had two more:
-  a window that cannot come to the foreground flashes its title once a second, and some of
-  those turns took half a second (`WM_SYSTIMER` with the number 0xFFF8, which `FlashWindowEx`
-  with `FLASHW_STOP` from the probe ended), and among the first steps of a scroll after a
-  rest, one took up to half a second now and then: in `BitBlt`, which copied the finished
-  page to the window, or in `SetScrollInfo`, where Windows draws the scroll bar. Lines that
-  wrote down every message which took over 30 ms, and where a drawing spent its time, told
-  them apart, in a copy of the program made for those runs alone. Such a copy is built from a
-  source that is put back afterwards: put it back with a new date, or the build keeps the
-  object that it made from the changed one.
+- **How long the page stands still while it scrolls is asked from another program.** A probe sent
+  the pane `WM_NULL` every few milliseconds while it turned the wheel: "To see how long the thread
+  of a window stands still" under [Speed in a test](#speed-in-a-test) says how, and what it found
+  besides the pictures.
 - **Draw the page before the window is shown.** The first drawing of a page takes 120 ms, 100
   of them for the wallpaper of 3200 by 2000 pixels, whatever size it is decoded to. Left to the
   first paint, that was while Windows let the window appear: the owner saw the frame, the
@@ -1226,6 +1343,8 @@ of it.
   `RtlAllocateHeap`, `RtlFreeHeap` and `RtlReAllocateHeap` in the import tables of all the
   modules found them.
 
+### Screen readers and UI Automation
+
 - **A test can be a client of UI Automation in its own process.** From another thread, which
   has moved to the same hidden desktop, it reads the page through the window of the pane, while
   the thread of the test takes the messages through which the pane answers. That works because
@@ -1238,10 +1357,16 @@ of it.
 - **A paragraph of the text ends after its line end.** The range that a screen reader gets for a
   paragraph has it, and the block that holds that range has to count it as its own: else the
   part around a paragraph was the whole page.
+- **A list of one item has the same text as its item.** UI Automation wants the innermost part
+  that holds a range, and of two parts as long the tree has the outer one first: the later one
+  wins.
 - **The frame of Narrator is a window of the class `HighlightCursorClass`**, so a probe can read
   where it is. It stays where it was when the page scrolls or its window is maximized, in
   Microsoft Edge too, and with every event that the help tried. In Windows Sandbox, Narrator starts and
   frames what it reads, but it does not read on from there.
+- **Narrator takes nothing from an ordinary program.** It shows a message about its keys when it
+  starts, and a click that a script sends there does nothing. Its process cannot be stopped either.
+  Bring another window to the front: then Ctrl+Windows+Enter ends Narrator.
 - **NVDA reads on only if it can put its cursor at each line.** It calls
   `ITextRangeProvider::Select` when its voice reaches a line, and asks for the next line after that.
   An error there ends the reading without a word, a few lines after the start, and only the log of
@@ -1251,12 +1376,6 @@ of it.
   started with `--log-level=12 --log-file=FILE`, writes a line `Speaking [...]` for all that it
   says. The texts of those lines, without the names of the parts such as `link` or
   `heading level 2`, can be compared with the page letter by letter. It needs a real desktop.
-- **Narrator takes nothing from an ordinary program.** It shows a message about its keys when it
-  starts, and a click that a script sends there does nothing. Its process cannot be stopped either.
-  Bring another window to the front: then Ctrl+Windows+Enter ends Narrator.
-- **A list of one item has the same text as its item.** UI Automation wants the innermost part
-  that holds a range, and of two parts as long the tree has the outer one first: the later one
-  wins.
 - **A test that looks through the page for a block stops at its last block.** One looked for a
   block of two lines, and with the code broken to give every block one line it went on for
   ever: Windows Sandbox waited 20 minutes for its programs to end, and nothing was learned.
@@ -1268,20 +1387,23 @@ of it.
 
 The tests open the help window with its page on a hidden desktop
 (`tests/integration/test_help_window.cpp`, `test_help_pane.cpp`), and ask the pane and the view
-where things are. For a picture of the window, the program itself will do, and a program of one
-file drives it from a thread that has moved to a hidden desktop with `SetThreadDesktop`:
+where things are. For a picture of the window, the program itself will do, and a program of one file
+drives it from a thread that has moved to a hidden desktop with `SetThreadDesktop`
+([Driving the program from outside](#driving-the-program-from-outside) has what else such a program
+can post):
 
 1. Start `PolarPins.exe --profile=...` there, with a profile whose `options.ini` has
    `[HelpBrowser] Maximized=1`, and `[Program] Language=russian` for the page of another language.
-2. Post `kDeferredCommandMessage` of `src/app/main_window_messages.hpp` with `Command::Help`
-   to the window of the class `PolarPins.Main`, again and again until a window of the class
-   `PolarPins.Sdi` is there: the program takes the command only when it has started.
+2. Post `kDeferredCommandMessage` with `Command::Help` to the window of the class `PolarPins.Main`,
+   again and again until a window of the class `PolarPins.Sdi` is there.
 3. Walk the tree of the contents with `TVM_GETNEXTITEM`, open a topic with `TVM_SELECTITEM`, and
    call `PrintWindow` with `PW_RENDERFULLCONTENT`. The handles of the items need no memory of the
    other process. The page is the child of the class `PolarPins.HelpPane`.
 4. End with `--quit` and the same profile, on the same desktop.
 
 ## The site
+
+### The content security policy
 
 - **A `style` attribute works on your computer and not on the real site.** CloudFront sends the
   content security policy of `infra/website.cfn.yaml`, which allows only the style sheet, and
@@ -1299,29 +1421,22 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   purpose first. If nothing is refused there, the check sees nothing. Open the pages at the
   address that the site was built for, with `--base-url`: `'self'` is that address to the letter,
   and at `localhost` a site built for `127.0.0.1` is refused its own style sheet and pictures.
-- **A page cannot ask how Windows writes a date.** `Intl.DateTimeFormat` writes it as a language
-  does, and the browser names the languages: no page is told the regional format of Windows, so
-  that it cannot know its visitor by it. The clock of the taskbar that the site draws therefore
-  shows `11:38 PM` and `12/23/2026` in a browser in American English, also where the taskbar of
-  Windows beside it says `23:38` and `23.12.2026`. That is not a fault of the script. To see the
-  clock of another language, put that language first in the settings of the browser.
-- **A text in the visitor's language has no known width.** The date of that clock is 59 px wide in
-  English and 79 px in Bengali, whose digits come from another font. In a window of 320 px, the
-  clock of the template was already 5 px over the icon beside it, which no check saw: the icons
-  are no texts. Give such a text a column that takes what it needs (`minmax(max-content, 1fr)`),
-  keep it in one line, and measure it with the longest texts that `Intl` can make, not with yours.
-- **A screen at 125% loads the picture for 200%** if `srcset` offers only `1x` and `2x`: Chromium
-  takes the next larger one. Many laptops with Windows are at 125% or 150%, so the macro `webp`
-  offers `1.5x` as well.
-- **Chromium breaks a line between a no-break space and a `<kbd>`** that is an `inline-block`. Put a
-  key combination into an element with `white-space: nowrap`, as `.combo` is.
+
+### Zola
+
 - **`zola serve` can miss a change**, such as an edited `macros.html` or a new folder in `static`.
   It prints a line for every change that it has seen. If none came, start it again.
-- **Pictures of the pages need no server.** Build with `--base-url file:///FOLDER` and
-  `--output-dir FOLDER`, and give `index.html` to Edge without a window, with `--screenshot` and
-  `--window-size`. Add `--force-prefers-reduced-motion`, or the picture can be taken while the
-  photos are still landing. A copy of `zola.toml` with another `release`, given with `--config`,
-  builds the other state of the site: delete the copy afterwards.
+- **`zola serve` does not see a new language.** After a change of `zola.toml` every page of
+  that language is "Not Found" until the server is started again.
+- **A macro of Zola sees the page, and not what the page has set.** `lang`, `config` and
+  `page` are there in a macro. A variable that a template has set is not, so a macro that shows
+  a text loads the texts of its language itself. What `base.html` sets before its first block
+  is there in the blocks of the templates that extend it.
+- **Zola deletes the copies of pictures that its last build did not ask for.** To compare what the
+  site shows before and after a change, build each state into a folder of its own with `-o`.
+
+### Widths of the window
+
 - **A page goes wrong between the widths at which it was looked at.** The pages had been tried
   1440, 820 and 390 px wide. In windows 993 to about 1120 px wide, the names of the three layers
   lay over the words beside the drawing, and just above 576 px they left the window. A laptop
@@ -1343,6 +1458,16 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   `ch` is that of the element whose property uses it, also when it comes out of a `var()`: give
   that element the font of the text. To see a page in another font on Windows, build a copy of
   the site whose `--text` and `--ui` name it, and measure that.
+- **`overflow-wrap` does not help what is as wide as its words.** A paragraph in a flex box
+  with `align-items: flex-start` is as wide as its content, and never narrower than its
+  longest word: "Administratorrechten" made it wider than its card, and nothing was broken.
+  Such an item needs `max-width: 100%`, or `min-width: 0` where it is laid along the main
+  axis.
+- **Chromium breaks a line between a no-break space and a `<kbd>`** that is an `inline-block`. Put a
+  key combination into an element with `white-space: nowrap`, as `.combo` is.
+
+### Letters larger and smaller than yours
+
 - **A reader can have larger letters than you.** Chrome and Edge have "Font size" in their
   settings: "Large" makes a `rem` 20 px and "Very large" 24 px, and a page in `rem` grows with
   it. That is what a `rem` is for, and nobody had tried it. With 24 px, the page was wider than a
@@ -1391,6 +1516,12 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   side by side: what differs has a size that does not follow the letters. Of all that was wrong
   with 9 px, the check reported one caption outside the window, at three widths. The rest was
   pictures over texts and pictures cut off by their boxes, which it does not measure.
+
+### Pictures and their boxes
+
+- **A screen at 125% loads the picture for 200%** if `srcset` offers only `1x` and `2x`: Chromium
+  takes the next larger one. Many laptops with Windows are at 125% or 150%, so the macro `webp`
+  offers `1.5x` as well.
 - **A picture in parts of the width outgrows a box with a height of its own.** Where one tile is
   under another, the stage of the Photo Manager was 19 units high, and the picture 86% of its
   width. In windows 527 to 576 px wide the picture was higher than the stage, and lost up to
@@ -1405,6 +1536,18 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   The new check found that a few minutes after it was written. A box that only has to be high
   enough gets an empty box with `padding-top` in percent: that is counted from the width,
   and changes no width.
+- **A picture that the page gives a width does not get smaller in proportion.** `width="312"`
+  is a width like one of the style sheet, and `max-height` then makes the picture lower and
+  no narrower: it is squeezed. With `width: auto` beside `height: auto`, a browser makes a
+  picture smaller in both directions for whichever of `max-width` and `max-height` it meets
+  first. The menu of the icon needed that: it has another width in each language.
+- **The shape that `width` and `height` give a picture holds only until the picture is
+  there.** Then it has its own. A page that shows the upper part of a picture by a smaller
+  `height` therefore needs a fixed height and `object-fit`, and such a picture cannot follow a
+  narrow box. The copy of the menu of the icon is made without its lower edge instead.
+
+### The first screen
+
 - **Words beside a photo end where the photo begins, not where their own width ends.** With the
   usual letters the words of the first screen were 480 px wide in every window. Where the two
   columns begin, at 993 px, the first photo begins 38 px before the words end, and the second
@@ -1432,16 +1575,14 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   in the old pages and in the new ones, took 13 minutes. They showed where the fix holds, and
   one thing that it brought: at 2880 px the wallpaper, which sinks there, has a ribbon of the
   northern lights behind the end of the first line of the title.
+
+### Measuring the pages
+
 - **Measure the widths, do not only look at them.** `python tools/site_widths.py` puts every page
   into an `<iframe>` of one width after another, in a browser without a window, and compares the
   rectangles of the texts (`Range.getClientRects()`) with each other and with the window, see
   [website.md](website.md#measuring-it). After a change of the script, run its `--self-test`, and
   put a known fault into a copy of the site once: if it finds nothing there, it sees nothing.
-- **A browser without a window can answer without a debugger.** Chrome and Edge print a page as
-  it is when its scripts have nothing left to do, with
-  `--headless=new --dump-dom --virtual-time-budget=60000`. So a script writes its findings into
-  its own page, and the caller reads them from the output. Give the browser a temporary folder as
-  `--user-data-dir`, so that it does not touch the profile of the person at the computer.
 - **Measure a page when nothing moves any more.** The photos of the first screen land one after
   another, and a text is measured where it is at that moment. End what moves first:
   `document.getAnimations()`, then `finish()`, or `cancel()` for what never ends.
@@ -1460,18 +1601,24 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   change of a background moves no box, so there the pictures have to say it: take the old
   and the new page with that background switched off by the script of your page, and what
   is left has to be the same.
-- **A transition with a delay of days remembers a state without a script,** and there are three
-  traps. The value for "nobody points here" has to differ from every value that is remembered: a
-  transition that already goes to a value does not start anew for it, so the photo could never go
-  back. What a child makes of such a value must not have a transition of its own: by the
-  specification, the child looks at the value that its parent goes to, not at the one that it has
-  now. And a number that counts the way has to be declared with `@property`, or it jumps.
-- **A photo that moves over a drawing has the drawing painted anew in every frame,** if the two are
-  in one layer. A transition of `transform` gives the element a layer of its own, and one of a
-  custom property from which `transform` is calculated does not. With graphics in software
-  (`--use-angle=swiftshader`), a frame took about 450 ms, and 100 ms with `will-change: transform`
-  on the box of all the photos. On every photo it took about 50 ms, but their captions were softer,
-  also at rest.
+- **A closed `<details>` still has its texts in their places.** Chromium only stops painting
+  them (`content-visibility`), and `Range.getClientRects()` gives their rectangles as if they
+  were shown. The list of the menu of the languages has a place of its own, under the bar, and
+  the check of the widths found a name of a language over the title of every page. The style
+  sheet now takes the list away while the menu is closed, with `display: none`.
+
+### A browser without a window
+
+- **A browser without a window can answer without a debugger.** Chrome and Edge print a page as
+  it is when its scripts have nothing left to do, with
+  `--headless=new --dump-dom --virtual-time-budget=60000`. So a script writes its findings into
+  its own page, and the caller reads them from the output. Give the browser a temporary folder as
+  `--user-data-dir`, so that it does not touch the profile of the person at the computer.
+- **Pictures of the pages need no server.** Build with `--base-url file:///FOLDER` and
+  `--output-dir FOLDER`, and give `index.html` to Edge without a window, with `--screenshot` and
+  `--window-size`. Add `--force-prefers-reduced-motion`, or the picture can be taken while the
+  photos are still landing. A copy of `zola.toml` with another `release`, given with `--config`,
+  builds the other state of the site: delete the copy afterwards.
 - **A browser without a window can stop drawing,** for minutes, while the page still answers. In a
   Remote Desktop session even an empty page got none to two frames where it had asked for 30, and
   an hour before it had got them all. `tools/site_widths.py` then says "the browser printed no
@@ -1500,17 +1647,43 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   seconds late, and not with 20. That page is now sent with `Cache-Control: no-store`, and the
   self-test says of its files that they are a day older, so without that header it fails in
   every run, and not by chance.
-- **A closed `<details>` still has its texts in their places.** Chromium only stops painting
-  them (`content-visibility`), and `Range.getClientRects()` gives their rectangles as if they
-  were shown. The list of the menu of the languages has a place of its own, under the bar, and
-  the check of the widths found a name of a language over the title of every page. The style
-  sheet now takes the list away while the menu is closed, with `display: none`.
-- **A macro of Zola sees the page, and not what the page has set.** `lang`, `config` and
-  `page` are there in a macro. A variable that a template has set is not, so a macro that shows
-  a text loads the texts of its language itself. What `base.html` sets before its first block
-  is there in the blocks of the templates that extend it.
-- **`zola serve` does not see a new language.** After a change of `zola.toml` every page of
-  that language is "Not Found" until the server is started again.
+
+### What moves on a page
+
+- **A transition with a delay of days remembers a state without a script,** and there are three
+  traps. The value for "nobody points here" has to differ from every value that is remembered: a
+  transition that already goes to a value does not start anew for it, so the photo could never go
+  back. What a child makes of such a value must not have a transition of its own: by the
+  specification, the child looks at the value that its parent goes to, not at the one that it has
+  now. And a number that counts the way has to be declared with `@property`, or it jumps.
+- **A photo that moves over a drawing has the drawing painted anew in every frame,** if the two are
+  in one layer. A transition of `transform` gives the element a layer of its own, and one of a
+  custom property from which `transform` is calculated does not. With graphics in software
+  (`--use-angle=swiftshader`), a frame took about 450 ms, and 100 ms with `will-change: transform`
+  on the box of all the photos. On every photo it took about 50 ms, but their captions were softer,
+  also at rest.
+
+### Other languages on the site
+
+- **A page cannot ask how Windows writes a date.** `Intl.DateTimeFormat` writes it as a language
+  does, and the browser names the languages: no page is told the regional format of Windows, so
+  that it cannot know its visitor by it. The clock of the taskbar that the site draws therefore
+  shows `11:38 PM` and `12/23/2026` in a browser in American English, also where the taskbar of
+  Windows beside it says `23:38` and `23.12.2026`. That is not a fault of the script. To see the
+  clock of another language, put that language first in the settings of the browser.
+- **A text in the visitor's language has no known width.** The date of that clock is 59 px wide in
+  English and 79 px in Bengali, whose digits come from another font. In a window of 320 px, the
+  clock of the template was already 5 px over the icon beside it, which no check saw: the icons
+  are no texts. Give such a text a column that takes what it needs (`minmax(max-content, 1fr)`),
+  keep it in one line, and measure it with the longest texts that `Intl` can make, not with yours.
+- **In another language, one word can be as long as an English line.** A title of one long
+  word does not go to a second line, so the Russian word for privacy, with 18 letters, left
+  every window up to 414 px. A button of the bar at the top is twice as wide in German or
+  Ukrainian. Give a word of that kind room that follows it, let something else give way, as
+  the name beside the icon does, make the letters as small as the word needs, as the titles
+  do, or choose a shorter word. And measure every language in a wide font as well: in Sitka,
+  which is narrow, every page passed, and with Georgia in its place eight titles left the
+  narrowest windows, as they would have on a phone.
 - **`config.title` is the title of one language.** Zola has a `title` and a `description` for
   each language, and gives a page those of its own. The site had them for English alone, and
   every page of another language was published with "Download - " for its title and no name
@@ -1521,28 +1694,6 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
 - **A page has no translations while the site has one language.** `page.translations` is empty
   then, and from two languages on it names the page itself as well. A template that is tried
   with English alone shows a menu of the languages that leads to the home page from everywhere.
-- **In another language, one word can be as long as an English line.** A title of one long
-  word does not go to a second line, so the Russian word for privacy, with 18 letters, left
-  every window up to 414 px. A button of the bar at the top is twice as wide in German or
-  Ukrainian. Give a word of that kind room that follows it, let something else give way, as
-  the name beside the icon does, make the letters as small as the word needs, as the titles
-  do, or choose a shorter word. And measure every language in a wide font as well: in Sitka,
-  which is narrow, every page passed, and with Georgia in its place eight titles left the
-  narrowest windows, as they would have on a phone.
-- **`overflow-wrap` does not help what is as wide as its words.** A paragraph in a flex box
-  with `align-items: flex-start` is as wide as its content, and never narrower than its
-  longest word: "Administratorrechten" made it wider than its card, and nothing was broken.
-  Such an item needs `max-width: 100%`, or `min-width: 0` where it is laid along the main
-  axis.
-- **A picture that the page gives a width does not get smaller in proportion.** `width="312"`
-  is a width like one of the style sheet, and `max-height` then makes the picture lower and
-  no narrower: it is squeezed. With `width: auto` beside `height: auto`, a browser makes a
-  picture smaller in both directions for whichever of `max-width` and `max-height` it meets
-  first. The menu of the icon needed that: it has another width in each language.
-- **The shape that `width` and `height` give a picture holds only until the picture is
-  there.** Then it has its own. A page that shows the upper part of a picture by a smaller
-  `height` therefore needs a fixed height and `object-fit`, and such a picture cannot follow a
-  narrow box. The copy of the menu of the icon is made without its lower edge instead.
 - **The end of a line in a paragraph is a blank**, also between two Chinese or Japanese
   characters, which have none between them. A page of Markdown in these languages has each
   paragraph in one line.
@@ -1558,29 +1709,31 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
 
 ## Testing
 
+### Where the tests run
+
 - **A test program that is started hidden fails the first test that shows a window.** `Start-Process
   -WindowStyle Hidden` gives the process a wish for how to show its first window, and Windows
   follows it at the first `ShowWindow` with `SW_SHOWNORMAL`, whatever the code says. In 2026-12
   `ErrorsShareOneWindowUntilItIsClosed` failed so in every whole run and passed when it was started
   from a console. Redirect the output instead, and let the window be.
-
 - **How large a photo may be depends on the screen that the tests run on.** A photo is no longer
   than a third of the short side of its monitor: 256 logical pixels on the screens of CI, which
   are 768 pixels high, and 384 or more elsewhere. Two tests of 2026-12 had fingers make a photo of
   200 half as large again. They passed here and in Windows Sandbox, and failed on CI, where the
   photo stopped at 256. A test that resizes a photo of a real window makes it smaller.
 
-- **A walk through the windows with `FindWindowExW` can meet a window twice.** Each call asks for
-  the next window after the one before, so the list is of no single moment: a window that the
-  program puts lower between two calls comes again, and one that it puts higher is left out. A new
-  photo gets its window under the top photo, and then the top one goes under it
-  (`PhotoDesk::AddPhoto`, `ApplyOrder`): a walk that has met the top window and the new one under
-  it meets the top one again, if that happens in between. In 2026-12
-  `PhotosFollowTheIconsOfTheDesktopAtOnce` counted three photos as shown that way while two had
-  windows. Its list of the windows from before then had two of them, the third photo came 18 ms
-  later, and the check at the end of the test, that the windows are the same as before, failed:
-  once in about 150 runs on CI. Take the windows from one `EnumWindows`, also to count them
-  (`PhotoWindows` in `tests/smoke/test_startup.cpp`, `WindowsOfTheDesk` in `test_photo_desk.cpp`).
+### Checks and the test framework
+
+- **Put the result of a lambda into a variable before `CHECK`.** A `CHECK` inside a lambda that is
+  an argument of another `CHECK` reports the line of the outer one.
+- **A `CHECK` that fails does not end its test.** The next line still runs. If it reads through a
+  pointer that the failed check was about, the test program crashes: its output ends in the middle
+  of a line, and no test after it reports anything. Ask for the pointer in the same `CHECK`, or
+  through a function that gives a text of its own for a pointer that is null, as `ValueOf` in
+  `tests/unit/test_ini_document.cpp` does.
+- **A walk through the windows with `FindWindowExW` can meet a window twice.** In 2026-12 a test
+  that counted the photos so failed once in about 150 runs on CI: "Ask for the order of the windows
+  once" under [The order of the photos](#the-order-of-the-photos) has the story.
 - **The check that fails need not be where the test went wrong, so have it print what it saw.**
   The log of that run had the line of the check, at the end of the test, and nothing else. What
   was wrong was the list that it compared with, from the start. A temporary test on a branch of
@@ -1598,6 +1751,131 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   (`KeepOrder`). No run showed another order at that moment, but nothing promises the old one
   there. So the test asks whether the windows are the same without their order
   (`std::ranges::is_permutation`), which holds at any moment, and waits for the order.
+
+### Time and races
+
+- **Wait for what has to happen, sleep only for what must not.** `OnlyAFailureThatLastsIsReported`
+  slept 800 ms and wanted the message of a lasting failure in that time. The writer looks at the
+  time only between two attempts, and on 2026-12-10 one attempt in the coverage job on `main`
+  took longer: four checks failed. A test now waits up to ten seconds for a message that has to
+  come (`MessageArrives`). A fixed sleep is fine before a check that nothing more came: a slow
+  computer makes that check weaker, but never wrong. An attempt slowed on purpose with `Sleep`
+  shows the difference.
+- **"Not yet" is safe only where nothing can come in between.** A window of the program that
+  hears `WM_NCACTIVATE` tells the program 60 ms later, with a timer.
+  `CheckTellsWhenItHasComeForward` sent the message, let the waiting messages come, and wanted no
+  news yet. The first painting of the window was among those messages, and in the job "Build and
+  test" on `main` it once took longer than the 60 ms, on 2026-12-23: after four runs that had
+  passed, and for a change without a line of C++. With `Sleep(100)` before the messages the check
+  failed every time. Right after `SendMessage` nothing can have come, so "not yet" is asked there.
+  That the news is late enough is asked as a time, at least the 42 ms that the desktop was seen
+  to need. A slow computer makes everything later: "at least" is never wrong on it, and "not
+  yet" after other work, like "at most", is. What else takes time has to be over before the
+  clock starts, here the first painting of the window: measured with it, a program that waited
+  no time at all still seemed to wait long enough.
+- **A timer of Windows never comes early by the tick count, and it does by a precise clock.** Of
+  200 timers of 60 ms on Windows 11, `WM_TIMER` came after 62 to 78 ms by `GetTickCount64`, and
+  after 37 to 78 ms by `QueryPerformanceCounter`. So a test that asks for "at least" measures
+  with the tick count. And a wait of the program that has to outlast something can be shorter
+  than its number says, by 23 ms here: give it more than a tick or two of 16 ms to spare.
+- **Give no time limit to what the code waits for however long it takes.**
+  `FlushWaitsForSlowWorkButNotForAFailure` wanted `Flush` back within ten seconds, but `Flush`
+  waits for a text of 32 MB to be written, and on 2026-12-11 it took longer in the coverage job.
+  That `Flush` returns at all is the check: the file that fails stays locked. To hold a write as
+  long as a test wants, without changing the code, take a batch oplock on the file that the writer
+  replaces (`FSCTL_REQUEST_BATCH_OPLOCK` on a handle opened with `FILE_FLAG_OVERLAPPED` and all
+  sharing): `MoveFileExW` waits until the handle is closed.
+- **The loader keeps an order only for photos and for picture changes.** The pictures of
+  different photos are decoded side by side and come as they are finished, even pictures of one
+  size and one color. `PicturesThatPhotoWindowsAskForCountWithThePhotos` wanted those of photos 1
+  and 2 in that order, and failed 22 of 60 times on the computer of the owner. Compare their
+  numbers sorted (`SortedIdsOf`), or give the bench one thread.
+- **Make slow test pictures of noise** (`SaveSlowPicture`). A picture of one color decodes too
+  quickly to show a race: 25 ms for a PNG of 3000 by 3000 pixels.
+- **A smoke test may hold only because one thing is faster than another.**
+  `RestoredPhotosHaveTheirTilesAtOnce` passes alone, and on a fast computer, also with a Photo
+  Manager that opens 50 ms later. It failed only in a full run in Windows Sandbox. When a test
+  that has nothing to do with a change fails there, look for what the change made slower before
+  calling the test flaky, and run `main` in the same way to compare.
+
+### Speed in a test
+
+- **Test speed by how it grows, not by a time.** `LongListOfPhotosTakesNoLongerThanItsLength`
+  times 250 and 1000 photos and wants less than eight times as long for the four times as many. A
+  limit in milliseconds that suits Release fails in Debug with coverage or on a slow runner. Saving
+  the list once looked up every section among all the others, and then the time went up sixteen
+  times. `LongSectionTakesNoLongerThanItsLength` asks the same of the keys of one section.
+- **Other work on the computer makes one of two timings longer, not both.** On 2026-12-04 the
+  coverage job on `main` saw the 1000 photos take more than eight times as long as the 250, with
+  the very sources that had passed the same job for the pull request half an hour before. In a
+  bench built in Release, work that came and went on the same processor did that to 14 of 300
+  runs of the test. Other work only adds time, so keep the shortest time of each size over
+  several rounds, and stop at the first round that shows the right growth: then none of the 300
+  failed, and the slow code still fails every time. A computer that stays slow through all the
+  rounds can still fail the test.
+- **Time a search with real names, and with the names that are slowest to tell apart.**
+  `IniDocument` compares two names letter by letter, with `towlower` when these numbers were
+  taken, but only if they are of one length. Made-up keys such as `Main.Text.17` are all of one length and begin alike, so each
+  comparison goes through most of the letters: 250 of them took 1.3 ms to read, when each was
+  looked for among the others. The 209 keys of a real language file took 75 us, because most
+  pairs differ in length. So an index of the keys, which reads the 250 made-up keys in 0.15 ms,
+  makes a real language file slower to read, 135 us: for each key it makes the name in lower case
+  and a node of a tree. A bench with made-up names alone would have called that nine times
+  faster. The index is there for the file that someone else has made, see
+  [decision 0002](decisions/0002-nothing-slow-on-the-ui-thread.md).
+- **`towlower` changes only the letters A to Z,** as long as the program has not called
+  `setlocale`, and Polar Pins never does. `[Photos]` and `[PHOTOS]` are one section, a section
+  named in Cyrillic or with an accent is the same only if it is written the same. The calls
+  took time all the same, nearly half of saving and reading a list of photos. Since 2026-12-12
+  `IniDocument` changes A to Z itself: a list of 1000 photos is saved and read in 13 ms instead
+  of 22. `IniNamesIgnoreTheCaseOfTheLettersAToZAlone` and
+  `IniKeyOfAShortSectionIsFoundInAnotherCaseOfAToZAlone` try every character, and passed with
+  `towlower` before the change, which is how the two are known to give the same.
+- **To see how long the thread of a window stands still, ask it from another program.** Send the
+  window `WM_NULL` with `SendMessageTimeout` every few milliseconds and note the longest answer. A
+  sent message is answered between two messages of the thread, so the longest answer is the longest
+  that the thread did in one go, and the program is measured as it is built, with nothing added.
+  Three things were measured so:
+  - **The help while it scrolls.** A probe that is not kept turned the wheel over the help of the
+    real program, on a hidden desktop in Windows Sandbox, with a posted `WM_MOUSEWHEEL` every 25 or
+    50 ms, and sent the pane `WM_NULL` meanwhile. To see what a drawing alone costs, draw the page
+    from end to end in steps of 60 pixels and time each drawing, with and without a rest now and
+    then. Not every long answer is a picture. On the hidden desktop of that probe, the program of
+    before and the changed one both had two more: a window that cannot come to the foreground
+    flashes its title, and some of those turns took half a second (see "A window that asks for the
+    foreground there flashes" under
+    [Real windows on a hidden desktop](#real-windows-on-a-hidden-desktop)), and among the first
+    steps of a scroll after a rest, one took up to half a second now and then: in `BitBlt`, which
+    copied the finished page to the window, or in `SetScrollInfo`, where Windows draws the scroll
+    bar. Lines that wrote down every message which took over 30 ms, and where a drawing spent its
+    time, told them apart, in a copy of the program made for those runs alone. Such a copy is built
+    from a source that is put back afterwards: put it back with a new date, or the build keeps the
+    object that it made from the changed one (see [MSBuild and CMake](#msbuild-and-cmake)).
+  - **To see how long the desktop waits for a command,** send it to the window and time
+    `SendMessageW`, then send `WM_NULL` to the main window every few milliseconds for some seconds
+    and note the longest answer. Do it twice in a row: photos that have not been drawn for 10
+    seconds have dropped their pixels, so a command only moves their windows and the loader brings
+    them later, 30 ms at a time. On 2026-12-21 "Make same" for 150 photos took 29 ms that way and
+    1441 ms right after, when each photo was drawn in it.
+  - **To find out what a program in the foreground waits for,** time `WM_NULL` to its window with
+    `SendMessageTimeout`, and ask `GetThreadWaitChain` about its thread meanwhile: it named the port
+    `DwmApiPort`. `DwmGetWindowAttribute` with `DWMWA_CAPTION_BUTTON_BOUNDS` for a window of your
+    own takes as long as DWM is behind. "Windows that nobody sees still make the other programs
+    wait" under [Real windows on a hidden desktop](#real-windows-on-a-hidden-desktop) has what was
+    found so.
+
+### Breaking the code on purpose
+
+- **Check a new test by breaking the code on purpose.** Do it in a copy of the sources with its own
+  build (`cmake -S COPY -B COPY/build`), so that the work tree and the running program stay whole.
+  If a script edits files in place, it should keep the old text and put it back in a `finally`
+  block. Write the text back, do not copy a saved file over it: "A source put back from a copy keeps
+  the time of the copy" under [MSBuild and CMake](#msbuild-and-cmake) says what the build makes of
+  such a file.
+- **A break made on purpose has to build.** Deleting the one use of a parameter is a warning,
+  warnings are errors, and the tests then pass with the program that was built before. Look at the
+  exit code of the build before the result of the tests, and break the code so that everything is
+  still used, as with `* 0`.
 
 ### Real windows on a hidden desktop
 
@@ -1618,14 +1896,13 @@ a window before.
 
   Waiting for DWM after each window (`DwmFlush`) made the longest wait 0.5 s instead of 1.3 s, and
   the tests two to four times as long. In a window station of its own DWM has nothing to do with the
-  windows, but they cannot be read back from the screen there, and `IsWindowVisible` says no: 101 of
-  the first 358 tests failed, and the next one, which opens the dialog for pictures, hung. So
+  windows, but they cannot be read back from the screen there, and `IsWindowVisible` says no
+  ([A window station of its own](#a-window-station-of-its-own) says why): 101 of the first 358 tests
+  failed, and the next one, which opens the dialog for pictures, hung. So
   `tools/tests_in_sandbox.ps1` runs the tests in Windows Sandbox, which has a DWM of its own.
 
-  To find out what a program in the foreground waits for, time `WM_NULL` to its window with
-  `SendMessageTimeout`, and ask `GetThreadWaitChain` about its thread meanwhile: it named the port
-  `DwmApiPort`. `DwmGetWindowAttribute` with `DWMWA_CAPTION_BUTTON_BOUNDS` for a window of your own
-  takes as long as DWM is behind.
+  What the program in the foreground waited for was found by timing `WM_NULL` to its window: see "To
+  see how long the thread of a window stands still" under [Speed in a test](#speed-in-a-test).
 - **Two copies of the integration tests at a time disturb each other.** Their hidden desktop has
   one name, `PolarPinsControlTests`, so both are on the same one and see the windows of the
   other. In 2026-12 three of 773 tests failed so, and passed alone. Copies whose name for the
@@ -1633,9 +1910,27 @@ a window before.
 - **One thread serves all the tests** and keeps one window active. On a desktop without input,
   activating a window takes two seconds while the thread has no active one.
 - **A window that asks for the foreground there flashes.** `SetForegroundWindow` gets it no
-  foreground, and Windows draws its title bar as active and as inactive in turn, twice a second.
-  For a test that needs an active title bar, `FlashWindowEx` with `FLASHW_STOP` ends that, and
-  `WM_NCACTIVATE` with `TRUE` makes the frame an active one, which it stays.
+  foreground, and Windows draws its title bar as active and as inactive in turn, twice a second: a
+  window that cannot come to the foreground flashes its title once a second. For a test that needs
+  an active title bar, `FlashWindowEx` with `FLASHW_STOP` ends that, and `WM_NCACTIVATE` with `TRUE`
+  makes the frame an active one, which it stays. The flashing takes time of the thread, too: when
+  the thread of the help was timed on such a desktop, some of those turns took half a second
+  (`WM_SYSTIMER` with the number 0xFFF8, which `FlashWindowEx` with `FLASHW_STOP` from the probe
+  ended).
+- **The key state of that thread is not to be trusted.** `IsDialogMessage` takes Tab for Shift+Tab
+  if the thread thinks that Shift is held. In 2026-12 Tab went backwards in 2 of 20 runs of the
+  whole suite while somebody worked at the computer, and in none of 120 while nobody did. A key
+  that a test hands on itself lets go of Shift, Ctrl, Alt and Win first (`SetModifierKeys` in
+  `test_properties_window.cpp`). That changes only what the thread knows, not the keyboard.
+- **The first visible window of a program costs more on a hidden desktop.** Windows then starts its
+  text services in the program itself (`msctfmonitor.dll`), with a thread and windows of their
+  own, and ends them with the last visible window. In 2026-12 taking away the empty window of
+  `win::EndStartFeedback` took 56 ms there, and 2 ms on the real desktop. So time a start on a
+  real desktop, that of Windows Sandbox or the computer's own with windows that are transparent,
+  and do not count the windows of a program without looking whose they are.
+
+### Exceptions and other threads on a hidden desktop
+
 - **What a body throws comes back to its test.** `REQUIRE` throws, and an exception that leaves a
   thread ends the whole program, so that no test after it runs. `OnHiddenDesktop` catches it on
   its thread and throws it again in the test. A thread that a test starts itself, such as the
@@ -1647,14 +1942,22 @@ a window before.
   `EXCEPTION at the end of a window procedure or a thread`, counts a failed check and goes on
   (`FailTheTest` in `integration_main.cpp`), so a `REQUIRE` in a delegate that a window calls
   fails its test but does not end it.
-- **A thread that the code under test starts is not on that desktop.** `SetThreadDesktop` moves
-  one thread, and a new thread lives on the desktop that the program was started on: a window
-  that it shows comes up in front of the person at the computer. `HelpHost` opens its window on
-  a thread of its own, so each of its tests begins with `RunsOnHiddenDesktop`
-  (`tests/integration/hidden_program.hpp`), which starts the program of the tests again on a
-  hidden desktop, for that test alone, and fails if it failed there. What the second program
-  printed is shown only then. The name of such a test must not be a part of another name:
-  `--filter` would run both there.
+- **A window that waits for its answer is answered from inside the wait.** In an integration
+  test the thread that waits is the thread of the test: a timer of the thread runs a task from
+  the loop of the wait (`test::DuringTheWait`). Windows calls the task, so a `REQUIRE` that
+  fails there cannot get out. If the task cannot answer, let it close the window, or the test
+  waits forever. A `WM_QUIT` that a test posts has to be taken from the queue again: one
+  thread serves all the tests on the hidden desktop.
+- **A thread that the code under test starts is not on that desktop.** `SetThreadDesktop` moves one
+  thread, and a new thread lives on the desktop that the program was started on, not on the one that
+  the thread of a test has moved to: a window that it shows comes up in front of the person at the
+  computer. `HelpHost` opens its window on a thread of its own, so each of its tests begins with
+  `RunsOnHiddenDesktop` (`tests/integration/hidden_program.hpp`), which starts the program of the
+  tests again on a hidden desktop, for that test alone, and fails if it failed there. What the
+  second program printed is shown only then. The name of such a test must not be a part of another
+  name: `--filter` would run both there. A thread of the program that is told the desktop can move
+  itself instead, before it makes anything: the one that makes the pictures of the help
+  (`render::HelpPicturesAhead`) does so with `SetThreadDesktop`.
 - **To do something while a window of another thread is opening,** hold that thread where it
   has made the window. `OpeningFrames` in `test_help_host.cpp` puts its own `CreateWindowExW`
   into the import table of the test program, as `DiskCalls` does with its functions
@@ -1664,15 +1967,29 @@ a window before.
   message to the window while its thread is held: the answer comes only when it goes on. A
   window that must not open is waited for for half a second: one that the code is about to
   make is made in a few milliseconds.
-- **A layered window cannot be read back from the screen** of a hidden desktop: `BitBlt` from
-  `GetDC(nullptr)`, also with `CAPTUREBLT`, and `PrintWindow` with 0 gave black. With
-  `PW_RENDERFULLCONTENT` it came out, but see the capture under "DWM, themes and contrast".
-  `PhotoDragWindow::picture()` shows a test what the window gave `UpdateLayeredWindow`.
-- **The key state of that thread is not to be trusted.** `IsDialogMessage` takes Tab for Shift+Tab
-  if the thread thinks that Shift is held. In 2026-12 Tab went backwards in 2 of 20 runs of the
-  whole suite while somebody worked at the computer, and in none of 120 while nobody did. A key
-  that a test hands on itself lets go of Shift, Ctrl, Alt and Win first (`SetModifierKeys` in
-  `test_properties_window.cpp`). That changes only what the thread knows, not the keyboard.
+
+### A window station of its own
+
+- **A hidden desktop shares the clipboard with the real one,** so a test that copies something
+  there takes away what the person at the computer has copied. The clipboard belongs to the
+  window station. Make an `OwnWindowStation` before the `HiddenDesktop`, and the program that the
+  test starts pastes from a clipboard that nobody else has (`PhotosPastedOverAPhotoAreTurnedFromIt`
+  in `test_startup.cpp`). `Copy` asks for that station. A program has to be told the station with
+  the desktop, as `station\desktop`: given the desktop alone, it did not come to the new station.
+- **In a window station of its own, `IsWindowVisible` says no for every window.** It asks the
+  window and all its parents, the last of which is the window of the desktop, and that one has
+  `WS_VISIBLE` only in the usual station, `WinSta0`, also on its hidden desktops. The windows are
+  shown all the same: `ShowWindow` sets their own `WS_VISIBLE` at once. Ask for that with
+  `IsShown` (`smoke_helpers.hpp`). The only test with an `OwnWindowStation` waited 20 seconds for
+  the Photo Manager, which was there after a moment, and then passed.
+- **A helper that waits has to say when it has waited in vain.** `WaitForWindow` gave the window
+  that it had found also when it had not seen it visible in time. So the test above was slow and
+  never failed, and the silence in the log of the program looked like a wait of the program.
+  Windows was suspected of it, until the time of each step was printed: a step that takes as long
+  as the limit of a wait, here `kStartMs`, is that wait.
+
+### Reading pixels back in a test
+
 - **`StalePixels`** finds leftovers. It compares what is on the screen (`GetDC` and `BitBlt`) with a
   fresh `WM_PRINTCLIENT`. Call `PaintPending` between steps, as a real message loop would paint. A
   full repaint left over from the step before hides a partial one.
@@ -1684,9 +2001,39 @@ a window before.
   `PRF_NONCLIENT` for the fresh picture. The DC of a parent with `WS_CLIPCHILDREN` gives
   `CLR_INVALID` where a child lies.
 - **Read whole pictures with `Canvas::Pixels`.** `GetPixel` for every pixel takes seconds.
+- **A layered window cannot be read back from the screen** of a hidden desktop: `BitBlt` from
+  `GetDC(nullptr)`, also with `CAPTUREBLT`, and `PrintWindow` with 0 gave black. With
+  `PW_RENDERFULLCONTENT` it came out, but see the capture under "DWM, themes and contrast".
+  `PhotoDragWindow::picture()` shows a test what the window gave `UpdateLayeredWindow`.
+- **The focus ring depends on the last input.** A new window shows it if the keyboard was used last,
+  and a hidden desktop, where nobody uses the mouse, always does. Set it with `WM_UPDATEUISTATE`
+  (`ShowKeyboardCues` in the tests) before you look at pixels near the ring.
+
+### The pointer, clicks and sounds in a test
+
+- **A dragged photo follows `GetCursorPos`,** not the place in the messages of the mouse. A test
+  sends the messages and names the place of the pointer with `PointerPlace`.
 - **`TrackMouseEvent(TME_LEAVE)` reports at once** if the real pointer is elsewhere. After a made-up
   `WM_MOUSEMOVE`, do not run the message loop before you have looked at the hover state. Use
   `UpdateWindow` or `PrintWindow`. `BM_SETSTATE` shows a pressed button.
+- **Windows tells a hidden desktop when a program there changes the shape of the pointer:**
+  `EVENT_OBJECT_NAMECHANGE` with `OBJID_CURSOR`, from `SetWinEventHook`. `GetCursorInfo` fails
+  there, and also on the real desktop while nobody works in the session. The event names the
+  thread that caused the change, which is how the flickering pointer was found to come from the
+  photos (`PointerDoesNotFlickerWhileThePhotosCome`). On the runners of GitHub no such event
+  comes, not even for the ring of a starting program. So what keeps the pointer still has a test
+  of its own (`ProgramShowsAWindowAndTakesItAwayBeforeAllOthers`).
+- **To click an item of a list view,** post the release of the button and then send the press
+  (`Click` in `test_photo_manager.cpp`). The list waits inside the press for what the mouse does
+  next, and without a release in the queue it never returns. `SetKeyboardState` holds Ctrl or
+  Shift for it.
+  A right click opens the context menu inside the press: a timer of the thread that calls
+  `EndMenu` closes it.
+- **To drag a frame around items of a list view,** post the moves and the release before you send
+  the press, and correct where the pointer was (`DragFrame` in `test_photo_manager.cpp`). The list
+  takes that from `MSG::pt`, not from the message, and a posted message has the place of the real
+  pointer there, so nothing is selected. A `WH_GETMESSAGE` hook of the thread can write the place
+  into the message. It changes nothing outside the thread.
 - **A message window with an icon makes a sound,** also from a hidden desktop, and from a window
   station of its own. An integration test that opens one keeps the sounds from the speakers with
   `MutedBeeps` (`tests/integration/muted_beeps.hpp`), which counts them instead. The smoke tests
@@ -1697,6 +2044,9 @@ a window before.
   went (decision 0114). Whether a sound is heard can be asked of Windows:
   the meter (`IAudioMeterInformation`) of the session of the system sounds
   (`IAudioSessionControl2::IsSystemSoundsSession`) goes up with it.
+
+### Stand-ins for Explorer and for the monitors
+
 - **A photo window can be tested without the desktop:** give it a window of the test as its owner
   (`test_photo_window.cpp`). A `Picture` that is smaller than the photo asks for pixels at every
   drawing, so `OnPhotoPixelsNeeded` counts the redraws.
@@ -1710,21 +2060,6 @@ a window before.
   leaves behind when it ends, and what `PhotoDesk::EnsureAttached` and the dimming layer have to
   cope with (`StandInForExplorerIsWhatTheProgramTakesForTheDesktop`). `Raise` and `Lower` move the
   view into a second `WorkerW` and back, as Explorer of Windows 10 does with Win+D.
-- **A dragged photo follows `GetCursorPos`,** not the place in the messages of the mouse. A test
-  sends the messages and names the place of the pointer with `PointerPlace`.
-- **Windows tells a hidden desktop when a program there changes the shape of the pointer:**
-  `EVENT_OBJECT_NAMECHANGE` with `OBJID_CURSOR`, from `SetWinEventHook`. `GetCursorInfo` fails
-  there, and also on the real desktop while nobody works in the session. The event names the
-  thread that caused the change, which is how the flickering pointer was found to come from the
-  photos (`PointerDoesNotFlickerWhileThePhotosCome`). On the runners of GitHub no such event
-  comes, not even for the ring of a starting program. So what keeps the pointer still has a test
-  of its own (`ProgramShowsAWindowAndTakesItAwayBeforeAllOthers`).
-- **The first visible window of a program costs more on a hidden desktop.** Windows then starts its
-  text services in the program itself (`msctfmonitor.dll`), with a thread and windows of their
-  own, and ends them with the last visible window. In 2026-12 taking away the empty window of
-  `win::EndStartFeedback` took 56 ms there, and 2 ms on the real desktop. So time a start on a
-  real desktop, that of Windows Sandbox or the computer's own with windows that are transparent,
-  and do not count the windows of a program without looking whose they are.
 - **A hidden desktop has the monitors of the session.** With several of them, a temporary test can
   move a photo window across the edge a pixel at a time and back: `CenterIn` as a drag moves it,
   `MoveTopCenterTo` as a drop does. After each step compare the monitor of its record with
@@ -1734,6 +2069,9 @@ a window before.
   `win::EnumerateMonitors` names what the test wants, while `win::MonitorBoundsAt` still asks
   Windows: such a test can change the displays under photos that lie still, and cannot move a
   photo from one of them to another.
+
+### Languages in a test
+
 - **To use another language,** parse an INI text with `[Strings]`, call `ui::strings::SetLanguage`
   with it, and `SetLanguage(nullptr)` afterwards.
 - **Whether the texts of a window have room** is asked in a language that nobody speaks:
@@ -1768,122 +2106,74 @@ a window before.
   name that sorts before the built-in ones. Of two files for the same language of Windows the
   first by its name is taken, and `chinese_simplified` names `zh-CN` itself.
 
-### Other techniques
+### Driving the program from outside
 
-- **Put the result of a lambda into a variable before `CHECK`.** A `CHECK` inside a lambda that is
-  an argument of another `CHECK` reports the line of the outer one.
-- **A `CHECK` that fails does not end its test.** The next line still runs. If it reads through a
-  pointer that the failed check was about, the test program crashes: its output ends in the middle
-  of a line, and no test after it reports anything. Ask for the pointer in the same `CHECK`, or
-  through a function that gives a text of its own for a pointer that is null, as `ValueOf` in
-  `tests/unit/test_ini_document.cpp` does.
-- **A folder that two programs share can be gone between two calls.** Every `ScratchFolder` removes
-  `%TEMP%\PolarPinsTests` when nothing else is in it. When the integration tests and the smoke
-  tests began to run side by side, one could do that just when `create_directories` of the other
-  had found it there and not yet made its own folder in it. Two programs that did nothing else
-  lost 12,000 of 40,000 folders. `ScratchFolder` now tries again until its folder is there.
-- **What an earlier run has left behind can make a test pass.** The test of that race passed without
-  the repair on the computer of the owner: a run that was stopped days before had left a folder in
-  the shared one, which was therefore never empty and never removed. A test of such a thing needs
-  a `%TEMP%` of its own (`OtherTempFolder` in `test_scratch_folder.cpp`).
-- **The loader keeps an order only for photos and for picture changes.** The pictures of
-  different photos are decoded side by side and come as they are finished, even pictures of one
-  size and one color. `PicturesThatPhotoWindowsAskForCountWithThePhotos` wanted those of photos 1
-  and 2 in that order, and failed 22 of 60 times on the computer of the owner. Compare their
-  numbers sorted (`SortedIdsOf`), or give the bench one thread.
-- **Make slow test pictures of noise** (`SaveSlowPicture`). A picture of one color decodes too
-  quickly to show a race: 25 ms for a PNG of 3000 by 3000 pixels.
-- **Test speed by how it grows, not by a time.** `LongListOfPhotosTakesNoLongerThanItsLength`
-  times 250 and 1000 photos and wants less than eight times as long for the four times as many. A
-  limit in milliseconds that suits Release fails in Debug with coverage or on a slow runner. Saving
-  the list once looked up every section among all the others, and then the time went up sixteen
-  times. `LongSectionTakesNoLongerThanItsLength` asks the same of the keys of one section.
-- **Other work on the computer makes one of two timings longer, not both.** On 2026-12-04 the
-  coverage job on `main` saw the 1000 photos take more than eight times as long as the 250, with
-  the very sources that had passed the same job for the pull request half an hour before. In a
-  bench built in Release, work that came and went on the same processor did that to 14 of 300
-  runs of the test. Other work only adds time, so keep the shortest time of each size over
-  several rounds, and stop at the first round that shows the right growth: then none of the 300
-  failed, and the slow code still fails every time. A computer that stays slow through all the
-  rounds can still fail the test.
-- **Time a search with real names, and with the names that are slowest to tell apart.**
-  `IniDocument` compares two names letter by letter, with `towlower` when these numbers were
-  taken, but only if they are of one length. Made-up keys such as `Main.Text.17` are all of one length and begin alike, so each
-  comparison goes through most of the letters: 250 of them took 1.3 ms to read, when each was
-  looked for among the others. The 209 keys of a real language file took 75 us, because most
-  pairs differ in length. So an index of the keys, which reads the 250 made-up keys in 0.15 ms,
-  makes a real language file slower to read, 135 us: for each key it makes the name in lower case
-  and a node of a tree. A bench with made-up names alone would have called that nine times
-  faster. The index is there for the file that someone else has made, see
-  [decision 0002](decisions/0002-nothing-slow-on-the-ui-thread.md).
-- **`towlower` changes only the letters A to Z,** as long as the program has not called
-  `setlocale`, and Polar Pins never does. `[Photos]` and `[PHOTOS]` are one section, a section
-  named in Cyrillic or with an accent is the same only if it is written the same. The calls
-  took time all the same, nearly half of saving and reading a list of photos. Since 2026-12-12
-  `IniDocument` changes A to Z itself: a list of 1000 photos is saved and read in 13 ms instead
-  of 22. `IniNamesIgnoreTheCaseOfTheLettersAToZAlone` and
-  `IniKeyOfAShortSectionIsFoundInAnotherCaseOfAToZAlone` try every character, and passed with
-  `towlower` before the change, which is how the two are known to give the same.
-- **A struct with a `std::map` or a `std::unordered_map` in it is copied when its vector grows.**
-  In the library of MSVC the move of these two allocates, so it is not `noexcept`
-  (`std::is_nothrow_move_constructible_v` says so), and a vector then copies its elements to
-  their new place instead of moving them. The index of the keys of `IniDocument` is therefore
-  one map of the document, by the number of the section and the name of the key, and not a map in
-  each section.
-- **Wait for what has to happen, sleep only for what must not.** `OnlyAFailureThatLastsIsReported`
-  slept 800 ms and wanted the message of a lasting failure in that time. The writer looks at the
-  time only between two attempts, and on 2026-12-10 one attempt in the coverage job on `main`
-  took longer: four checks failed. A test now waits up to ten seconds for a message that has to
-  come (`MessageArrives`). A fixed sleep is fine before a check that nothing more came: a slow
-  computer makes that check weaker, but never wrong. An attempt slowed on purpose with `Sleep`
-  shows the difference.
-- **"Not yet" is safe only where nothing can come in between.** A window of the program that
-  hears `WM_NCACTIVATE` tells the program 60 ms later, with a timer.
-  `CheckTellsWhenItHasComeForward` sent the message, let the waiting messages come, and wanted no
-  news yet. The first painting of the window was among those messages, and in the job "Build and
-  test" on `main` it once took longer than the 60 ms, on 2026-12-23: after four runs that had
-  passed, and for a change without a line of C++. With `Sleep(100)` before the messages the check
-  failed every time. Right after `SendMessage` nothing can have come, so "not yet" is asked there.
-  That the news is late enough is asked as a time, at least the 42 ms that the desktop was seen
-  to need. A slow computer makes everything later: "at least" is never wrong on it, and "not
-  yet" after other work, like "at most", is. What else takes time has to be over before the
-  clock starts, here the first painting of the window: measured with it, a program that waited
-  no time at all still seemed to wait long enough.
-- **A timer of Windows never comes early by the tick count, and it does by a precise clock.** Of
-  200 timers of 60 ms on Windows 11, `WM_TIMER` came after 62 to 78 ms by `GetTickCount64`, and
-  after 37 to 78 ms by `QueryPerformanceCounter`. So a test that asks for "at least" measures
-  with the tick count. And a wait of the program that has to outlast something can be shorter
-  than its number says, by 23 ms here: give it more than a tick or two of 16 ms to spare.
-- **Give no time limit to what the code waits for however long it takes.**
-  `FlushWaitsForSlowWorkButNotForAFailure` wanted `Flush` back within ten seconds, but `Flush`
-  waits for a text of 32 MB to be written, and on 2026-12-11 it took longer in the coverage job.
-  That `Flush` returns at all is the check: the file that fails stays locked. To hold a write as
-  long as a test wants, without changing the code, take a batch oplock on the file that the writer
-  replaces (`FSCTL_REQUEST_BATCH_OPLOCK` on a handle opened with `FILE_FLAG_OVERLAPPED` and all
-  sharing): `MoveFileExW` waits until the handle is closed.
-- **Check a new test by breaking the code on purpose.** Do it in a copy of the sources with its own
-  build (`cmake -S COPY -B COPY/build`), so that the work
-  tree and the running program stay whole. If a script edits files in place, it should keep the old
-  text and put it back in a `finally` block. Write the text back, do not copy a saved file over it:
-  `Copy-Item` keeps the old time of the file, and MSBuild then keeps objects that were built from
-  the other text. After a changed header came back that way, every test program crashed.
-- **A break made on purpose has to build.** Deleting the one use of a parameter is a warning,
-  warnings are errors, and the tests then pass with the program that was built before. Look at the
-  exit code of the build before the result of the tests, and break the code so that everything is
-  still used, as with `* 0`.
-- **To make a write fail,** make the old file read-only. Replacing it then fails with error 5, as
-  it also does when another program has it open. To make a read fail, hold the file open without
-  sharing it, which gives error 32. The same with a folder (`FILE_FLAG_BACKUP_SEMANTICS`) makes
-  listing it fail. Its files can still be written, but not renamed. None of this needs a full disk.
-- **Asking about a file opens it for a moment.** `std::filesystem::exists`, `last_write_time` and
-  `GetFileAttributesExW` do. If `MoveFileEx` with `MOVEFILE_REPLACE_EXISTING` replaces the file just
-  then, it fails with error 5, also when the file is opened with every kind of sharing. A smoke test
-  that waited for a new thumbnail this way made the program keep the old one, once in CI in 2026-12
-  and in 37 of 300 runs when the test asked without a pause. The loader tries again since then. A
-  test that waits for a file to be replaced can cause what it looks for.
-- **To reach the windows of the program on its hidden desktop,** use a thread that has moved there
-  (`OnDesktop` in `tests/smoke/program_under_test.hpp`). The thread of the smoke tests cannot move,
-  because COM has made a window for it. From there, commands can be posted straight to a window.
+- **Drive the whole program on a hidden desktop** by posting to its main window, of the class
+  `PolarPins.Main`, what a click would send: from a script with `CreateDesktop` and `CreateProcess`
+  (`lpDesktop`), or from a smoke test. The numbers of the messages are in
+  `src/app/main_window_messages.hpp`. Without Explorer there are no photos and no tray icon: no
+  photo has a window, and no icon is in the notification area.
+  - **To reach the windows of the program on its hidden desktop,** use a thread that has moved there
+    (`OnDesktop` in `tests/smoke/program_under_test.hpp`). The thread of the smoke tests cannot
+    move, because COM has made a window for it. From there, commands can be posted straight to a
+    window.
+  - **To have the program do a command of a menu,** post `kDeferredCommandMessage` with the
+    `Command`, again and again until the window that it opens is there: the program takes the
+    command only when it has started. The steps of
+    [Looking at the real help window](#looking-at-the-real-help-window) do that with
+    `Command::Help`.
+  - **To open the Photo Manager,** send `kTrayMessage`, which is `WM_APP + 1`, with `NIN_SELECT` in
+    `lParam` to the main window, then `WM_COMMAND`.
+  - **To open a menu of the program on a desktop without Explorer,** post the message that asks for
+    it to the main window (`OpenMenu` in `test_profile_errors.cpp`): `kPhotoMenuMessage` for the
+    menu of a photo, and `kTrayMessage` with `WM_CONTEXTMENU` for the menu of the icon. The menu is
+    a window of the class `#32768`.
+  - **In a file dialog** use `WM_SETTEXT` on its edit box and `WM_COMMAND` with 1.
+- **The smoke tests take the numbers that they post to the program from the program's own
+  lists:** the messages of the main window from `src/app/main_window_messages.hpp`, the commands
+  of the menus from `Command` (`src/ui/commands.hpp`), and those of a window from its header, as
+  `CropBoardWindow::kCmdApply` (`tests/smoke/smoke_helpers.hpp`). A list that they need is in a
+  header for that. As long as they had the numbers written out, a command added in the middle
+  of the list gave "Options" the next number, and the test that posts it then opened
+  another window and still passed, since it only checks that no window appears.
+- **A posted `IDOK` goes to the button that has the focus.** `DialogWindow` takes `IDOK` for the
+  Enter key and gives it to the push button with the focus, and that may be a button of another
+  window of the thread. While a message box was open, `IDOK` posted to the Settings window
+  became the button of the box, and the window did nothing.
+- **To read what a message of the program says,** send `WM_GETTEXT` to its edit box.
+  `GetWindowText` does not ask a window of another process, and gives an empty text there: a check
+  that the text names something fails, and a check that it does not passes.
+- **The question at exit has the title of the window about trouble with saving,** "Error", and
+  both can be there. `FindWindow` gives the first window with a class and a title, also a
+  hidden one, so look for the question by its second button (`WaitForQuestionAboutSaving` in
+  `test_profile_errors.cpp`).
+- **To add a photo to the program from a test,** post `WM_DROPFILES` to its Photo Manager
+  (`DropFile` in `test_startup.cpp`). Only a posted message brings the list of files to the other
+  process, and the system then frees the memory. With `SendMessage` the list arrives empty, so no
+  photo is added, and a test that only checks that nothing was replaced passes. Do not choose a
+  file in the open dialog, since Windows remembers such files for the user.
+  To add it on top of another photo, drop it on that photo's tile (`FirstTileOf`): a desktop
+  without Explorer has no windows of photos. The places of the tiles are in the pixels of the
+  program, which is aware of the display scale, and the tests are not.
+- **To close the program in the middle of its work,** wait for something that the work leaves on
+  the disk, such as the first picture in `images`, and then post `WM_CLOSE` to the main window
+  from the thread on its desktop. `PolarPins.exe --quit` does the same, but only after a process
+  has started, and the work may be over by then. Nothing says how far the threads of the program
+  have come at that moment, so check only what holds however they take turns:
+  `PhotosAddedWhileTheProgramClosesAreKept` asks that the list and the folder say the same, and
+  that the photo whose picture it saw is among them, and not how many photos there are.
+- **To tell the program that Windows shuts down,** send `WM_ENDSESSION` with `TRUE` to its main
+  window, with `SendMessageTimeout` (`EndSession` in `test_profile_errors.cpp`). The program has
+  saved when the call returns, and then runs on: Windows would end it, and here the test does.
+  That time after closing is what `NothingIsSavedOnceClosingHasSavedTheProfile` is about.
+- **To ask where a window of the program is, or how large its monitor is,** make the thread aware
+  of the display scale for the moment: `SetThreadDpiAwarenessContext` with
+  `DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2`, and the old value afterwards (`MainDisplayOn` in
+  `test_startup.cpp`). Otherwise the test gets the numbers of a screen at 100%, and they differ
+  from what the program counts with at every other scale.
+
+### Profiles and starts of the program
+
 - **Do not start a program with a `STARTUPINFO::lpDesktop` that `CreateDesktopW` did not make.**
   In a restricted environment where `CreateDesktopW` returns `nullptr`, `CreateProcessW` still
   starts the process, `user32.dll` fails to initialize with `0xc0000142`, and Windows shows an
@@ -1914,35 +2204,52 @@ a window before.
   items of its list (`WaitForPhotosInManager` in `test_profile_errors.cpp`). It lists a photo
   once its picture has been decoded. The log has a line only for a picture that could not be
   loaded, and a program that is closed before the loader is done saves the list as it read it.
-- **To see how long the desktop waits for a command,** send it to the window and time
-  `SendMessageW`, then send `WM_NULL` to the main window every few milliseconds for some seconds and
-  note the longest answer. Do it twice in a row: photos that have not been drawn for 10 seconds
-  have dropped their pixels, so a command only moves their windows and the loader brings them
-  later, 30 ms at a time. On 2026-12-21 "Make same" for 150 photos took 29 ms that way and
-  1441 ms right after, when each photo was drawn in it.
 - **To see what a start costs in memory,** ask for `PeakPagefileUsage` of the process
   (`MostMemoryOf` in the same file) and compare it with a start of the same profile that is as
   it should be, not with a number of megabytes. Eight pictures of 24 megapixels decoded whole
   made 741 megabytes of 14.
-- **To see what the code does when memory is refused,** refuse it: `test::RefusedMemory`
-  (`tests/integration/refused_memory.hpp`) makes `operator new` of the whole test program throw
-  `std::bad_alloc` for the piece that the test names, among the pieces of at least so many
-  bytes. Count the piece up from 0 until none is refused, and the code goes through every place
-  where it asks for much memory (`DecodeGivesAnErrorWhenMemoryIsRefused`). It also counts the
-  pieces, so a test can ask that nothing large was asked for at all. It sees only what the
-  code of the program allocates, not what WIC and GDI+ allocate for themselves, and it holds
-  for every thread, so one test has one of them at a time.
-- **WIC asks the C runtime of Windows for its memory,** through its own table of imports. To
-  refuse it, stand in for `_o_malloc` there (`MemoryRefusedToWic` in `test_image_codec.cpp`):
-  every larger piece came that way on Windows 11 build 26300, in 2026-12. WIC asks for
-  little, since it reads a picture some rows at a time: for 6000 by 4000 pixels no piece was
-  above 288 000 bytes, for a JPEG, a PNG, a TIFF or a BMP, at any size of the result. **An
-  interlaced PNG is the exception:** WIC holds it in one piece that grows with its pixels, 36
-  megabytes for 6000 by 4000 of them at 24 bits each, however small the file.
-  `SaveInterlacedPng` in the same file makes one, with the option `InterlaceOption` of the PNG
-  encoder. Refused, WIC says `E_OUTOFMEMORY`. Its JPEG decoder does not: it says
-  `WINCODEC_ERR_BADIMAGE` and writes "Insufficient memory" to the standard error output of the
-  program.
+- **A profile that a test writes names the monitor as the program finds it**
+  (`MonitorsOfTheProgram` and `WorkAreasOfTheProgram` in `smoke_helpers.hpp`). `MakeProfile` once
+  named the monitor that a test unaware of scales gets: 2048 x 1152 at 100% for one of 2560 x 1440
+  at 125%. While the session was connected, nobody noticed, because the program adapts a photo from
+  the monitor of its list to the real one. While nobody is connected, a photo keeps the monitor of
+  its list ([decision 0030](decisions/0030-photos-keep-their-monitors-while-nobody-is-connected.md)),
+  and the photos added on top of it were placed on a screen of another size:
+  `ManyPhotosDroppedOnAPhotoAreAHeapThatStaysOnTheScreen` had 66 failed checks, only in that state.
+- **`core::ReadPhotoRecords` gives the photos from the bottom one to the top one,** not as the
+  file has them. `PhotoRecord::listIndex` is the place in the file, which is the order of the
+  Photo Manager.
+- **The list of the photos has the size of a photo with its shadow.** A probe that reads
+  `photos.ini` finds `SideLength` larger by the width of the shadow than the limit that the code
+  names: 392 for the 384 of a third of the screen.
+- **A test cannot be the program that ends.** To see how the program ends after an exception,
+  the program of the integration tests starts itself again with `--fail-in-a-window` and a log
+  file (`failing_program.hpp`), without a console (`CREATE_NO_WINDOW`), and the test looks at
+  the exit code and at the log of that copy. That copy has a slow disk for its log
+  (`HeldWrites`): the log writes on a thread of its own, and only a slow disk shows for
+  certain whether the program waits for its last line.
+
+### Files and disks in a test
+
+- **A folder that two programs share can be gone between two calls.** Every `ScratchFolder` removes
+  `%TEMP%\PolarPinsTests` when nothing else is in it. When the integration tests and the smoke
+  tests began to run side by side, one could do that just when `create_directories` of the other
+  had found it there and not yet made its own folder in it. Two programs that did nothing else
+  lost 12,000 of 40,000 folders. `ScratchFolder` now tries again until its folder is there.
+- **What an earlier run has left behind can make a test pass.** The test of that race passed without
+  the repair on the computer of the owner: a run that was stopped days before had left a folder in
+  the shared one, which was therefore never empty and never removed. A test of such a thing needs
+  a `%TEMP%` of its own (`OtherTempFolder` in `test_scratch_folder.cpp`).
+- **To make a write fail,** make the old file read-only. Replacing it then fails with error 5, as
+  it also does when another program has it open. To make a read fail, hold the file open without
+  sharing it, which gives error 32. The same with a folder (`FILE_FLAG_BACKUP_SEMANTICS`) makes
+  listing it fail. Its files can still be written, but not renamed. None of this needs a full disk.
+- **Asking about a file opens it for a moment.** `std::filesystem::exists`, `last_write_time` and
+  `GetFileAttributesExW` do. If `MoveFileEx` with `MOVEFILE_REPLACE_EXISTING` replaces the file just
+  then, it fails with error 5, also when the file is opened with every kind of sharing. A smoke test
+  that waited for a new thumbnail this way made the program keep the old one, once in CI in 2026-12
+  and in 37 of 300 runs when the test asked without a pause. The loader tries again since then. A
+  test that waits for a file to be replaced can cause what it looks for.
 - **To see that a file is on disk before it gets its name,** note what the code asks of Windows:
   `test::DiskCalls` (`tests/integration/disk_calls.hpp`) puts functions of its own into the
   import table of the test program, in the places of `FlushFileBuffers` and `MoveFileExW`, and
@@ -1964,6 +2271,31 @@ a window before.
   it. Wait until a write is held (`WaitForOne`) before you check what has not happened yet.
   When the time of something matters, as that of a line of the log, make it wait behind an
   earlier write: a thread takes its work at once, and only what comes after waits.
+- **Check backups with other programs too,** such as `zipfile` of Python, .NET, `tar` and Explorer.
+  Give `tar` a path in Latin letters. Sparse files (`fsutil sparse setflag`) make long jobs and
+  Zip64 archives without filling the disk.
+
+### Memory in a test
+
+- **To see what the code does when memory is refused,** refuse it: `test::RefusedMemory`
+  (`tests/integration/refused_memory.hpp`) makes `operator new` of the whole test program throw
+  `std::bad_alloc` for the piece that the test names, among the pieces of at least so many
+  bytes. Count the piece up from 0 until none is refused, and the code goes through every place
+  where it asks for much memory (`DecodeGivesAnErrorWhenMemoryIsRefused`). It also counts the
+  pieces, so a test can ask that nothing large was asked for at all. It sees only what the
+  code of the program allocates, not what WIC and GDI+ allocate for themselves, and it holds
+  for every thread, so one test has one of them at a time.
+- **WIC asks the C runtime of Windows for its memory,** through its own table of imports. To
+  refuse it, stand in for `_o_malloc` there (`MemoryRefusedToWic` in `test_image_codec.cpp`):
+  every larger piece came that way on Windows 11 build 26300, in 2026-12. WIC asks for
+  little, since it reads a picture some rows at a time: for 6000 by 4000 pixels no piece was
+  above 288 000 bytes, for a JPEG, a PNG, a TIFF or a BMP, at any size of the result. **An
+  interlaced PNG is the exception:** WIC holds it in one piece that grows with its pixels, 36
+  megabytes for 6000 by 4000 of them at 24 bits each, however small the file.
+  `SaveInterlacedPng` in the same file makes one, with the option `InterlaceOption` of the PNG
+  encoder. Refused, WIC says `E_OUTOFMEMORY`. Its JPEG decoder does not: it says
+  `WINCODEC_ERR_BADIMAGE` and writes "Insufficient memory" to the standard error output of the
+  program.
 - **A picture of any size in a small file:** `test::SaveBlankPng` (`vast_picture.hpp`) writes a
   black PNG with one bit for each pixel, a band of rows at a time. 32768 by 32768 pixels were
   written in about a quarter of a second in 2026-12, and read whole they would take 4 GB.
@@ -1979,111 +2311,11 @@ a window before.
   check for at least 256 passed only while the Crop Board, which another thread was removing,
   still had its picture of 34 megabytes, and failed a few times in a hundred. What else the
   program holds at the moment of the peak depends on which thread is first.
-- **A test cannot be the program that ends.** To see how the program ends after an exception,
-  the program of the integration tests starts itself again with `--fail-in-a-window` and a log
-  file (`failing_program.hpp`), without a console (`CREATE_NO_WINDOW`), and the test looks at
-  the exit code and at the log of that copy. That copy has a slow disk for its log
-  (`HeldWrites`): the log writes on a thread of its own, and only a slow disk shows for
-  certain whether the program waits for its last line.
-- **To ask where a window of the program is, or how large its monitor is,** make the thread aware
-  of the display scale for the moment: `SetThreadDpiAwarenessContext` with
-  `DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2`, and the old value afterwards (`MainDisplayOn` in
-  `test_startup.cpp`). Otherwise the test gets the numbers of a screen at 100%, and they differ
-  from what the program counts with at every other scale.
-- **A profile that a test writes names the monitor as the program finds it**
-  (`MonitorsOfTheProgram` and `WorkAreasOfTheProgram` in `smoke_helpers.hpp`). `MakeProfile` once
-  named the monitor that a test unaware of scales gets: 2048 x 1152 at 100% for one of 2560 x 1440
-  at 125%. While the session was connected, nobody noticed, because the program adapts a photo from
-  the monitor of its list to the real one. While nobody is connected, a photo keeps the monitor of
-  its list ([decision 0030](decisions/0030-photos-keep-their-monitors-while-nobody-is-connected.md)),
-  and the photos added on top of it were placed on a screen of another size:
-  `ManyPhotosDroppedOnAPhotoAreAHeapThatStaysOnTheScreen` had 66 failed checks, only in that state.
-- **`core::ReadPhotoRecords` gives the photos from the bottom one to the top one,** not as the
-  file has them. `PhotoRecord::listIndex` is the place in the file, which is the order of the
-  Photo Manager.
-- **To add a photo to the program from a test,** post `WM_DROPFILES` to its Photo Manager
-  (`DropFile` in `test_startup.cpp`). Only a posted message brings the list of files to the other
-  process, and the system then frees the memory. With `SendMessage` the list arrives empty, so no
-  photo is added, and a test that only checks that nothing was replaced passes. Do not choose a
-  file in the open dialog, since Windows remembers such files for the user.
-  To add it on top of another photo, drop it on that photo's tile (`FirstTileOf`): a desktop
-  without Explorer has no windows of photos. The places of the tiles are in the pixels of the
-  program, which is aware of the display scale, and the tests are not.
-- **A hidden desktop shares the clipboard with the real one,** so a test that copies something
-  there takes away what the person at the computer has copied. The clipboard belongs to the
-  window station. Make an `OwnWindowStation` before the `HiddenDesktop`, and the program that the
-  test starts pastes from a clipboard that nobody else has (`PhotosPastedOverAPhotoAreTurnedFromIt`
-  in `test_startup.cpp`). `Copy` asks for that station. A program has to be told the station with
-  the desktop, as `station\desktop`: given the desktop alone, it did not come to the new station.
-- **In a window station of its own, `IsWindowVisible` says no for every window.** It asks the
-  window and all its parents, the last of which is the window of the desktop, and that one has
-  `WS_VISIBLE` only in the usual station, `WinSta0`, also on its hidden desktops. The windows are
-  shown all the same: `ShowWindow` sets their own `WS_VISIBLE` at once. Ask for that with
-  `IsShown` (`smoke_helpers.hpp`). The only test with an `OwnWindowStation` waited 20 seconds for
-  the Photo Manager, which was there after a moment, and then passed.
-- **A helper that waits has to say when it has waited in vain.** `WaitForWindow` gave the window
-  that it had found also when it had not seen it visible in time. So the test above was slow and
-  never failed, and the silence in the log of the program looked like a wait of the program.
-  Windows was suspected of it, until the time of each step was printed: a step that takes as long
-  as the limit of a wait, here `kStartMs`, is that wait.
-- **To close the program in the middle of its work,** wait for something that the work leaves on
-  the disk, such as the first picture in `images`, and then post `WM_CLOSE` to the main window
-  from the thread on its desktop. `PolarPins.exe --quit` does the same, but only after a process
-  has started, and the work may be over by then. Nothing says how far the threads of the program
-  have come at that moment, so check only what holds however they take turns:
-  `PhotosAddedWhileTheProgramClosesAreKept` asks that the list and the folder say the same, and
-  that the photo whose picture it saw is among them, and not how many photos there are.
-- **To tell the program that Windows shuts down,** send `WM_ENDSESSION` with `TRUE` to its main
-  window, with `SendMessageTimeout` (`EndSession` in `test_profile_errors.cpp`). The program has
-  saved when the call returns, and then runs on: Windows would end it, and here the test does.
-  That time after closing is what `NothingIsSavedOnceClosingHasSavedTheProfile` is about.
-- **To open a menu of the program on a desktop without Explorer,** post the message that asks for
-  it to the main window (`OpenMenu` there): no photo has a window, and no icon is in the
-  notification area. The menu is a window of the class `#32768`.
-- **A posted `IDOK` goes to the button that has the focus.** `DialogWindow` takes `IDOK` for the
-  Enter key and gives it to the push button with the focus, and that may be a button of another
-  window of the thread. While a message box was open, `IDOK` posted to the Settings window
-  became the button of the box, and the window did nothing.
-- **The smoke tests take the numbers that they post to the program from the program's own
-  lists:** the messages of the main window from `src/app/main_window_messages.hpp`, the commands
-  of the menus from `Command` (`src/ui/commands.hpp`), and those of a window from its header, as
-  `CropBoardWindow::kCmdApply` (`tests/smoke/smoke_helpers.hpp`). A list that they need is in a
-  header for that. As long as they had the numbers written out, a command added in the middle
-  of the list gave "Options" the next number, and the test that posts it then opened
-  another window and still passed, since it only checks that no window appears.
-- **To read what a message of the program says,** send `WM_GETTEXT` to its edit box.
-  `GetWindowText` does not ask a window of another process, and gives an empty text there: a check
-  that the text names something fails, and a check that it does not passes.
-- **The question at exit has the title of the window about trouble with saving,** "Error", and
-  both can be there. `FindWindow` gives the first window with a class and a title, also a
-  hidden one, so look for the question by its second button (`WaitForQuestionAboutSaving` in
-  `test_profile_errors.cpp`).
-- **A window that waits for its answer is answered from inside the wait.** In an integration
-  test the thread that waits is the thread of the test: a timer of the thread runs a task from
-  the loop of the wait (`test::DuringTheWait`). Windows calls the task, so a `REQUIRE` that
-  fails there cannot get out. If the task cannot answer, let it close the window, or the test
-  waits forever. A `WM_QUIT` that a test posts has to be taken from the queue again: one
-  thread serves all the tests on the hidden desktop.
-- **To click an item of a list view,** post the release of the button and then send the press
-  (`Click` in `test_photo_manager.cpp`). The list waits inside the press for what the mouse does
-  next, and without a release in the queue it never returns. `SetKeyboardState` holds Ctrl or
-  Shift for it.
-  A right click opens the context menu inside the press: a timer of the thread that calls
-  `EndMenu` closes it.
-- **To drag a frame around items of a list view,** post the moves and the release before you send
-  the press, and correct where the pointer was (`DragFrame` in `test_photo_manager.cpp`). The list
-  takes that from `MSG::pt`, not from the message, and a posted message has the place of the real
-  pointer there, so nothing is selected. A `WH_GETMESSAGE` hook of the thread can write the place
-  into the message. It changes nothing outside the thread.
+
+### Other techniques
+
 - **Look at real output without the program:** write a temporary test, not to be committed, that
   calls `RenderPhoto` or sends `WM_PRINTCLIENT`, and saves the result with `ImageCodec::SavePng`.
-- **Drive the whole program on a hidden desktop** from a script with `CreateDesktop` and
-  `CreateProcess` (`lpDesktop`). Send `WM_APP + 1` with `NIN_SELECT` in `lParam` to the main window
-  to open the Photo Manager, then `WM_COMMAND`. In a file dialog use `WM_SETTEXT` on its edit box
-  and `WM_COMMAND` with 1. Without Explorer there are no photos and no tray icon.
-- **Check backups with other programs too,** such as `zipfile` of Python, .NET, `tar` and Explorer.
-  Give `tar` a path in Latin letters. Sparse files (`fsutil sparse setflag`) make long jobs and
-  Zip64 archives without filling the disk.
 - **What a library of Windows asks Windows for can be noted too.** A library has an import table
   like the program, and `test::ExchangeImport` takes the library as its third argument.
   `DWrite.dll` calls `CreateFileW` through its table, so a test sees which font files
@@ -2184,6 +2416,8 @@ a window before.
 
 ## Build and tools
 
+### MSBuild and CMake
+
 - **A running `PolarPins.exe` cannot be replaced.** Close a copy that you started with
   `PolarPins.exe --quit` before building, and ask before closing one of the person at the computer,
   or build in another folder meanwhile, as `tools/tests_in_sandbox.ps1 -Build` does. Otherwise the
@@ -2192,11 +2426,23 @@ a window before.
 - **Do not edit sources while a build is running.** An object file compiled from the old text can
   end up newer than the edited file. MSBuild then keeps it, and the new tests never run, although
   everything passes. Check that the names of the new tests appear in the output.
-- **A file put back with `Copy-Item` keeps the time of its last change.** A source that had been
-  broken on purpose, to see the tests fail, was put back from a copy. It was then older than the
-  object files of the broken code, MSBuild did not compile it again, and the tests ran the broken
-  code: 14 checks failed that should have passed. Set the time afterwards,
-  `(Get-Item $file).LastWriteTime = Get-Date`, and check that the build compiled the file.
+- **A source put back from a copy keeps the time of the copy,** with `Copy-Item` as with Explorer:
+  the time of its last change, and not the time of now. The build takes it for unchanged. A source
+  that had been broken on purpose, to see the tests fail, was put back from a copy. It was then
+  older than the object files of the broken code, MSBuild did not compile it again, and the tests
+  ran the broken code: 14 checks failed that should have passed. Another time six sources were
+  broken on purpose to see the tests fail, and put back from copies made before: the next build
+  linked the objects of the broken ones, and 29 checks failed in Windows Sandbox for code that was
+  sound. And after a changed header came back that way, MSBuild kept objects that were built from
+  the other text, and every test program crashed. Put a file back with `git checkout` or by writing
+  it, or give it the time of now afterwards, `(Get-Item $file).LastWriteTime = Get-Date`, and check
+  that the build compiled the file.
+- **MSBuild did not notice a changed `.inc` file** in a bench in the temporary folder. Touch the
+  `.cpp` file that includes it.
+- **A bench outside the repository keeps the libraries that it was linked with.** Building the
+  program does not build the bench. Its pictures of "the new code" came from the code before the
+  last change, and only a comparison with a fresh drawing showed it. Build the bench before every
+  measurement.
 - **Options after `--` take the place of those of the build preset.** With `"nativeToolOptions":
   ["/m"]` in the preset, `cmake --build --preset release -- /v:m` ran MSBuild without `/m`. CI lost
   it that way when it took up the presets, on 2026-12-09, and nobody noticed. `"jobs": 0` in the
@@ -2207,6 +2453,9 @@ a window before.
 - **Every worktree has a `build` folder of its own.** When the owner tries a change, give him the
   full path of the program built from its branch. In 2026-12 he tried new access letters in the
   build of another worktree, of an older branch, where they were not, and they seemed not to work.
+
+### The coverage script
+
 - **The smoke tests are skipped while Polar Pins runs** (exit code 77). `tools/coverage.ps1` then
   does not check its minimums.
 - **The coverage tool always returns 0.** The script reads the line "N tests, 0 failed checks"
@@ -2219,67 +2468,30 @@ a window before.
   when a test program prints no result.
 - **Do not cut the script off with a pipe.** `coverage.ps1 | Select-Object -First N` stops it, but
   MSBuild goes on, and the next run fails with "The build failed". Put the output into a variable.
-- **`make_icon.ps1` can change an icon whose drawings did not change:** not its pixels, but a few
-  bytes of the PNG frame. Name the icons to make, as in `-Name notes\*`, or leave the others out of
-  the commit.
-- **Two resource scripts with icons cannot be linked into one program.** `rc.exe` numbers the
-  pictures of the icons from 1 in each script, and the linker stops with `CVT1100: duplicate
-  resource`, type `ICON`, name 1, whatever numbers the icons themselves have. Include one script in
-  the other, as `test_resources.rc` includes `note.rc`. Explorer shows the icon with the lowest
-  number, wherever it stands in the script.
-- **Two PNG files with the same pixels can differ in their bytes.** Four pictures of the help that
-  were made again in 2026-12 did, a few days after the first ones, and the WebP files packed from
-  them did not. To see whether `make_screenshots.ps1` changed a picture, compare the WebP files or
-  the pixels.
-- **Pillow's `Image.getbbox` looks only at the alpha of a picture that has one.**
-  `ImageChops.difference(a, b).getbbox()` was `None` for two screenshots whose colors differed,
-  and they passed for the same. Pass `alpha_only=False`, or count the pixels of every channel.
-- **A mark of CC0 on a page is a claim of whoever uploaded the photo.** Of seven photos taken from
-  such pages in 2026-12, one said in its own data that it may be used "if found on pexels.com", and
-  another had an e-mail address in it. Read the EXIF, IPTC and XMP data of a file before you use
-  it. Wikimedia Commons names the author and the source of each, and its search takes
-  `haswbstatement:P275=Q6938433` for CC0.
-- **A picture pasted into the chat with an agent comes as another file.** Two photos of an image
-  model came at 2000 pixels on the longer side, packed again, and without their mark of origin
-  (C2PA), while the files that the model gave had 2304 and 2494 pixels and the mark. Take the file
-  that the model gave: ask for it, or compare the pixels of the files that are on the computer.
-- **A bench outside the repository keeps the libraries that it was linked with.** Building the
-  program does not build the bench. Its pictures of "the new code" came from the code before the
-  last change, and only a comparison with a fresh drawing showed it. Build the bench before every
-  measurement.
-- **Python starts a program by its full path only.** `subprocess.run(["build/Release/x.exe"])`
-  fails with "The system cannot find the file specified", although the file is there:
-  `CreateProcess` does not take a relative path with forward slashes. Use `os.path.abspath`.
-- **Zola deletes the copies of pictures that its last build did not ask for.** To compare what the
-  site shows before and after a change, build each state into a folder of its own with `-o`.
-- **`System.Drawing.Icon` cannot load the 256-pixel frame.** It gives the one of 64 pixels. Use
-  `LoadImageW` with `LR_LOADFROMFILE`.
-- **MSBuild did not notice a changed `.inc` file** in a bench in the temporary folder. Touch the
-  `.cpp` file that includes it.
-- **A source put back from a copy keeps the time of the copy,** with `Copy-Item` as with
-  Explorer, and the build takes it for unchanged. Six sources were broken on purpose to see the
-  tests fail, and put back from copies made before: the next build linked the objects of the
-  broken ones, and 29 checks failed in Windows Sandbox for code that was sound. Put a file back
-  with `git checkout` or by writing it, or give it the time of now.
-- **`rc.exe` reads all of a `.hpp` file.** From an included `.h` or `.c` file it takes only the
-  lines of the preprocessor, but `resource.hpp` and `version.hpp` are read as resource scripts
-  ([decision 0046](decisions/0046-headers-end-in-hpp.md)). A line such as
-  `constexpr int kValue = 1;` there fails the build with `error RC2135 : file not found: kValue`.
-  Put only `#define` lines and comments in them.
-- **An option that takes a number can get 0.** `if arguments.letters:` took `--letters 0` for "no
-  size was named": `tools/site_widths.py` then measured with the two usual sizes and said that
-  all was well. Ask `is None`, and refuse a number that cannot be meant where the option is read.
-- **A project of SonarQube Cloud cannot be bound to another repository.** Its documentation names
-  *Administration > General Settings > Repository binding*, but in 2026-12 the project of Polar
-  Pins had no such page, and others have reported the same. When the public repository was made
-  ([decision 0081](decisions/0081-the-public-repository-begins-with-one-commit.md)), the old
-  project was deleted and the new repository imported. The free plan would not have taken both,
-  each with 35,000 lines in private projects. The states of the issues marked by hand went with
-  the old project: write them down before, with the rule, the file and the line of each, and mark
-  them again after the first analysis.
-- **GitHub prints the variables of a repository in the logs of workflows,** and anyone can read the
-  logs of a public repository. A value that names the AWS account, such as the ARN of a role, goes
-  into a secret. A condition (`if:`) cannot see secrets, so check a variable there.
+
+### C++ and the headers of Windows
+
+- **`small` is a macro** in `rpcndr.h`, which comes with the COM headers. Do not use it as a name.
+  So is `interface`, which stands for `struct`: a variable of that name gave errors about a
+  conversion, lines away. So are `far` and `near`, which stand for nothing. The test of the
+  help pane had a `small` and a `far` in it on its first day, and the test of its screen
+  readers a `near` and a `far`.
+- **UI Automation needs the COM headers, which `WIN32_LEAN_AND_MEAN` leaves out of
+  `windows.h`.** Without `<ole2.h>` before `<UIAutomation.h>`, `interface` is no macro, and the
+  errors point into the Windows SDK as if it were broken.
+- **A COM object of several interfaces is a `win::ComObject`, not a `Microsoft::WRL::RuntimeClass`.**
+  RuntimeClass builds a hierarchy of seven classes and more for three interfaces, which
+  SonarQube Cloud counts against the class (S110). It also has a member named `value`, which a
+  parameter of that name hides: `/W4` reports it (C4458), and the build takes that for an error.
+- **The `&` of a `ComPtr` is not its address:** it gives the place for what the pointer holds, to
+  hand to a function that fills it. For a list of such pointers, as the brushes of
+  `HelpPageView`, take `std::addressof`.
+- **A struct with a `std::map` or a `std::unordered_map` in it is copied when its vector grows.**
+  In the library of MSVC the move of these two allocates, so it is not `noexcept`
+  (`std::is_nothrow_move_constructible_v` says so), and a vector then copies its elements to
+  their new place instead of moving them. The index of the keys of `IniDocument` is therefore
+  one map of the document, by the number of the section and the name of the key, and not a map in
+  each section.
 - **clang-format sorts the includes of a block,** and a header of Windows that needs another one
   before it then does not compile: `<shellapi.h>` before `<windows.h>` fails in its first lines.
   `.clang-format` keeps `<windows.h>` first. A header that has to stand before another for any
@@ -2292,11 +2504,76 @@ a window before.
   changed before a commit
   ([decision 0059](decisions/0059-the-sources-are-formatted-by-clang-format.md)).
 
+### Resource scripts, icons and pictures
+
+- **`rc.exe` reads all of a `.hpp` file.** From an included `.h` or `.c` file it takes only the
+  lines of the preprocessor, but `resource.hpp` and `version.hpp` are read as resource scripts
+  ([decision 0046](decisions/0046-headers-end-in-hpp.md)). A line such as
+  `constexpr int kValue = 1;` there fails the build with `error RC2135 : file not found: kValue`.
+  Put only `#define` lines and comments in them.
+- **Two resource scripts with icons cannot be linked into one program.** `rc.exe` numbers the
+  pictures of the icons from 1 in each script, and the linker stops with `CVT1100: duplicate
+  resource`, type `ICON`, name 1, whatever numbers the icons themselves have. Include one script in
+  the other, as `test_resources.rc` includes `note.rc`. Explorer shows the icon with the lowest
+  number, wherever it stands in the script.
+- **`make_icon.ps1` can change an icon whose drawings did not change:** not its pixels, but a few
+  bytes of the PNG frame. Name the icons to make, as in `-Name notes\*`, or leave the others out of
+  the commit.
+- **`System.Drawing.Icon` cannot load the 256-pixel frame.** It gives the one of 64 pixels. Use
+  `LoadImageW` with `LR_LOADFROMFILE`.
+- **Two PNG files with the same pixels can differ in their bytes.** Four pictures of the help that
+  were made again in 2026-12 did, a few days after the first ones, and the WebP files packed from
+  them did not. To see whether `make_screenshots.ps1` changed a picture, compare the WebP files or
+  the pixels.
+- **Pillow's `Image.getbbox` looks only at the alpha of a picture that has one.**
+  `ImageChops.difference(a, b).getbbox()` was `None` for two screenshots whose colors differed,
+  and they passed for the same. Pass `alpha_only=False`, or count the pixels of every channel.
+- **A mark of CC0 on a page is a claim of whoever uploaded the photo.** Of seven photos taken from
+  such pages in 2026-12, one said in its own data that it may be used "if found on pexels.com", and
+  another had an e-mail address in it. Read the EXIF, IPTC and XMP data of a file before you use
+  it. Wikimedia Commons names the author and the source of each, and its search takes
+  `haswbstatement:P275=Q6938433` for CC0.
+
+### Pictures and pages that pass through an agent
+
+- **A picture pasted into the chat with an agent comes as another file.** Two photos of an image
+  model came at 2000 pixels on the longer side, packed again, and without their mark of origin
+  (C2PA), while the files that the model gave had 2304 and 2494 pixels and the mark. Take the file
+  that the model gave: ask for it, or compare the pixels of the files that are on the computer.
+- **An HTML page sent for review may be shown as a fixed picture,** without scripts and with
+  `data:` images missing. Put drawings into the page as inline SVG, and try it with the policy
+  `default-src 'none'; style-src 'unsafe-inline'` first.
+
+### Python scripts
+
+- **Python starts a program by its full path only.** `subprocess.run(["build/Release/x.exe"])`
+  fails with "The system cannot find the file specified", although the file is there:
+  `CreateProcess` does not take a relative path with forward slashes. Use `os.path.abspath`.
+- **An option that takes a number can get 0.** `if arguments.letters:` took `--letters 0` for "no
+  size was named": `tools/site_widths.py` then measured with the two usual sizes and said that
+  all was well. Ask `is None`, and refuse a number that cannot be meant where the option is read.
+
+### SonarQube Cloud and GitHub
+
+- **A project of SonarQube Cloud cannot be bound to another repository.** Its documentation names
+  *Administration > General Settings > Repository binding*, but in 2026-12 the project of Polar
+  Pins had no such page, and others have reported the same. When the public repository was made
+  ([decision 0081](decisions/0081-the-public-repository-begins-with-one-commit.md)), the old
+  project was deleted and the new repository imported. The free plan would not have taken both,
+  each with 35,000 lines in private projects. The states of the issues marked by hand went with
+  the old project: write them down before, with the rule, the file and the line of each, and mark
+  them again after the first analysis.
+- **GitHub prints the variables of a repository in the logs of workflows,** and anyone can read the
+  logs of a public repository. A value that names the AWS account, such as the ARN of a role, goes
+  into a secret. A condition (`if:`) cannot see secrets, so check a variable there.
+
 ## Windows Sandbox and Remote Desktop
 
 `tools/shots_in_sandbox.ps1`, `tools/tests_in_sandbox.ps1`, `tools/release_in_sandbox.ps1`,
 `tools/make_store_screenshots.ps1` and `tools/sandbox_session` do what this section describes. The
 four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
+
+### Starting a sandbox and sharing folders
 
 - **`wsb.exe` is not on the path.** It is an alias of the app, in
   `%LOCALAPPDATA%\Microsoft\WindowsApps`. `wsb start --config` with the XML of a configuration
@@ -2308,9 +2585,9 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
 - **Lines appended in the sandbox to a file in a shared folder can be lost.** In 2026-12 a log
   written with `Add-Content` kept its first line only, and nothing failed. Keep the file in the
   sandbox, and copy it into the shared folder, each time under a new name.
-- **After the first sign-in in the sandbox, the Start menu can lie over everything.** In 2026-12
-  pictures of Setup copied from the screen showed the Start menu instead. `PrintWindow` with
-  `PW_RENDERFULLCONTENT` takes what the window itself draws.
+
+### A session of Remote Desktop in the sandbox
+
 - **Remote Desktop in the sandbox listens only to the sandbox's own window** while `ContainerMode`
   under `HKLM\System\CurrentControlSet\Control\Terminal Server` is 1. With 0,
   `fDenyTSConnections` 0, the firewall rules `RemoteDesktop-UserMode-In-*` and `TermService`
@@ -2326,24 +2603,9 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   with a larger heap for the desktop. A window on the real desktop connects, and nobody sees it if
   DWM cloaks it (`DWMWA_CLOAK`), it lies beyond the right edge of the virtual screen, has
   `WS_EX_TOOLWINDOW` and `WS_EX_NOACTIVATE`, and is shown with `SW_SHOWNOACTIVATE`.
-- **Redirect nothing to the session.** With the clipboard shared, a picture that the owner had
-  copied made Paste available on the Crop Board, and two pictures of the help came out otherwise.
-- **A caret blinks, so a picture of the screen has it or has it not, by chance.** In 2026-12 four
-  of the 14 pictures of the properties for the Store had the caret in the field of the caption.
-  Waiting until two pictures in a row are the same does not help: the caret is there for half a
-  second and away for half a second. `HideCaret` is for the thread that owns the window, and no
-  other can call it. A script that takes pictures of the running program asks `GetGUIThreadInfo`
-  where the window in front has its caret:
-  `tools/store_shots/desk.ps1` leaves that place out when it compares two pictures, and saves
-  one in which the place looks like the field beside it. The flag `GUI_CARETBLINKING` does not
-  say whether the caret is there at the moment: it was set in every answer.
-- **Pictures at even intervals can keep step with a caret.** The script first waited 250 ms
-  after each picture of the screen. In the sandbox one picture then came 330 ms after the last
-  and the next 720 ms, again and again, which together is the 1060 ms from one showing of the
-  caret to the next, and every picture but the first had the caret: 19 in a row, in four
-  languages of 14 in one run and in three in the next. Why every second picture took so long
-  was not found. With each wait 60 ms longer than the one before, every language had a picture
-  without the caret among its first three.
+- **Redirect nothing to the session.** With the clipboard shared, a picture depends on what the
+  owner has copied: see "The picture of the Crop Board depends on the clipboard" under
+  [What a captured picture depends on](#what-a-captured-picture-depends-on).
 - **A sign-out on the other side ends the session with an extended reason of 2 or 12**
   (`ExtendedDisconnectReason`). `GetErrorDescription` calls both "an internal error".
 - **A disconnected session can be had in the sandbox,** where it disturbs nobody. Never close,
@@ -2365,6 +2627,9 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   moment did nothing: the session stayed, and `polarpins_sandbox_session` waited for its end. In
   the next run a `logoff` three seconds later worked. The script in the session now waits, and
   tries again.
+
+### The Windows of the sandbox
+
 - **Windows in the sandbox is not the one of the computer.** In 2026-12 it was build 26100
   Enterprise on 26300 Pro, and the pictures still matched those made on the computer, pixel for
   pixel. After an update of Windows, compare the pictures before you keep them.
@@ -2389,6 +2654,13 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   each language, see
   [decision 0032](decisions/0032-the-help-in-every-language-of-the-interface.md). Look at a
   picture of every new language before you keep it.
+- **A Windows in another language can be had there, if the computer has that language.** The
+  sandbox has the display languages of the computer (`HKLM\SYSTEM\CurrentControlSet\Control\MUI\UILanguages`),
+  in 2026-12 English and Russian. `Set-WinUserLanguageList` with one of them first, run as the user,
+  and a new sign-in make Windows show itself in it, and then `GetUserPreferredUILanguages` names
+  it. Without the new sign-in nothing changes, and a language that Windows cannot show itself in
+  is never named, wherever it stands in that list. The program says in its log which languages
+  Windows named for a new profile.
 - **The Windows App Certification Kit runs in the sandbox, but not from its own folder alone.**
   Without the rest of the Windows SDK it ends with "The system cannot find the file specified". Map
   the whole of `C:\Program Files (x86)\Windows Kits\10` read-only to the same place, and write that
@@ -2399,6 +2671,12 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   files for another processor. Its log, in `%LOCALAPPDATA%\Microsoft\AppCertKit`, said "Class not
   registered". The user has to be an administrator there and signed in. The task needs `-RunLevel
   Highest`. A run takes about a minute.
+
+### Pictures of the screen in the sandbox
+
+- **After the first sign-in in the sandbox, the Start menu can lie over everything.** In 2026-12
+  pictures of Setup copied from the screen showed the Start menu instead. `PrintWindow` with
+  `PW_RENDERFULLCONTENT` takes what the window itself draws.
 - **The taskbar in the sandbox, for a picture of the whole screen.** On build 26100 the search box
   went only with the policy `SearchOnTaskbarMode`, set for the computer before the sign-in:
   `SearchboxTaskbarMode` of the user did nothing. A new icon near the clock is among the hidden
@@ -2408,6 +2686,25 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   (`Xaml_WindowedPopupClass`) lay on the menu for as long as that was open, more than twelve
   seconds. For a picture, post the message that the taskbar would send, `kTrayMessage` with
   `WM_CONTEXTMENU`, while the pointer is somewhere else.
+- **A caret blinks, so a picture of the screen has it or has it not, by chance.** In 2026-12 four
+  of the 14 pictures of the properties for the Store had the caret in the field of the caption.
+  Waiting until two pictures in a row are the same does not help: the caret is there for half a
+  second and away for half a second. `HideCaret` is for the thread that owns the window, and no
+  other can call it. A script that takes pictures of the running program asks `GetGUIThreadInfo`
+  where the window in front has its caret:
+  `tools/store_shots/desk.ps1` leaves that place out when it compares two pictures, and saves
+  one in which the place looks like the field beside it. The flag `GUI_CARETBLINKING` does not
+  say whether the caret is there at the moment: it was set in every answer.
+- **Pictures at even intervals can keep step with a caret.** The script first waited 250 ms
+  after each picture of the screen. In the sandbox one picture then came 330 ms after the last
+  and the next 720 ms, again and again, which together is the 1060 ms from one showing of the
+  caret to the next, and every picture but the first had the caret: 19 in a row, in four
+  languages of 14 in one run and in three in the next. Why every second picture took so long
+  was not found. With each wait 60 ms longer than the one before, every language had a picture
+  without the caret among its first three.
+
+### A real desktop for clicks, keys and notes
+
 - **A real click on a real desktop can be had in the sandbox.** Explorer there is the real one,
   with the desktop window that owns the photos, and `GetForegroundWindow` answers as on the
   computer, which it does not on a hidden desktop. A script at the sign-in of the session can
@@ -2437,27 +2734,20 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   2026-12 a program that no click had reached yet opened its window behind that one every time.
   Once one of its windows had been clicked, the next one mostly came to the front by itself, also
   after a click on the desktop and with another window opened and closed in between.
-- **A Windows in another language can be had there, if the computer has that language.** The
-  sandbox has the display languages of the computer (`HKLM\SYSTEM\CurrentControlSet\Control\MUI\UILanguages`),
-  in 2026-12 English and Russian. `Set-WinUserLanguageList` with one of them first, run as the user,
-  and a new sign-in make Windows show itself in it, and then `GetUserPreferredUILanguages` names
-  it. Without the new sign-in nothing changes, and a language that Windows cannot show itself in
-  is never named, wherever it stands in that list. The program says in its log which languages
-  Windows named for a new profile.
 - **What flashes can be written down there.** A second thread of such a script walks the
   top-level windows about every millisecond and notes the windows of the program from the
-  highest one down, with the window in the foreground, each time that two walks in a row agree
-  and differ from the last note. A third one copies the screen (`BitBlt` from `GetDC(nullptr)`,
-  about 30 times a second for a part of 1000 x 700) and says for one place of each photo
-  whether it shows the photo as it was, at half its brightness, or something else. A profile
-  with thirty photos in a heap is a `photos.ini` of seven lines for each and pictures in one
-  color, which `System.Drawing` saves. `keybd_event` presses Win+D and chooses in a menu: after
-  the right button on a photo, Up goes to the last item. The button of the program on the
-  taskbar is found by UI Automation (`System.Windows.Automation`, under the window of the class
-  `Shell_TrayWnd`) and has the name of the program, not of the window: "Polar Pins - 1 running
-  window". In 2026-12 these notes showed what the owner had seen, and what no test on a hidden
-  desktop shows: the order that Windows undoes, and a photo that sinks through the heap one
-  window at a time.
+  highest one down, with the window in the foreground, each time that two walks in a row agree and
+  differ from the last note: [The order of the photos](#the-order-of-the-photos) says why one walk
+  is not enough. A third one copies the screen (`BitBlt` from `GetDC(nullptr)`, about 30 times a
+  second for a part of 1000 x 700) and says for one place of each photo whether it shows the photo
+  as it was, at half its brightness, or something else. A profile with thirty photos in a heap is a
+  `photos.ini` of seven lines for each and pictures in one color, which `System.Drawing` saves.
+  `keybd_event` presses Win+D and chooses in a menu: after the right button on a photo, Up goes to
+  the last item. The button of the program on the taskbar is found by UI Automation
+  (`System.Windows.Automation`, under the window of the class `Shell_TrayWnd`) and has the name of
+  the program, not of the window: "Polar Pins - 1 running window". In 2026-12 these notes showed
+  what the owner had seen, and what no test on a hidden desktop shows: the order that Windows
+  undoes, and a photo that sinks through the heap one window at a time.
 - **What Windows asks of a window can be noted by the program itself.** For one investigation
   in 2026-12, a build wrote a line for every `WM_WINDOWPOSCHANGING` and `WM_WINDOWPOSCHANGED`
   of a photo and of the layer: the window that it was to go under, the flags, and the time
@@ -2468,7 +2758,7 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   guessing would not have: the one request for all the windows, its order, and that it comes
   when nothing is to change. The lines were in a header that four sources included, put in by
   a script and taken out by another that also gives the sources the time of now
-  (see [Build and tools](#build-and-tools)). None of it is in the repository.
+  (see [MSBuild and CMake](#msbuild-and-cmake)). None of it is in the repository.
 - **The Sandbox does not show everything that the owner's desktop shows.** With a copy of his
   profile of 153 photos and his steps, the notes had every move of Windows that explains what he
   saw, and the screen never had a photo gone: not at 16 to 32 looks a second, and not with
@@ -2485,20 +2775,14 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
 
 ## Shell and encoding
 
+### Git Bash and PowerShell
+
 - **Heredocs of Git Bash can spoil backslashes,** also through Python: `\n` becomes a real line
   break. Once `"\xFF\xFE"` in `EncodeText` became characters in UTF-8, and the program would have
   written a profile that it could not read. Write lines with backslashes with an editor. After
   editing sources with a script, search them for characters that are not ASCII.
 - **Git Bash changes arguments that look like paths.** `/m` for MSBuild becomes a path, and `//` is
   changed too. Run builds from PowerShell, and keep patterns in a file.
-- **The help pages and the language files are UTF-8 with a signature** (BOM). Some editors and tools
-  drop it when they rewrite a file, and some write a new file without one. The sources are UTF-8
-  without one, and all line ends are LF (`.gitattributes`). A help page without the signature still
-  looks right in an editor and in a browser. But the program takes its bytes for the code page of
-  Windows (`win::DecodeText`): three of the ten new pages were first written without the
-  signature, and the only sign was a test that looked for the names of the interface in their text.
-  `HelpPagesBeginWithTheMarkOfTheirEncoding` asks every page for it now.
-- **The log has CRLF line ends,** because it is written in text mode.
 - **PowerShell splats a single string letter by letter.** A pipeline that gives one item gives a
   string, not a list: `cmake --build build --target @targets` passed `p` to MSBuild as a project.
   Wrap the pipeline in `@()`.
@@ -2513,6 +2797,20 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
 - **`Test-Path` on a folder that is being deleted fails with "Access is denied"** under
   `$ErrorActionPreference = 'Stop'`, as it did while the uninstaller removed the folder of the
   program. `[IO.Directory]::Exists` answers `$true` or `$false`.
+
+### Encodings and line ends
+
+- **The help pages and the language files are UTF-8 with a signature** (BOM). Some editors and tools
+  drop it when they rewrite a file, and some write a new file without one. The sources are UTF-8
+  without one, and all line ends are LF (`.gitattributes`). A help page without the signature still
+  looks right in an editor and in a browser. But the program takes its bytes for the code page of
+  Windows (`win::DecodeText`): three of the ten new pages were first written without the
+  signature, and the only sign was a test that looked for the names of the interface in their text.
+  `HelpPagesBeginWithTheMarkOfTheirEncoding` asks every page for it now.
+- **The log has CRLF line ends,** because it is written in text mode.
+
+### File names, paths and the profile folder
+
 - **`std::filesystem::path` compares names with their case, Windows does not.** `00001.JPG` and
   `00001.jpg` are one file. To know whether a name is taken, ask the disk (`exists`), not `==`.
 - **A name can be a device and no file, and which names are depends on the Windows.** To a
@@ -2542,6 +2840,3 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   reach the real profile (`AccountIn` in `tests/smoke/account_folder.hpp`). Changing `APPDATA`
   itself does nothing: the program asks `SHGetKnownFolderPath`. That function answers a process as
   it did the first time, whatever the variable says since, so ask a new process whether it worked.
-- **An HTML page sent for review may be shown as a fixed picture,** without scripts and with
-  `data:` images missing. Put drawings into the page as inline SVG, and try it with the policy
-  `default-src 'none'; style-src 'unsafe-inline'` first.

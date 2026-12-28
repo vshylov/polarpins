@@ -1,6 +1,8 @@
 # Tests
 
-`ctest --preset release` (or `ctest --preset debug` after `cmake --build --preset debug`) runs three test programs:
+The tests are three programs. `.\tools\tests_in_sandbox.ps1` runs them
+[in Windows Sandbox](#in-windows-sandbox), and `ctest --preset release` (or `ctest --preset debug`
+after `cmake --build --preset debug`) on the desktop that it is started from:
 
 | Program | Sources | What it tests |
 | --- | --- | --- |
@@ -12,6 +14,58 @@ None of them shows anything on the screen or touches the real profile or the
 real startup entry. But while the last two run, the other programs of the
 session can stop answering the mouse and the keyboard for seconds at a time:
 see [in Windows Sandbox](#in-windows-sandbox).
+
+## In Windows Sandbox
+
+```powershell
+.\tools\tests_in_sandbox.ps1
+```
+
+builds the program and the tests in Release and runs the three programs in a
+Remote Desktop session in a sandbox that has no window. The person at the
+computer can go on working meanwhile, and Polar Pins may run on the computer,
+since the sandbox is another one. The script prints the tests and the failed checks
+of each program, and what a program that failed has printed about it. It fails
+if a test failed or was skipped. What the programs printed stays in
+`out\tests-in-sandbox\out`. `-Scale` and `-Size` give the screen of the session,
+125% and 2560 x 1440 by default. A run takes about three minutes, and
+one minute with `-Filter CropBoard`, which runs only the tests with that in their
+names. Windows Sandbox has to be turned on once (see the top of the script). CI
+cannot run it: the runners have Windows Server, which has no Windows Sandbox.
+
+The integration tests and the smoke tests open hundreds of windows with all
+their buttons and fields. On a hidden desktop nobody sees them, but DWM, which
+draws the desktop for all the programs of the session, has a few milliseconds of
+work with every one of them, and the other programs wait for it
+([decision 0079](../docs/decisions/0079-agents-run-the-tests-in-windows-sandbox.md)).
+Even the 14 tests of the Settings window, which take less than three seconds,
+made a program wait for almost seven.
+
+The sandbox has another build of Windows than the computer, and one monitor. What
+depends on either, such as a test with two monitors, has to run on the
+computer itself.
+
+## While nobody is connected
+
+The tests also pass while nobody is connected to the session, as after a
+Remote Desktop connection was closed (`quser` shows the session as `Disc`).
+Windows then lists one monitor, named `WinDisc`, in place of the real ones,
+and `EveryMonitorHasItsOwnName` prints that it met it. Say in a report which
+state the session was in.
+
+That state can be tried at any time in Windows Sandbox, where it disturbs
+nobody. Never close, lock or sign out your own session for it.
+
+```powershell
+.\tools\tests_in_sandbox.ps1 -Disconnected
+```
+
+runs the three programs in the sandbox twice: once while the session is
+connected, and once after `polarpins_sandbox_session` has closed the connection.
+It prints the state of the session before and after each program, too. It also
+fails if the session was not disconnected through the whole second run, or if
+`EveryMonitorHasItsOwnName` did not meet `WinDisc` then. Such a run takes a little
+more than five minutes.
 
 ## Running them
 
@@ -66,51 +120,223 @@ tried with a real desktop.
 
 ### What a test cannot do, and what it does instead
 
-Look here before you write a test for something that seems out of reach. The
-files are in `tests/integration`.
+Look here before you write a test for something that seems out of reach. The files are in
+`tests/integration`. Each item says what there is to see and why a test cannot simply look, what a
+test does instead, and where its helper is.
 
-| To see | A test | With |
-| --- | --- | --- |
-| what a control really painted, such as pieces left behind by a dragged slider, or a whole dialog | shows its window on a hidden desktop: a hidden window is never painted at all | `OnHiddenDesktop` in `screen_checks.hpp` |
-| that no label, button or check box is cut or covered | opens the dialogs there in a made-up language with every text made longer, and in every language that is built in | `text_room.hpp` |
-| that no two items of one menu share an access letter | walks the menu bars of the windows in English and in every built-in language | `menu_letters.hpp` |
-| what the code does with a picture too large for the memory of the computer | refuses the memory itself: the program of the tests has an `operator new` of its own for that | `refused_memory.hpp` |
-| the same when it is WIC that is refused, which asks Windows for its memory | stands in for the function through which it asks, in the one test that refuses it | `MemoryRefusedToWic` in `test_image_codec.cpp` |
-| that a picture is on disk before it gets its name, since no test can cut the power | notes what the code asks of Windows: which files it has flushed and which it has moved, in that order. For that the program of the tests puts functions of its own into its import table | `DiskCalls` in `disk_calls.hpp`, `import_table.hpp` |
-| what the log does while a disk does not answer, which no test has either | has a stand-in for `WriteFile` that keeps what is written to one file waiting, or makes it slow: the tests of the log ask for lines while nothing reaches its file | `HeldWrites` in `disk_calls.hpp`, used in `test_logger.cpp` |
-| how an exception in a window procedure ends the program | starts the program of the tests with `--fail-in-a-window` and a log file. It then runs no test: it is the program that the exception ends, and the test looks at its exit code and its log. The disk of its log is slow, so that the line is there only if the program waits for it, and with `--fail-without-a-disk` it never answers | `failing_program.hpp` |
-| what the program does in the moment when Windows still names a window as the one in the foreground that it has already told otherwise: a test cannot have that moment, and a hidden desktop has no foreground window at all | makes another window of its thread the active one, and asks the editors about the window that has just heard so: that is what the program asks them in that moment | `ActiveElsewhere` in `screen_checks.hpp`, used in `test_photo_editors.cpp` and `test_photo_manager.cpp` |
-| that a window which opened in the background tells the program when the user brings it forward: no window of a hidden desktop comes to the foreground | sends the window the one message that Windows sends it then, `WM_NCACTIVATE`, and looks whether the program is told to ask again which window is in the foreground: not while the window hears the message, and for the editors no sooner than the desktop needs to take over, by the tick count. It never asks whether the news has "not come yet" after other messages, which fails on a slow computer | `CheckTellsWhenItHasComeForward` in `test_photo_editors.cpp`, and `test_photo_manager.cpp` |
-| what the desk answers when Windows moves all the windows that the desktop owns, as it does when the desktop of Explorer becomes the active window or Win+D raises it: no test has Explorer to do that | moves the windows itself as Windows does: with one request for all, so that each is asked before any has moved, with the flags of Windows, the first under a window of another kind and each of the others under the one before it, in an order that may be older than the one of the desk | `MoveAsWindows` in `screen_checks.hpp`, used in `test_photo_desk.cpp` |
-| that the photos lie over or under the window of another program | makes a visible window that is none of the program's, puts it over or under the photos, and walks the Z-order from one window down to the other | `Bystander` and `LiesOver` in `screen_checks.hpp` |
-| that the desk goes down to the desktop from its lowest window up: the order is right in the end either way | stands in for the window procedure of the photos meanwhile, and notes them in the order in which Windows tells them of their new place | `WatchedPhotos` in `test_photo_desk.cpp` |
-| that a photo comes forward or goes back with a move or two, and not with one for every photo of the heap: the order is right in the end either way, and what differs is what the screen shows meanwhile | counts how often the code asks Windows to put a window at another place in the Z-order, one by one or several in one request, again through the import table | `OrderMoves` in `order_moves.hpp`, used in `test_photo_desk.cpp` |
-| that the dimming layer is shown only when it lies under the photo that stays bright: shown elsewhere it is a flash that is over before a test looks | stands in for the window procedure of the layer for that moment, and notes what lies over the layer when Windows tells it that it is shown | `WatchedLayer` in `test_photo_desk.cpp` |
-| what `HelpHost` does, which opens the window of the help on a thread of its own: a thread that the code starts is on the desktop of the program, not on the one that the thread of a test has moved to | starts the program of the tests again on a hidden desktop, for itself alone, and fails if it failed there | `RunsOnHiddenDesktop` in `hidden_program.hpp` |
-| what the help does with another topic that is asked for while it opens | holds the thread of the help there at the moment when it has made its window, again through the import table, and asks just then | `test_help_host.cpp` |
-| that the list of fonts is what every font says of itself | compares it with what every installed font says when DirectWrite is asked for it by itself, which is exact, and too slow for the program on a computer with thousands of fonts | `test_font_faces.cpp` |
-| that the list opens no font file | notes what `DWrite.dll` opens: a library of Windows has an import table of its own. The test first has DirectWrite read a font file, and fails if that is not noted. On a computer that has only the fonts of Windows it would pass with the slow code too: DirectWrite knows those without their files | `test_font_faces.cpp` |
-| that the progress window gives a device context back as it came | notes the font of every device context that the window takes with `GetDC`, again through the import table, and fails if another font is in it when the context goes back | `test_progress_window.cpp` |
-| the windows in which the program reports an error, which make the sound that Windows has for one, also on a hidden desktop | has a function of its own called in place of `MessageBeep`, again through the import table, which makes no sound and counts | `MutedBeeps` in `muted_beeps.hpp`, used in `test_alerts.cpp`, `test_message_windows.cpp` and `test_sounds.cpp` |
-| what happens while a message waits for its answer, as the question about what could not be saved when the program closes: the call returns only with the answer, and the thread of the test is the one that waits | has a timer of the thread run a task from the message loop of that wait, once: it looks at the windows and answers. The task has only `CHECK`s, and closes the window if it cannot answer, or the test would wait forever | `DuringTheWait` in `during_the_wait.hpp`, used in `test_message_windows.cpp` and `test_alerts.cpp` |
-| what the desk does with the windows of its photos, which a hidden desktop does not have: without Explorer the program finds no window to own them, and makes none | gives that desktop the two windows by which the program knows Explorer, on a thread of their own. The photos are owned by them, and when they go, the photos stay without an owner and are told nothing, as when Explorer ends. It can also move the icons into a second window and raise that one, and back, as Explorer of Windows 10 does with Win+D | `StandInDesktop` in `stand_in_desktop.hpp`, used in `test_photo_desk.cpp`, `test_desktop.cpp` and the smoke tests |
-| what a control does under a finger on a touch screen, which no computer of a test has | marks the messages of the mouse that it sends as Windows marks those that it makes from a finger, and then sends one without the mark at the same place, as Windows does for its pointer that rests there | `AsAFinger` in `screen_checks.hpp` |
-| what two fingers do on a touch screen: Windows tells of them in `WM_GESTURE`, with something that only it can make, and sends no such message for anyone else | calls the procedure of the window with the message, and has the code read what the test says, in place of `GetGestureInfo` and `CloseGestureInfoHandle`, again through the import table | `Gestures` in `test_crop_board.cpp` |
-| what a photo does under two fingers: they come with `WM_POINTERDOWN` and its kin, under numbers that Windows gives them, and Windows knows none that a test makes up | calls the procedure of the window with the messages, and says itself that a number is a finger, or a pen, in place of `GetPointerType`, where all the fingers are at the moment of a message, in place of `GetPointerFrameInfo`, and what the units of the touch screen are, in place of `GetPointerDeviceRects`, again through the import table | `Fingers` in `test_photo_window.cpp` |
-| a photo that the mouse drags, which follows the place of the pointer and not the messages of the mouse: a test must not move the pointer of whoever sits at the computer | names that place itself. The code gets it from a function of the test in place of `GetCursorPos`, again through the import table | `PointerPlace` in `pointer_place.hpp` |
-| what the photos do when a display gets another resolution or scale, or when their list names a display that is not there: the computer of a test has the displays that it has | lists displays of its own for the code, in place of `EnumDisplayMonitors`, `GetMonitorInfoW` and `GetDpiForMonitor`. Only the list is another one: which display a point is on, the code still asks Windows | `StandInDisplays` in `stand_in_displays.hpp` |
-| that a window is made on the monitor that it opens on, and so with the scale of it, also when it is opened from a point at the edge: the computer of a test may have one monitor | names the place of the pointer, and notes every place that the window has had until it is shown: none may reach out of the work area | `PlacesOfWindows` in `test_top_level_window.cpp` |
-| what the program makes of the startup task of a package, which the user or a policy can keep on or off, and about which Windows may answer late or not at all: the tests are in no package, and there Windows has no such task | gives the code a task of its own, in place of the one from `RoGetActivationFactory`, again through the import table. What Windows does with a real one is tried by a person | `StandInStartupTask` in `stand_in_startup_task.hpp`, used in `test_startup.cpp` |
-| the line that Windows 10 draws under a menu bar at another row, in a program that was started at another display scale than its window has: no test can change the scale | draws it there itself, after Windows has drawn or printed the frame, and leaves the usual row black, again through the import table | `StrayFrameLine` in `stray_frame_line.hpp`, used in `test_photo_manager.cpp` and `test_help_scenes.cpp` |
-| that the frame of a window does not flash in the corner of the screen, where Windows 11 now and then draws it first, for one picture: a hidden desktop has no pictures of the screen | notes when the code tells Windows to draw no frame and to draw it again, and whether the window could be seen at that moment, again through the import table. Windows hears none of it, and the test says whether it is Windows 11 | `FrameDrawing` in `frame_drawing.hpp`, used in `test_window.cpp`, `test_crop_board.cpp`, `test_message_windows.cpp` and `test_progress_window.cpp` |
-| what the code does when Windows makes no window for it | has `CreateWindowExW` fail for the program of the tests, in the same way | `WindowsRefused` in `test_alerts.cpp` |
-| that the list of fonts opens sooner, which no test can show by the clock: what it saves is the milliseconds that `DrawTextW` takes for a text in a font that the process has not written in before | counts how often the code calls `DrawTextW`, again through the import table: for a name in its own font only where Windows has to do more than put the letters one after another | `draw_text_calls.hpp`, used in `test_dialog_controls.cpp` and `test_properties_window.cpp` |
-| what the page of the help looks like when the program draws it: where its lines break depends on the fonts of the computer, and its pictures have every color | lays out and draws every page with pictures of its own, each in one color, and asks only what holds with any font: the blocks one under the other, the keys of one press on one line, where the topics open and the links are, and the colors at places that the layout itself names | `Pictures` and `Pane` in `test_help_page_view.cpp` |
-| what a reader does with the page of the help, which takes a mouse and a keyboard | has the pane in a window of its own on the hidden desktop, with the real page and pictures of one color in place of those that the program draws (`PlainScenes`, asked under a lock: two threads draw them), and sends it the messages of the wheel, the keys and the mouse, with Shift held through `SetKeyboardState`. It asks the view where a link or a topic is, lets the pane scroll to where it is going, and asks the pane where it is | `Shown` in `test_help_pane.cpp` |
-| that a page of the help which scrolls on and on finds its pictures made on another thread: how fast a thread is differs from run to run, and a page that rests takes the pictures in another way | steps the scrolling of the pane itself and has it paint, so that none of its timers comes and the page never rests, and goes on when the view says that everything near the pane is made (`HelpPageView::LackingNear`). The pictures of the test note the thread that each was drawn on. `HelpPicturesAhead` alone is tested with a maker that holds a picture back until the test lets it go | `HelpPaneScrollsOnWithoutARestAndFindsItsPicturesDrawnAhead` in `test_help_pane.cpp`, `Studio` in `test_help_pictures_ahead.cpp` |
-| that the pictures of the help, which the program draws from windows that it never shows, disturb nobody: no test sees a screen | has a window of its own that is the active one and has the keyboard, counts what it is told about losing either, and has Windows tell of every window that is shown (`EVENT_OBJECT_SHOW`) while every picture is drawn. Whether a picture looks right, only a person can say: the tests ask that each is there, dark in the dark palette, whole in logical pixels, and near the size that the page of each language says. The title bar and a menu are asked at the places that `core/window_look` names | `Working` and `ShownWindows` in `test_help_scenes.cpp` |
-| that a link of the help to the web opens the default browser: the test would open it | gives the help window another way to open a link, which notes the address | `HelpWindow::SetLinkOpener`, used in `test_help_window.cpp` |
-| what a screen reader gets of the page of the help: no test hears one | asks the parts of the page as UI Automation does, through the interfaces that the pane gives it, and numbers them by the tree of `core::HelpAccessTree`. Its text is asked through ranges, which the tests read, move and compare as a screen reader does, and check against `core::HelpReading` and the lines of the pane. One test is a client of UI Automation itself, on a thread of its own on the same hidden desktop, while the thread of the test takes the messages through which the pane answers | `PartsOf`, `Answer`, `DocumentOf` and `Read` in `test_help_pane_access.cpp`, and `ProgramGivesThePageOfItsHelpToScreenReaders` in `tests/smoke/test_help.cpp`, which reads the help of the real program from the process of the test |
+#### What a window shows
+
+- **What a control really painted**, such as pieces left behind by a dragged slider, or a whole
+  dialog. A test shows its window on a hidden desktop: a hidden window is never painted at all. See
+  `OnHiddenDesktop` in `screen_checks.hpp`.
+- **That no label, button or check box is cut or covered**. A test opens the dialogs there in a
+  made-up language with every text made longer, and in every language that is built in. See
+  `text_room.hpp`.
+- **That no two items of one menu share an access letter**. A test walks the menu bars of the
+  windows in English and in every built-in language. See `menu_letters.hpp`.
+- **The line that Windows 10 draws under a menu bar at another row**, in a program that was started
+  at another display scale than its window has: no test can change the scale. A test draws it there
+  itself, after Windows has drawn or printed the frame, and leaves the usual row black, again
+  through the import table. See `StrayFrameLine` in `stray_frame_line.hpp`, used in
+  `test_photo_manager.cpp` and `test_help_scenes.cpp`.
+- **That the frame of a window does not flash in the corner of the screen**, where Windows 11 now
+  and then draws it first, for one picture: a hidden desktop has no pictures of the screen. A test
+  notes when the code tells Windows to draw no frame and to draw it again, and whether the window
+  could be seen at that moment, again through the import table. Windows hears none of it, and the
+  test says whether it is Windows 11. See `FrameDrawing` in `frame_drawing.hpp`, used in
+  `test_window.cpp`, `test_crop_board.cpp`, `test_message_windows.cpp` and
+  `test_progress_window.cpp`.
+- **That a window is made on the monitor that it opens on**, and so with the scale of it, also when
+  it is opened from a point at the edge: the computer of a test may have one monitor. A test names
+  the place of the pointer, and notes every place that the window has had until it is shown: none
+  may reach out of the work area. See `PlacesOfWindows` in `test_top_level_window.cpp`.
+
+#### Memory, disks and failures
+
+- **What the code does with a picture too large for the memory of the computer**. A test refuses the
+  memory itself: the program of the tests has an `operator new` of its own for that. See
+  `refused_memory.hpp`.
+- **The same when it is WIC that is refused**, which asks Windows for its memory. A test stands in
+  for the function through which it asks, in the one test that refuses it. See `MemoryRefusedToWic`
+  in `test_image_codec.cpp`.
+- **That a picture is on disk before it gets its name**, since no test can cut the power. A test
+  notes what the code asks of Windows: which files it has flushed and which it has moved, in that
+  order. For that the program of the tests puts functions of its own into its import table. See
+  `DiskCalls` in `disk_calls.hpp`, `import_table.hpp`.
+- **What the log does while a disk does not answer**, which no test has either. A test has a
+  stand-in for `WriteFile` that keeps what is written to one file waiting, or makes it slow: the
+  tests of the log ask for lines while nothing reaches its file. See `HeldWrites` in
+  `disk_calls.hpp`, used in `test_logger.cpp`.
+- **How an exception in a window procedure ends the program**. A test starts the program of the
+  tests with `--fail-in-a-window` and a log file. It then runs no test: it is the program that the
+  exception ends, and the test looks at its exit code and its log. The disk of its log is slow, so
+  that the line is there only if the program waits for it, and with `--fail-without-a-disk` it never
+  answers. See `failing_program.hpp`.
+- **What the code does when Windows makes no window for it**. A test has `CreateWindowExW` fail for
+  the program of the tests, again through the import table. See `WindowsRefused` in
+  `test_alerts.cpp`.
+
+#### The desktop, the foreground and the order of the windows
+
+- **What the desk does with the windows of its photos**, which a hidden desktop does not have:
+  without Explorer the program finds no window to own them, and makes none. A test gives that
+  desktop the two windows by which the program knows Explorer, on a thread of their own. The photos
+  are owned by them, and when they go, the photos stay without an owner and are told nothing, as
+  when Explorer ends. It can also move the icons into a second window and raise that one, and back,
+  as Explorer of Windows 10 does with Win+D. See `StandInDesktop` in `stand_in_desktop.hpp`, used in
+  `test_photo_desk.cpp`, `test_desktop.cpp` and the smoke tests.
+- **What the program does in the moment when Windows still names a window as the one in the
+  foreground that it has already told otherwise**: a test cannot have that moment, and a hidden
+  desktop has no foreground window at all. A test makes another window of its thread the active one,
+  and asks the editors about the window that has just heard so: that is what the program asks them
+  in that moment. See `ActiveElsewhere` in `screen_checks.hpp`, used in `test_photo_editors.cpp` and
+  `test_photo_manager.cpp`.
+- **That a window which opened in the background tells the program when the user brings it
+  forward**: no window of a hidden desktop comes to the foreground. A test sends the window the one
+  message that Windows sends it then, `WM_NCACTIVATE`, and looks whether the program is told to ask
+  again which window is in the foreground: not while the window hears the message, and for the
+  editors no sooner than the desktop needs to take over, by the tick count. It never asks whether
+  the news has "not come yet" after other messages, which fails on a slow computer. See
+  `CheckTellsWhenItHasComeForward` in `test_photo_editors.cpp`, and `test_photo_manager.cpp`.
+- **What the desk answers when Windows moves all the windows that the desktop owns**, as it does
+  when the desktop of Explorer becomes the active window or Win+D raises it: no test has Explorer to
+  do that. A test moves the windows itself as Windows does: with one request for all, so that each
+  is asked before any has moved, with the flags of Windows, the first under a window of another kind
+  and each of the others under the one before it, in an order that may be older than the one of the
+  desk. See `MoveAsWindows` in `screen_checks.hpp`, used in `test_photo_desk.cpp`.
+- **That the photos lie over or under the window of another program**. A test makes a visible window
+  that is none of the program's, puts it over or under the photos, and walks the Z-order from one
+  window down to the other. See `Bystander` and `LiesOver` in `screen_checks.hpp`.
+- **That the desk goes down to the desktop from its lowest window up**: the order is right in the
+  end either way. A test stands in for the window procedure of the photos meanwhile, and notes them
+  in the order in which Windows tells them of their new place. See `WatchedPhotos` in
+  `test_photo_desk.cpp`.
+- **That a photo comes forward or goes back with a move or two, and not with one for every photo of
+  the heap**: the order is right in the end either way, and what differs is what the screen shows
+  meanwhile. A test counts how often the code asks Windows to put a window at another place in the
+  Z-order, one by one or several in one request, again through the import table. See `OrderMoves` in
+  `order_moves.hpp`, used in `test_photo_desk.cpp`.
+- **That the dimming layer is shown only when it lies under the photo that stays bright**: shown
+  elsewhere it is a flash that is over before a test looks. A test stands in for the window
+  procedure of the layer for that moment, and notes what lies over the layer when Windows tells it
+  that it is shown. See `WatchedLayer` in `test_photo_desk.cpp`.
+
+#### The pointer, fingers and displays
+
+- **A photo that the mouse drags**, which follows the place of the pointer and not the messages of
+  the mouse: a test must not move the pointer of whoever sits at the computer. A test names that
+  place itself. The code gets it from a function of the test in place of `GetCursorPos`, again
+  through the import table. See `PointerPlace` in `pointer_place.hpp`.
+- **What a control does under a finger on a touch screen**, which no computer of a test has. A test
+  marks the messages of the mouse that it sends as Windows marks those that it makes from a finger,
+  and then sends one without the mark at the same place, as Windows does for its pointer that rests
+  there. See `AsAFinger` in `screen_checks.hpp`.
+- **What two fingers do on a touch screen**: Windows tells of them in `WM_GESTURE`, with something
+  that only it can make, and sends no such message for anyone else. A test calls the procedure of
+  the window with the message, and has the code read what the test says, in place of
+  `GetGestureInfo` and `CloseGestureInfoHandle`, again through the import table. See `Gestures` in
+  `test_crop_board.cpp`.
+- **What a photo does under two fingers**: they come with `WM_POINTERDOWN` and its kin, under
+  numbers that Windows gives them, and Windows knows none that a test makes up. A test calls the
+  procedure of the window with the messages, and says itself that a number is a finger, or a pen, in
+  place of `GetPointerType`, where all the fingers are at the moment of a message, in place of
+  `GetPointerFrameInfo`, and what the units of the touch screen are, in place of
+  `GetPointerDeviceRects`, again through the import table. See `Fingers` in `test_photo_window.cpp`.
+- **What the photos do when a display gets another resolution or scale, or when their list names a
+  display that is not there**: the computer of a test has the displays that it has. A test lists
+  displays of its own for the code, in place of `EnumDisplayMonitors`, `GetMonitorInfoW` and
+  `GetDpiForMonitor`. Only the list is another one: which display a point is on, the code still asks
+  Windows. See `StandInDisplays` in `stand_in_displays.hpp`.
+
+#### Fonts
+
+- **That the list of fonts is what every font says of itself**. A test compares it with what every
+  installed font says when DirectWrite is asked for it by itself, which is exact, and too slow for
+  the program on a computer with thousands of fonts. See `test_font_faces.cpp`.
+- **That the list opens no font file**. A test notes what `DWrite.dll` opens: a library of Windows
+  has an import table of its own. The test first has DirectWrite read a font file, and fails if that
+  is not noted. On a computer that has only the fonts of Windows it would pass with the slow code
+  too: DirectWrite knows those without their files. See `test_font_faces.cpp`.
+- **That the list of fonts opens sooner**, which no test can show by the clock: what it saves is the
+  milliseconds that `DrawTextW` takes for a text in a font that the process has not written in
+  before. A test counts how often the code calls `DrawTextW`, again through the import table: for a
+  name in its own font only where Windows has to do more than put the letters one after another. See
+  `draw_text_calls.hpp`, used in `test_dialog_controls.cpp` and `test_properties_window.cpp`.
+- **That the progress window gives a device context back as it came**. A test notes the font of
+  every device context that the window takes with `GetDC`, again through the import table, and fails
+  if another font is in it when the context goes back. See `test_progress_window.cpp`.
+
+#### Messages and sounds
+
+- **The windows in which the program reports an error**, which make the sound that Windows has for
+  one, also on a hidden desktop. A test has a function of its own called in place of `MessageBeep`,
+  again through the import table, which makes no sound and counts. See `MutedBeeps` in
+  `muted_beeps.hpp`, used in `test_alerts.cpp`, `test_message_windows.cpp` and `test_sounds.cpp`.
+- **What happens while a message waits for its answer**, as the question about what could not be
+  saved when the program closes: the call returns only with the answer, and the thread of the test
+  is the one that waits. A test has a timer of the thread run a task from the message loop of that
+  wait, once: it looks at the windows and answers. The task has only `CHECK`s, and closes the window
+  if it cannot answer, or the test would wait forever. See `DuringTheWait` in `during_the_wait.hpp`,
+  used in `test_message_windows.cpp` and `test_alerts.cpp`.
+
+#### The help
+
+- **What `HelpHost` does**, which opens the window of the help on a thread of its own: a thread that
+  the code starts is on the desktop of the program, not on the one that the thread of a test has
+  moved to. A test starts the program of the tests again on a hidden desktop, for itself alone, and
+  fails if it failed there. See `RunsOnHiddenDesktop` in `hidden_program.hpp`.
+- **What the help does with another topic that is asked for while it opens**. A test holds the
+  thread of the help there at the moment when it has made its window, again through the import
+  table, and asks just then. See `test_help_host.cpp`.
+- **What the page of the help looks like when the program draws it**: where its lines break depends
+  on the fonts of the computer, and its pictures have every color. A test lays out and draws every
+  page with pictures of its own, each in one color, and asks only what holds with any font: the
+  blocks one under the other, the keys of one press on one line, where the topics open and the links
+  are, and the colors at places that the layout itself names. See `Pictures` and `Pane` in
+  `test_help_page_view.cpp`.
+- **What a reader does with the page of the help**, which takes a mouse and a keyboard. A test has
+  the pane in a window of its own on the hidden desktop, with the real page and pictures of one
+  color in place of those that the program draws (`PlainScenes`, asked under a lock: two threads
+  draw them), and sends it the messages of the wheel, the keys and the mouse, with Shift held
+  through `SetKeyboardState`. It asks the view where a link or a topic is, lets the pane scroll to
+  where it is going, and asks the pane where it is. See `Shown` in `test_help_pane.cpp`.
+- **That a page of the help which scrolls on and on finds its pictures made on another thread**: how
+  fast a thread is differs from run to run, and a page that rests takes the pictures in another way.
+  A test steps the scrolling of the pane itself and has it paint, so that none of its timers comes
+  and the page never rests, and goes on when the view says that everything near the pane is made
+  (`HelpPageView::LackingNear`). The pictures of the test note the thread that each was drawn on.
+  `HelpPicturesAhead` alone is tested with a maker that holds a picture back until the test lets it
+  go. See `HelpPaneScrollsOnWithoutARestAndFindsItsPicturesDrawnAhead` in `test_help_pane.cpp`,
+  `Studio` in `test_help_pictures_ahead.cpp`.
+- **That the pictures of the help, which the program draws from windows that it never shows, disturb
+  nobody**: no test sees a screen. A test has a window of its own that is the active one and has the
+  keyboard, counts what it is told about losing either, and has Windows tell of every window that is
+  shown (`EVENT_OBJECT_SHOW`) while every picture is drawn. Whether a picture looks right, only a
+  person can say: the tests ask that each is there, dark in the dark palette, whole in logical
+  pixels, and near the size that the page of each language says. The title bar and a menu are asked
+  at the places that `core/window_look` names. See `Working` and `ShownWindows` in
+  `test_help_scenes.cpp`.
+- **That a link of the help to the web opens the default browser**: the test would open it. A test
+  gives the help window another way to open a link, which notes the address. See
+  `HelpWindow::SetLinkOpener`, used in `test_help_window.cpp`.
+- **What a screen reader gets of the page of the help**: no test hears one. A test asks the parts of
+  the page as UI Automation does, through the interfaces that the pane gives it, and numbers them by
+  the tree of `core::HelpAccessTree`. Its text is asked through ranges, which the tests read, move
+  and compare as a screen reader does, and check against `core::HelpReading` and the lines of the
+  pane. One test is a client of UI Automation itself, on a thread of its own on the same hidden
+  desktop, while the thread of the test takes the messages through which the pane answers. See
+  `PartsOf`, `Answer`, `DocumentOf` and `Read` in `test_help_pane_access.cpp`, and
+  `ProgramGivesThePageOfItsHelpToScreenReaders` in `tests/smoke/test_help.cpp`, which reads the help
+  of the real program from the process of the test.
+
+#### A package of the Store
+
+- **What the program makes of the startup task of a package**, which the user or a policy can keep
+  on or off, and about which Windows may answer late or not at all: the tests are in no package, and
+  there Windows has no such task. A test gives the code a task of its own, in place of the one from
+  `RoGetActivationFactory`, again through the import table. What Windows does with a real one is
+  tried by a person. See `StandInStartupTask` in `stand_in_startup_task.hpp`, used in
+  `test_startup.cpp`.
 
 ### Other helpers
 
@@ -147,11 +373,53 @@ The smoke tests that are not about the first photos start the program with
 `--language=english`, so that they find the windows by their English titles on
 a Windows in any language.
 
-| File in `tests/smoke` | There the copies |
-| --- | --- |
-| `test_startup.cpp` | start and quit, where a second copy has the first show its Photo Manager and leaves alone one on another desktop, and `--quit` without a running copy says so; load a profile and keep it; give a new profile its five photos and the Photo Manager below them, only once and not with `--no-welcome`; start a new profile in the language of Windows or in the one that `--language` names; give new photos the default style of the profile; turn the photos that are pasted over another one from it; make a heap that stays on the screen of many photos that are dropped on one; take the settings that the rows of the Settings window have when OK is pressed, and save them; keep the order of the Photo Manager beside that of the desktop, and show the photos in it; show an empty window before all others and take it away, and leave the pointer as it is while the photos come, which is not checked where Windows tells nothing of the pointer, as on the runners of GitHub; delete a photo, from the list first and then its files; keep the photos that are made for a new profile when they close, and leave those that are still loading then as they were |
-| `test_backup_smoke.cpp` | save a backup and restore it (`--profile`, `--backup` and `--restore`), with the photos in the order of the Photo Manager; restore photos beside pictures and thumbnails that no list names; leave alone a file outside the profile that its list names by a path; take no device for a picture that its list names after one; restore a picture without an extension that is not of a picture and still show it |
-| `test_profile_errors.cpp` | change a picture; add and change photos beside pictures and thumbnails that no list names; keep the photos that are being added when they close; close while one of their menus is open; save when Windows shuts down, also inside a menu, and save nothing after that; open no menu for a photo that is not there; load photos whose list gives them sides, monitors and places that no screen has, with no more memory for their pictures than usual; leave a photo whose monitor in the list could be no screen where it lies, on each monitor that the session has; go on, in a job of Windows that gives them little memory, after a picture was too large to turn, and say that memory was the matter; refuse a picture too long and narrow for a photo, both added and on the Crop Board; and meet a profile that cannot be read or saved, or that a newer version has saved |
+What the copies do there, by the file in `tests/smoke` that starts them:
+
+**`test_startup.cpp`**
+
+- start and quit, where a second copy has the first show its Photo Manager and leaves alone one on
+  another desktop, and `--quit` without a running copy says so
+- load a profile and keep it
+- give a new profile its five photos and the Photo Manager below them, only once and not with
+  `--no-welcome`
+- start a new profile in the language of Windows or in the one that `--language` names
+- give new photos the default style of the profile
+- turn the photos that are pasted over another one from it
+- make a heap that stays on the screen of many photos that are dropped on one
+- take the settings that the rows of the Settings window have when OK is pressed, and save them
+- keep the order of the Photo Manager beside that of the desktop, and show the photos in it
+- show an empty window before all others and take it away, and leave the pointer as it is while the
+  photos come, which is not checked where Windows tells nothing of the pointer, as on the runners of
+  GitHub
+- delete a photo, from the list first and then its files
+- keep the photos that are made for a new profile when they close, and leave those that are still
+  loading then as they were
+
+**`test_backup_smoke.cpp`**
+
+- save a backup and restore it (`--profile`, `--backup` and `--restore`), with the photos in the
+  order of the Photo Manager
+- restore photos beside pictures and thumbnails that no list names
+- leave alone a file outside the profile that its list names by a path
+- take no device for a picture that its list names after one
+- restore a picture without an extension that is not of a picture and still show it
+
+**`test_profile_errors.cpp`**
+
+- change a picture
+- add and change photos beside pictures and thumbnails that no list names
+- keep the photos that are being added when they close
+- close while one of their menus is open
+- save when Windows shuts down, also inside a menu, and save nothing after that
+- open no menu for a photo that is not there
+- load photos whose list gives them sides, monitors and places that no screen has, with no more
+  memory for their pictures than usual
+- leave a photo whose monitor in the list could be no screen where it lies, on each monitor that the
+  session has
+- go on, in a job of Windows that gives them little memory, after a picture was too large to turn,
+  and say that memory was the matter
+- refuse a picture too long and narrow for a photo, both added and on the Crop Board
+- meet a profile that cannot be read or saved, or that a newer version has saved
 
 Two files read the program file:
 
@@ -159,58 +427,6 @@ Two files read the program file:
 | --- | --- |
 | `test_program_icons.cpp` | The icons: every frame is there, and the glyph for the notification area has the ink of its taskbar |
 | `test_program_file.cpp` | The headers, which ask Windows for Control Flow Guard, shadow stacks and the libraries that the program needs from System32 only: it starts a copy with copies of those libraries beside it, which must load none of them from there. And the manifest, which has to name the program with the version of the file |
-
-## In Windows Sandbox
-
-```powershell
-.\tools\tests_in_sandbox.ps1
-```
-
-builds the program and the tests in Release and runs the three programs in a
-Remote Desktop session in a sandbox that has no window. The person at the
-computer can go on working meanwhile, and Polar Pins may run on the computer,
-since the sandbox is another one. The script prints the tests and the failed checks
-of each program, and what a program that failed has printed about it. It fails
-if a test failed or was skipped. What the programs printed stays in
-`out\tests-in-sandbox\out`. `-Scale` and `-Size` give the screen of the session,
-125% and 2560 x 1440 by default. A run takes about three minutes, and
-one minute with `-Filter CropBoard`, which runs only the tests with that in their
-names. Windows Sandbox has to be turned on once (see the top of the script). CI
-cannot run it: the runners have Windows Server, which has no Windows Sandbox.
-
-The integration tests and the smoke tests open hundreds of windows with all
-their buttons and fields. On a hidden desktop nobody sees them, but DWM, which
-draws the desktop for all the programs of the session, has a few milliseconds of
-work with every one of them, and the other programs wait for it
-([decision 0079](../docs/decisions/0079-agents-run-the-tests-in-windows-sandbox.md)).
-Even the 14 tests of the Settings window, which take less than three seconds,
-made a program wait for almost seven.
-
-The sandbox has another build of Windows than the computer, and one monitor. What
-depends on either, such as a test with two monitors, has to run on the
-computer itself.
-
-## While nobody is connected
-
-The tests also pass while nobody is connected to the session, as after a
-Remote Desktop connection was closed (`quser` shows the session as `Disc`).
-Windows then lists one monitor, named `WinDisc`, in place of the real ones,
-and `EveryMonitorHasItsOwnName` prints that it met it. Say in a report which
-state the session was in.
-
-That state can be tried at any time in Windows Sandbox, where it disturbs
-nobody. Never close, lock or sign out your own session for it.
-
-```powershell
-.\tools\tests_in_sandbox.ps1 -Disconnected
-```
-
-runs the three programs in the sandbox twice: once while the session is
-connected, and once after `polarpins_sandbox_session` has closed the connection.
-It prints the state of the session before and after each program, too. It also
-fails if the session was not disconnected through the whole second run, or if
-`EveryMonitorHasItsOwnName` did not meet `WinDisc` then. Such a run takes a little
-more than five minutes.
 
 ## Fuzzing
 
