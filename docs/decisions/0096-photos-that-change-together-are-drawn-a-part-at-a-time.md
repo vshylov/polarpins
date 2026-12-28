@@ -1,6 +1,9 @@
 # 0096. Photos that change together are drawn a part at a time
 
 Accepted, 2026-12. The owner chose it on 2026-12-21, after a measurement.
+[Decision 0098](0098-the-properties-draw-their-photos-a-part-at-a-time-too.md) replaces its last
+consequence, and [decision 0113](0113-the-windows-are-painted-between-the-parts-of-long-work.md)
+adds that the windows are painted between the parts.
 
 ## Context
 

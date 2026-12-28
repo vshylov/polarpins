@@ -2,6 +2,9 @@
 
 Accepted, 2026-12. It replaces what [decision 0018](0018-the-help-stands-on-the-desktop.md) says
 about a pane from 1000 px. The rest of that decision stands.
+Since [decision 0084](0084-direct2d-and-directwrite-draw-the-page-of-the-help.md) and [decision
+0085](0085-the-help-shows-its-page-without-a-browser.md) the program lays the page out itself: it
+has no style sheet, and `core::ReadHelpPage` names a class that it does not know.
 
 ## Context
 

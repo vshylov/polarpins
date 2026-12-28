@@ -3,6 +3,8 @@
 Accepted, 2026-12. The owner chose it on 2026-12-19. The steps that follow are
 [decision 0084](0084-direct2d-and-directwrite-draw-the-page-of-the-help.md) and
 [decision 0085](0085-the-help-shows-its-page-without-a-browser.md).
+Since [decision 0116](0116-the-program-draws-the-pictures-of-its-help.md) a page names a picture as
+a scene that the program draws, with its width and its height, and no file.
 
 ## Context
 

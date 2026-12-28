@@ -3,6 +3,10 @@
 Accepted, 2026-12. The owner had asked for it on 2026-12-15, with a recording of the window, and
 chose the sign of a picture for a thumbnail that is still missing among three looks that he was
 shown.
+[Decision 0113](0113-the-windows-are-painted-between-the-parts-of-long-work.md) adds that the
+windows of the thread are painted between the parts of long work, and since [decision
+0122](0122-a-window-opens-with-a-picture-of-itself.md) the window has a picture of itself from the
+first moment on.
 
 ## Context
 

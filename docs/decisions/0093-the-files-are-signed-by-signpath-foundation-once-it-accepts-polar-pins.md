@@ -4,6 +4,10 @@ Accepted, 2026-12. The owner chose it on 2026-12-20. Since
 [decision 0115](0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md) the program has
 no Fugue Icons, so nothing is left to ask about their license: of what this record names as the
 work of others, only the runtime libraries of Visual C++ are in the program.
+What it cites of the replaced [decision
+0082](0082-contributions-come-under-version-3-and-later-and-are-signed-off.md) about copies that are
+sold is in [decision 0094](0094-only-the-owner-changes-polar-pins.md) and [decision
+0102](0102-the-copy-in-the-store-has-a-small-price-and-is-under-the-gpl.md) now.
 
 ## Context
 

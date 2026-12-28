@@ -30,11 +30,12 @@ core  <-  win  <-  render  <-  ui  <-  app
   does not stop a wrong `#include`, but `tools/check_repo.py` does, and CI runs it.
 - `core` has no WinAPI, not even its types. `polarpins_tests` links `polarpins_core` alone. Put
   decisions and arithmetic there, so that they can be tested without a window.
-- `render` takes only `win::LayerBitmap` from `win`.
+- `render` takes little from `win`: `win::LayerBitmap`, `win::StartThread` for the thread that
+  draws the pictures of the help ahead, and `win::MoveFileOnceOnDisk` for a picture that it saves.
 - In `ui`, the folder `toolkit` has what the windows are made of, and includes none of them
   (section 5). It is a folder of the layer, not a layer: `tools/check_repo.py` checks it as well.
-- Only `src/render/help_page_view.cpp` uses Direct2D, and only `src/ui/help_pane_access.cpp` and
-  `src/ui/help_pane_text.cpp` UI Automation.
+- Only `src/render/help_page_view.cpp` and `src/render/title_bar.cpp` draw with Direct2D, and only
+  `src/ui/help_pane.cpp`, `help_pane_access.cpp` and `help_pane_text.cpp` use UI Automation.
 - `polarpins_app` holds the parts of the program below its main window, which the integration tests
   link. `application.*` and `main.cpp` are compiled only into `PolarPins`, so only the smoke tests
   run them.
@@ -112,7 +113,8 @@ Other targets in `CMakeLists.txt`:
 | `file_io` | Reading text, `WriteTextFileAtomic`, `MoveFileOnceOnDisk` for a file that someone else has written, `ExecutablePath`, the standard folders |
 | `random_access_file` | `RandomAccessFile`: the file side of the zip code |
 | `content` | `FindContent`: files built into the program |
-| `accent_color`, `taskbar_theme` | The accent color of Windows; whether the taskbar is light, its scale, whether it answers at once, and the message `TaskbarCreated` |
+| `accent_color`, `taskbar_theme` | The accent color of Windows; whether the applications of Windows are dark (`AppsAreDark`), whether the taskbar is light, its scale, whether it answers at once, and the message `TaskbarCreated` |
+| `dark_mode` | What Windows draws of a window of the program, in its dark colors: the title bar (`UseDarkTitleBar`), the menus of the whole program (`UseDarkMenus`), and the scroll bars and what Windows draws whole with a theme (`UseDarkTheme`). What the program draws itself is dark by `chrome::Palette`, see section 5.2 and [decision 0112](decisions/0112-a-dark-palette-in-the-tones-of-windows-11.md) |
 | `ui_languages` | `PreferredUiLanguages`: the languages that Windows shows its own texts in, in the user's order |
 | `font_faces` | `ListFontFaces`: the names, and the weights to ask for under them, from GDI, the families and weights from the set of fonts of DirectWrite, which opens no font for it. `FontNameIn`: one name of a font as DirectWrite keeps it, or nothing if DirectWrite does not give it |
 | `tray_icon`, `window_icons` | The notification area icon and its glyph; the icons of a window, in the sizes for its scale |
@@ -249,7 +251,8 @@ How threads talk:
   does: a menu that was opened meanwhile was shown and stayed empty until the last photo
   ([decision 0113](decisions/0113-the-windows-are-painted-between-the-parts-of-long-work.md)).
 - Two things are read on every thread that has windows: the texts (`ui::strings`, an atomic
-  pointer to a table that is never freed) and the accent color (`ui::chrome`, under a mutex).
+  pointer to a table that is never freed), and the accent color and whether the palette is the
+  dark one (`ui::chrome`, under a mutex).
   The thread that draws the pictures of the help ahead has everything else that it needs as
   copies of its own, such as the setting of the pictures: the thread of the help gives it
   another function with another copy when that changes.
@@ -471,9 +474,10 @@ If the profile cannot be opened, step 3 waits. See
 Until `started_` is set, there are no photo windows, so these reads do not hold up the desktop.
 
 `app::FindProfile` decides before all this which profile the run has: the folder of `--profile`, or
-else the folder `Data` beside the program if there is one that is free for a profile, or else that
-of the account ([section 10](#10-the-profile)). In the first two cases the program leaves the
-startup entry alone, and the check box for it in the Settings window is off and cannot be used.
+else, in a package, the folder that Windows keeps for its data, or else the folder `Data` beside
+the program if there is one that is free for a profile, or else that of the account
+([section 10](#10-the-profile)). With `--profile` and with `Data` the program leaves the startup
+entry alone, and the check box for it in the Settings window is off and cannot be used.
 If Windows names no folder for the profile, the program ends with 1, without a window and without
 a log. That holds for a package whose folder Windows does not name, too: the folder of the account
 does not stand in for it.
@@ -860,19 +864,15 @@ the wallpaper and the logo that a page stands on, and the photos that its pictur
   by `tools/make_help_photos.py`, of those in `tools/help_shots/photos`.
 - `tools/make_screenshots.ps1` has the program draw all the pictures into files. It writes
   their sizes into the pages, and keeps copies as WebP files in `site/pictures/screenshots` of
-  those that the README and the site show (`tools/pack_site_pictures.py`). A file that a page
-  names with a folder, as `img/logo.png`, the program has under its name alone
-  (`core::HelpFileName`).
+  those that the README and the site show (`tools/pack_site_pictures.py`). A file that the view
+  asks for, as `logo.png`, the program has under its name alone (`core::HelpFileName`).
 - `wallpaper.jxr` and `logo.png` are pictures of `site/pictures/wallpaper.svg` and of
   `resources/icons/app/app-48.svg`, which `tools/make_help_ground.py` makes.
 - The language key `HelpBrowser.Page` names the page of a language.
 - A page of another language has the lines of the English one, with the same tags, ids, classes
   and links, and says its language in `<html lang>`, which is one of the `Locale=` names of its
-  language file. It names menus, items, buttons and options as that file does. What comes after
-  `help` in its name is also at the end of the names of its own pictures: `help_de.htm` shows
-  `options_wnd_de.png`. A picture without texts of the interface, such as the photos on the
-  desktop, has one file for all languages. The tests compare the pages with each other and with
-  the language files. See
+  language file. It names menus, items, buttons and options as that file does. The tests compare
+  the pages with each other and with the language files. See
   [decision 0032](decisions/0032-the-help-in-every-language-of-the-interface.md).
 - The contents are the first comment of a page, one `Title=anchor` per line, with leading spaces
   for nesting. An anchor is the `id` of its heading. `%APPNAME%` is replaced by the name of the
@@ -884,10 +884,8 @@ the wallpaper and the logo that a page stands on, and the photos that its pictur
   [decision 0025](decisions/0025-the-text-of-the-help-stays-in-the-middle.md).
 - The class of a `figure` says what is under the picture: `photo` for photos on the desktop,
   `taskbar` for the picture that ends with a piece of the taskbar, and `piece` for a part of a
-  window, which lies on the color of the taskbar. The tests compare the classes of the pages
-  with those that the style sheet has rules for.
-- The drawings are `wallpaper.svg`, the wallpaper of the site in `site/pictures`, and `logo.svg`,
-  the icon of the program in `resources/icons/app`. Only the style sheet names them.
+  window, which lies on the color of the taskbar. `core::ReadHelpPage` names any other class as
+  a problem, and the tests allow a page of the program none.
 
 **Languages.** `ui/strings.inc` lists every text: an identifier, a key, the English text with `{}`
 placeholders, and a shortcut. A language file has `[Main] Name=` and `[Strings]`, where `%s`, `%d`
@@ -964,7 +962,7 @@ the tools ([decision 0078](decisions/0078-the-tests-and-the-tools-have-notes-for
 | `PolarPins.Sdi` | The Photo Manager, the Crop Boards and the help |
 | `PolarPins.Dialog` | Properties, color choosers, options and messages |
 | `PolarPins.Progress`, `PolarPins.PhotoDrag` | Progress, and the cards that follow the pointer |
-| `PolarPins.StatusStrip`, `PolarPins.CropCanvas`, `PolarPins.OptionsPanel` | Child windows |
+| `PolarPins.StatusStrip`, `PolarPins.CropCanvas`, `PolarPins.OptionsPanel`, `PolarPins.HelpPane` | Child windows |
 
 - **Closing is not destroying.** `Close` hides a window and reports it. The object goes later, from
   a fresh message (`kPurgeMessage`, `Application::PurgeClosedWindows`), never from its own handler.

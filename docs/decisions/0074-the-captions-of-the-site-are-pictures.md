@@ -1,6 +1,9 @@
 # 0074. The captions of the photos on the site are pictures of their words
 
 Accepted, 2026-12. The owner chose it on 2026-12-16 from three options.
+Since [decision 0118](0118-the-site-is-in-every-language-of-the-program.md) the captions are
+translated: every language of the site has a picture of each, and Japanese, Chinese and Korean
+captions are in fonts of their own.
 
 ## Context
 

@@ -2,6 +2,8 @@
 
 Accepted, 2026-12. The owner found the fault on 2026-12-25 and asked for it to be fixed. How it
 is fixed was chosen by the model that wrote the code.
+It adds to [decision 0068](0068-the-photo-manager-is-filled-before-it-shows.md) and [decision
+0096](0096-photos-that-change-together-are-drawn-a-part-at-a-time.md).
 
 ## Context
 

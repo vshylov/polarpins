@@ -29,11 +29,13 @@ item here.
 - **[The white boxes of a window that opens](tried.md#the-white-boxes-of-a-window-that-opens).** The
   owner tried it and found them gone. Not known to have been tried: Windows 10.
 - **[A second start of the program](tried.md#a-second-start-of-the-program).** The owner tried it
-  on his desktop on 2026-12-22, on Windows 11. Not known to be tried: each way of starting it again,
-  from the Start menu, a shortcut and a button pinned to the taskbar, and the Photo Manager behind
-  another window or minimized then. Not tried: "Open" in the Microsoft Store. A copy of version
-  0.6.0 that runs, which should do nothing. A second start while a dialog of Windows is open or the
-  profile cannot be read.
+  on his desktop on 2026-12-22, on Windows 11. Not known: from where he started it, and whether the
+  Photo Manager lay behind another window or was minimized then. Only scripts tried those, with
+  Win+R on Windows 11 and with a shortcut
+  [on Windows 10](tried.md#windows-10-22h2-with-two-monitors). Not tried: the Start menu and a
+  button pinned to the taskbar. "Open" in the Microsoft Store. A copy of version 0.6.0 that runs,
+  which should do nothing. A second start while a dialog of Windows is open or the profile cannot
+  be read.
 - **Another Explorer.** Photos are owned by a window of Explorer that is not documented. Each big
   update of Windows can change it. They were last tried on Windows 11 build 26300. The prototype
   that compared the ways of attaching them is in the history from before the repository was
@@ -114,10 +116,11 @@ item here.
 - **Windows shutting down** while the profile cannot be saved.
 - **[The messages that were boxes of Windows](tried.md#the-messages-that-were-boxes-of-windows).**
   The owner tried both on a real desktop on 2026-12-25 and found them well. Not noted: on
-  which Windows, in which look and at which display scale. Not tried: a menu of the program
-  that is open when the question comes, the buttons in the taskbar of the windows behind the
-  question, and a contrast theme. A disk that is really full. Windows shutting down while the
-  question is there. Nobody who speaks them has read "Try again" in the thirteen languages.
+  which Windows, in which look and at which display scale. Not tried: the buttons in the taskbar
+  of the windows behind the question, and a contrast theme. A menu of the program that is open
+  when the question comes: only a test opened one. A disk that is really full. Windows shutting
+  down while the question is there. Nobody who speaks them has read "Try again" in the languages
+  other than Ukrainian.
 - **[The log off the thread of the photo windows](tried.md#the-log-off-the-thread-of-the-photo-windows).**
   Not tried: a disk that really takes seconds, such as a network drive that is gone, a memory stick
   or a disk that was asleep. The delays that were tried are made inside the test program. Nor
@@ -130,30 +133,30 @@ item here.
   Not known: whether a second request by hand has ever come in time. On a real desktop the window
   opens in a few hundredths of a second and takes the keyboard, and nothing shows whether the second
   F1 was early enough. The speed of the program was not measured, as the change adds no work.
-- **[The help for screen readers](tried.md#the-help-for-screen-readers).** Not tried: whether
-  Narrator reads the text of the page from its first word to its last, line by line and word by
-  word, goes from heading to heading, reads a picture by what it shows and follows a link, on
-  Windows 11 and on Windows 10. NVDA by words and letters, with a braille display, and on Windows
-  11: on Windows 10 it reads the parts of the page, and the whole page in one go, which nobody has
-  listened to yet.
+- **[The help for screen readers](tried.md#the-help-for-screen-readers).** The owner had Narrator
+  read the page, and it did. Not known to be tried: whether it reads the text of the page from its
+  first word to its last, line by line and word by word, goes from heading to heading, reads a
+  picture by what it shows and follows a link, on Windows 11 and on Windows 10. Not tried: NVDA by
+  words and letters, with a braille display, and on Windows 11: on Windows 10 it reads the parts of
+  the page, and the whole page in one go, which nobody has listened to yet.
 - **[The help without a browser](tried.md#the-help-without-a-browser).** Not tried: a touchpad
   and a pen, and Windows
   set to scroll a page with every notch of the wheel. On [a touch screen](tried.md#a-touch-screen)
   the owner scrolled the page with one finger and with two. A reader of Japanese, Chinese or Korean,
   on whose pages a block or two has
   other lines than the browser gave it. A slow computer: the page is drawn in software,
-  a pane of 2200 by 1300 pixels in 9 to 10 ms on the computer that it was written on. Memory
-  was measured at 125% only: 21 MB with the help just opened, 67 MB after every topic was
-  opened in a window of 938 by 700 pixels, and 95 MB in a maximized one of 2578 by 1398.
+  a pane of 2200 by 1300 pixels in 9 to 10 ms on the computer that it was written on.
 - **[The help on the desktop](tried.md#the-help-on-the-desktop).** Not tried: a screen reader,
-  as in the item above. A contrast theme, a change of the language while a topic is open, and
-  the scales of 100% and 200% were tried by the owner with the help that has no browser. Not
-  tried: whether the owner still sees the page wait before a picture when he scrolls it fast
+  as in the item on the help for screen readers. A contrast theme, a change of the language while
+  a topic is open, and the scales of 100% and 200% were tried by the owner with the help that has
+  no browser. Not tried: whether the owner still sees the page wait before a picture when he
+  scrolls it fast
   with a finger, now that [the pictures near it are made on another thread while it moves](tried.md#the-pictures-of-the-help-that-the-program-draws).
 - **[The pictures of the help that the program draws](tried.md#the-pictures-of-the-help-that-the-program-draws).**
-  The owner looked at the help with these pictures on Windows 11 at several display scales, and
-  in the dark look, and a model on Windows 10. Not tried, or not said to be: a contrast theme on
-  Windows 11 on a real desktop. A person's look at each language: a model looked at the pictures
+  The owner looked at the help with these pictures on Windows 11 at several display scales and
+  in the dark look, and on Windows 10 in the dark look, as a model did. Not tried, or not said to
+  be: a contrast theme on Windows 11 on a real desktop. A person's look at each language: a model
+  looked at the pictures
   of all of them. The language changed while the help is open. A Windows in Japanese, Chinese or
   Korean, whose menus have a font of that language. A touch screen. Two monitors at different
   scales on Windows 11, and the help dragged from one to the other with the mouse. A display
@@ -163,11 +166,6 @@ item here.
   thread. Whether the first step of a scroll after a rest is ever slow on a real
   desktop, as it was now and then on the hidden one of the measurements, where Windows took
   up to half a second to copy the page to the window. An antivirus program.
-- **[The pictures of the help as WebP files](tried.md#the-pictures-of-the-help-as-webp-files).** Not
-  tried: a person's look at the pictures of the site, which Zola packs once more.
-- **[The pictures of the help as PNG and JPEG XR files](tried.md#the-pictures-of-the-help-as-png-and-jpeg-xr-files).**
-  Not tried: the published site with the copies in `site/pictures/screenshots`: Zola built it
-  from them on a computer, and they are the files that it had.
 
 ### Fonts and captions
 
@@ -196,11 +194,9 @@ item here.
 ### Languages
 
 - **[Room for the texts of other languages than English and Russian](tried.md#room-for-the-texts-of-other-languages-than-english-and-russian).**
-  The items below say what was not tried with the translations that came after this. Not tried: a
-  real translation into any of the languages that are planned, Japanese, Chinese or Korean texts in
-  any font, a Windows in one of those languages, the help window, the list of errors and the texts
-  that a window draws itself in a long language, any scale but 100% in the tests of 2026-12-06, and
-  a window that grows over the edge of the screen when the language changes.
+  The items below say what was not tried with the translations that came after this. Not tried:
+  the help window, the list of errors and the texts that a window draws itself in a long language,
+  and a window that grows over the edge of the screen when the language changes.
 - **[The ten translations of the interface](tried.md#the-ten-translations-of-the-interface).** Not
   tried: reading by anyone who speaks one of the ten languages but Ukrainian. A Windows in any of
   them, where the program has to find its language by what Windows says, where the menus are in the
@@ -216,18 +212,18 @@ item here.
   should show and nobody has seen. Not known to be tried: the search with a Korean text, and a text
   typed into the search box through the input method of Japanese, Chinese or Korean.
 - **[The texts of every language, read again](tried.md#the-texts-of-every-language-read-again).**
-  Not tried: reading by anyone who speaks one of the languages, as before. A running Windows 11 in
-  Ukrainian, Polish or Korean, for what it calls the accent color and the page of its startup apps.
+  Not tried: reading by anyone who speaks one of the languages but Ukrainian. A running Windows 11
+  in Ukrainian, Polish or Korean, for what it calls the accent color and the page of its startup
+  apps.
   The words for the accent color come from the support pages of Microsoft in Ukrainian and Polish.
   Those in Ukrainian and Korean name the page of startup apps otherwise than the help, which has
-  their words for the apps themselves. Setup run with its
-  changed texts: it was only compiled. The program started in any of the languages on the real
-  desktop after the changes, and the 42 pictures of the 51 from the first review that no model
-  looked at.
+  their words for the apps themselves. Setup with its changed texts on Windows 11: a model went
+  through it in every language [on Windows 10](tried.md#windows-10-22h2-with-two-monitors). The
+  program started in any of the languages on the real desktop after the changes.
 - **[Setup in the twelve languages](tried.md#setup-in-the-twelve-languages).** Not tried: reading by
   anyone who speaks one of the ten languages. A Windows in any of them, where Setup offers its
   language by itself and where the message boxes have their buttons in it. The dark theme at
-  100% or 125%, and on Windows 10.
+  100% or 125%, and the dark theme on Windows 10.
 - **[Polish](tried.md#polish).** Not tried: reading by anyone who speaks Polish. A Windows in
   Polish, where the program and Setup have to find the language by themselves. Setup in Polish at
   125% and in the dark theme. Not known to be tried: the keyboard letters of the menus
@@ -259,10 +255,10 @@ item here.
   session with two monitors is disconnected; monitors that come back with each other's names; a
   session at the computer itself that Remote Desktop takes over and gives back; another user who
   signs in at the same screen; the lock screen alone; Windows 10.
-- **Other display scales.** The integration tests have passed on real screens at 125% and 200%, and
-  CI runs them on a small one at 100%. On
+- **Other display scales.** The integration tests have passed on Windows 11 at 100%, 125% and 200%,
+  and CI runs them on a small screen at 100%. On
   [Windows 10](tried.md#windows-10-22h2-with-two-monitors) they passed at every scale from 100% to
-  225%. Not tried: a scale above 225%, and on Windows 11 any but 125% and 200%.
+  225%. Not tried: a scale above 225%, and on Windows 11 any but 100%, 125% and 200%.
 - **[An icon that the notification area refused at first](tried.md#an-icon-that-the-notification-area-refused-at-first).**
   Not tried: Explorer itself. Whether it refuses the icon of a program that starts with Windows on
   a slow or busy computer, how long it then takes, and whether the icon comes afterwards, only a
@@ -278,10 +274,10 @@ item here.
   another accent color or display scale.
 - **[The icons of the toolbars, drawn for the program](tried.md#the-icons-of-the-toolbars-drawn-for-the-program).**
   Not tried: a contrast theme, and a scale above 200%. Not known to be tried: a change of the
-  scale while the program runs. The credits of the help in 13 languages have not been read by
-  anyone who speaks them.
+  scale while the program runs. The credits of the help have not been read by anyone who speaks
+  the languages, but for Ukrainian.
 - **[Randomize in the Photo Manager](tried.md#randomize-in-the-photo-manager).** Not read by
-  anyone who speaks the languages.
+  anyone who speaks the languages, but for Ukrainian.
 - **[The size of a photo without its shadow, and upright photos on whole pixels](tried.md#the-size-of-a-photo-without-its-shadow-and-upright-photos-on-whole-pixels).**
   Not known to be tried: the second monitor. Not tried: an older program that opens a profile that
   this one has saved.
@@ -306,9 +302,10 @@ item here.
   `PhotoDesk::OnPhotoGeometryChanged` for a dimmed photo that the wheel turns, and the two lines
   of the log for a window that Windows does not make.
 - **[The shade after a click on the desktop](tried.md#the-shade-after-a-click-on-the-desktop).**
-  The owner tried it on his desktop on 2026-12-15: the shade went, and he found what the next
-  item is about. Not tried: a display scale besides 100%, 150% and 200%, and a click on
-  an icon of the desktop while a window that works on photos is in the foreground. The question
+  The owner tried it on his desktop on 2026-12-15: the shade went, and he found what the item
+  on the order of the photos that Windows undoes is about. Not tried: a display scale besides
+  100%, 150% and 200%, and a click on an icon of the desktop while a window that works on photos
+  is in the foreground. The question
   before a photo is deleted and a color chooser with a real desktop: only the tests asked the
   editors about them.
 - **[An editor that opens in the background](tried.md#an-editor-that-opens-in-the-background).**
@@ -319,10 +316,10 @@ item here.
   ([lessons](lessons.md#testing)). A color chooser and the Photo Manager that open in the
   background: only the tests asked them.
 - **[The order of the photos that Windows undoes, and a heap moved one window at a time](tried.md#the-order-of-the-photos-that-windows-undoes-and-a-heap-moved-one-window-at-a-time).**
-  Not tried: the desktop of the owner with this change, and so whether the flash that he saw
-  when a Crop Board or the question before a deletion opened is gone: it was not caught as such.
-  A screen without Remote Desktop, where the picture with two bright photos may or may not
-  show. How long the moves of the windows take. A window of another program that lies between
+  The owner tried it on his desktop on 2026-12-15: two of his three findings were gone, and the
+  third, a flash, is what the item on the large heap is about. Not tried: a screen without Remote
+  Desktop, where the picture with two bright photos may or may not show. How long the moves of the
+  windows take. A window of another program that lies between
   the photos on a real desktop. Another display scale than 100%.
 - **[All the photos of a large heap gone for a moment](tried.md#all-the-photos-of-a-large-heap-gone-for-a-moment).**
   The owner tried it on his desktop on 2026-12-15, with 153 photos on build 26300: the flash
@@ -362,7 +359,7 @@ item here.
   turned off by hand in the settings of Windows. A package whose folder Windows does not name, which
   only the tests could make up. Which languages the page in the Store shows for
   the program, and a package on a Windows in another language than English or Russian. Nobody who
-  speaks the languages has read what the help says of this copy.
+  speaks the languages has read what the help says of this copy, but for Ukrainian.
 - **[The pictures for the page in the Microsoft Store](tried.md#the-pictures-for-the-page-in-the-microsoft-store).**
   Not tried: whether Partner Center takes them, and how the Store shows them. No native speaker has
   read the words under the photos.
@@ -372,9 +369,10 @@ item here.
 - **[The site open to everyone](tried.md#the-site-open-to-everyone).** Not tried: the site over
   IPv6.
 - **[The site outside Edge](tried.md#the-site-outside-edge).** Safari, a screen
-  reader and the contrast themes of Windows were not tried, and of Firefox and a real phone only
-  the first screen. Nor was a browser that has no container query units, such as Chrome before 105
-  or Firefox before 110: what it does with the drawing of the three layers was only imitated.
+  reader and the contrast themes of Windows were not tried, of Firefox only the first screen, and
+  of a real phone the first screen and the last card of the home page. Nor was a browser that has
+  no container query units, such as Chrome before 105 or Firefox before 110: what it does with the
+  drawing of the three layers was only imitated.
 - **[The photos of the first screen that change places](tried.md#the-photos-of-the-first-screen-that-change-places).**
   Safari was not tried, on a Mac or an iPhone, which has its own ways with `@property` and long
   transitions: a photo that is pointed at or tapped should slide out from under its neighbor, come
@@ -422,7 +420,8 @@ item here.
   the page of that language on the published site. Every page with the menu open was not
   measured. The pictures of the windows were looked at in four languages of thirteen: in each,
   the windows and the menu of the icon should show the words of that language, whole, and the
-  menu should stand on the taskbar of the page for downloading without a gap.
+  menu should stand on the taskbar of the page for downloading without a gap. A person's look at
+  these pictures as Zola packs them once more for the pages.
 
 ## Known limits
 
@@ -586,12 +585,6 @@ terms do not measure
 
 ## Ideas
 
-- The rest of the dark look. The program is dark while the applications of Windows are, with
-  the dark title bars, menus and scroll bars of Windows, a dark page of the help and a dark
-  progress bar ([decision 0112](decisions/0112-a-dark-palette-in-the-tones-of-windows-11.md)),
-  and its messages are all windows of its own
-  ([decision 0114](decisions/0114-a-message-of-the-program-can-wait-for-its-answer.md)). The
-  dialog for files is drawn by Windows and follows its mode by itself.
 - How many pictures the help makes ahead: those up to two heights of its window away, as now
   (`kHelpReadyReach`), or all of a page. The owner chose the nearer ones on 2026-12-24, when
   the pictures were files ([tried.md](tried.md#a-touch-screen)). A page that scrolls no longer

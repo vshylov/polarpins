@@ -1,6 +1,8 @@
 # 0065. What the windows are made of has a folder in `ui`, not a layer of its own
 
 Accepted, 2026-12. The owner chose it on 2026-12-14, from four ways that he was shown.
+Since [decision 0115](0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md) `fugue_icons`
+is `toolbar_icons`.
 
 ## Context
 

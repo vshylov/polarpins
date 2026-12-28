@@ -2,6 +2,8 @@
 
 Accepted, 2026-12. It builds on the order of steps in
 [0004](0004-ini-profile-and-zip-backups.md).
+[Decision 0114](0114-a-message-of-the-program-can-wait-for-its-answer.md) changes what it says of a
+message box: the question at exit is a window of the program, with "Try again" and "Cancel".
 
 ## Context
 

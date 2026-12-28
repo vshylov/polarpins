@@ -2,6 +2,11 @@
 
 Accepted, 2026-12. On 2026-12-25 the owner chose the palette, from pictures of two, and that the
 program follows the mode of Windows.
+It replaces one point of [decision 0007](0007-own-chrome-and-controls.md): the program has a dark
+palette. [Decision 0114](0114-a-message-of-the-program-can-wait-for-its-answer.md) replaces what it
+says of the message boxes of Windows, and [decision
+0116](0116-the-program-draws-the-pictures-of-its-help.md) what it says of light pictures of the help
+on a dark page.
 
 ## Context
 

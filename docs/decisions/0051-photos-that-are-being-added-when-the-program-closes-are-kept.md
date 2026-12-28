@@ -2,6 +2,8 @@
 
 Accepted, 2026-12. The owner chose it on 2026-12-12 among three ways that he was shown, after the
 review of 2026-12-11.
+Since [decision 0063](0063-what-the-list-of-the-photos-has-besides-the-windows-is-in-core.md) the
+list of the photos (`core::PhotoList`) keeps such a photo, not `PhotoIntake`.
 
 ## Context
 

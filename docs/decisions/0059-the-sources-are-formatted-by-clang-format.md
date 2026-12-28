@@ -1,6 +1,8 @@
 # 0059. The C++ sources are formatted by clang-format, and CI checks it
 
 Accepted, 2026-12. The owner chose it on 2026-12-13.
+Since [decision 0115](0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)
+`fugue_icons.cpp` is `toolbar_icons.cpp`.
 
 ## Context
 

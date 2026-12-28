@@ -2,6 +2,9 @@
 
 Accepted, 2026-12. The owner chose it on 2026-12-12 among three ways that he was shown, after the
 review of 2026-12-11.
+[Decision 0100](0100-the-log-is-in-the-folder-of-the-profile.md) replaces what it says about the
+place of the log: it is in the folder of the profile, not beside the program. The rest of this
+record holds.
 
 ## Context
 

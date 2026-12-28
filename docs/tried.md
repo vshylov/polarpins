@@ -13,6 +13,9 @@ there.
 
 ### Windows 10 before version 22H2
 
+No version before 22H2 has been tried. The nearest to one is a 22H2 as it is installed, without
+its updates.
+
 The installer and the README promise version 1703 and later, which is what the program asks of
 Windows ([decision 0038](decisions/0038-windows-10-from-version-1703.md)). On 2026-12-08 the owner
 tried the program on a Windows 10 Pro 22H2, build 19045.3803, in English, that had just been
@@ -1430,7 +1433,8 @@ page changes its language and when its text changes: no test listens for these e
 [Decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md). Tried on
 2026-12-26, on Windows 11 build 26300, on the computer that it was written on at 100% and
 125%, and in Windows Sandbox of the same build, in sessions that began at each scale. The
-owner looked at the help with these pictures on a real desktop the same day: the last item.
+owner looked at the help with these pictures on a real desktop the same day: see "On a real
+desktop, by the owner" below.
 
 - **Windows that are never shown, before anything was written.** A copy of the tool for the
   pictures sent `WM_PRINT` to windows of the program that it never showed. At 125% the client
@@ -1472,7 +1476,7 @@ owner looked at the help with these pictures on a real desktop the same day: the
   of the icon in both looks, and in the dark look the windows and the menus in the pictures
   are dark. A model looked at all 70 as small pictures and at four of them closely, and did
   not see that the taskbar of that picture began four pixels above the one beside it: the
-  owner did, in the last item.
+  owner did, see "On a real desktop, by the owner" below.
 - **How long the help takes.** A program opened the help of the real program on a hidden
   desktop in Windows Sandbox, and then every topic, one after another, each as soon as the
   pane had painted the one before, so that no picture was made ahead. Three times each, the
@@ -3102,8 +3106,10 @@ bright, when it was the first window after the sign-in. Tried on that day in Win
 
 ### The order of the photos that Windows undoes, and a heap moved one window at a time
 
-On 2026-12-15 the owner tried the change above on his desktop, Windows 11 build 26300 through
-Remote Desktop, with some thirty photos that lie on one another, and found:
+On 2026-12-15 the owner tried the change of
+[the shade after a click on the desktop](#the-shade-after-a-click-on-the-desktop) on his desktop,
+Windows 11 build 26300 through Remote Desktop, with some thirty photos that lie on one another,
+and found:
 
 1. With the properties of a photo open, after Win+D and a click on the button of the program
    on the taskbar, the other photos were not dimmed again.

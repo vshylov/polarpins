@@ -1,6 +1,9 @@
 # 0021. New photos take a default style, which the user sets in a window with a sample
 
 Accepted, 2026-12.
+[Decision 0026](0026-the-side-of-a-photo-does-not-count-its-shadow.md) made the sample 200 logical
+pixels, and since [decision 0062](0062-the-window-of-the-settings-is-called-settings-in-english.md)
+the item below "Default style..." is "Settings...".
 
 ## Context
 

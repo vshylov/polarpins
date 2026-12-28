@@ -1,6 +1,10 @@
 # 0036. Czech is built in, on the lines of the other translations
 
 Accepted, 2026-12. The owner asked for a Czech translation on 2026-12-07.
+[Decision 0103](0103-a-model-read-the-texts-of-every-language-again.md) replaces one point: since
+2026-12-23 the window of the settings is "Nastavení", the word of Windows, and the menus keep their
+word for options. Since [decision 0116](0116-the-program-draws-the-pictures-of-its-help.md) the
+program draws the pictures of the help itself, and no language has picture files.
 
 ## Context
 
