@@ -198,13 +198,13 @@ void SdiWindow::PlaceFrame(const core::ScreenRect& area, const core::ScreenRect*
 }
 
 void SdiWindow::ShowPlacedFrame(bool maximized) {
+    // A window lays its bars out when it is told its size, and the size that it was made with it
+    // is told when it is first shown. It draws itself before that, or is never shown.
+    LayoutBars();
     if (keptHidden()) {
-        // A window lays its bars out when it is told its size, and the size that it was made
-        // with it is told when it is first shown.
-        LayoutBars();
         return;
     }
-    ShowFramed(maximized ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL);
+    ShowOpened(maximized ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL, lastFocus());
     SetForegroundWindow(hwnd());
 }
 

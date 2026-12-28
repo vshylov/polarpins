@@ -238,6 +238,60 @@ title bar was white for one picture before it had its text.
 He was asked to open and close the Crop Board and the properties of a photo some thirty times from
 the Photo Manager, and to watch the top left corner of the screen. He found that all is well now.
 
+### The white boxes of a window that opens
+
+[Decision 0122](decisions/0122-a-window-opens-with-a-picture-of-itself.md). On 2026-12-28 the owner
+reported that on some of his computers the controls of the photo properties, the Crop Board and the
+options were not there yet while the window opened, and sent a picture of the properties with white
+boxes in the places of the controls, in the dark palette. Not noted: which computers, their Windows
+and their display scales.
+
+**Recorded** on the same day in Windows Sandbox, build 26100, 1920 x 1080 at 125%, through Remote
+Desktop with 60 pictures a second, in the dark palette with the animations of Windows on: every
+picture of the screen while the windows opened. The program ran at its own speed, and slowed down:
+its thread of the windows was stopped for 6 ms after every millisecond that it ran. The first
+picture of a window came some 55 ms after it had been shown.
+
+A window of a test program, whose five controls took 30 ms each to paint, had them pure white,
+picture after picture, until each had painted itself. With everything drawn over the controls when
+Windows asked for the background, or right after `ShowWindow`, none of its pictures had white.
+
+Then Polar Pins itself. A light box is a place of 16 by 8 pixels that is brighter all over than it
+was before the window opened and than it is afterwards:
+
+| Slowed down, 6 openings each | Openings with white, before | Most light boxes, before | Since |
+| --- | --- | --- | --- |
+| Options | 6 | 1661 | 9 |
+| Default style | 6 | 2094 | 18 |
+| Properties of a photo | 6 | 1224 | 11 |
+| Crop Board | 6 | 3192 | 21 |
+| Question before a deletion | 6 | 270 | 1 |
+| Photo Manager | 3 | 1309 | 1 |
+
+What is left since is no white of the window: the button OK and the photo of the sample, which move
+with the window, and the photos on the desktop, which get lighter when another window has closed.
+
+- **The help** has a thread of its own, which was not stopped. It was tried with the whole program on
+  one processor, which three busy threads had as well: 2 of 8 openings had white before, with up to
+  842 light boxes, and none of 8 since. It opened as fast as before.
+- **At its own speed,** with 4 openings each, the old program had white in 2 of the options, in 1 of
+  the default style, in 1 of the properties and in all 4 of the Crop Board, and the new one in none.
+  That was a build on the way to this one, which did not fill the borders of the window yet.
+- **What it costs,** at its own speed: from the command until the window was shown, the Crop Board
+  took 30 ms in place of 15, the Photo Manager 16 in place of 12, and the others no longer than
+  before.
+- **An earlier build** put its picture in only when Windows asked for the background.
+  In one of 4 openings of the Crop Board the first picture still had the white of the window, with
+  its menu bar painted already. The next build left the borders of the window white, which nobody
+  sees otherwise: in the first picture of the Crop Board they were a light frame.
+- **The windows that had opened** were compared pixel by pixel, before and since, all seven of them:
+  they are the same, but for what lay under the pointer.
+
+**The owner** tried the program with the change on the same day. He was asked to open the properties
+of a photo, the Crop Board and the options several times, in the dark palette, on the computers
+where he had seen the white boxes. He found that all is well now. Not noted: which computers, their
+Windows and their display scales.
+
 ### A second start of the program
 
 [Decision 0101](decisions/0101-a-second-start-shows-the-photo-manager-of-the-copy-that-runs.md).

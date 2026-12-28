@@ -37,6 +37,7 @@ namespace {
 
 constexpr wchar_t kClassName[] = L"PolarPinsTestWindow";
 constexpr UINT kPing = WM_APP + 1;
+constexpr COLORREF kGround = RGB(10, 60, 20);
 
 // Records the messages that reach the object.
 class TestWindow : public win::Window {
@@ -339,7 +340,7 @@ TEST(WindowIsShownWithoutItsFrame) {
         const test::FrameDrawing drawing;
         TestWindow window;
         CHECK(window.Create(nullptr, WS_OVERLAPPEDWINDOW));
-        window.ShowFramed(SW_SHOWNORMAL);
+        window.ShowFramed(SW_SHOWNORMAL, kGround);
         test::CheckShownWithoutFrame(drawing, window.hwnd());
     });
     CHECK(ran);
@@ -351,7 +352,7 @@ TEST(WindowIsShownWithItsFrameBeforeWindows11) {
         REQUIRE(drawing.placed());
         TestWindow window;
         CHECK(window.Create(nullptr, WS_OVERLAPPEDWINDOW));
-        window.ShowFramed(SW_SHOWNORMAL);
+        window.ShowFramed(SW_SHOWNORMAL, kGround);
         CHECK(IsWindowVisible(window.hwnd()));
         CHECK(drawing.Of(window.hwnd()).empty());
     });
@@ -367,7 +368,7 @@ TEST(WindowLeavesOutOldNewsAboutItsFrame) {
         REQUIRE(drawing.placed());
         TestWindow window;
         CHECK(window.Create(nullptr, WS_OVERLAPPEDWINDOW));
-        window.ShowFramed(SW_SHOWNORMAL);
+        window.ShowFramed(SW_SHOWNORMAL, kGround);
         SendMessageW(window.hwnd(), WM_DWMNCRENDERINGCHANGED, FALSE, 0);
         CHECK(!window.SawMessage(WM_DWMNCRENDERINGCHANGED));
         // What is true is heard.

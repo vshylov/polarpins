@@ -55,6 +55,10 @@ protected:
     void GiveIcons();
     void RefreshPalette();
 
+    // Shows the window for the first time, laid out and in its place. The control that gets the
+    // keyboard next is drawn as the one that has it from the beginning.
+    void ShowOpened(int command, HWND keyboard);
+
     // Hides the window and reports it as closed.
     void Close();
 

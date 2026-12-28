@@ -8,6 +8,8 @@
 
 namespace polarpins::win {
 
+class FirstPicture;
+
 // Owns an HWND and routes its messages to a virtual handler.
 class Window {
 public:
@@ -41,7 +43,11 @@ protected:
     // draws the border and the shadow of a new window in the corner of the screen first, for one
     // picture, wherever the window is and in whatever order it was placed and shown. It does not if
     // it is told to draw no frame until the window is shown. See decision 0077.
-    void ShowFramed(int command);
+    //
+    // The window is seen with its controls from the first moment on: it draws itself while it
+    // is hidden, so what is in it has to be laid out by then. What is maximized gets its size
+    // only when it is shown, and has the ground until it has drawn itself. See FirstPicture.
+    void ShowFramed(int command, COLORREF ground);
 
     virtual LRESULT OnMessage(UINT message, WPARAM wParam, LPARAM lParam);
 
@@ -51,6 +57,7 @@ private:
                                        LPARAM lParam) noexcept;
 
     HWND hwnd_ = nullptr;
+    FirstPicture* firstPicture_ = nullptr;  // while the window is being shown
 };
 
 // Call it before the program shows its first window. Windows gives the pointer a ring while a

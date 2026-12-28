@@ -8,6 +8,7 @@
 #include <dwmapi.h>
 
 #include "win/failure.hpp"
+#include "win/first_picture.hpp"
 #include "win/touch.hpp"
 
 namespace polarpins::win {
@@ -85,14 +86,27 @@ bool Window::CreateNative(const wchar_t* className, DWORD exStyle, DWORD style, 
                            GetModuleHandleW(nullptr), this) != nullptr;
 }
 
-void Window::ShowFramed(int command) {
-    if (!HasThinBorder(hwnd_)) {
-        ShowWindow(hwnd_, command);
-        return;
+void Window::ShowFramed(int command, COLORREF ground) {
+    const HWND window = hwnd_;
+    FirstPicture picture(window, ground);
+    if (command != SW_SHOWMAXIMIZED) {
+        picture.Take();
     }
-    SetFrameDrawing(hwnd_, DWMNCRP_DISABLED);
-    ShowWindow(hwnd_, command);
-    SetFrameDrawing(hwnd_, DWMNCRP_USEWINDOWSTYLE);
+    firstPicture_ = &picture;
+    const bool thinBorder = HasThinBorder(window);
+    if (thinBorder) {
+        SetFrameDrawing(window, DWMNCRP_DISABLED);
+    }
+    ShowWindow(window, command);
+    if (thinBorder) {
+        SetFrameDrawing(window, DWMNCRP_USEWINDOWSTYLE);
+    }
+    firstPicture_ = nullptr;
+    if (!picture.Fits()) {
+        picture.Take();
+    }
+    // Some of the controls have wiped their places meanwhile.
+    picture.Show();
 }
 
 LRESULT Window::OnMessage(UINT message, WPARAM wParam, LPARAM lParam) {
@@ -123,6 +137,17 @@ LRESULT CALLBACK Window::WindowProc(HWND window, UINT message, WPARAM wParam,
     // Windows Vista, which could be seen for one picture.
     if (message == WM_DWMNCRENDERINGCHANGED && !wParam && FrameIsDrawn(window)) {
         return 0;
+    }
+
+    // While the window is being shown, its picture goes into it with the first message that it
+    // gets as a visible one. By then it can be on the screen already, and it still has to become
+    // the active one and to paint its frame before Windows asks it for its background, which is
+    // not to wipe the picture.
+    if (self->firstPicture_) {
+        self->firstPicture_->ShowOnce();
+        if (message == WM_ERASEBKGND) {
+            return 1;
+        }
     }
 
     const LRESULT result = self->OnMessage(message, wParam, lParam);
