@@ -54,7 +54,7 @@ picture = "Une photo de la Joconde que l’on fait pivoter à l’aide de sa poi
 [look]
 eyebrow = "Sur mesure"
 title = "À chaque photo son style"
-text = "Ajustez le cadre, l’ombre ainsi que le texte, la police et la couleur de la légende — sur une seule photo ou sur plusieurs d’un coup."
+text = "Ajustez le cadre, l’ombre ainsi que la police et la couleur de la légende — sur une seule photo ou sur plusieurs d’un coup."
 picture = "La même photo en trois variantes&nbsp;: avec un cadre clair et une légende, avec un cadre sombre, et sans cadre"
 
 [manager]

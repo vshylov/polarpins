@@ -54,7 +54,7 @@ picture = "Zdjęcie Mony Lisy obracane za uchwyt"
 [look]
 eyebrow = "Wygląd"
 title = "Każde zdjęcie we własnym stylu"
-text = "Dobierz ramkę, cień oraz tekst, czcionkę i kolor podpisu — dla jednego zdjęcia albo wielu naraz."
+text = "Dobierz ramkę, cień oraz czcionkę i kolor podpisu — dla jednego zdjęcia albo wielu naraz."
 picture = "To samo zdjęcie w trzech wariantach: z jasną ramką i podpisem, z ciemną ramką oraz bez ramki"
 
 [manager]

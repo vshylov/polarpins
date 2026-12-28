@@ -15,6 +15,8 @@ release.
   longer moves a photo with a word that also means "turn it off", and the Japanese messages
   name the long and the short side of a picture. Still no native speaker has read these
   translations.
+- The Ukrainian texts read better in eleven places. Two messages no longer say that a photo may not
+  be added when it could not be added, and eight sentences of the help are clearer.
 
 ## [0.8.0] - 2026-12-27
 

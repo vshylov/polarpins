@@ -3995,3 +3995,26 @@ of `site/texts` and the pages of `site/content` in all thirteen translated langu
   9 px, and with Verdana in place of all three fonts of the site at 16 and 24 px, after one
   long single-word French eyebrow (*Personnalisation*, 28 px too wide at 320 px with 24 px
   letters in Verdana) was shortened to *Sur mesure*.
+
+Later still on 2026-12-28, the owner had a model made for Ukrainian, MamayLM Gemma 3 12B IT v2.0,
+consulted about the Ukrainian texts of the site, the help and the interface
+([decision 0120](decisions/0120-a-ukrainian-model-read-the-ukrainian-texts.md)). It ran on another
+computer of the owner, in llama.cpp.
+
+- **The model itself** chose the right phrase in all 25 pairs of a right one and a common mistake,
+  asked in both orders. About words it contradicted itself and the pages of Microsoft, so those
+  were looked up there.
+- **The reading.** It read 530 texts four times beside the English ones and made 1,038 proposals,
+  and it translated the site from English anew for comparison. 45 changes went in, 34 on the site,
+  8 in the help and 3 in the interface.
+- **The checks.** `python tools/check_repo.py` and `zola --root site check --skip-external-links`
+  passed, and so did `tools/site_widths.py` in Edge 159 on Windows, with letters of 16 and 24 px.
+  It was not run with Verdana in place of the fonts of the site.
+- All the tests ran in Windows Sandbox at 125%, with nobody disconnected: 568 of
+  `polarpins_tests`, 798 of `polarpins_integration_tests` and 83 of `polarpins_smoke_tests`, with
+  no failed check and none skipped. The program that they ran was seen to hold the new texts.
+- One sentence of the home page was corrected after that in English and eleven more languages, and
+  `tools/check_repo.py`, the check of Zola and `tools/site_widths.py` were run again and passed, as
+  before.
+- Nobody looked at the pages, the help or the messages after the changes. The Ukrainian text for
+  the Store was not read.

@@ -54,7 +54,7 @@ picture = "Una foto della Gioconda ruotata tramite la maniglia"
 [look]
 eyebrow = "Stile personale"
 title = "A ogni foto il suo stile"
-text = "Personalizza cornice, ombra e testo, carattere e colore della didascalia, su una singola foto o su più foto contemporaneamente."
+text = "Personalizza cornice e ombra, oltre a carattere e colore della didascalia, su una singola foto o su più foto contemporaneamente."
 picture = "La stessa foto in tre varianti: con cornice chiara e didascalia, con cornice scura e senza cornice"
 
 [manager]

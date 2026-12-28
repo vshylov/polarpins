@@ -68,7 +68,7 @@ picture = "A photo of the Mona Lisa that is being turned by its grip"
 [look]
 eyebrow = "Its own look"
 title = "Each one can look its own way"
-text = "Change the frame, the shadow and the caption with its font and color, for one photo or for several at once."
+text = "Change the frame, the shadow, and the font and color of the caption, for one photo or for several at once."
 picture = "The same photo three times: with a light frame and a caption, with a dark frame, and without a frame"
 
 [manager]

@@ -54,7 +54,7 @@ picture = "Una foto de la Mona Lisa girándose desde su tirador"
 [look]
 eyebrow = "Estilo propio"
 title = "Cada foto con su propio estilo"
-text = "Personalice el marco, la sombra y el texto, la fuente y el color de la leyenda, tanto en una sola foto como en varias a la vez."
+text = "Personalice el marco y la sombra, así como la fuente y el color de la leyenda, tanto en una sola foto como en varias a la vez."
 picture = "La misma foto en tres variantes: con marco claro y leyenda, con marco oscuro y sin marco"
 
 [manager]
