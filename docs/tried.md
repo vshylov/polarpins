@@ -2057,7 +2057,8 @@ On 2026-12-07, on a Windows 11 in English (`en-US`) at 125%:
 
 [Decision 0103](decisions/0103-a-model-read-the-texts-of-every-language-again.md). On 2026-12-23
 the owner asked for the translations, the English texts and the help pages to be gone through.
-**A model read them, and still no native speaker has read any but the Russian ones.** On a
+**A model read them, and no native speaker had read any but the Russian ones then. The owner read
+the Ukrainian ones on 2026-12-28.** On a
 Windows 11 in English (`en-US`) at 125%:
 
 - For each of the twelve languages other than English and Russian, a model of its own read the
@@ -4021,3 +4022,26 @@ computer of the owner, in llama.cpp.
   for the Microsoft Store say so since then.
   The owner read the Ukrainian text for the Store as well, which the model had not been given, and
   found nothing to change. Nobody opened the three changed messages in the program by hand.
+
+On the same day the owner asked for these changes to be looked at, and for every text to be read
+once more: the language files, the help pages, the texts and pages of the site, the texts for the
+Microsoft Store and those of Setup
+([decision 0121](decisions/0121-a-translated-privacy-page-promises-what-the-english-one-promises.md)).
+
+- **The reading.** Claude Fable 5.2 read the English, Russian and Ukrainian texts, and a copy of
+  it read each of the eleven other languages beside the English ones. The interface, the help,
+  the texts for the Store and those of Setup had no difference in meaning in any language, and
+  every name that the site quotes was that of its language file. The privacy page had changed its
+  meaning in all thirteen translated languages, in the same sentences, and the other texts of the
+  site had some twenty plain mistakes.
+- **The corrections.** The same copies corrected their privacy pages, from the sentences as they
+  were before the rewording, and the model of the session the Russian and the Ukrainian one. 36
+  files changed, all of them texts of the site and documents. Nothing of the program changed, so
+  its tests were not run again.
+- **The checks.** `python tools/check_repo.py` and `zola --root site check --skip-external-links`
+  passed, and so did `tools/site_widths.py` in Edge 159 on Windows, for 57 pages in both states of
+  the site with letters of 16 and 24 px. It was not run with Verdana in place of the fonts of the
+  site.
+- **Not tried.** Nobody who speaks one of the eleven languages has read the corrections, and the
+  owner had not yet read the Russian and Ukrainian ones when this was written. About two hundred
+  remarks came back in all, and those on terms and on taste were left as they are.

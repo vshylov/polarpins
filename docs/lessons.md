@@ -1520,6 +1520,15 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
 - **The end of a line in a paragraph is a blank**, also between two Chinese or Japanese
   characters, which have none between them. A page of Markdown in these languages has each
   paragraph in one line.
+- **A text that is reworded to sound natural also promises more.** In 2026-12 a model rewrote
+  the privacy page in thirteen languages so that it would not follow the English sentences word
+  for word. Every page then said that the author gets "aggregate" data, that a portable version
+  writes "nothing" to the registry, and that things are stored, seen and used "only" so: words
+  that make a sentence round, and promises that the English page does not make. The check of the
+  repository compares links, tags and placeholders, and saw nothing. After such a rewording,
+  read a page that makes promises against the English one, sentence by sentence, and look for
+  "only", "exclusively", "fully", "isolated" and "aggregate"
+  ([decision 0121](decisions/0121-a-translated-privacy-page-promises-what-the-english-one-promises.md)).
 
 ## Testing
 
