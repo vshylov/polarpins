@@ -49,5 +49,5 @@ itself, and `cl` would warn there that `/Od` takes the place of `/O2`.
   took 64 seconds instead of 230.
 - A test of the integration tests must not need anything that a smoke test changes, or the other
   way around. What both use is the folder `%TEMP%\PolarPinsTests`, see
-  [lessons](../lessons.md#other-techniques).
+  [lessons](../lessons.md#files-and-disks-in-a-test).
 - A debugger shows the code of the tests as it is written, also in Release.

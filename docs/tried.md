@@ -816,7 +816,7 @@ day, on Windows 11 build 26300, in Release:
   for their list, took 0.97 ms before and 1.75 ms with the change, in three runs of each. One
   file read and asked for every text of the program, as a change of the language does, took
   0.22 ms and 0.27 ms. For 209 keys of many lengths the index costs more than it saves, see
-  "Time a search with real names" in [lessons.md](lessons.md#other-techniques).
+  "Time a search with real names" in [lessons.md](lessons.md#speed-in-a-test).
 - A list of 1000 photos was saved in 7.9 ms and 7.6 ms, read as a text in 5.5 ms and 4.7 ms,
   and its photos were read from that in 8.8 ms and 9.1 ms. The settings were saved in 12 us by
   both, and read in 23 us and 20 us.
@@ -2453,7 +2453,7 @@ monitor on the left had begun at -1920. The three test programs passed there, wi
 tests, and the session counted as disconnected before and after. On 2026-12-17
 `tools/tests_in_sandbox.ps1 -Disconnected` ran again with one monitor of 2560 x 1440 at 125%: 464,
 595 and 71 tests passed in both states, once the test of a heap named the monitor as the program
-finds it ([lessons](lessons.md#other-techniques)). That test passed in both states at 200% as well.
+finds it ([lessons](lessons.md#profiles-and-starts-of-the-program)). That test passed in both states at 200% as well.
 
 ### The tray icon after a change of the display scale
 
