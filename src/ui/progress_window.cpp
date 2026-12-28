@@ -138,7 +138,7 @@ bool ProgressWindow::Open() {
     SetWindowPos(hwnd(), nullptr, monitor.x + (monitor.width - width) / 2,
                  monitor.y + (monitor.height - height) / 2, 0, 0,
                  SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
-    ShowFramed(SW_SHOWNORMAL);
+    ShowFramed(SW_SHOWNORMAL, chrome::CurrentPalette().base);
     SetForegroundWindow(hwnd());
     SetFocus(button_);
     return true;

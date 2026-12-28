@@ -21,6 +21,18 @@ holds.
   ([decision 0077](decisions/0077-a-window-has-no-frame-while-it-is-shown.md)). What was seen for one
   picture is found by recording every picture of the screen (Desktop Duplication, in Windows
   Sandbox) and looking for pixels that differ from the first one and from the last.
+- **What a new window has not painted yet is white, and it is seen.** Windows shows the window and
+  begins its movement before it asks for any painting. A window with `WS_CLIPCHILDREN` leaves the
+  places of its controls out when it paints, and each control paints only when no other message
+  waits. A computer that is quick enough hides that, and a screenshot nearly never has it. So
+  `ShowFramed` puts a picture of the whole window into it first
+  ([decision 0122](decisions/0122-a-window-opens-with-a-picture-of-itself.md)). Whoever changes the
+  window right after it is shown has the old state seen for a moment: change it before.
+- **To see what a slow computer shows,** stop the thread of the windows for 6 ms after every
+  millisecond that it runs (`SuspendThread`, `ResumeThread`) and record every picture of the screen
+  meanwhile. With the whole program on one processor beside three busy threads, that thread was
+  hardly slower. The help has a thread of its own, which has to be stopped by itself. Set a thread
+  free before the probe ends, or the program hangs.
 - **`WM_DWMNCRENDERINGCHANGED` is posted and can come when it is no longer true.** If the drawing of
   the frame is turned off and on again at once, the window hears of the first after the second, and
   `DefWindowProc` paints the blue frame of Windows Vista. `Window::WindowProc` asks Windows first
@@ -829,6 +841,9 @@ of it.
   window on a second monitor with another scale is such a case, too. To see it, start the program
   at one scale and change the scale while it runs: a program that was started at the new scale
   shows nothing. `StrayFrameLine` of the tests draws the line at another row.
+- **`WM_PRINT` with `PRF_CHILDREN` prints the highest control first.** One that lies on another, as
+  the search field of the help lies on a toolbar, is then under it in the picture.
+  `win::FirstPicture` prints the controls itself, from the lowest one on.
 - **`WM_PRINT` without `PRF_NONCLIENT` puts the controls at other places than the window:** the
   client area begins in the corner of the picture then, and the controls are as far from it as from
   the corner of the whole window. All tests but the eye missed it in 2026-12. Now one compares the

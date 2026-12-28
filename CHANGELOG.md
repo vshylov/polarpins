@@ -7,6 +7,12 @@ release.
 
 ## [Unreleased]
 
+### Fixed
+
+- The windows open with everything in them. On some computers the settings, the properties of a
+  photo, the Crop Board and the other windows could be seen with white boxes for a moment, in the
+  places of their buttons, sliders and lists, most of all with dark colors.
+
 ## [0.8.1] - 2026-12-28
 
 Better texts in Chinese, Italian, Japanese, Korean, Polish, Russian and Ukrainian. The program does

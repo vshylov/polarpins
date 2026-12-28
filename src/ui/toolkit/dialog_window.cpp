@@ -486,7 +486,7 @@ void DialogWindow::Present(core::ScreenPoint position) {
         GiveKeyboardTo(focus);
         return;
     }
-    ShowFramed(SW_SHOWNORMAL);
+    ShowOpened(SW_SHOWNORMAL, focus);
     SetForegroundWindow(hwnd());
     if (focus) {
         SetFocus(focus);

@@ -155,6 +155,8 @@ add_library(polarpins_win STATIC
     src/win/failure.hpp
     src/win/file_io.cpp
     src/win/file_io.hpp
+    src/win/first_picture.cpp
+    src/win/first_picture.hpp
     src/win/font_faces.cpp
     src/win/font_faces.hpp
     src/win/handles.cpp
@@ -528,6 +530,7 @@ add_executable(polarpins_integration_tests
     tests/integration/test_logger.cpp
     tests/integration/test_message_windows.cpp
     tests/integration/test_open_dialog.cpp
+    tests/integration/test_opening_windows.cpp
     tests/integration/test_options_window.cpp
     tests/integration/test_paint_pace.cpp
     tests/integration/test_photo_desk.cpp

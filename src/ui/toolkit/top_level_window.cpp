@@ -83,6 +83,12 @@ void TopLevelWindow::RefreshPalette() {
     }
 }
 
+void TopLevelWindow::ShowOpened(int command, HWND keyboard) {
+    NoteKeyboard(hwnd(), keyboard);
+    ShowFramed(command, palette_.base);
+    NoteKeyboard(hwnd(), nullptr);
+}
+
 void TopLevelWindow::Close() {
     if (closed_) {
         return;

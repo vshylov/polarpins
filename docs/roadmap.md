@@ -26,6 +26,8 @@ item here.
   Not tried: other versions of Windows 11 than builds 26100 and 26300. On Windows 10, where the
   windows are shown as before, [nothing was seen](tried.md#windows-10-22h2-with-two-monitors), but
   with nine pictures a second, which can miss a flash.
+- **[The white boxes of a window that opens](tried.md#the-white-boxes-of-a-window-that-opens).** The
+  owner tried it and found them gone. Not known to have been tried: Windows 10.
 - **[A second start of the program](tried.md#a-second-start-of-the-program).** The owner tried it
   on his desktop on 2026-12-22, on Windows 11. Not known to be tried: each way of starting it again,
   from the Start menu, a shortcut and a button pinned to the taskbar, and the Photo Manager behind

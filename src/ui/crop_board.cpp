@@ -220,20 +220,25 @@ void CropBoardWindow::DeliverPicture(int token, core::PixelBuffer pixels, int fu
     sourcePath_ = pendingPath_;
     transforms_.clear();
     AdoptPicture(std::move(pixels), fullWidth, fullHeight);
-    if (!shown_) {
+    const bool opens = !shown_;
+    if (opens) {
         selection_.SetRatio(initialCrop_);
         if (initialCrop_.width <= 0 || initialCrop_.height <= 0) {
             selection_.Clear();
         }
         shown_ = true;
         SizeForPicture();
-        ShowFrame(workArea_, false, centered_ ? nullptr : &subject_);
+        PlaceFrame(workArea_, centered_ ? nullptr : &subject_);
         ApplyFitZoom();
-        GiveKeyboardTo(canvas_->hwnd());
     }
     UpdateCommands();
     UpdateStatus();
     InvalidateRect(canvas_->hwnd(), nullptr, FALSE);
+    if (opens) {
+        // Last, as the window opens with what is in it by now.
+        ShowPlacedFrame(false);
+        GiveKeyboardTo(canvas_->hwnd());
+    }
 }
 
 void CropBoardWindow::AdoptPicture(core::PixelBuffer pixels, int fullWidth, int fullHeight) {
