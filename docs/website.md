@@ -194,7 +194,8 @@ zola --root site serve          # http://127.0.0.1:1111
   "Coming soon" where its buttons are now, and the two cards of the page for downloading have no
   buttons.
 - Templates of other versions of Zola can differ: 0.23 changed the language they are written in. To
-  update it, change the version and the SHA-256 in `site.yml`, this page and your own copy together.
+  update it, change the version and the SHA-256 in `site.yml`, this page,
+  [developing.md](developing.md#installing-it) and your own copy together.
 - What the site says about the program has to be true of the released version. The privacy page
   also has to match the code. The style sheet draws a photo as the program does: if the frames of
   the program change, `.pin` has to follow.

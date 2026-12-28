@@ -3388,6 +3388,28 @@ once. With that he has tried there all that changed because of his first trial. 
 its own: a finger that comes down beyond the edge of the photo, where only the rim of the grip
 can be hit.
 
+## Working on Polar Pins
+
+### A new computer
+
+On 2026-12-28 a model wrote [developing.md](developing.md) on the owner's computer, a Windows 11 Pro
+build 26300 that has all the tools, and ran most of its commands in a fresh clone of `main` at
+`698c411`, with PowerShell 7.6.11, Visual Studio Community 2026 18.13, CMake 4.5.2, Python 3.15.2,
+Zola 0.22.1 and Inno Setup 7.1.0:
+
+- **The program:** the Release build from nothing took 82 seconds and has 223 MB. The unit tests,
+  `tools/check_repo.py` and `tools/format.py --check` passed.
+- **The files of a release:** the installer, the portable copy and the package were made, and all 35
+  checks of `tools/release_in_sandbox.ps1` passed.
+- **The sandbox:** `tools/tests_in_sandbox.ps1 -Filter CropBoard` passed in a minute, with the build.
+- **The site:** `zola serve` answered for four pages, and `tools/site_widths.py` passed in 95
+  seconds.
+- **The Build Tools without Visual Studio:** those of 2022, 17.14, built the program and a fuzz
+  target. With warnings as errors they stopped at `tests/unit/test_photo.cpp`, with C4127.
+
+The names of the packages were looked up with `winget show`, and which component of Visual Studio
+2026 has which tool in the catalog that its installer keeps. Nothing was installed.
+
 ## Releases
 
 ### The files of a release, which are not signed

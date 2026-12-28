@@ -118,6 +118,9 @@ closes the running program.
 
 ## Building it
 
+[docs/developing.md](docs/developing.md) says what to install on a new computer, and has the
+commands for the program, its tests, the installer and the site in one place.
+
 It is built with Visual Studio 2026 (C++ desktop development) and CMake. `CMakeLists.txt` asks for
 CMake 3.25 and C++20, and the newest CMake knows the newest Visual Studio. The program needs
 nothing but Windows and the C++ standard library, and the build downloads nothing.
