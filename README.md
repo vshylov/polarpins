@@ -88,10 +88,10 @@ of the language need. If the language needs another font than the one Windows sh
 in, name it under `[Main]`, as in `Font=Yu Gothic UI`.
 
 The translations other than the Russian one, of the interface and of the help, were written by an
-AI model in 2026-12, in the words that Windows uses in each language. No native speaker has read
-them yet, and no Windows in those languages has been tried. The site is in the same languages, and
-a model wrote its pages in the same way. If a text reads wrong, please fill in
-the form [Translation](https://github.com/vshylov/polarpins/issues/new?template=translation.yml).
+AI model in 2026-12, in the words that Windows uses in each language. A native speaker has read the
+Ukrainian ones, and nobody the others yet, and no Windows in those languages has been tried. The
+site is in the same languages, and models wrote its pages in the same way. If a text reads wrong,
+please fill in the form [Translation](https://github.com/vshylov/polarpins/issues/new?template=translation.yml).
 
 At its first start Polar Pins takes the language that Windows shows its own texts in, if it has it,
 and English otherwise. After that the language is a setting like any other. A language file says

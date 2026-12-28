@@ -1,22 +1,24 @@
 +++
 title = "Transferir"
-description = "Como obter o Polar Pins e do que ele precisa."
+description = "Transferir o Polar Pins — requisitos do sistema e licença."
 template = "download.html"
 +++
 
-## Do que o programa precisa
+## Requisitos do sistema
 
-- Windows 10 de 64 bits, versão 1703 ou posterior, ou Windows 11.
+- Windows 10 (versão 1703 ou posterior) ou Windows 11, de 64 bits.
 
-Não é preciso instalar mais nada.
+Não é necessário instalar quaisquer componentes adicionais.
 
 ## Licença {#license}
 
-O Polar Pins é software livre, © 2026 Vladimir Shylov. Pode utilizá-lo, alterá-lo e partilhá-lo
-nos termos da [Licença Pública Geral GNU](https://www.gnu.org/licenses/gpl-3.0.html)
-(GNU General Public License), apenas na versão 3. É fornecido sem qualquer garantia. Existem alguns
-termos adicionais: por exemplo, o nome do autor tem de ser mantido, e as versões modificadas têm de
-ser assinaladas como diferentes.
+O Polar Pins é software livre, © 2026 Vladimir Shylov. Pode utilizá-lo, modificá-lo e
+redistribuí-lo ao abrigo da
+[Licença Pública Geral GNU](https://www.gnu.org/licenses/gpl-3.0.html) (GNU General Public
+License), exclusivamente na versão 3. É disponibilizado sem qualquer garantia. Aplicam-se algumas
+condições adicionais: nomeadamente, o nome do autor tem de ser mantido e as versões modificadas têm
+de indicar claramente que foram alteradas.
 
-Os ficheiros `LICENSE.txt` e `NOTICE.txt` contêm todos os termos. Acompanham todas as cópias do
-programa e encontram-se junto do [código-fonte](https://github.com/vshylov/polarpins).
+Todos os termos constam dos ficheiros `LICENSE.txt` e `NOTICE.txt`, fornecidos com cada cópia do
+programa e disponíveis juntamente com o
+[código-fonte](https://github.com/vshylov/polarpins).

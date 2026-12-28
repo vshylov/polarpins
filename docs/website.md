@@ -230,7 +230,9 @@ zola --root site serve          # http://127.0.0.1:1111
 ## Languages
 
 The site is in every language of the program
-([decision 0118](decisions/0118-the-site-is-in-every-language-of-the-program.md)). English is at
+([decision 0118](decisions/0118-the-site-is-in-every-language-of-the-program.md),
+[decision 0119](decisions/0119-the-texts-of-the-site-are-reworded-in-thirteen-languages.md)).
+English is at
 the addresses that the site always had, and every other language has a part that is named after
 it: `polarpins.com/de/`, `polarpins.com/pt-br/download/`. `site/zola.toml` names the languages,
 each as Windows names it, in small letters.
@@ -260,10 +262,15 @@ A link that a translation has lost stops nothing, and only this check finds it.
   line in a paragraph as a blank, and these languages have none between their characters.
 - **A privacy page in another language begins by saying that it is a translation**, with a link
   to the English page, which counts where the two differ. The Microsoft Store has the address of
-  the English one.
+  the English one. The page says what the English one says, sentence by sentence, and promises
+  nothing more: no "only", "isolated" or "aggregate" that the English sentence does not have
+  ([decision 0121](decisions/0121-a-translated-privacy-page-promises-what-the-english-one-promises.md)).
 - **The words of the program are those of its language file**: the names of the windows, of the
   items of the menus and of the options, as `resources/languages` has them. The help page of the
-  language says how it writes keys and quotes, and how it speaks to its reader.
+  language says how it writes keys and quotes, and how it speaks to its reader, except in
+  Italian, where the site addresses the reader directly as its buttons and the menus of the
+  program do. Beyond those names, a sentence is written as the language itself puts the thought,
+  not word for word after the English one.
 - **The words of Windows are quoted only where they are known.** The page for downloading says
   what Windows shows when the installer starts, and the privacy page names a page of its
   settings. A reader has to find those words on the screen. Where the words of Windows in a

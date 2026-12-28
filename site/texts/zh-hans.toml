@@ -4,8 +4,8 @@ name = "简体中文"
 
 [bar]
 skip = "跳到正文"
-main = "主要"
-more = "更多"
+main = "主导航"
+more = "更多链接"
 language = "语言"
 privacy = "隐私"
 download = "下载"
@@ -13,16 +13,16 @@ credits = "致谢"
 source = "源代码"
 
 [home]
-title = "Polar Pins：你的照片，钉在桌面上"
-description = "Polar Pins 把你喜爱的照片摆放在 Windows 桌面上，就像钉在墙上一样。"
-with_a_photo = "你可以对照片做什么"
+title = "Polar Pins：把心爱的照片摆上桌面"
+description = "Polar Pins 将你喜爱的照片铺在 Windows 桌面上，配上白色边框与说明文字，就像书桌上的纸质照片一样自然。"
+with_a_photo = "照片操作"
 the_windows = "Polar Pins 的窗口"
 
 [hero]
 eyebrow = "适用于 Windows 的自由软件"
-title = "你的照片，钉在桌面上"
-lead = "Polar Pins 把你喜爱的照片摆放在 Windows 桌面上，配上白色边框和说明文字。你可以移动、旋转它们，让它们相互交叠，就像在墙上布置照片一样。"
-picture = "桌面上有七张带白色边框的照片，叠在壁纸上面，相互交叠：《蒙娜丽莎》、海滩上的狗、运河边的房屋、树懒、公路、观赏南瓜和楼梯"
+title = "把心爱的照片摆上桌面"
+lead = "Polar Pins 为你喜爱的照片加上白色边框与说明文字，直接摆放在 Windows 桌面上。像整理书桌上的纸质照片一样，随手移动、微调角度、自由叠放。"
+picture = "桌面上有七张带白色边框的照片，错落叠放在壁纸上：《蒙娜丽莎》、海滩上的小狗、运河边的房屋、树懒、公路、观赏南瓜和楼梯"
 
 [captions]
 mona_lisa = "蒙娜丽莎"
@@ -31,107 +31,107 @@ october = "十月"
 slow_sunday = "慵懒周日"
 
 [layers]
-eyebrow = "在桌面上"
+eyebrow = "融入桌面"
 title = "放在哪里，就留在哪里"
-text = '照片叠在壁纸上面，位于你的窗口下方；按 <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd></span> 显示桌面时，它们仍留在原处。'
-picture = "上下叠放的三层：最下面是壁纸，中间是照片，最上面是一个窗口"
+text = '照片铺在壁纸上方、各个程序窗口下方；即使按下 <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd></span> 显示桌面，它们也依然稳稳留在原位。'
+picture = "上下叠放的三个图层：底层是壁纸，中间是照片，顶层是程序窗口"
 wallpaper = "壁纸"
 photos = "你的照片"
-windows = "你的窗口"
+windows = "程序窗口"
 
 [arrange]
-eyebrow = "自己动手"
-title = "照片由你亲手摆放"
-text = "拖动照片可以移动它，拖动它的控制柄可以旋转它和调整大小。也可以按住 Ctrl 或 Shift 并滚动鼠标滚轮。一切就位后，把照片锁定。"
+eyebrow = "随手布置"
+title = "亲手摆出喜欢的布局"
+text = "按住照片拖动即可移位，拉动控制柄就能旋转角度或调整大小；也可以按住 Ctrl 或 Shift 滚动鼠标滚轮。摆好位置后把照片锁定，就不怕误触挪动了。"
 turn = "<kbd>Ctrl</kbd> + 滚轮"
 turns = "旋转"
 resize = "<kbd>Shift</kbd> + 滚轮"
 resizes = "调整大小"
-fingers = "两根手指"
-fingers_do = "旋转、调整大小和移动"
-picture = "一张正在用控制柄旋转的《蒙娜丽莎》照片"
+fingers = "双指触控"
+fingers_do = "旋转、缩放与移动"
+picture = "正在通过控制柄旋转的《蒙娜丽莎》照片"
 
 [look]
-eyebrow = "自己的样子"
-title = "每张照片都可以有自己的样子"
-text = "更改边框、阴影和说明文字，以及说明文字的字体和颜色：可以只更改一张照片，也可以同时更改多张。"
-picture = "同一张照片显示三次：带浅色边框和说明文字、带深色边框、不带边框"
+eyebrow = "个性外观"
+title = "每张照片都能独具风格"
+text = "自由调整边框、阴影，以及说明文字的字体与颜色——既可单独修饰一张，也能批量统一多张。"
+picture = "同一张照片的三种样式：浅色边框配说明文字、深色边框、无边框"
 
 [manager]
 eyebrow = "照片管理器"
-title = "你的所有照片都在一个窗口中"
-text = "照片管理器显示桌面上的所有照片。你可以按自己的顺序排列它们，同时更改多张，还能把跑到屏幕之外的照片移回来。"
-picture = "照片管理器窗口，其中有八个缩略图"
+title = "一个窗口，尽览所有照片"
+text = "照片管理器集中展示桌面上的全部照片。你可以自由调整排列顺序、同时批量修改多张照片，还能把跑到屏幕之外的照片移回来。"
+picture = "显示八张缩略图的照片管理器窗口"
 
 [crop]
 eyebrow = "照片编辑器"
-title = "选出重要的部分"
-text = "在照片编辑器中选择照片要显示的部分。三分法或黄金分割网格可以帮助你构图。你还可以旋转、翻转图片，或者换成另一张图片。"
-picture = "照片编辑器，其中选中了《蒙娜丽莎》的一部分"
+title = "留住画面精彩焦点"
+text = "在照片编辑器中框选想要展示的画面区域，借助三分法或黄金分割网格轻松构图；还能随时旋转、翻转图片，或直接替换成新图片。"
+picture = "在照片编辑器中框选《蒙娜丽莎》局部区域"
 
 [properties]
 eyebrow = "属性"
-title = "写上几个字"
-text = "用 Windows 中的任何字体写说明文字，并选择边框和阴影的宽度。桌面上的照片会立即显示效果。"
-picture = "照片的属性：说明文字、边框和阴影"
+title = "添上三言两语"
+text = "任选 Windows 已安装的字体写下说明文字，灵活调节边框的宽度与阴影的大小，修改效果会实时呈现在桌面上。"
+picture = "照片属性窗口：说明文字、边框和阴影"
 
 [yours]
-eyebrow = "你的始终是你的"
-title = "不向任何地方发送任何内容"
-lead = '不需要账户，没有广告，没有遥测。<a href="{privacy}">Polar Pins 保存的内容</a>都留在你的电脑上。'
-files = "你的文件保持原样"
-files_text = "Polar Pins 会为每张图片保存一份自己的副本。无论裁剪、旋转还是翻转，原文件都不会改变，你可以重命名、移动或删除它。"
-backup = "一切都在一份备份中"
-backup_text = "把所有照片和设置保存到一个 Zip 压缩文件中，然后在同一台电脑或另一台电脑上还原。"
-free = "它是自由软件"
-free_text = '它的<a href="{source}">源代码</a>以 <a href="{license}">GPL 第&nbsp;3&nbsp;版</a>发布。'
+eyebrow = "数据尽在本地"
+title = "绝不向外界发送任何数据"
+lead = '无需注册账户，没有广告，也没有遥测统计。<a href="{privacy}">Polar Pins 保存的一切数据</a>都只留在你的电脑里。'
+files = "原图完好无损"
+files_text = "Polar Pins 会为每张图片单独保存一份副本。无论怎样裁剪、旋转或翻转，原文件都分毫不变，日后重命名、移动甚至删除原图也不受影响。"
+backup = "一份备份，完整迁移"
+backup_text = "将所有照片与设置保存到单个 Zip 压缩文件，随时在本机或其他电脑上轻松还原。"
+free = "开源自由软件"
+free_text = '<a href="{source}">源代码</a>遵循 <a href="{license}">GPL 第&nbsp;3&nbsp;版</a>许可证开源发布。'
 
 [facts]
-title = "须知"
-pictures = "图片"
-pictures_text = "JPG、PNG、BMP、GIF 和 TIFF；如果 Windows 装有相应的编解码器，还支持 WebP 和 HEIC。"
-languages = "语言"
-languages_text = "波兰语、德语、俄语、法语、韩语、简体中文、捷克语、葡萄牙语（巴西和葡萄牙）、日语、乌克兰语、西班牙语、意大利语和英语。帮助也提供这些语言。如果程序有 Windows 所用的语言，它就以这种语言启动。除俄语翻译外，程序和本网站的翻译尚未经过母语人士审阅。还可以用文件的形式添加更多翻译。"
-theme = "浅色和深色"
-theme_text = "窗口和帮助为浅色或深色，与 Windows 显示应用的方式一致。"
-size = "大小"
-size_text = "只有一个不到 5 MB 的文件，无论是否安装都能使用。"
-windows = "Windows"
-windows_text = "64 位的 Windows 11，以及 Windows 10 版本 1703 或更高版本。到目前为止，它已在以下环境中试用过：Windows 11（一台显示器，以及缩放比例分别为 125% 和 100% 的两台显示器）、一块触摸屏，以及 Windows 10 版本 22H2。"
+title = "了解更多"
+pictures = "图片格式"
+pictures_text = "原生支持 JPG、PNG、BMP、GIF 与 TIFF；若 Windows 装有相应编解码器，还可读取 WebP 与 HEIC。"
+languages = "界面语言"
+languages_text = "内置波兰语、德语、俄语、法语、韩语、简体中文、捷克语、葡萄牙语（巴西与葡萄牙）、日语、乌克兰语、西班牙语、意大利语和英语，帮助文档同样覆盖以上全部语言。首次启动时若系统语言在支持之列会自动匹配。除俄语和乌克兰语外，程序与本网站的译文尚未经母语人士审校；你也可以通过文件自行添加其他语言。"
+theme = "深浅主题"
+theme_text = "程序窗口与帮助文档会自动跟随 Windows 应用的浅色或深色模式切换。"
+size = "软件体积"
+size_text = "单个可执行文件不到 5 MB，安装使用或免安装直接运行皆可。"
+windows = "系统要求"
+windows_text = "64 位 Windows 11 及 Windows 10（版本 1703 或更高版本）。目前已在实际环境中测试过 Windows 11（单显示器，以及 125% 与 100% 缩放的双显示器）、一台触摸屏设备及 Windows 10 22H2。"
 
 [final]
-title = "把你的第一张照片放到桌面上"
+title = "现在就在桌面上摆上第一张照片吧"
 
 # Chinese writes “64 位” without a hyphen, so there is no word joiner. A no-break space keeps the
 # number and its word on one line instead.
 [buttons]
 installer = "下载安装程序"
 portable = "便携版"
-version = "版本 {version}，适用于 64&nbsp;位 Windows 10 和 11"
+version = "版本 {version} · 适用于 64&nbsp;位 Windows 10 和 11"
 soon = "即将推出"
 for_windows = "适用于 64&nbsp;位 Windows 10 和 11"
 
 [download]
 version = "版本 {version}"
-ways = "获取 Polar Pins 的方式"
+ways = "获取 Polar Pins"
 installer = "安装程序"
-installer_text = "安装程序只为你的账户安装 Polar Pins，因此不需要管理员权限。它会在原位置更新较旧的版本；和其他任何程序一样，Polar Pins 可以在 Windows 设置中卸载。"
+installer_text = "仅为当前登录的 Windows 账户安装 Polar Pins，无需管理员权限。若已安装旧版可直接覆盖升级；需要时可在 Windows“设置”中像普通应用一样轻松卸载。"
 portable = "便携版"
-portable_text = "便携版是一个 Zip 压缩文件。把它全部解压到任何一个你可以写入的文件夹中，然后启动 <code>PolarPins.exe</code>。你的照片和设置保存在程序旁边的 <code>Data</code> 文件夹中，因此你可以把它们连同程序一起带走。"
+portable_text = "以 Zip 压缩文件提供。将其完整解压到任意具有写入权限的文件夹，运行 <code>PolarPins.exe</code> 即可。照片与设置都会保存在程序旁边的 <code>Data</code> 文件夹里，方便拷入 U 盘随身携带。"
 zip = "下载 Zip 压缩文件"
 store = "Microsoft Store"
-store_text = "同样的程序，价格不高，你也以此支持它的开发。Store 会为你安装它并保持更新，Microsoft 会为它签名，因此 Windows 不会对它发出警告。Windows 把这个版本的照片和设置保存在一个单独的文件夹中，并在你卸载它时把它们删除：如果想保留它们，请先在照片管理器中备份配置文件。"
-store_button = "从 Microsoft Store 获取"
-profile = "安装版把你的照片和设置保存在 <code>{folder}</code> 中，卸载它时不会删除它们。要从一个版本换到另一个版本，请先在照片管理器中备份配置文件，再在另一个版本的照片管理器中还原。要更新便携版，请先关闭它，再把新的压缩文件解压到原来的位置，覆盖旧文件。"
-unsigned = "这些文件尚未签名，因此 Windows 会对它们发出警告。首次启动安装程序或 <code>PolarPins.exe</code> 时，会出现“Windows 已保护你的电脑”的提示：请单击“更多信息”，然后单击“仍要运行”。Microsoft Edge 也可能在下载安装程序后把它拦下，提示“通常不会下载”这个文件：请在下载列表中保留它。"
+store_text = "同一个程序，价格不高，购买即是对后续开发的支持。由 Microsoft Store 负责安装与自动更新，并带有 Microsoft 数字签名，启动时不会触发系统警告。请注意：Windows 会将 Microsoft Store 版的照片和设置存放在一个单独的文件夹中，卸载应用时会一并清除——若想保留数据，卸载前请先在照片管理器中备份配置文件。"
+store_button = "前往 Microsoft Store 查看"
+profile = "常规安装版将照片与设置保存在 <code>{folder}</code> 中，卸载程序时不会删除这些数据。若要在常规安装版、便携版与 Microsoft Store 版之间转移照片和设置，请先在原来那一版的照片管理器中备份配置文件，再到另一版的照片管理器中还原。更新便携版时，请先退出程序，再将新版的 Zip 压缩文件解压到原来的文件夹，覆盖旧文件。"
+unsigned = "由于这些文件目前尚未添加数字签名，首次运行安装程序或 <code>PolarPins.exe</code> 时 Windows 会弹出“Windows 已保护你的电脑”提示：请依次点击“更多信息”和“仍要运行”。Microsoft Edge 下载安装程序后也可能提示该文件“通常不会下载”并将其拦截，在下载列表中选择保留即可。"
 
 [start]
-eyebrow = "启动之后"
-title = "看看时钟旁边"
+eyebrow = "快速上手"
+title = "看一眼任务栏时钟旁边"
 steps = [
-    "Polar Pins 没有主窗口。它的图标会出现在时钟旁边的通知区域中。",
-    "首次启动时，主显示器中央会有五张由程序自己画的照片，照片下方是照片管理器。各种操作都可以在它们身上试一试。",
-    "用鼠标右键单击图标，然后选择“添加照片...”，把你自己的照片放到桌面上。",
-    "其余的一切，同一菜单中的“帮助...”都有说明。",
+    "Polar Pins 没有主窗口，启动后它的图标会出现在时钟旁边的通知区域中。",
+    "首次启动时，主显示器中央会自动铺开五张由程序绘制的示例照片，下方同时打开照片管理器，方便你直接在上面体验各项操作。",
+    "右键点击通知区域图标并选择“添加照片...”，就能把自己的照片摆上桌面。",
+    "其余所有功能细节，都可以在同一菜单的“帮助...”中随时查阅。",
 ]
-picture = "Polar Pins 图标的菜单：照片管理器、添加照片、粘贴照片、调整大小和旋转、锁定照片、默认样式、设置、帮助和退出"
+picture = "Polar Pins 图标菜单：照片管理器、添加照片、粘贴照片、调整大小和旋转、锁定照片、默认样式、设置、帮助和退出"

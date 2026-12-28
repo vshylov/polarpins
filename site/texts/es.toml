@@ -3,9 +3,9 @@
 name = "Español"
 
 [bar]
-skip = "Saltar al contenido"
-main = "Principal"
-more = "Más"
+skip = "Ir al contenido"
+main = "Navegación principal"
+more = "Más enlaces"
 language = "Idioma"
 privacy = "Privacidad"
 download = "Descargar"
@@ -13,16 +13,16 @@ credits = "Créditos"
 source = "Código fuente"
 
 [home]
-title = "Polar Pins: sus fotos, fijadas en el escritorio"
-description = "Polar Pins coloca sus fotos favoritas en el escritorio de Windows, como si estuvieran fijadas en una pared."
-with_a_photo = "Qué puede hacer con una foto"
+title = "Polar Pins: sus fotos favoritas en el escritorio"
+description = "Polar Pins coloca sus fotos favoritas en el escritorio de Windows, con marcos blancos y leyendas, como fotografías en papel sobre una mesa."
+with_a_photo = "Qué se puede hacer con las fotos"
 the_windows = "Las ventanas de Polar Pins"
 
 [hero]
 eyebrow = "Software libre para Windows"
-title = "Sus fotos, fijadas en el escritorio"
-lead = "Polar Pins coloca sus fotos favoritas en el escritorio de Windows, con marcos blancos y leyendas. Muévalas, gírelas y superpóngalas, como haría en una pared."
-picture = "Un escritorio con siete fotos en marcos blancos que están sobre el fondo de escritorio y se superponen: la Mona Lisa, un perro en una playa, casas junto a un canal, un perezoso, una carretera, calabazas y una escalera"
+title = "Sus fotos favoritas en el escritorio"
+lead = "Polar Pins coloca sus fotos en el escritorio de Windows, con marco blanco y leyenda. Muévalas, gírelas y superpóngalas con total libertad, como si fueran copias en papel sobre su mesa."
+picture = "Un escritorio con siete fotos con marco blanco que se superponen sobre el fondo de escritorio: la Mona Lisa, un perro en la playa, casas junto a un canal, un perezoso, una carretera, calabazas y una escalera"
 
 [captions]
 mona_lisa = "La Gioconda"
@@ -32,104 +32,104 @@ slow_sunday = "Sin prisa"
 
 [layers]
 eyebrow = "En el escritorio"
-title = "Se quedan donde las deja"
-text = 'Las fotos quedan sobre el fondo de escritorio y debajo de sus ventanas, y permanecen en su sitio cuando muestra el escritorio con <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
-picture = "Tres capas, una encima de otra: abajo el fondo de escritorio, en medio las fotos y arriba una ventana"
+title = "Siempre donde usted las deja"
+text = 'Las fotos descansan sobre el fondo de escritorio y debajo de las ventanas de sus programas, y siguen en su sitio al mostrar el escritorio con <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
+picture = "Tres capas superpuestas: abajo el fondo de escritorio, en medio las fotos y arriba una ventana"
 wallpaper = "El fondo"
 photos = "Sus fotos"
 windows = "Sus ventanas"
 
 [arrange]
-eyebrow = "A mano"
-title = "Usted las coloca a mano"
-text = "Arrastre una foto para moverla, y arrastre su tirador para girarla y cambiar su tamaño. O mantenga presionada la tecla Ctrl o Shift y mueva la rueda del mouse. Bloquee las fotos cuando todo esté en su sitio."
+eyebrow = "Con total libertad"
+title = "Colóquelas a mano, a su gusto"
+text = "Arrastre cualquier foto para moverla o use su tirador para girarla y cambiarle el tamaño. También puede mantener pulsada la tecla Ctrl o Shift mientras mueve la rueda del mouse. Cuando todo quede a su gusto, bloquee las fotos."
 turn = "<kbd>Ctrl</kbd> + rueda"
 turns = "gira"
 resize = "<kbd>Shift</kbd> + rueda"
 resizes = "cambia el tamaño"
 fingers = "Dos dedos"
-fingers_do = "giran, cambian el tamaño y mueven"
+fingers_do = "giran, escalan y mueven"
 picture = "Una foto de la Mona Lisa que se está girando con su tirador"
 
 [look]
-eyebrow = "Aspecto propio"
-title = "Cada una puede tener su propio aspecto"
-text = "Cambie el marco, la sombra y la leyenda, con su fuente y su color, en una foto o en varias a la vez."
-picture = "La misma foto tres veces: con un marco claro y una leyenda, con un marco oscuro y sin marco"
+eyebrow = "Estilo propio"
+title = "Cada foto con su propio estilo"
+text = "Personalice el marco y la sombra, así como la fuente y el color de la leyenda, tanto en una sola foto como en varias a la vez."
+picture = "La misma foto en tres variantes: con marco claro y leyenda, con marco oscuro y sin marco"
 
 [manager]
 eyebrow = "Administrador de fotos"
-title = "Todas sus fotos en una ventana"
-text = "El Administrador de fotos muestra todas las fotos del escritorio. Ordénelas a su manera, cambie varias a la vez y recupere las que han quedado fuera de la pantalla."
+title = "Todas sus fotos de un vistazo"
+text = "El Administrador de fotos reúne todas las fotos del escritorio. Ordénelas a su manera, modifique varias al mismo tiempo y recupere las que hayan quedado fuera de la pantalla."
 picture = "La ventana del Administrador de fotos con ocho miniaturas"
 
 [crop]
 eyebrow = "Editor de fotos"
-title = "Elija la parte que importa"
-text = "Seleccione en el Editor de fotos lo que muestra una foto. Una cuadrícula según la regla de los tercios o la proporción áurea le ayuda a componerla. También puede girar la imagen, voltearla o reemplazarla por otra."
-picture = "El Editor de fotos con una parte de la Mona Lisa seleccionada"
+title = "Quédese con lo que importa"
+text = "Elija el encuadre en el Editor de fotos ayudándose de una cuadrícula según la regla de los tercios o la proporción áurea. Desde allí también puede girar la imagen, voltearla o sustituirla por otra."
+picture = "El Editor de fotos con un encuadre seleccionado de la Mona Lisa"
 
 [properties]
 eyebrow = "Propiedades"
 title = "Agregue unas palabras"
-text = "Escriba una leyenda en cualquier fuente que tenga Windows y elija el ancho del marco y de la sombra. Las fotos del escritorio muestran el resultado al instante."
-picture = "Las propiedades de una foto: su leyenda, su marco y su sombra"
+text = "Escriba una leyenda con cualquier fuente instalada en Windows y ajuste el ancho del marco y el tamaño de la sombra. Los cambios se reflejan al instante en el escritorio."
+picture = "Las propiedades de una foto: leyenda, marco y sombra"
 
 [yours]
-eyebrow = "Lo suyo sigue siendo suyo"
-title = "No se envía nada a ninguna parte"
-lead = 'Sin cuenta, sin anuncios y sin telemetría. <a href="{privacy}">Lo que guarda Polar Pins</a> se queda en su equipo.'
-files = "Sus archivos se quedan como están"
-files_text = "Polar Pins guarda su propia copia de cada imagen. Recórtela, gírela o voltéela: el original nunca cambia, y usted puede cambiarle el nombre, moverlo o eliminarlo."
-backup = "Todo está en una sola copia de seguridad"
-backup_text = "Guarde todas las fotos y la configuración en un archivo Zip, y restáurelo todo en el mismo equipo o en otro."
-free = "Es software libre"
-free_text = 'Su <a href="{source}">código fuente</a> está bajo la <a href="{license}">GPL, versión&nbsp;3</a>.'
+eyebrow = "Privacidad"
+title = "Nada sale de su equipo"
+lead = 'Sin cuentas, sin anuncios y sin telemetría. <a href="{privacy}">Todo lo que guarda Polar Pins</a> permanece en su equipo.'
+files = "Sus archivos originales quedan intactos"
+files_text = "Polar Pins trabaja sobre su propia copia de cada imagen. Recórtela, gírela o voltéela sin miedo: el archivo original no se toca jamás y puede cambiarle el nombre, moverlo o borrarlo cuando quiera."
+backup = "Todo en una sola copia de seguridad"
+backup_text = "Guarde todas sus fotos y su configuración en un único archivo Zip para restaurarlas cuando quiera en el mismo equipo o en otro."
+free = "Software libre"
+free_text = 'El <a href="{source}">código fuente</a> se distribuye bajo la licencia <a href="{license}">GPL, versión&nbsp;3</a>.'
 
 [facts]
 title = "Conviene saber"
-pictures = "Imágenes"
-pictures_text = "JPG, PNG, BMP, GIF y TIFF, y también WebP y HEIC si Windows tiene sus códecs."
+pictures = "Formatos"
+pictures_text = "JPG, PNG, BMP, GIF y TIFF, además de WebP y HEIC si Windows cuenta con los códecs correspondientes."
 languages = "Idiomas"
-languages_text = "Alemán, checo, chino (simplificado), coreano, español, francés, inglés, italiano, japonés, polaco, portugués (de Brasil y de Portugal), ruso y ucraniano. La ayuda está en los mismos idiomas. El programa se inicia en el idioma de Windows, si lo tiene. Las traducciones del programa y de este sitio, salvo las rusas, todavía no las ha leído ningún hablante nativo. Se pueden agregar más traducciones como archivos."
-theme = "Claro y oscuro"
-theme_text = "Las ventanas y la ayuda son claras u oscuras, según el modo en que Windows muestra las aplicaciones."
+languages_text = "Alemán, checo, chino (simplificado), coreano, español, francés, inglés, italiano, japonés, polaco, portugués (de Brasil y de Portugal), ruso y ucraniano, tanto en la interfaz como en la ayuda. Al iniciarse por primera vez, el programa adopta el idioma de Windows si está disponible. Salvo en ruso y ucraniano, las traducciones del programa y de este sitio aún no han sido revisadas por hablantes nativos. Es posible agregar más idiomas mediante archivos."
+theme = "Modo claro y oscuro"
+theme_text = "Las ventanas y la ayuda se adaptan automáticamente al modo claro u oscuro que Windows usa para las aplicaciones."
 size = "Tamaño"
-size_text = "Un único archivo de menos de 5 MB que funciona tanto instalado como sin instalar."
+size_text = "Un único ejecutable de menos de 5 MB que funciona tanto instalado como de forma portátil."
 windows = "Windows"
-windows_text = "Windows 11 y Windows 10 de 64 bits, versión 1703 o posterior. Hasta ahora se ha probado en Windows 11, con un monitor y con dos a escalas de pantalla del 125&nbsp;% y del 100&nbsp;%, en una pantalla táctil y en Windows 10, versión 22H2."
+windows_text = "Windows 11 y Windows 10 (versión 1703 o posterior) de 64 bits. Probado hasta ahora en Windows 11 con uno y dos monitores (escalas del 125&nbsp;% y del 100&nbsp;%), en una pantalla táctil y en Windows 10 versión 22H2."
 
 [final]
 title = "Ponga su primera foto en el escritorio"
 
 [buttons]
-installer = "Descargar el instalador"
-portable = "Copia portátil"
-version = "Versión {version}, para Windows 10 y 11 de 64 bits"
+installer = "Descargar instalador"
+portable = "Versión portátil"
+version = "Versión {version} para Windows 10 y 11 de 64 bits"
 soon = "Próximamente"
 for_windows = "Para Windows 10 y 11 de 64 bits"
 
 [download]
 version = "Versión {version}"
-ways = "Maneras de obtener Polar Pins"
+ways = "Cómo descargar Polar Pins"
 installer = "Instalador"
-installer_text = "El instalador instala Polar Pins solo para su cuenta, así que no pide permisos de administrador. Actualiza una versión anterior en el mismo lugar, y Polar Pins se puede desinstalar en la configuración de Windows, como cualquier otro programa."
-portable = "Copia portátil"
-portable_text = "La copia portátil es un archivo Zip. Extraiga todo su contenido en cualquier carpeta en la que pueda escribir e inicie <code>PolarPins.exe</code>. Sus fotos y su configuración se quedan junto a él, en la carpeta <code>Data</code>, así que puede llevárselas junto con el programa."
-zip = "Descargar el archivo Zip"
+installer_text = "Instala Polar Pins únicamente en su cuenta de usuario, por lo que no solicita permisos de administrador. Actualiza cualquier versión anterior directamente, y el programa puede desinstalarse desde la configuración de Windows como cualquier otra aplicación."
+portable = "Versión portátil"
+portable_text = "Se distribuye en un archivo Zip. Extraiga todo su contenido en cualquier carpeta con permiso de escritura y ejecute <code>PolarPins.exe</code>. Sus fotos y su configuración se guardan justo al lado, en la carpeta <code>Data</code>, así que puede llevárselas junto con el programa."
+zip = "Descargar archivo Zip"
 store = "Microsoft Store"
-store_text = "El mismo programa por un pequeño precio, con el que usted apoya su desarrollo. Microsoft Store lo instala y lo mantiene actualizado, y Microsoft lo firma, así que Windows no advierte sobre él. Windows guarda las fotos y la configuración de esta copia en una carpeta propia y las elimina cuando usted la desinstala: si quiere conservarlas, haga antes una copia de seguridad del perfil en el Administrador de fotos."
-store_button = "Obtenerlo en Microsoft Store"
-profile = "El programa instalado guarda sus fotos y su configuración en <code>{folder}</code>, y al desinstalarlo no se eliminan. Para pasar de una copia a la otra, haga una copia de seguridad del perfil en el Administrador de fotos y restáurela allí. Para actualizar la copia portátil, ciérrela y extraiga el archivo nuevo sobre ella."
-unsigned = "Los archivos aún no están firmados, así que Windows advierte sobre ellos. La primera vez que inicie el instalador o <code>PolarPins.exe</code>, aparecerá «Windows protegió su PC»: haga clic en «Más información» y después en «Ejecutar de todas formas». Microsoft Edge también puede retener el instalador después de descargarlo, como un archivo que «no se descarga habitualmente»: consérvelo en la lista de descargas."
+store_text = "El mismo programa por un pequeño precio, con el que apoya su desarrollo. Microsoft Store se encarga de instalarlo y mantenerlo al día, y al llevar la firma de Microsoft evita los avisos de seguridad de Windows. Tenga en cuenta que Windows guarda las fotos y la configuración de esta versión en una carpeta propia y las borra al desinstalarla: haga antes una copia de seguridad del perfil en el Administrador de fotos si desea conservarlas."
+store_button = "Ver en Microsoft Store"
+profile = "La versión instalada guarda sus fotos y su configuración en <code>{folder}</code>, y al desinstalarla no se borran. Para pasar de una de estas versiones a otra, haga una copia de seguridad del perfil en el Administrador de fotos y restáurela en la otra. Para actualizar la versión portátil, cierre el programa y extraiga el nuevo archivo sobre la carpeta existente."
+unsigned = "Como los ejecutables aún no cuentan con firma digital, Windows muestra una advertencia la primera vez que abre el instalador o <code>PolarPins.exe</code> («Windows protegió su PC»): pulse «Más información» y, a continuación, «Ejecutar de todas formas». Microsoft Edge también puede retener el instalador tras la descarga indicando que «no se descarga habitualmente»: elija conservarlo en la lista de descargas."
 
 [start]
-eyebrow = "Después de iniciarlo"
-title = "Mire junto al reloj"
+eyebrow = "Primeros pasos"
+title = "Busque el icono junto al reloj"
 steps = [
-    "Polar Pins no tiene ventana principal. Su icono aparece en el área de notificación, junto al reloj.",
-    "La primera vez hay cinco fotos, dibujadas por el propio programa, en el centro del monitor principal, con el Administrador de fotos debajo de ellas. Pruébelo todo con ellas.",
-    "Haga clic con el botón derecho en el icono y seleccione «Agregar fotos...» para poner sus propias fotos en el escritorio.",
-    "«Ayuda...», en el mismo menú, explica todo lo demás.",
+    "Polar Pins no tiene ventana principal: al iniciarse, su icono aparece en el área de notificación, al lado del reloj.",
+    "La primera vez encontrará en el centro del monitor principal cinco fotos de muestra dibujadas por el propio programa y, debajo, el Administrador de fotos. Úselas para probarlo todo.",
+    "Haga clic derecho en el icono y elija «Agregar fotos...» para colocar sus propias fotos en el escritorio.",
+    "«Ayuda...», en ese mismo menú, explica en detalle todo lo demás.",
 ]
 picture = "El menú del icono de Polar Pins: Administrador de fotos, Agregar fotos, Pegar fotos, Cambiar tamaño y girar, Bloquear fotos, Estilo predeterminado, Configuración, Ayuda y Salir"

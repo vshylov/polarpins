@@ -15,7 +15,8 @@ advertising, does not check for updates, and has no code that uses the network.
 The installed program stores this on your computer, under your Windows account:
 
 - **Your profile**, in `%APPDATA%\PolarPins`: copies of the pictures you add, where the photos are
-  on the desktop, and your settings. Your original files are never changed.
+  on the desktop, their captions and looks, and your settings. Your original files are never
+  changed.
 - **A log**, `PolarPins.log`, in the folder of your profile, and up to version 0.6.0 in that of the
   program. It is started anew every time Polar Pins starts. It says
   what the program did and what went wrong, with numbers but no pictures, captions or names of

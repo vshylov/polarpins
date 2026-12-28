@@ -4,8 +4,8 @@ name = "Português (Portugal)"
 
 [bar]
 skip = "Saltar para o conteúdo"
-main = "Principal"
-more = "Mais"
+main = "Navegação principal"
+more = "Mais hiperligações"
 language = "Idioma"
 privacy = "Privacidade"
 download = "Transferir"
@@ -13,16 +13,16 @@ credits = "Créditos"
 source = "Código-fonte"
 
 [home]
-title = "Polar Pins: fotografias afixadas no seu ambiente de trabalho"
-description = "O Polar Pins coloca as suas fotografias preferidas no ambiente de trabalho do Windows, como se estivessem afixadas numa parede."
-with_a_photo = "O que pode fazer com uma fotografia"
+title = "Polar Pins: as suas fotografias no ambiente de trabalho"
+description = "O Polar Pins dispõe as suas fotografias preferidas no ambiente de trabalho do Windows, com moldura branca e legenda, como fotografias em papel sobre uma secretária."
+with_a_photo = "O que pode fazer com as fotografias"
 the_windows = "As janelas do Polar Pins"
 
 [hero]
 eyebrow = "Software livre para Windows"
-title = "Fotografias afixadas no seu ambiente de trabalho"
-lead = "O Polar Pins coloca as suas fotografias preferidas no ambiente de trabalho do Windows, em molduras brancas e com legendas. Mova-as, rode-as e sobreponha-as, como faria numa parede."
-picture = "Um ambiente de trabalho com sete fotografias em molduras brancas, pousadas sobre a imagem de fundo e sobrepostas umas às outras: a Mona Lisa, um cão numa praia, casas junto a um canal, uma preguiça, uma estrada, abóboras e uma escada"
+title = "As suas fotografias no ambiente de trabalho"
+lead = "O Polar Pins coloca as suas fotografias preferidas no ambiente de trabalho do Windows, com moldura branca e legenda. Mova-as, rode-as e sobreponha-as livremente, como fotografias em papel sobre a secretária."
+picture = "Um ambiente de trabalho com sete fotografias em moldura branca, pousadas sobre a imagem de fundo e sobrepostas umas às outras: a Mona Lisa, um cão na praia, casas junto a um canal, uma preguiça, uma estrada, abóboras e uma escada"
 
 [captions]
 mona_lisa = "Mona Lisa"
@@ -32,9 +32,9 @@ slow_sunday = "Sem pressa"
 
 [layers]
 eyebrow = "No ambiente de trabalho"
-title = "Ficam onde as coloca"
-text = 'As fotografias ficam por cima da imagem de fundo e por baixo das suas janelas, e mantêm-se no lugar quando mostra o ambiente de trabalho com <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
-picture = "Três camadas, umas por cima das outras: a imagem de fundo em baixo, as fotografias no meio e uma janela em cima"
+title = "Ficam exatamente onde as deixa"
+text = 'As fotografias ficam por cima da imagem de fundo e por baixo das janelas das aplicações, mantendo-se no lugar quando mostra o ambiente de trabalho com <span class="combo"><kbd>Win</kbd>&#8239;+&#8239;<kbd>D</kbd>.</span>'
+picture = "Três camadas sobrepostas: a imagem de fundo em baixo, as fotografias no meio e uma janela em cima"
 # "Imagem de fundo", as Windows and the text above name the wallpaper, has no room in the drawing.
 wallpaper = "Fundo"
 photos = "Fotografias"
@@ -42,8 +42,8 @@ windows = "Janelas"
 
 [arrange]
 eyebrow = "À mão"
-title = "É à mão que as dispõe"
-text = "Arraste uma fotografia para a mover e arraste a pega para a rodar e redimensionar. Ou mantenha premida a tecla Ctrl ou Shift e gire a roda do rato. Bloqueie as fotografias quando tudo estiver no seu lugar."
+title = "Disponha-as à sua maneira"
+text = "Arraste uma fotografia para a mover ou puxe pela pega para a rodar e redimensionar. Em alternativa, mantenha premida a tecla Ctrl ou Shift enquanto gira a roda do rato. Quando tudo estiver no sítio certo, bloqueie as fotografias."
 turn = "<kbd>Ctrl</kbd> + roda"
 # "Roda" is the wheel and also "turns", so these two say "changes the angle" and "changes the size".
 turns = "muda o ângulo"
@@ -54,86 +54,86 @@ fingers_do = "rodam, redimensionam e movem"
 picture = "Uma fotografia da Mona Lisa a ser rodada pela pega"
 
 [look]
-eyebrow = "Aspeto próprio"
-title = "Cada uma pode ter o seu aspeto"
-text = "Altere a moldura, a sombra e a legenda, com o respetivo tipo de letra e cor, numa fotografia ou em várias de uma só vez."
-picture = "A mesma fotografia três vezes: com uma moldura clara e uma legenda, com uma moldura escura e sem moldura"
+eyebrow = "Estilo próprio"
+title = "Cada fotografia com o seu estilo"
+text = "Personalize a moldura e a sombra, bem como o tipo de letra e a cor da legenda — numa única fotografia ou em várias ao mesmo tempo."
+picture = "A mesma fotografia em três variantes: com moldura clara e legenda, com moldura escura e sem moldura"
 
 [manager]
 eyebrow = "Gestor de Fotografias"
-title = "Todas as suas fotografias numa só janela"
-text = "O Gestor de Fotografias mostra todas as fotografias do ambiente de trabalho. Ponha-as pela ordem que quiser, altere várias de uma só vez e traga de volta as que foram parar fora do ecrã."
+title = "Todas as fotografias numa só janela"
+text = "O Gestor de Fotografias reúne todas as fotografias do ambiente de trabalho. Ordene-as como preferir, modifique várias de uma só vez e recupere as que tenham ficado fora do ecrã."
 picture = "A janela do Gestor de Fotografias com oito miniaturas"
 
 [crop]
 eyebrow = "Editor de Fotografias"
-title = "Escolha a parte que importa"
-text = "No Editor de Fotografias, selecione o que a fotografia mostra. Uma grelha segundo a regra dos terços ou a proporção áurea ajuda a compô-la. Também pode rodar a imagem, invertê-la ou substituí-la por outra."
-picture = "O Editor de Fotografias com uma parte da Mona Lisa selecionada"
+title = "Enquadre o essencial"
+text = "Escolha o enquadramento ideal no Editor de Fotografias com a ajuda da grelha da regra dos terços ou da proporção áurea. Aí também pode rodar a imagem, invertê-la ou substituí-la por outra."
+picture = "O Editor de Fotografias com um recorte selecionado da Mona Lisa"
 
 [properties]
 eyebrow = "Propriedades"
 title = "Acrescente algumas palavras"
-text = "Escreva uma legenda em qualquer tipo de letra que o Windows tenha e escolha a largura da moldura e da sombra. As fotografias no ambiente de trabalho mostram o resultado de imediato."
-picture = "As propriedades de uma fotografia: a legenda, a moldura e a sombra"
+text = "Escreva uma legenda com qualquer tipo de letra instalado no Windows e ajuste a largura da moldura e a sombra. O resultado vê-se de imediato no ambiente de trabalho."
+picture = "As propriedades de uma fotografia: legenda, moldura e sombra"
 
 [yours]
-eyebrow = "O que é seu continua seu"
-title = "Nada é enviado para lado nenhum"
-lead = 'Sem conta, sem anúncios, sem telemetria. <a href="{privacy}">O que o Polar Pins guarda</a> fica no seu computador.'
-files = "Os seus ficheiros ficam como estão"
-files_text = "O Polar Pins guarda a sua própria cópia de cada imagem. Recorte-a, rode-a ou inverta-a: o original nunca é alterado, e pode mudar-lhe o nome, movê-lo ou eliminá-lo."
-backup = "Tudo numa só cópia de segurança"
-backup_text = "Guarde todas as fotografias e definições num único arquivo Zip e restaure-as no mesmo computador ou noutro."
-free = "É software livre"
-free_text = 'O respetivo <a href="{source}">código-fonte</a> está sob a <a href="{license}">GPL, versão&nbsp;3</a>.'
+eyebrow = "A sua privacidade"
+title = "Nada sai do seu computador"
+lead = 'Sem conta, sem publicidade, sem telemetria. <a href="{privacy}">Tudo o que o Polar Pins guarda</a> permanece no seu computador.'
+files = "Os seus ficheiros originais ficam intactos"
+files_text = "O Polar Pins trabalha com uma cópia própria de cada imagem. Recorte-a, rode-a ou inverta-a à vontade: o ficheiro original nunca é alterado, e pode mudar-lhe o nome, movê-lo ou eliminá-lo."
+backup = "Tudo numa única cópia de segurança"
+backup_text = "Guarde todas as fotografias e definições num só arquivo Zip, pronto a restaurar no mesmo computador ou noutro."
+free = "Software livre"
+free_text = 'O <a href="{source}">código-fonte</a> é disponibilizado ao abrigo da licença <a href="{license}">GPL, versão&nbsp;3</a>.'
 
 [facts]
 title = "Bom saber"
-pictures = "Imagens"
-pictures_text = "JPG, PNG, BMP, GIF e TIFF, e ainda WebP e HEIC, se o Windows tiver os respetivos codecs."
+pictures = "Formatos"
+pictures_text = "JPG, PNG, BMP, GIF e TIFF, e ainda WebP e HEIC caso o Windows disponha dos respetivos codecs."
 languages = "Idiomas"
-languages_text = "Alemão, checo, chinês (simplificado), coreano, espanhol, francês, inglês, italiano, japonês, polaco, português (do Brasil e de Portugal), russo e ucraniano. A ajuda está nos mesmos idiomas. O programa arranca no idioma do Windows, se o tiver. As traduções do programa e deste site, com exceção das russas, ainda não foram lidas por falantes nativos. Podem ser adicionadas mais traduções sob a forma de ficheiros."
+languages_text = "Alemão, checo, chinês (simplificado), coreano, espanhol, francês, inglês, italiano, japonês, polaco, português (do Brasil e de Portugal), russo e ucraniano, tanto na interface como na ajuda. No primeiro arranque, o programa adota automaticamente o idioma do Windows, se estiver disponível. Com exceção do russo e do ucraniano, as traduções do programa e deste site ainda não foram revistas por falantes nativos. Podem ser adicionadas outras traduções através de ficheiros."
 theme = "Claro e escuro"
-theme_text = "As janelas e a ajuda são claras ou escuras, tal como o Windows mostra as aplicações."
+theme_text = "As janelas e a ajuda acompanham automaticamente o modo claro ou escuro das aplicações no Windows."
 size = "Tamanho"
-size_text = "Um único ficheiro com menos de 5 MB, que funciona com ou sem instalação."
+size_text = "Um único ficheiro executável com menos de 5 MB, que funciona com ou sem instalação."
 windows = "Windows"
-windows_text = "Windows 11 e Windows 10, versão 1703 ou posterior, ambos de 64 bits. Até agora, foi experimentado no Windows 11, com um monitor e com dois, em escalas de 125&nbsp;% e 100&nbsp;%, num ecrã tátil, e no Windows 10, versão 22H2."
+windows_text = "Windows 11 e Windows 10 (versão 1703 ou posterior) de 64 bits. Testado até agora no Windows 11 com um e dois monitores (escalas de 125&nbsp;% e 100&nbsp;%), num ecrã tátil e no Windows 10, versão 22H2."
 
 [final]
 title = "Coloque a sua primeira fotografia no ambiente de trabalho"
 
 # "64 bits" has no hyphen in Portuguese: a no-break space keeps it on one line instead.
 [buttons]
-installer = "Transferir o instalador"
-portable = "Cópia portátil"
-version = "Versão {version}, para Windows 10 e 11 de 64&nbsp;bits"
+installer = "Transferir instalador"
+portable = "Versão portátil"
+version = "Versão {version} para Windows 10 e 11 de 64&nbsp;bits"
 soon = "Em breve"
 for_windows = "Para Windows 10 e 11 de 64&nbsp;bits"
 
 [download]
 version = "Versão {version}"
-ways = "Formas de obter o Polar Pins"
+ways = "Como obter o Polar Pins"
 installer = "Instalador"
-installer_text = "O instalador instala o Polar Pins apenas para a sua conta, pelo que não pede direitos de administrador. Atualiza uma versão mais antiga no mesmo local, e o Polar Pins pode ser desinstalado nas definições do Windows, como qualquer outro programa."
-portable = "Cópia portátil"
-portable_text = "A cópia portátil é um arquivo Zip. Extraia-o por completo para qualquer pasta em que possa escrever e inicie o <code>PolarPins.exe</code>. As suas fotografias e definições ficam ao lado dele, na pasta <code>Data</code>, pelo que as pode levar consigo juntamente com o programa."
-zip = "Transferir o arquivo Zip"
+installer_text = "Instala o Polar Pins apenas para a sua conta de utilizador, sem pedir permissões de administrador. Atualiza diretamente versões anteriores, e o programa pode ser desinstalado nas definições do Windows como qualquer outro."
+portable = "Versão portátil"
+portable_text = "Disponibilizada como arquivo Zip. Extraia todo o conteúdo para uma pasta com permissão de escrita e inicie o <code>PolarPins.exe</code>. As fotografias e definições ficam mesmo ao lado, na pasta <code>Data</code>, prontas a transportar consigo."
+zip = "Transferir arquivo Zip"
 store = "Microsoft Store"
-store_text = "O mesmo programa por um preço baixo, com o qual apoia o respetivo desenvolvimento. A Store instala-o e mantém-no atualizado, e a Microsoft assina-o, pelo que o Windows não mostra avisos sobre ele. O Windows guarda as fotografias e definições desta cópia numa pasta própria e elimina-as quando a desinstala: se as quiser manter, faça antes uma cópia de segurança do perfil no Gestor de Fotografias."
-store_button = "Obter na Microsoft Store"
-profile = "O programa instalado guarda as suas fotografias e definições em <code>{folder}</code>, e desinstalá-lo não as elimina. Para mudar de uma cópia para outra, faça uma cópia de segurança do perfil no Gestor de Fotografias e restaure-o lá. Para atualizar a cópia portátil, feche-a e extraia o novo arquivo por cima dela."
+store_text = "O mesmo programa por um valor reduzido, com o qual apoia o respetivo desenvolvimento. A Store trata da instalação e das atualizações, e a assinatura da Microsoft evita avisos de segurança do Windows. Nota: o Windows guarda as fotografias e definições desta versão numa pasta própria e elimina-as ao desinstalar — faça antes uma cópia de segurança do perfil no Gestor de Fotografias se as quiser conservar."
+store_button = "Ver na Microsoft Store"
+profile = "A versão instalada convencional guarda as fotografias e definições em <code>{folder}</code> e não as elimina ao desinstalar o programa. Para passar de uma versão para outra, crie uma cópia de segurança do perfil no Gestor de Fotografias e restaure-a na outra. Para atualizar a versão portátil, feche o programa e extraia o novo arquivo por cima da pasta atual."
 # The words of Microsoft Edge are not quoted: how it writes them in the Portuguese of Portugal was not found.
-unsigned = "Os ficheiros ainda não estão assinados, pelo que o Windows mostra avisos sobre eles. Quando inicia o instalador ou o <code>PolarPins.exe</code> pela primeira vez, aparece a mensagem «O Windows protegeu o seu PC»: clique em «Mais informações» e, depois, em «Executar mesmo assim». O Microsoft Edge também pode reter o instalador depois de o transferir, como um ficheiro que não é transferido com frequência: mantenha-o na lista de transferências."
+unsigned = "Como os ficheiros ainda não estão assinados digitalmente, o Windows apresenta o aviso «O Windows protegeu o seu PC» na primeira vez que inicia o instalador ou o <code>PolarPins.exe</code>: clique em «Mais informações» e, em seguida, em «Executar mesmo assim». O Microsoft Edge também pode reter o instalador transferido por ser um ficheiro pouco habitual: escolha mantê-lo na lista de transferências."
 
 [start]
-eyebrow = "Depois do arranque"
-title = "Procure junto ao relógio"
+eyebrow = "Primeiros passos"
+title = "Procure o ícone junto ao relógio"
 steps = [
-    "O Polar Pins não tem janela principal. O ícone do programa aparece na área de notificação, junto ao relógio.",
-    "Da primeira vez, estão no meio do monitor principal cinco fotografias que o próprio programa desenhou, com o Gestor de Fotografias abaixo delas. Experimente tudo com elas.",
-    "Clique no ícone com o botão direito do rato e selecione «Adicionar fotografias...» para colocar as suas próprias fotografias no ambiente de trabalho.",
-    "«Ajuda...», no mesmo menu, explica tudo o resto.",
+    "O Polar Pins não tem janela principal: após o arranque, o respetivo ícone surge na área de notificação, junto ao relógio.",
+    "Na primeira utilização, surgem no centro do monitor principal cinco fotografias de exemplo desenhadas pelo programa, com o Gestor de Fotografias aberto abaixo delas. Experimente tudo à vontade com elas.",
+    "Clique com o botão direito do rato no ícone e escolha «Adicionar fotografias...» para colocar as suas próprias imagens no ambiente de trabalho.",
+    "A opção «Ajuda...», nesse mesmo menu, explica tudo o resto.",
 ]
 picture = "O menu do ícone do Polar Pins: Gestor de Fotografias, Adicionar fotografias, Colar fotografias, Redimensionar e rodar, Bloquear fotografias, Estilo predefinido, Definições, Ajuda e Sair"

@@ -11,9 +11,9 @@ not accepted, but your help is welcome as an issue:
   Windows, the monitors and their display scales.
 - **Security problems** should be reported privately, see [SECURITY.md](SECURITY.md).
 - **Translations.** The built-in translations other than the Russian one, of the interface and of
-  the help, were written by an AI model, and no native speaker has read them yet. If you speak
-  Chinese, Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese, Spanish or
-  Ukrainian and a text reads wrong, please fill in the form
+  the help, were written by an AI model, and of these a native speaker has read only the Ukrainian
+  ones yet. If you speak Chinese, Czech, French, German, Italian, Japanese, Korean, Polish,
+  Portuguese, Spanish or Ukrainian and a text reads wrong, please fill in the form
   [Translation](https://github.com/vshylov/polarpins/issues/new?template=translation.yml): the
   text, where the program shows it, and what it should say. You dedicate what you write there to
   the public domain, under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), so that

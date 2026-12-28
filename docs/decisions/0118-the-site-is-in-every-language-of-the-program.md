@@ -1,6 +1,9 @@
 # 0118. The site is in every language of the program
 
 Accepted, 2026-12. The owner asked for it on 2026-12-27, and chose among the options below.
+[Decision 0119](0119-the-texts-of-the-site-are-reworded-in-thirteen-languages.md) follows up on
+it on 2026-12-28 and rewords the translated pages so that they do not follow the English texts
+word for word.
 
 ## Context
 

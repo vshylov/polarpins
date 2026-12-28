@@ -1,18 +1,18 @@
 +++
 title = "Crédits"
-description = "Les photos d’autres auteurs dans Polar Pins et sur ce site, et comment les autres ont été créées."
+description = "Origine des images présentes dans Polar Pins et sur ce site."
 +++
 
 ## Photos
 
 La Joconde est
-[une photographie du C2RMF, retouchée par Dcoetzee](https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg),
-provenant de Wikimedia Commons, dans le domaine public. Les autres photos ont été créées pour
-Polar Pins avec des modèles d’images de Google et d’OpenAI, et ne montrent aucun lieu, animal ou
-personne réels.
+[une photographie du C2RMF retouchée par Dcoetzee](https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg),
+issue de Wikimedia Commons et relevant du domaine public. Toutes les autres photos ont été générées
+spécialement pour Polar Pins à l’aide de modèles d’images de Google et d’OpenAI&nbsp;: elles ne
+représentent aucun lieu, animal ni individu réel.
 
-La Joconde est soumise aux conditions indiquées ici, et non à
-[la licence de Polar Pins](@/download.fr.md#license). Les icônes de Polar Pins ont été dessinées
-pour ce programme.
+La Joconde relève des conditions mentionnées ci-dessus et non de
+[la licence de Polar Pins](@/download.fr.md#license). Les icônes du logiciel ont été dessinées
+spécialement pour Polar Pins.
 
 Windows est une marque du groupe de sociétés Microsoft. Polar Pins n’est pas affilié à Microsoft.

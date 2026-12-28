@@ -3,98 +3,99 @@ title = "Privacy"
 description = "Che cosa conserva Polar Pins e che cosa invia."
 +++
 
-Questa è una traduzione. Se differisce dalla [pagina in inglese](@/privacy.md), fa fede quella in
-inglese.
+Questa pagina è una traduzione. In caso di discrepanze rispetto alla
+[versione in inglese](@/privacy.md), fa fede il testo inglese.
 
-Vladimir Shylov realizza Polar Pins e questo sito, ed è l’autore di cui parla questa pagina. Chi ha
-domande sui propri dati, o vuole far eliminare qualcosa che l’autore ha sul suo conto, può scrivere
-a [support@polarpins.com](mailto:support@polarpins.com).
+Polar Pins e questo sito sono sviluppati da Vladimir Shylov (di seguito “l’autore”). Per qualsiasi
+domanda sui tuoi dati o per richiedere la cancellazione di eventuali informazioni su di te in
+possesso dell’autore, scrivi a [support@polarpins.com](mailto:support@polarpins.com).
 
 ## Il programma
 
-Polar Pins non invia nulla al suo autore né a nessun altro. Non ha account, né telemetria, né
-pubblicità, non cerca aggiornamenti e non ha codice che usi la rete.
+Polar Pins non invia alcun dato né all’autore né a terzi. Non prevede account, telemetria o
+pubblicità, non controlla la disponibilità di aggiornamenti e non contiene codice di rete.
 
-Il programma installato conserva quanto segue sul computer dell’utente, nel suo account di Windows:
+La versione installata memorizza sul tuo computer, all’interno del tuo account Windows, quanto
+segue:
 
-- **Il profilo dell’utente**, in `%APPDATA%\PolarPins`: copie delle immagini che l’utente
-  aggiunge, la posizione delle foto sul desktop e le impostazioni dell’utente. I suoi file
-  originali non vengono mai modificati.
-- **Un file di registro**, `PolarPins.log`, nella cartella del profilo e, fino alla versione 0.6.0,
-  in quella del programma. Viene ricominciato da capo a ogni avvio di Polar Pins. Riporta che cosa
-  ha fatto il programma e che cosa è andato storto, con numeri ma senza immagini, didascalie o nomi
-  di file.
-- **Una voce di avvio automatico** nella parte del Registro di sistema di Windows riservata
-  all’utente, se si attiva “Avvia con Windows”.
+- **Il tuo profilo**, in `%APPDATA%\PolarPins`: copie delle immagini aggiunte, la posizione delle
+  foto sul desktop, le loro didascalie e il loro aspetto, e le impostazioni del programma. I tuoi
+  file originali non vengono mai modificati.
+- **Un file di registro**, `PolarPins.log`, nella cartella del profilo (fino alla versione 0.6.0
+  nella cartella del programma). Viene ricreato a ogni avvio di Polar Pins. Riporta che cosa ha
+  fatto il programma e che cosa è andato storto, con numeri ma senza immagini, didascalie o nomi di
+  file.
+- **Una voce di avvio automatico** nella sezione utente del Registro di sistema di Windows, se
+  attivi l’opzione “Avvia con Windows”.
 
-La copia portatile conserva invece il profilo nella cartella `Data` accanto al programma e non crea
-alcuna voce di avvio automatico. Chiunque abbia quella cartella ha le immagini dell’utente.
+La versione portatile salva invece il profilo nella cartella `Data` accanto all’eseguibile e non
+crea alcuna voce di avvio automatico. Ricorda che chiunque abbia accesso a quella cartella avrà
+accesso anche alle tue immagini.
 
-La copia di Microsoft Store conserva il profilo, con il file di registro, nella cartella che
-Windows le assegna per i suoi dati, all’interno di `%LOCALAPPDATA%\Packages`. Per “Avvia con
-Windows” non crea alcuna voce nel Registro di sistema. Abilita un’attività di avvio, che Windows
-elenca tra le app di avvio, in Impostazioni e in Gestione attività, dove è anche possibile
-disattivarla.
+La versione di Microsoft Store conserva il profilo, con il file di registro, nella cartella che
+Windows le assegna per i suoi dati, sotto `%LOCALAPPDATA%\Packages`. Quando attivi “Avvia con
+Windows”, non modifica il Registro di sistema ma abilita un’attività di avvio visibile tra le app
+di avvio nelle Impostazioni di Windows e in Gestione attività, da dove puoi disattivarla in ogni
+momento.
 
-Un backup finisce solo nel file scelto dall’utente e contiene le sue immagini. Va tenuto al sicuro
-quanto le immagini stesse.
+I backup vengono salvati esclusivamente nel file che scegli e contengono copie delle tue immagini:
+custodiscili con la stessa cura riservata alle foto originali.
 
-Per rimuovere tutto, disinstallare Polar Pins e poi eliminare la cartella del profilo. Per la copia
-portatile, eliminare la cartella in cui è stata estratta. Quando si disinstalla la copia di
-Microsoft Store, Windows elimina con essa il suo profilo e quindi le foto che contiene: per
-conservarle, eseguire prima il backup del profilo.
+Per rimuovere tutto, disinstalla Polar Pins ed elimina poi la cartella del profilo. Per la versione
+portatile basta eliminare la cartella in cui l’hai estratta. Quando disinstalli la versione di
+Microsoft Store, Windows cancella automaticamente anche il relativo profilo insieme alle foto
+contenute: esegui prima un backup del profilo se desideri conservarle.
 
 ## Microsoft Store
 
-La copia di Microsoft Store è lo stesso programma, e nemmeno essa invia nulla. Ma è Microsoft a
-distribuirla, insieme ai suoi aggiornamenti, e Windows comunica a Microsoft come vengono usate le
-app dello Store e quando in esse si verificano errori, nella misura in cui le sue impostazioni lo
-consentono: vedere lì “Feedback e diagnostica”.
-L’[informativa sulla privacy di Microsoft](https://www.microsoft.com/privacy/privacystatement)
-spiega che cosa raccoglie Microsoft e che cosa ne fa.
+La versione di Microsoft Store è lo stesso programma, e nemmeno questa invia nulla. Tuttavia
+Microsoft gestisce distribuzione e aggiornamenti, e Windows invia a Microsoft dati di diagnostica
+sull’uso e sugli arresti anomali delle app dello Store in base alle impostazioni del tuo sistema
+(sezione “Feedback e diagnostica”). L’[informativa sulla privacy di
+Microsoft](https://www.microsoft.com/privacy/privacystatement) spiega nel dettaglio quali dati
+vengono raccolti e come vengono trattati.
 
-Microsoft ne mostra una parte all’autore, come fa per ogni app dello Store:
+Come per ogni app presente nello Store, Microsoft ne mostra una parte all’autore:
 
-- **Numeri**: quante persone hanno ottenuto Polar Pins, lo hanno installato, lo usano e per quanto
-  tempo, e lo hanno disinstallato. Sono suddivisi per giorno, paese, tipo di dispositivo e versione
-  di Windows e di Polar Pins, e per la fascia d’età e il genere che le persone hanno comunicato a
-  Microsoft. Non li accompagna alcun nome né alcun indirizzo.
-- **Errori**: in quale punto il programma si è arrestato in modo anomalo o ha smesso di rispondere,
-  con il giorno, il paese, la versione di Windows e il modello del computer. Per 30 giorni l’autore
-  può anche ottenere il rapporto che Windows ha creato sull’errore. Windows invia un rapporto di
-  questo tipo solo se l’utente ha scelto di inviare i dati di diagnostica facoltativi. Il rapporto
-  può contenere parte di ciò che il programma aveva in memoria in quel momento, come il nome di un
-  file o una parte di un’immagine. L’autore elimina un rapporto non appena l’errore è stato
-  compreso, e al più tardi dopo 30 giorni.
-- **Acquisti**: l’utente paga Microsoft, che non comunica all’autore né il nome dell’utente né i
-  dati della sua carta o del suo conto. Per ogni acquisto e ogni rimborso l’autore vede un numero,
-  la data, il prezzo e l’imposta, se il pagamento è avvenuto con carta, con PayPal o in altro modo,
-  e il paese e, per l’imposta, lo stato, la città e il codice postale.
-- **Recensioni**: ciò che l’utente scrive su Polar Pins nello Store, dove chiunque può leggerlo,
-  con il nome che lo Store mostra per l’utente. L’autore vede anche il paese dell’utente, le sue
-  versioni di Windows e di Polar Pins e il tipo di computer da cui ha scritto.
+- **Statistiche**: numero di acquisizioni, installazioni, utenti attivi (con durata d’uso) e
+  disinstallazioni, suddivisi per giorno, paese, categoria di dispositivo, versioni di Windows e di
+  Polar Pins, oltre che per fascia d’età e genere forniti dagli utenti a Microsoft. Non sono
+  inclusi nomi né indirizzi.
+- **Segnalazioni di arresto anomalo**: il punto del programma in cui si è verificato un crash o un
+  blocco, insieme a data, paese, versione di Windows e modello del PC. Per 30 giorni l’autore può
+  inoltre scaricare il rapporto d’errore generato da Windows, trasmesso solo se hai scelto di
+  inviare dati di diagnostica facoltativi. Il rapporto può contenere parte di ciò che il programma
+  aveva in memoria in quel momento, come un nome di file o parte di un’immagine. L’autore elimina
+  il rapporto non appena chiarita la causa del guasto, e comunque entro 30 giorni.
+- **Acquisti**: il pagamento avviene tramite Microsoft, che non comunica all’autore il tuo nome né
+  i dati della carta o del conto. Per ogni acquisto o rimborso l’autore visualizza un codice
+  identificativo, data, importo e imposte, metodo di pagamento (carta, PayPal o altro), paese e, a
+  fini fiscali, provincia o stato, città e codice postale.
+- **Recensioni**: ciò che scrivi su Polar Pins nello Store, dove chiunque può leggerlo, con il nome
+  che lo Store mostra per te. L’autore vede anche il tuo paese, le tue versioni di Windows e di
+  Polar Pins e il tipo di computer da cui hai scritto.
 
-L’autore usa queste informazioni per trovare i difetti e per vedere dove viene usato Polar Pins, e
-non le dà a nessuno.
+L’autore impiega tali dati per individuare eventuali difetti e capire dove viene usato Polar Pins,
+senza cederli a nessuno.
 
 ## La finestra della Guida
 
-Le pagine della Guida e le loro immagini sono incorporate in Polar Pins, e il programma le disegna
-da sé. La Guida non si connette a nulla. I collegamenti ad altri siti si aprono nel browser
-dell’utente.
+Le pagine della Guida e le relative illustrazioni sono integrate in Polar Pins e disegnate
+direttamente dal programma. La Guida non effettua connessioni di rete; i link esterni vengono
+aperti nel tuo browser predefinito.
 
 ## Questo sito
 
-Questo sito non imposta cookie, non usa strumenti di analisi e non carica nulla da altri siti. Il
-suo unico script mostra l’ora e la data del computer dell’utente sulla barra delle applicazioni
-disegnata in due delle sue pagine, e non invia nulla. Il sito è ospitato su Amazon Web Services,
-che tratta l’indirizzo IP dell’utente per inviargli le pagine. I registri di accesso del sito sono
+Questo sito non utilizza cookie né strumenti di analisi e non carica risorse da siti esterni. Il
+suo unico script mostra l’ora e la data locali del tuo computer sulla barra delle applicazioni
+disegnata in due pagine, senza trasmettere alcun dato. Il sito è ospitato su Amazon Web Services,
+che tratta il tuo indirizzo IP per recapitarti le pagine. I registri di accesso del sito sono
 disattivati.
 
 ## Posta elettronica
 
-La posta inviata a [support@polarpins.com](mailto:support@polarpins.com) e a
+I messaggi inviati a [support@polarpins.com](mailto:support@polarpins.com) e a
 [conduct@polarpins.com](mailto:conduct@polarpins.com), dove si segnalano i problemi legati al
-comportamento di altre persone, viene ricevuta da Amazon Web Services e inoltrata all’autore. Una
-copia resta conservata lì per 30 giorni e poi viene eliminata. L’autore usa la posta ricevuta per
-rispondere a chi scrive e per esaminare ciò che viene scritto, e per nient’altro.
+comportamento di altre persone, vengono ricevuti da Amazon Web Services e inoltrati all’autore. Una
+copia rimane archiviata sul server per 30 giorni prima della cancellazione automatica. L’autore
+utilizza le tue e-mail esclusivamente per esaminare ciò che scrivi e risponderti.

@@ -1472,8 +1472,17 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
   `Cache-Control: no-store` on top, for pictures that must be fresh, every frame fetched every
   file again: after some thousand frames Windows had 14,000 closed connections waiting, files
   stopped arriving, and pages were measured without their style sheet. `tools/site_widths.py`
-  sends no such header, so the browser keeps what it has: a run with one size of letters
-  leaves about 1,200 connections waiting, far from that limit.
+  sends no such header with the pages of the site, so the browser keeps what it has: a run with
+  one size of letters leaves about 1,200 connections waiting, far from that limit.
+- **A browser keeps a file for a tenth of its age, if nothing tells it otherwise.** The page of
+  `tools/site_widths.py` with the plan of what to measure is written anew for every size of the
+  letters, under the same address. If the browser is slow to start, that page is old enough to be
+  kept, and the next browser, with the same profile, follows the plan of the size before. A
+  runner then said "the browser did not measure every page at every width", in a pull request
+  that had changed only texts. On Windows it was the same when the first start was made 30 or 60
+  seconds late, and not with 20. That page is now sent with `Cache-Control: no-store`, and the
+  self-test says of its files that they are a day older, so without that header it fails in
+  every run, and not by chance.
 - **A closed `<details>` still has its texts in their places.** Chromium only stops painting
   them (`content-visibility`), and `Range.getClientRects()` gives their rectangles as if they
   were shown. The list of the menu of the languages has a place of its own, under the bar, and
@@ -1520,6 +1529,15 @@ file drives it from a thread that has moved to a hidden desktop with `SetThreadD
 - **The end of a line in a paragraph is a blank**, also between two Chinese or Japanese
   characters, which have none between them. A page of Markdown in these languages has each
   paragraph in one line.
+- **A text that is reworded to sound natural also promises more.** In 2026-12 a model rewrote
+  the privacy page in thirteen languages so that it would not follow the English sentences word
+  for word. Every page then said that the author gets "aggregate" data, that a portable version
+  writes "nothing" to the registry, and that things are stored, seen and used "only" so: words
+  that make a sentence round, and promises that the English page does not make. The check of the
+  repository compares links, tags and placeholders, and saw nothing. After such a rewording,
+  read a page that makes promises against the English one, sentence by sentence, and look for
+  "only", "exclusively", "fully", "isolated" and "aggregate"
+  ([decision 0121](decisions/0121-a-translated-privacy-page-promises-what-the-english-one-promises.md)).
 
 ## Testing
 

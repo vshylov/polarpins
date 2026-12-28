@@ -5,9 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        The built-in translations other than the Russian one were written by an AI model, and no
-        native speaker has read them yet. Thank you for pointing out what reads wrong. To try your
-        wording at once, see "Trying a translation" in CONTRIBUTING.md.
+        The built-in translations other than the Russian one were written by an AI model, and of
+        these a native speaker has read only the Ukrainian one yet. Thank you for pointing out what reads
+        wrong. To try your wording at once, see "Trying a translation" in CONTRIBUTING.md.
   - type: dropdown
     id: language
     attributes:

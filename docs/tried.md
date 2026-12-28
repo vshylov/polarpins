@@ -1873,9 +1873,9 @@ change on the real desktop and found them good.
 
 [Decision 0031](decisions/0031-ten-more-languages-of-the-interface.md): Chinese (Simplified),
 French, German, Italian, Japanese, Korean, Portuguese as in Brazil and as in Portugal, Spanish and
-Ukrainian. **An AI model wrote them, and no native speaker has read any of them.** A word may be
-wrong, unusual or too formal, and nobody here would see it. On 2026-12-06, on a Windows 11 in
-English (`en-US`) at 125%:
+Ukrainian. **An AI model wrote them, and no native speaker has read any of them but the Ukrainian
+one, which the owner read on 2026-12-28.** A word may be wrong, unusual or too formal, and nobody
+here would see it. On 2026-12-06, on a Windows 11 in English (`en-US`) at 125%:
 
 - The tests compared every text of each file with `strings.inc`: none is missing or unknown,
   and each has the placeholders and the number of keyboard letters of the English one. A
@@ -1912,8 +1912,8 @@ English (`en-US`) at 125%:
 ### The help in the ten new languages
 
 [Decision 0032](decisions/0032-the-help-in-every-language-of-the-interface.md). **An AI model wrote
-the pages, and no native speaker has read any of them.** On 2026-12-07, on a Windows 11 in English
-(`en-US`):
+the pages, and no native speaker has read any of them but the Ukrainian one, which the owner read on
+2026-12-28.** On 2026-12-07, on a Windows 11 in English (`en-US`):
 
 - The tests compared each page with the English one: the same topics, anchors, links and
   pictures, each picture in the language of its page and built into the program. They found
@@ -2057,7 +2057,8 @@ On 2026-12-07, on a Windows 11 in English (`en-US`) at 125%:
 
 [Decision 0103](decisions/0103-a-model-read-the-texts-of-every-language-again.md). On 2026-12-23
 the owner asked for the translations, the English texts and the help pages to be gone through.
-**A model read them, and still no native speaker has read any but the Russian ones.** On a
+**A model read them, and no native speaker had read any but the Russian ones then. The owner read
+the Ukrainian ones on 2026-12-28.** On a
 Windows 11 in English (`en-US`) at 125%:
 
 - For each of the twelve languages other than English and Russian, a model of its own read the
@@ -3981,3 +3982,83 @@ On the same day, after both steps were published, the model looked at polarpins.
   the card of a link. The name came from a setting that Zola
   keeps for each language. It now comes from one that all share, and the workflow checks the
   title of every built page: on the pages as they were published, that check names 39.
+
+Later on 2026-12-28, after the owner had read the Russian and Ukrainian pages and found their
+wording too close to the English sentences, another model, Gemini 4 Carbon, reworded the texts
+of `site/texts` and the pages of `site/content` in all thirteen translated languages
+([decision 0119](decisions/0119-the-texts-of-the-site-are-reworded-in-thirteen-languages.md)).
+
+- **The checks.** `python tools/check_repo.py` and `zola --root site check --skip-external-links`
+  passed, and every built page had `Polar Pins` in its `<title>`.
+- **The widths.** Measured with `tools/site_widths.py` in Chrome 159 on Windows (with a larger
+  virtual-time budget so that all 3,078 frames finish before the browser prints the page): all
+  57 pages in both states passed at 27 widths from 320 to 1920 px with letters of 16, 24 and
+  9 px, and with Verdana in place of all three fonts of the site at 16 and 24 px, after one
+  long single-word French eyebrow (*Personnalisation*, 28 px too wide at 320 px with 24 px
+  letters in Verdana) was shortened to *Sur mesure*.
+
+Later still on 2026-12-28, the owner had a model made for Ukrainian, MamayLM Gemma 3 12B IT v2.0,
+consulted about the Ukrainian texts of the site, the help and the interface
+([decision 0120](decisions/0120-a-ukrainian-model-read-the-ukrainian-texts.md)). It ran on another
+computer of the owner, in llama.cpp.
+
+- **The model itself** chose the right phrase in all 25 pairs of a right one and a common mistake,
+  asked in both orders. About words it contradicted itself and the pages of Microsoft, so those
+  were looked up there.
+- **The reading.** It read 530 texts four times beside the English ones and made 1,038 proposals,
+  and it translated the site from English anew for comparison. 45 changes went in, 34 on the site,
+  8 in the help and 3 in the interface.
+- **The checks.** `python tools/check_repo.py` and `zola --root site check --skip-external-links`
+  passed, and so did `tools/site_widths.py` in Edge 159 on Windows, with letters of 16 and 24 px.
+  It was not run with Verdana in place of the fonts of the site.
+- All the tests ran in Windows Sandbox at 125%, with nobody disconnected: 568 of
+  `polarpins_tests`, 798 of `polarpins_integration_tests` and 83 of `polarpins_smoke_tests`, with
+  no failed check and none skipped. The program that they ran was seen to hold the new texts.
+- One sentence of the home page was corrected after that in English and eleven more languages, and
+  `tools/check_repo.py`, the check of Zola and `tools/site_widths.py` were run again and passed, as
+  before.
+- The owner, a native speaker of Ukrainian, read the texts after the changes on the same day and
+  found them good. The site in every language, the README, `CONTRIBUTING.md` and the descriptions
+  for the Microsoft Store say so since then.
+  The owner read the Ukrainian text for the Store as well, which the model had not been given, and
+  found nothing to change. Nobody opened the three changed messages in the program by hand.
+
+On the same day the owner asked for these changes to be looked at, and for every text to be read
+once more: the language files, the help pages, the texts and pages of the site, the texts for the
+Microsoft Store and those of Setup
+([decision 0121](decisions/0121-a-translated-privacy-page-promises-what-the-english-one-promises.md)).
+
+- **The reading.** Claude Fable 5.2 read the English, Russian and Ukrainian texts, and a copy of
+  it read each of the eleven other languages beside the English ones. The interface, the help,
+  the texts for the Store and those of Setup had no difference in meaning in any language, and
+  every name that the site quotes was that of its language file. The privacy page had changed its
+  meaning in all thirteen translated languages, in the same sentences, and the other texts of the
+  site had some twenty plain mistakes.
+- **The corrections.** The same copies corrected their privacy pages, from the sentences as they
+  were before the rewording, and the model of the session the Russian and the Ukrainian one. 36
+  files changed, all of them texts of the site and documents. Nothing of the program changed, so
+  its tests were not run again.
+- **The checks.** `python tools/check_repo.py` and `zola --root site check --skip-external-links`
+  passed, and so did `tools/site_widths.py` in Edge 159 on Windows, for 57 pages in both states of
+  the site with letters of 16 and 24 px. It was not run with Verdana in place of the fonts of the
+  site.
+- **Not tried.** Nobody who speaks one of the eleven languages has read the corrections, and the
+  owner had not yet read the Russian and Ukrainian ones when this was written. About two hundred
+  remarks came back in all, and those on terms and on taste were left as they are.
+- **Two Russian messages** were changed after that, as the Ukrainian ones had been: they say that
+  a photo could not be added, where they said that it may not be. The tests with `Language` in
+  their names ran in Windows Sandbox at 125%, 6 of `polarpins_tests`, 40 of
+  `polarpins_integration_tests` and 3 of `polarpins_smoke_tests`, and passed. Nobody opened the
+  two messages in the program.
+- **The other remarks** were corrected then, at the owner's word, by the same copies: the
+  mistakes that were left on the site, its words where they were not those of the help, four
+  sentences of the help, four of the texts for the Microsoft Store and one of Setup. The English
+  privacy page got the captions and the looks of the photos, and every translation with it.
+  Left were what only someone who speaks the language can judge, see the record, and matters of
+  taste.
+- **The checks after that.** All the tests ran in Windows Sandbox at 125%, with nobody
+  disconnected: 568 of `polarpins_tests`, 798 of `polarpins_integration_tests` and 83 of
+  `polarpins_smoke_tests`, with no failed check and none skipped. `python tools/check_repo.py`,
+  `zola --root site check --skip-external-links` and `tools/site_widths.py` passed again, the
+  last in Edge 159 with letters of 16 and 24 px. Setup was not compiled: no Inno Setup was at
+  hand, and one sentence of its Portuguese text changed.

@@ -169,6 +169,14 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002, the name of the base
         """Every picture of every page at every width would be a line."""
 
+    def end_headers(self) -> None:
+        # The page that measures has the same address for every size of the letters, and another
+        # plan. A browser that kept it would follow the plan of the size before. The pages of
+        # the site stay the same, and it may keep them.
+        if self.path == f"/{HARNESS}":
+            self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
     def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
         self.server.missing.append(self.path)
         super().send_error(code, message, explain)
@@ -177,9 +185,9 @@ class Handler(SimpleHTTPRequestHandler):
 class Server(ThreadingHTTPServer):
     """Serves a folder to this computer only, and notes what was asked for and is not there."""
 
-    def __init__(self, folder: Path) -> None:
+    def __init__(self, folder: Path, handler: type[Handler]) -> None:
         self.missing: list[str] = []
-        super().__init__(("127.0.0.1", 0), functools.partial(Handler, directory=str(folder)))
+        super().__init__(("127.0.0.1", 0), functools.partial(handler, directory=str(folder)))
 
     @property
     def address(self) -> str:
@@ -192,11 +200,11 @@ class Server(ThreadingHTTPServer):
 
 
 @contextlib.contextmanager
-def serving(folder: Path) -> Iterator[Server]:
+def serving(folder: Path, handler: type[Handler] = Handler) -> Iterator[Server]:
     """Serves the folder while the block runs. The port is taken first: the site is built for
     the address that it is then read from."""
     folder.mkdir()
-    server = Server(folder)
+    server = Server(folder, handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         yield server
@@ -837,6 +845,16 @@ MADE_UP_COMMANDS: dict[str, tuple[int, ...] | None] = {
 }
 
 
+class OldFiles(Handler):
+    """Says of every file that it is a day older than it is. A browser keeps a file for a tenth
+    of its age if nothing tells it otherwise, so here it keeps whatever it may keep. With files
+    that are new, it did so only when it had been slow to start."""
+
+    def date_time_string(self, timestamp: float | None = None) -> str:
+        # Without a time, this is asked for the time of the answer, which stays right.
+        return super().date_time_string(None if timestamp is None else timestamp - 24 * 60 * 60)
+
+
 def made_up_site(scratch: Path) -> dict[str, list[str]]:
     """Writes the made-up pages where the server finds them, in two states that differ in one
     page. Gives the pages of each state."""
@@ -877,7 +895,7 @@ def self_test(browser: str) -> int:
     first on all the made-up pages, then on one of them with larger letters. It also has to
     read the made-up command lines as they are meant."""
     usual, larger = MADE_UP_LETTERS
-    with scratch_folder() as scratch, serving(scratch / "served") as server:
+    with scratch_folder() as scratch, serving(scratch / "served", OldFiles) as server:
         pages = made_up_site(scratch)
         widths = widths_for(MADE_UP_STYLE, usual, MADE_UP_WIDTHS)
         answer = measure(browser, scratch, server, pages, widths, usual)

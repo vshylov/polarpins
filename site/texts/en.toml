@@ -68,7 +68,7 @@ picture = "A photo of the Mona Lisa that is being turned by its grip"
 [look]
 eyebrow = "Its own look"
 title = "Each one can look its own way"
-text = "Change the frame, the shadow and the caption with its font and color, for one photo or for several at once."
+text = "Change the frame, the shadow, and the font and color of the caption, for one photo or for several at once."
 picture = "The same photo three times: with a light frame and a caption, with a dark frame, and without a frame"
 
 [manager]
@@ -105,7 +105,7 @@ title = "Good to know"
 pictures = "Pictures"
 pictures_text = "JPG, PNG, BMP, GIF and TIFF, and WebP and HEIC if Windows has their codecs."
 languages = "Languages"
-languages_text = "English, Chinese (Simplified), Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese as in Brazil and as in Portugal, Russian, Spanish and Ukrainian. The help is in the same languages. It starts in the language of Windows if it has it. The translations of the program and of this site, other than the Russian ones, have not been read by native speakers yet. More translations can be added as files."
+languages_text = "English, Chinese (Simplified), Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese as in Brazil and as in Portugal, Russian, Spanish and Ukrainian. The help is in the same languages. It starts in the language of Windows if it has it. The translations of the program and of this site, other than the Russian and Ukrainian ones, have not been read by native speakers yet. More translations can be added as files."
 theme = "Light and dark"
 theme_text = "The windows and the help are light or dark, as Windows shows its applications."
 size = "Size"

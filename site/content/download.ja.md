@@ -1,17 +1,17 @@
 +++
 title = "ダウンロード"
-description = "Polar Pins の入手方法と、必要なもの。"
+description = "Polar Pins のダウンロード、システム要件、ライセンス。"
 template = "download.html"
 +++
 
-## 必要なもの
+## システム要件
 
-- 64 ビット版の Windows 10 バージョン 1703 以降、または Windows 11
+- 64 ビット版の Windows 10（バージョン 1703 以降）または Windows 11
 
-ほかに何もインストールする必要はありません。
+追加のランタイムなどを別途インストールする必要はありません。
 
 ## ライセンス {#license}
 
-Polar Pins は自由ソフトウェアです（© 2026 Vladimir Shylov）。[GNU General Public License](https://www.gnu.org/licenses/gpl-3.0.html)（GNU 一般公衆ライセンス）のバージョン 3 のみに従って、使用、変更、配布できます。いかなる保証もありません。追加条件がいくつかあります。たとえば、作者の名前を残すことや、変更したバージョンに元のものと異なることを明示することが求められます。
+Polar Pins は自由ソフトウェアです（© 2026 Vladimir Shylov）。[GNU General Public License](https://www.gnu.org/licenses/gpl-3.0.html)（GNU 一般公衆ライセンス）バージョン 3 のみに基づいて使用・変更・配布できます。本ソフトウェアは無保証で提供されます。また、作者名の保持や、変更したバージョンであることを明示することなど、いくつかの追加条件が適用されます。
 
-すべての条件は `LICENSE.txt` と `NOTICE.txt` に記載されています。この 2 つのファイルは、プログラムのすべてのコピーに付属し、[ソース コード](https://github.com/vshylov/polarpins)にも含まれています。
+条件の全文は、すべてのコピーに同梱され[ソース コード](https://github.com/vshylov/polarpins)にも含まれている `LICENSE.txt` と `NOTICE.txt` に記載されています。

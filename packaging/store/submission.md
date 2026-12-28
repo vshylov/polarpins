@@ -77,8 +77,9 @@ The rating service IARC gets the publisher display name and the mail address of 
 
 Policy 10.7 asks for a description in every language that the package names, so there are 14.
 The owner approved the English and the Russian one on 2026-12-22. An AI model translated the others,
-with the names that the program and its help have in each language, and no native speaker has read
-them. After a change of one text, change them all: `python tools/check_repo.py` compares their
+with the names that the program and its help have in each language. The owner, a native speaker of
+Ukrainian, read the Ukrainian one on 2026-12-28, and no native speaker has read the other eleven.
+After a change of one text, change them all: `python tools/check_repo.py` compares their
 languages with those of the package, counts their lines, and knows the limits below.
 
 Partner Center can export the listings as a CSV file and take it back filled in.

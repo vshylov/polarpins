@@ -1,12 +1,12 @@
 +++
 title = "致谢"
-description = "Polar Pins 和本网站中出自他人之手的照片，以及其他照片是如何制作的。"
+description = "Polar Pins 与本网站所用图片的来源说明。"
 +++
 
 ## 照片
 
-《蒙娜丽莎》是[由 C2RMF 拍摄、Dcoetzee 修饰的照片](https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg)，来自 Wikimedia Commons，属于公有领域。其他照片是使用 Google 和 OpenAI 的图像模型为 Polar Pins 制作的，其中没有真实的地点、动物和人物。
+《蒙娜丽莎》采用 Wikimedia Commons 上的公有领域作品（[由 C2RMF 拍摄、Dcoetzee 修图](https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg)）。其余照片均借助 Google 与 OpenAI 的图像生成模型专为 Polar Pins 制作，不涉及任何真实地点、动物或人物。
 
-《蒙娜丽莎》适用这里所述的条款，而不适用 [Polar Pins 的许可证](@/download.zh-hans.md#license)。Polar Pins 的图标是专门为它绘制的。
+《蒙娜丽莎》适用上述公有领域声明，而非 [Polar Pins 的许可证](@/download.zh-hans.md#license)。软件中的全部图标均专为 Polar Pins 绘制。
 
-Windows 是 Microsoft 集团公司的商标。Polar Pins 与 Microsoft 没有关联。
+Windows 是 Microsoft 集团公司的商标。Polar Pins 与 Microsoft 没有任何关联。
