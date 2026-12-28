@@ -4045,3 +4045,8 @@ Microsoft Store and those of Setup
 - **Not tried.** Nobody who speaks one of the eleven languages has read the corrections, and the
   owner had not yet read the Russian and Ukrainian ones when this was written. About two hundred
   remarks came back in all, and those on terms and on taste were left as they are.
+- **Two Russian messages** were changed after that, as the Ukrainian ones had been: they say that
+  a photo could not be added, where they said that it may not be. The tests with `Language` in
+  their names ran in Windows Sandbox at 125%, 6 of `polarpins_tests`, 40 of
+  `polarpins_integration_tests` and 3 of `polarpins_smoke_tests`, and passed. The other tests
+  were not run again, and nobody opened the two messages in the program.

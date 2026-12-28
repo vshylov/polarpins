@@ -18,6 +18,7 @@ release.
 - The Ukrainian texts read better in eleven places. Two messages no longer say that a photo may not
   be added when it could not be added, and eight sentences of the help are clearer. A native
   speaker has now read the Ukrainian translation.
+- The same two messages in Russian say that a photo could not be added, too.
 
 ## [0.8.0] - 2026-12-27
 
