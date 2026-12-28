@@ -4016,5 +4016,6 @@ computer of the owner, in llama.cpp.
 - One sentence of the home page was corrected after that in English and eleven more languages, and
   `tools/check_repo.py`, the check of Zola and `tools/site_widths.py` were run again and passed, as
   before.
-- Nobody looked at the pages, the help or the messages after the changes. The Ukrainian text for
+- The owner, who knows Ukrainian, read the texts after the changes on the same day and found them
+  good. Nobody opened the three changed messages in the program by hand, and the Ukrainian text for
   the Store was not read.
