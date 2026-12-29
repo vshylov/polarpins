@@ -348,8 +348,13 @@ item here.
   packages of 1.0.0 and of 1.0.1, a backup and an update of one package by another were not tried
   again, and "Start with Windows" was turned on by a message, not by a click.
 - **[The pictures for the page in the Microsoft Store](tried.md#the-pictures-for-the-page-in-the-microsoft-store).**
-  Not tried: whether Partner Center takes them, and how the Store shows them. No native speaker has
-  read the words under the photos.
+  Not tried: how the Store shows them. No native speaker has read the words under the photos.
+- **[The listings imported into Partner Center](tried.md#the-listings-imported-into-partner-center).**
+  Not tried: an import of "What's new in this version", which the next version needs, a file with
+  rows or columns removed, and the column "default". Not found out: what made the network in front
+  of Partner Center refuse the owner's address, and how many files at once it bears. The pictures
+  that Partner Center holds were not compared with the files, and nobody has seen the listings in
+  the Store.
 
 ### The site
 
@@ -468,7 +473,9 @@ installed and used in Windows Sandbox, and Partner Center took it on 2026-12-29
 ([tried.md](tried.md#a-package-for-the-microsoft-store)). It is for Windows 10 from version 1809 on
 ([decision 0123](decisions/0123-the-copy-in-the-store-needs-windows-10-version-1809.md)), and the
 first one that is sent is to be that of 1.0.1, which was made at its tag the same day and passed
-the kit and the same trial. The copy has a small price,
+the kit and the same trial. Partner Center has it since that evening, with the listings in all 14
+languages, their pictures and the icon
+([tried.md](tried.md#the-listings-imported-into-partner-center)). The copy has a small price,
 [4.99 USD](../packaging/store/submission.md#pricing-and-availability), which an account for an
 individual may ask
 ([decision 0102](decisions/0102-the-copy-in-the-store-has-a-small-price-and-is-under-the-gpl.md)).
@@ -479,13 +486,13 @@ page are made by `tools/make_store_screenshots.ps1`, in every language
 ([decision 0105](decisions/0105-the-pictures-for-the-store-are-made-in-windows-sandbox.md)).
 Left to do:
 
-- [ ] Send the package of 1.0.1, which was released on 2026-12-29, to the Store as
-      [submission.md](../packaging/store/submission.md) says, which the owner does in Partner
-      Center: he began to fill in the submission on 2026-12-29, and it has the package of 1.0.0,
-      which that of 1.0.1 is to replace. The package and the pictures of the page are not in the
-      repository: [releasing.md](releasing.md#the-package-for-the-microsoft-store) says how they
-      are made, of the published release. Once the Store has published the program, enter the
-      address of its page as `store` in `site/zola.toml`.
+- [ ] Send the submission of 1.0.1 for certification, which the owner does in Partner Center. On
+      2026-12-29 it had the package and the listings, and the page "Submission options" was left:
+      [submission.md](../packaging/store/submission.md#submission-options) has its texts. The
+      package and the pictures of the page are not in the repository:
+      [releasing.md](releasing.md#the-package-for-the-microsoft-store) says how they are made, of
+      the published release. Once the Store has published the program, enter the address of its
+      page as `store` in `site/zola.toml`.
 - [ ] Compare the privacy page with the reports of Partner Center once the product has some. What
       it says Microsoft shows the author is taken from the documentation of Microsoft, see
       [website.md](website.md#writing-it), and nobody has seen the reports themselves.

@@ -4241,7 +4241,9 @@ the inch this time and 120 before. The package has 3 332 436 bytes.
   the lines of that one, all of them, but for the times, the numbers of the processes and the
   version.
 - Not tried: a backup, and an update of one package by another, as of the package of 1.0.0 by this
-  one. Partner Center had not seen this package when this was written.
+  one. Partner Center had not seen this package when this was written. [Since then it has: the
+  same evening Partner Center took it in place of that of 1.0.0 and showed it as "Validated", and
+  the page of the submission named this package alone.]
 
 ### The pictures for the page in the Microsoft Store
 
@@ -4322,7 +4324,49 @@ runs of seven languages again, and compared with the set made of 1.0.0, pixel fo
 
 A model looked at the parts that differed, and at the taskbars of the 14 pictures of the Photo
 Manager on one sheet. Nobody looked at the rest again: they are the pictures of 2026-12-26 but for
-the parts named here and above. The owner has not seen this set either.
+the parts named here and above. The owner has not seen this set either. [Since then Partner Center
+took all 84, and the owner saw those of two languages there, small: see
+[the listings imported into Partner Center](#the-listings-imported-into-partner-center).]
+
+### The listings imported into Partner Center
+
+*When: 2026-12-29 · Windows: the owner's Windows 11, in Chrome · Screen: not written down · By: the
+owner and a model.*
+
+The owner exported the listings of the submission as a CSV file. It had the 14 languages as
+columns, and nothing in them but the name of the program. A model filled it in by a script, from
+`packaging/store/listing` and [submission.md](../packaging/store/submission.md#store-listings),
+and compared the result with these sources by another script, which reads the parts of a listing
+as `tools/check_repo.py` does. The scripts were not kept in the repository.
+
+- **A folder with the file and all 84 pictures, 143 MB, was not taken.** After "Import folder" the
+  page showed "Importing" and a bar that stopped at about a third, while the console of the
+  browser filled with answers 403. Loaded again, the site answered every request, even the one for
+  its icon, with "Access Denied" and a reference to `errors.edgesuite.net`: that is Akamai, the
+  network in front of the site. Signing in again changed nothing. From another address the site
+  opened, so it was the owner's address that was refused. It was taken again the same evening,
+  less than two hours later. What had set the refusal off was not found out. The many files at
+  once are the likely cause, since everything that was in the file went in afterwards.
+- **The texts went in alone:** one file of 92 KB with "Import .csv", without the pictures, their
+  captions and the terms of the license.
+- **The pictures went in a language at a time:** 14 folders of 10 MB, each with a file and six
+  pictures, with "Import folder", English first. The file of a folder had the texts as they had
+  gone in, the pictures of its language, and the captions of its language and of those before it.
+- **The terms of the license went in last,** in a file with every caption once more. They have an
+  address in angle brackets, which a filter of such a network might take for an attack. It did
+  not.
+- **An export after that was compared with the sources.** All 448 cells of text of the 14
+  languages were the same to the letter, line ends and angle brackets too. Each language had six
+  pictures, and the 84 had 84 addresses in Partner Center. The pictures themselves were not
+  fetched and compared. That each is in its place follows from the files that named them, and the
+  owner saw the English and the Russian listing: six pictures in their order, each over its
+  caption.
+- **The icon went in with one more import:** the export with the row `StoreLogo300x300` filled in
+  for every language, all 14 cells naming one file of 57 KB beside it. The owner saw the icon in
+  the listings of several languages.
+- Not tried: "What's new in this version" by an import, a file with rows or columns removed, and
+  the column "default". Nobody has seen how the Store shows the listings, and the submission had
+  not been sent for certification when this was written.
 
 ## The site
 

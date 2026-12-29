@@ -34,6 +34,7 @@ called in the code. Read the parts that fit your work:
 | Windows Sandbox | [Windows Sandbox and Remote Desktop](#windows-sandbox-and-remote-desktop) |
 | the build | [MSBuild and CMake](#msbuild-and-cmake), [C++ and the headers of Windows](#c-and-the-headers-of-windows), [Resource scripts, icons and pictures](#resource-scripts-icons-and-pictures) |
 | CI | [SonarQube Cloud and GitHub](#sonarqube-cloud-and-github), [The coverage script](#the-coverage-script), [Where the tests run](#where-the-tests-run) |
+| the page in the Microsoft Store | [Partner Center](#partner-center), [Pictures of the screen in the sandbox](#pictures-of-the-screen-in-the-sandbox) |
 | a script | [Git Bash and PowerShell](#git-bash-and-powershell), [Python scripts](#python-scripts) |
 | a task done through an agent | [Pictures and pages that pass through an agent](#pictures-and-pages-that-pass-through-an-agent), [File names, paths and the profile folder](#file-names-paths-and-the-profile-folder) |
 | file names and encodings | [Encodings and line ends](#encodings-and-line-ends), [File names, paths and the profile folder](#file-names-paths-and-the-profile-folder) |
@@ -2578,6 +2579,22 @@ a window before.
 - **GitHub prints the variables of a repository in the logs of workflows,** and anyone can read the
   logs of a public repository. A value that names the AWS account, such as the ARN of a role, goes
   into a secret. A condition (`if:`) cannot see secrets, so check a variable there.
+
+### Partner Center
+
+From 2026-12-29, when the listings of the Microsoft Store went in:
+[submission.md](../packaging/store/submission.md#importing-the-listings) has the way that worked.
+
+- **A folder with many pictures, imported into Partner Center, gets the address refused.** With
+  one `.csv` file and 84 pictures, 143 MB, the import stood still at a third, and then the network
+  in front of the site answered "Access Denied" to everything from that address, for a while that
+  evening: less than two hours. Signing in again did not help. Import the texts first, as one
+  file, and then the pictures of one language at a time.
+- **A file for Partner Center that leaves a text out takes that text away,** as the documentation
+  of Microsoft has it: an empty cell of a text removes what went in before, while an empty cell of
+  a picture leaves the picture. Nobody tried that. The files of the later steps were made for it,
+  and nothing was lost: each repeated every text of the steps before it, and had a caption only
+  where the picture was in already or came with it.
 
 ## Windows Sandbox and Remote Desktop
 
