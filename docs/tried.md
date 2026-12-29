@@ -4223,6 +4223,26 @@ Partner Center took the new package the same day, with that warning alone. It ch
 10/11 Desktop" for it by itself, and no other device family. The owner did not send it for
 certification: the first package for the Store is to be that of 1.0.1, made at its tag.
 
+**The package of 1.0.1.** The same day, once 1.0.1 was published, its package was made at the tag
+`v1.0.1`, of the portable copy of that release, which `gh attestation verify` took for one that
+`release.yml` had made at `refs/tags/v1.0.1`. The program, the changelog, the license and
+`NOTICE.txt` of the package were the files of the release byte for byte. Its manifest had the
+version 1.0.1.0, and differed in nothing else from that of the package that Partner Center had
+taken. The 23 pictures of the tiles differed from those of that package in eight bytes each, and
+in no pixel: a picture records the resolution of the screen on which the script ran, 96 dots to
+the inch this time and 120 before. The package has 3 332 436 bytes.
+
+- **The Windows App Certification Kit** gave `PASS` once more, with 23 of its 24 tests and all 13
+  that it does not call optional, and "Blocked executables" named the same two things. The file of
+  the program still has `CmD` once, inside `wallpaper.jxr`, and the sources still call
+  `ShellExecuteW` in one place.
+- **Installed and used as the package of 1.0.0 had been,** by the same scripts, it was
+  `VladimirShylov.PolarPins_1.0.1.0_x64__db22ytv0tsc94` to Windows. The two logs of the trial had
+  the lines of that one, all of them, but for the times, the numbers of the processes and the
+  version.
+- Not tried: a backup, and an update of one package by another, as of the package of 1.0.0 by this
+  one. Partner Center had not seen this package when this was written.
+
 ### The pictures for the page in the Microsoft Store
 
 *When: 2026-12-23 to 2026-12-29 · Windows: Windows Sandbox, build 26100 · Screen: not written down
@@ -4288,6 +4308,21 @@ set of 2026-12-26, pixel for pixel:
 A model looked at the six English pictures of the new set as a whole, and at the parts that
 differed. Nobody looked at the rest again: they are the pictures of 2026-12-26 but for these parts.
 The owner has not seen this set either.
+
+The same day, once 1.0.1 was published, the 84 were made with the program of that release, in two
+runs of seven languages again, and compared with the set made of 1.0.0, pixel for pixel:
+
+- **20 were the same:** all 14 of the properties, and six of the grip.
+- **The 56 that show the taskbar differed in the clock,** and in nothing else.
+- **Eight of the grip differed in the photo that the grip had turned,** by 11 of 255 in a color at
+  the most, but for six pixels of the French one, which differed by up to 36, as they had in the
+  set before.
+- **The button of the Photo Manager on the taskbar had the icon of Polar Pins** in all 14 pictures
+  of that window.
+
+A model looked at the parts that differed, and at the taskbars of the 14 pictures of the Photo
+Manager on one sheet. Nobody looked at the rest again: they are the pictures of 2026-12-26 but for
+the parts named here and above. The owner has not seen this set either.
 
 ## The site
 

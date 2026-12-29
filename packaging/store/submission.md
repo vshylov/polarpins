@@ -102,6 +102,8 @@ be removed there with "Delete", made again and uploaded again: its message says 
 the page cannot be saved before. On 2026-12-29 it refused a package of the program of 1.0.0 whose
 manifest named Windows 10 version 1703 as the oldest, and took one that named version 1809
 ([decision 0123](../../docs/decisions/0123-the-copy-in-the-store-needs-windows-10-version-1809.md)).
+That one is of 1.0.0 too: remove it with "Delete" before the package of 1.0.1 is uploaded, so that
+the submission has the package of the release that is sent, and no other.
 
 It also warns that the restricted capability `runFullTrust` needs approval. That is what the text
 under [Submission options](#restricted-capabilities-runfulltrust) is for. While the page has no

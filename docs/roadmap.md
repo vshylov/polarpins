@@ -345,8 +345,8 @@ item here.
   only the tests could make up. Which languages the page in the Store shows for
   the program, and a package on a Windows in another language than English or Russian. Nobody who
   speaks the languages has read what the help says of this copy, but for Ukrainian. With the
-  package of 1.0.0, a backup and an update of one package by another were not tried again, and
-  "Start with Windows" was turned on by a message, not by a click.
+  packages of 1.0.0 and of 1.0.1, a backup and an update of one package by another were not tried
+  again, and "Start with Windows" was turned on by a message, not by a click.
 - **[The pictures for the page in the Microsoft Store](tried.md#the-pictures-for-the-page-in-the-microsoft-store).**
   Not tried: whether Partner Center takes them, and how the Store shows them. No native speaker has
   read the words under the photos.
@@ -467,7 +467,8 @@ program of 1.0.0, with the identity from there, has passed the Windows App Certi
 installed and used in Windows Sandbox, and Partner Center took it on 2026-12-29
 ([tried.md](tried.md#a-package-for-the-microsoft-store)). It is for Windows 10 from version 1809 on
 ([decision 0123](decisions/0123-the-copy-in-the-store-needs-windows-10-version-1809.md)), and the
-first one that is sent is to be that of 1.0.1. The copy has a small price,
+first one that is sent is to be that of 1.0.1, which was made at its tag the same day and passed
+the kit and the same trial. The copy has a small price,
 [4.99 USD](../packaging/store/submission.md#pricing-and-availability), which an account for an
 individual may ask
 ([decision 0102](decisions/0102-the-copy-in-the-store-has-a-small-price-and-is-under-the-gpl.md)).
@@ -480,11 +481,11 @@ Left to do:
 
 - [ ] Send the package of 1.0.1, which was released on 2026-12-29, to the Store as
       [submission.md](../packaging/store/submission.md) says, which the owner does in Partner
-      Center: he began to fill in the submission on 2026-12-29. The package and the pictures of
-      the page are not in the repository:
-      [releasing.md](releasing.md#the-package-for-the-microsoft-store) says how they are made, of
-      the published release. Once the Store has published the program, enter the address of its
-      page as `store` in `site/zola.toml`.
+      Center: he began to fill in the submission on 2026-12-29, and it has the package of 1.0.0,
+      which that of 1.0.1 is to replace. The package and the pictures of the page are not in the
+      repository: [releasing.md](releasing.md#the-package-for-the-microsoft-store) says how they
+      are made, of the published release. Once the Store has published the program, enter the
+      address of its page as `store` in `site/zola.toml`.
 - [ ] Compare the privacy page with the reports of Partner Center once the product has some. What
       it says Microsoft shows the author is taken from the documentation of Microsoft, see
       [website.md](website.md#writing-it), and nobody has seen the reports themselves.
