@@ -3694,10 +3694,10 @@ The names of the packages were looked up with `winget show`, and which component
 
 ### The files of a release, which are not signed
 
-*When: 2026-12-20 to 2026-12-28 · Windows: Windows Sandbox, Windows 11 build 26100 and 26100.10251;
-10 22H2 in a virtual machine; the owner's Windows 11, build 26300 where Defender was asked; the
-runners of GitHub · Screen: 125% in the sandbox; not written down for the owner · By: the tests, a
-model and the owner.*
+*When: 2026-12-20 to 2026-12-29 · Windows: Windows Sandbox, Windows 11 build 26100 and 26100.10251;
+10 22H2 in a virtual machine; the owner's Windows 11, build 26300, where Defender was asked and
+where he tried the files of 1.0.0 by hand; the runners of GitHub · Screen: 125% in the sandbox; not
+written down for the owner · By: the tests, a model and the owner.*
 
 On 2026-12-20 the owner rehearsed a release in the private repository, as
 [releasing.md](releasing.md#making-a-release) says: the tag `v0.6.0-rc1` on `main` at `29c7ffc`.
@@ -3933,6 +3933,50 @@ the notes of `[0.8.1]`. The program has 4 576 256 bytes, as many as that of 0.8.
   all fourteen languages.
 - Not tried: Smart App Control. Not known to be tried: the pages of Setup with a person at the
   mouse, and the files downloaded in browsers.
+
+On 2026-12-29 the owner released 1.0.0, the version that is to go to the Microsoft Store: the tag
+`v1.0.0` on `main` at `8cdaa25`. `release.yml` took six minutes, and made a draft with the notes of
+`[1.0.0]`. The program has 4 584 960 bytes, 8 704 more than that of 0.8.1.
+
+- Before the tag, the installer and the portable copy that were made from the branch passed the
+  35 checks of `tools/release_in_sandbox.ps1`, and updates from the published 0.6.0, 0.6.1, 0.7.0,
+  0.8.0 and 0.8.1 passed too.
+- The SHA-256 of the files of the draft were those of `sha256sums.txt` and of GitHub. All three
+  were attested, with `release.yml` at the tag and the commit `8cdaa25`, and a copy of the archive
+  with one more byte failed.
+- `tools/release_in_sandbox.ps1 -Tag v1.0.0` passed all its 35 checks, on Windows build
+  26100.10251.
+- **Updates from every version before it,** 0.6.0, 0.6.1, 0.7.0, 0.8.0 and 0.8.1, passed there with
+  the files of the draft, all 40 checks each of a copy of the script that installs the published
+  older version first: Setup closed it and started 1.0.0, silently and while the program ran.
+  `photos.ini` and `options.ini` were the same to the letter, and the startup entry stayed. The
+  profile had only the five photos of a first start.
+- **The owner tried the files of the draft by hand,** on his Windows 11, build 26300.10251, as
+  [releasing.md](releasing.md#making-a-release) asks for:
+  - The installer from Chrome and from Firefox brought "Windows protected your PC" of Microsoft
+    Defender SmartScreen at its first start, with the name of the file, "Unknown publisher", "Run
+    anyway" and "Don't run", as before.
+  - Edge held the installer back: "polarpins-1.0.0-x64-setup.exe isn't commonly downloaded. Make
+    sure you trust polarpins-1.0.0-x64-setup.exe before you open it." Behind "See more" it said
+    that Microsoft Defender SmartScreen could not verify whether the file is safe, and "Keep
+    anyway" was in the list that the arrow beside "Delete" opens. On 2026-12-21 the button was
+    "Keep".
+  - `PolarPins.exe` of the archive started without a word of SmartScreen. The owner had unpacked
+    the archive with 7-Zip 25.01, which hands the mark of the internet on to the files only if it
+    is told to: the archive in his folder of downloads had the mark, and none of the four unpacked
+    files did. Explorer hands it on, and the program then brought SmartScreen on 2026-12-20 and
+    2026-12-21. Explorer was not tried this time.
+  - He went through the pages of Setup, and installed 1.0.0 over the version before it. A photo
+    that he added by hand was there again after the program was closed and started. He opened the
+    help in English, Russian, Ukrainian and Spanish.
+  - Not written down: what Chrome and Firefox said while they downloaded the files, in which of
+    the two copies the photo was added and the help was opened, and whether the older version ran
+    while Setup installed over it.
+- Once the owner had published the release, the two links of the site, built with
+  `release = "1.0.0"`, were opened without signing in to GitHub. Each one led to its file, with
+  the same SHA-256. The home page and the page for downloading have these two and no others, in
+  all fourteen languages.
+- Not tried: Smart App Control.
 
 ### A package for the Microsoft Store
 
