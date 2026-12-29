@@ -3761,8 +3761,8 @@ The names of the packages were looked up with `winget show`, and which component
 
 *When: 2026-12-20 to 2026-12-29 · Windows: Windows Sandbox, Windows 11 build 26100 and 26100.10251;
 10 22H2 in a virtual machine; the owner's Windows 11, build 26300, where Defender was asked and
-where he tried the files of 1.0.0 by hand; the runners of GitHub · Screen: 125% in the sandbox; not
-written down for the owner · By: the tests, a model and the owner.*
+where he tried the files of 1.0.0 and of 1.0.1 by hand; the runners of GitHub · Screen: 125% in the
+sandbox; not written down for the owner · By: the tests, a model and the owner.*
 
 On 2026-12-20 the owner rehearsed a release in the private repository, as
 [releasing.md](releasing.md#making-a-release) says: the tag `v0.6.0-rc1` on `main` at `29c7ffc`.
@@ -4039,6 +4039,33 @@ On 2026-12-29 the owner released 1.0.0, the version that is to go to the Microso
     while Setup installed over it.
 - Once the owner had published the release, the two links of the site, built with
   `release = "1.0.0"`, were opened without signing in to GitHub. Each one led to its file, with
+  the same SHA-256. The home page and the page for downloading have these two and no others, in
+  all fourteen languages.
+- Not tried: Smart App Control.
+
+On the same day the owner released 1.0.1, the version whose package is to go to the Microsoft Store
+([decision 0123](decisions/0123-the-copy-in-the-store-needs-windows-10-version-1809.md)): the tag
+`v1.0.1` on `main` at `e7db41c`. `release.yml` took eight minutes, and made a draft with the notes
+of `[1.0.1]`. The program has 4 585 472 bytes, 512 more than that of 1.0.0.
+
+- Before the tag, the installer and the portable copy that were made from the branch passed the
+  35 checks of `tools/release_in_sandbox.ps1`, and updates from the published 0.6.0, 0.6.1, 0.7.0,
+  0.8.0, 0.8.1 and 1.0.0 passed too.
+- The SHA-256 of the files of the draft were those of `sha256sums.txt` and of GitHub. All three
+  were attested, with `release.yml` at the tag and the commit `e7db41c`, and a copy of the archive
+  with one more byte failed.
+- `tools/release_in_sandbox.ps1 -Tag v1.0.1` passed all its 35 checks, on Windows build
+  26100.10251.
+- **Updates from every version before it,** 0.6.0, 0.6.1, 0.7.0, 0.8.0, 0.8.1 and 1.0.0, passed
+  there with the files of the draft, all 40 checks each of the copy of the script that installs
+  the published older version first: Setup closed it and started 1.0.1, silently and while the
+  program ran. `photos.ini` and `options.ini` were the same to the letter, and the startup entry
+  stayed. The profile had only the five photos of a first start.
+- **The owner tried the files of the draft by hand** again, and said that nothing had changed
+  since 1.0.0. Which of the steps of [releasing.md](releasing.md#making-a-release) he went through
+  this time, and in which browsers, is not written down.
+- Once the owner had published the release, the two links of the site, built with
+  `release = "1.0.1"`, were opened without signing in to GitHub. Each one led to its file, with
   the same SHA-256. The home page and the page for downloading have these two and no others, in
   all fourteen languages.
 - Not tried: Smart App Control.

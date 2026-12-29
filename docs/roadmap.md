@@ -338,7 +338,7 @@ item here.
   Defender says about them on a real computer, and Defender with a higher level of blocking by the
   cloud. Whether a report of a false positive changes what the engines of VirusTotal say. Not
   noted of the owner's trial of 1.0.0: whether the older version ran while he installed over it
-  with the pages of Setup.
+  with the pages of Setup. Of his trial of 1.0.1 nothing is noted but that he saw no change.
 - **[A package for the Microsoft Store](tried.md#a-package-for-the-microsoft-store).** Not tried:
   the certification of the Store, an update by the Store itself, Windows 10, and the startup task
   turned off by hand in the settings of Windows. A package whose folder Windows does not name, which
@@ -478,7 +478,7 @@ page are made by `tools/make_store_screenshots.ps1`, in every language
 ([decision 0105](decisions/0105-the-pictures-for-the-store-are-made-in-windows-sandbox.md)).
 Left to do:
 
-- [ ] Release 1.0.1, and send its package to the Store as
+- [ ] Send the package of 1.0.1, which was released on 2026-12-29, to the Store as
       [submission.md](../packaging/store/submission.md) says, which the owner does in Partner
       Center: he began to fill in the submission on 2026-12-29. The package and the pictures of
       the page are not in the repository:
