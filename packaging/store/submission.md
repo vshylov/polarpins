@@ -6,8 +6,10 @@ package is made is in [releasing.md](../../docs/releasing.md#the-package-for-the
 
 The names of the fields and their limits are those of the
 [documentation of Microsoft](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/create-app-submission)
-in 2026-12. The owner began to fill them in on 2026-12-29, and came to the page "Packages". What
-he had not seen by then, Partner Center may call otherwise.
+in 2026-12. The owner filled them in on 2026-12-29: by the end of that day the pages "Pricing and
+availability", "Properties", "Age ratings" and "Packages" were complete and the listings of all 14
+languages were in, with "Submission options" left to do. The submission had not been sent for
+certification when this was written.
 
 ## Pricing and availability
 
@@ -102,8 +104,9 @@ be removed there with "Delete", made again and uploaded again: its message says 
 the page cannot be saved before. On 2026-12-29 it refused a package of the program of 1.0.0 whose
 manifest named Windows 10 version 1703 as the oldest, and took one that named version 1809
 ([decision 0123](../../docs/decisions/0123-the-copy-in-the-store-needs-windows-10-version-1809.md)).
-That one is of 1.0.0 too: remove it with "Delete" before the package of 1.0.1 is uploaded, so that
-the submission has the package of the release that is sent, and no other.
+That one was of 1.0.0 too. The owner put the package of 1.0.1 in its place the same day, and
+Partner Center showed it as "Validated": a submission has the package of the release that is
+sent, and no other.
 
 It also warns that the restricted capability `runFullTrust` needs approval. That is what the text
 under [Submission options](#restricted-capabilities-runfulltrust) is for. While the page has no
@@ -118,15 +121,18 @@ Ukrainian, read the Ukrainian one on 2026-12-28, and no native speaker has read 
 After a change of one text, change them all: `python tools/check_repo.py` compares their
 languages with those of the package, counts their lines, and knows the limits below.
 
-Partner Center can export the listings as a CSV file and take it back filled in.
+Partner Center can export the listings as a CSV file and take it back filled in:
+[Importing the listings](#importing-the-listings) says how.
 
 | Field | Limit | Value |
 | --- | --- | --- |
 | Description | 10,000 characters, no addresses of sites | In the file of the language |
 | Short description | 270 characters are shown | In the file of the language |
 | Product features | 20, with 200 characters each | In the file of the language |
-| Search terms | 7, with 30 characters each, without words about the price | In the file of the language |
+| Search terms | 7, with 30 characters each and 21 words in all, without words about the price. On 2026-12-29 Partner Center called them keywords, and named 40 characters as the limit. The check does not count the words: the language with the most has 20. | In the file of the language |
 | Screenshots | 1 to 10, PNG, 1366 x 768 pixels or larger, captions up to 200 characters | Six, which `tools/make_store_screenshots.ps1` makes in `out\store-screenshots`. The number in the name of each is that of its caption in the file of the language. |
+| App tile icon | PNG, 300 x 300 pixels | The icon of the program: the drawing `resources/icons/app/app-256.svg` at that size on a transparent ground, which Microsoft Edge renders as it does for `tools/make_icon.ps1`. Without it the Store takes a logo of the package, and the largest of those has 150 x 150 pixels. It is the same in every language. |
+| Poster art, box art | PNG | None. Partner Center calls the logos optional. Its page says that the poster art is the main logo on Windows, and the documentation of Microsoft that both are for games. Each would need a picture of its own, and on 2026-12-29 the owner chose the icon alone. |
 | What's new in this version | 1,500 characters | Empty the first time |
 | Copyright and trademark info | | © 2026 Vladimir Shylov. Windows is a trademark of the Microsoft group of companies. |
 | Developed by | | Vladimir Shylov |
@@ -204,6 +210,47 @@ README in the source code says more about them.
   C2RMF and retouched by Dcoetzee, from Wikimedia Commons, in the public domain.
 ```
 
+### Importing the listings
+
+A listing has 30 texts and seven pictures, and there are 14 of them, so they are not typed in.
+"Export listings" on the page of the product gives a CSV file with a row for each field and a
+column for each language, and "Import listings" takes it back. The owner did that on 2026-12-29:
+[tried.md](../../docs/tried.md#the-listings-imported-into-partner-center) says how it went. The
+scripts that filled the files were not kept in the repository. The rules are those of the
+[documentation of Microsoft](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/import-and-export-store-listings),
+but for the last one, which the first import taught.
+
+- **Fill in the file that Partner Center exported,** and leave its columns "Field", "ID" and "Type"
+  as they are. It is UTF-8 with a byte order mark. A text of several lines is one cell in quotation
+  marks, with the line ends of Windows. The column "default" stays empty: every language has cells
+  of its own.
+
+  | Rows of the file | What goes into them |
+  | --- | --- |
+  | `Description`, `ShortDescription` | The parts of these names in the file of the language |
+  | `Feature1` to `Feature12` | "Features" |
+  | `SearchTerm1` to `SearchTerm7` | "Search terms" |
+  | `DesktopScreenshot1` to `DesktopScreenshot6` | The pictures, each under its number |
+  | `DesktopScreenshotCaption1` to `DesktopScreenshotCaption6` | "Screenshot captions" |
+  | `StoreLogo300x300` | The App tile icon |
+  | `DevStudio`, `CopyrightTrademarkInformation`, `AdditionalLicenseTerms` | "Developed by", the line about the copyright and the terms above, the same in every language |
+  | `ReleaseNotes` | "What's new in this version" |
+
+- **A new picture is named by its path from the folder that is imported, with the name of that
+  folder in front,** such as `01-en-US/1.png`. "Import folder" takes the folder, which has the
+  pictures and one `.csv` file. A file without new pictures goes in alone, with "Import .csv".
+- **An empty cell of a text takes that text away** in Partner Center, and an empty cell of a
+  picture leaves the picture that is there. So a file that is imported later repeats every text
+  that went in before. A later export has an address of Partner Center in the cell of each picture
+  that it holds, and takes the file back with these addresses in it.
+- **Nothing is saved from a file with an error.** Partner Center says which cells it refused.
+- **Import in small steps.** A folder with the file and all 84 pictures, 143 MB, was never taken:
+  the site answered 403, and then refused every request from the owner's address until later that
+  evening. What went in was one file with the texts, then the six pictures of one language at a
+  time, 10 MB a folder, then the terms of the license, and the icon last. The file of a folder with
+  pictures has the captions of its own language and of the languages before it, and none for a
+  language whose pictures are not in yet.
+
 ## Submission options
 
 | Field | Value |
@@ -231,10 +278,14 @@ In the Windows App Certification Kit the optional test "Blocked executables" nam
 
 ### Restricted capabilities: runFullTrust
 
+The field takes 504 characters, as the owner found on 2026-12-29, and the text has 487. A longer
+one, of 677, also named the entry point of the manifest and the startup task, which the manifest
+shows anyway.
+
 ```text
-Polar Pins is a desktop program in C++ on the Windows API, packaged as MSIX. runFullTrust lets its only executable, PolarPins.exe, run as the desktop application that it is (EntryPoint Windows.FullTrustApplication).
+Polar Pins is a desktop program in C++ on the Windows API. runFullTrust lets its only executable, PolarPins.exe, run as the desktop application that it is.
 
-It uses this to show each photo as a window of its own on the desktop, over the wallpaper and under the windows of other programs, to show its icon in the notification area, and to read the picture files that the user chooses, drops or pastes.
+It needs this to show each photo as a window on the desktop, under the windows of other programs, to show its icon in the notification area, and to read the picture files that the user chooses.
 
-It runs with the rights of the user and never asks for those of an administrator. It installs no service and no driver, changes no settings of Windows but its own startup task, and has no code that uses the network.
+It runs with the rights of the user, never as an administrator. It installs no service or driver and has no code that uses the network.
 ```
