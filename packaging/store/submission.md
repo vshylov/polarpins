@@ -6,10 +6,11 @@ package is made is in [releasing.md](../../docs/releasing.md#the-package-for-the
 
 The names of the fields and their limits are those of the
 [documentation of Microsoft](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/create-app-submission)
-in 2026-12. The owner filled them in on 2026-12-29: by the end of that day the pages "Pricing and
-availability", "Properties", "Age ratings" and "Packages" were complete and the listings of all 14
-languages were in, with "Submission options" left to do. The submission had not been sent for
-certification when this was written.
+in 2026-12. The owner filled them in on 2026-12-29, and sent the submission for certification late
+that day, when Partner Center showed all six of its pages as complete: "Pricing and availability",
+"Properties", "Age ratings", "Packages", "Store listings" and "Submission options". Where Partner
+Center had a field in another place or with another limit than this document had before, the part
+about the field says so.
 
 ## Pricing and availability
 
@@ -257,7 +258,33 @@ but for the last one, which the first import taught.
 | --- | --- |
 | Publishing hold options | Don't publish this submission until I select Publish now. The site gets its link to the Store at the same time. |
 
+### Restricted capabilities: runFullTrust
+
+The field takes 504 characters, as the owner found on 2026-12-29, and the text has 487. A longer
+one, of 677, also named the entry point of the manifest and the startup task, which the manifest
+shows anyway.
+
+```text
+Polar Pins is a desktop program in C++ on the Windows API. runFullTrust lets its only executable, PolarPins.exe, run as the desktop application that it is.
+
+It needs this to show each photo as a window on the desktop, under the windows of other programs, to show its icon in the notification area, and to read the picture files that the user chooses.
+
+It runs with the rights of the user, never as an administrator. It installs no service or driver and has no code that uses the network.
+```
+
+## Additional testing information
+
+On 2026-12-29 Partner Center had the notes for certification on a page of their own, "Additional
+Testing Information" under "Supplemental info" in the menu of the product, and not among the
+submission options. The page also asks for credentials, and gets none: the program has no account.
+
+| Field | Value |
+| --- | --- |
+| Credentials | None |
+
 ### Notes for certification
+
+The text has 1,648 characters. Which limit the field has was not looked up: it took the text.
 
 ```text
 Thank you for testing Polar Pins. It needs no account, no network and no other software.
@@ -274,18 +301,4 @@ Polar Pins keeps copies of the pictures in its app data folder and never changes
 Polar Pins is open source under the GNU GPL, version 3. Its publisher here is its only author and holds the copyright. The same program is free of charge on https://polarpins.com, which the description says, too.
 
 In the Windows App Certification Kit the optional test "Blocked executables" names ShellExecuteW and cmd. ShellExecuteW opens the links of the help in the default browser. The other is three bytes inside a compressed picture: the program never starts cmd.
-```
-
-### Restricted capabilities: runFullTrust
-
-The field takes 504 characters, as the owner found on 2026-12-29, and the text has 487. A longer
-one, of 677, also named the entry point of the manifest and the startup task, which the manifest
-shows anyway.
-
-```text
-Polar Pins is a desktop program in C++ on the Windows API. runFullTrust lets its only executable, PolarPins.exe, run as the desktop application that it is.
-
-It needs this to show each photo as a window on the desktop, under the windows of other programs, to show its icon in the notification area, and to read the picture files that the user chooses.
-
-It runs with the rights of the user, never as an administrator. It installs no service or driver and has no code that uses the network.
 ```

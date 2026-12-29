@@ -4366,7 +4366,9 @@ as `tools/check_repo.py` does. The scripts were not kept in the repository.
   the listings of several languages.
 - Not tried: "What's new in this version" by an import, a file with rows or columns removed, and
   the column "default". Nobody has seen how the Store shows the listings, and the submission had
-  not been sent for certification when this was written.
+  not been sent for certification when this was written. [Since then the owner sent it, late on
+  2026-12-29, when Partner Center showed all six pages of the submission as complete. What the
+  certification says is not known yet.]
 
 ## The site
 
