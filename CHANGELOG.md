@@ -13,6 +13,12 @@ release.
   the Store takes no package for an older one. The installer and the portable copy run on
   Windows 10 from version 1703 on, as before.
 
+### Fixed
+
+- Now and then the button of the Photo Manager on the taskbar had the icon that Windows gives a
+  program without one, in place of the icon of Polar Pins, until the window was closed. The buttons
+  of the other windows could have it, too.
+
 ## [1.0.0] - 2026-12-29
 
 Version 1.0.0 does what 0.8.1 does, and two things more: its windows open with everything in them,

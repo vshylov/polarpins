@@ -139,6 +139,10 @@ test does instead, and where its helper is.
   itself, after Windows has drawn or printed the frame, and leaves the usual row black, again
   through the import table. See `StrayFrameLine` in `stray_frame_line.hpp`, used in
   `test_photo_manager.cpp` and `test_help_scenes.cpp`.
+- **That a window does not wait for a picture of the desktop**, which takes half a second now and
+  then, and no test can count on that. A test counts how often the code reads a pixel of a window,
+  again through the import table. See `PixelReads` in `pixel_reads.hpp`, used in
+  `test_photo_manager.cpp`.
 - **That the frame of a window does not flash in the corner of the screen**, where Windows 11 now
   and then draws it first, for one picture: a hidden desktop has no pictures of the screen. A test
   notes when the code tells Windows to draw no frame and to draw it again, and whether the window

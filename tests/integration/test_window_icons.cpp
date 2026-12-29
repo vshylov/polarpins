@@ -16,6 +16,7 @@
 #include "win/window_icons.hpp"
 
 using namespace polarpins;
+using test::ClassIcon;
 using test::IconSide;
 using test::WindowIcon;
 
@@ -226,6 +227,63 @@ TEST(WindowIconsMakeTheTaskbarFetchTheIconAgain) {
         CHECK(!shell.Redrew(window.get()));
     });
     CHECK(ran);
+}
+
+TEST(ABusyWindowHasAnIconForTheTaskbar) {
+    // The taskbar asks a window for its icon once it has opened, and waits half a second for the
+    // answer. Then it takes the icon of the class, or, if that has none, the one that Windows
+    // gives a program without an icon, and leaves it at that.
+    const ProgramIcon source;
+    const Framed window;
+    win::WindowIcons icons;
+    CHECK(icons.Give(window.get(), 96));
+    bool answered = true;
+    HICON icon = nullptr;
+    // The thread of the window waits for this one, and looks at no message meanwhile.
+    std::thread([&] {
+        DWORD_PTR answer = 0;
+        answered = SendMessageTimeoutW(window.get(), WM_GETICON, ICON_BIG, 0, SMTO_NORMAL, 50,
+                                       &answer) != 0;
+        icon = ClassIcon(window.get(), GCLP_HICON);
+    }).join();
+    CHECK(!answered);
+    CHECK(IconSide(icon) > 0);
+}
+
+TEST(TheIconsOfAClassStayWhenItsWindowsGo) {
+    const ProgramIcon source;
+    WNDCLASSW windowClass{};
+    windowClass.lpfnWndProc = DefWindowProcW;
+    windowClass.hInstance = GetModuleHandleW(nullptr);
+    windowClass.lpszClassName = L"PolarPinsClassIconTests";
+    CHECK(RegisterClassW(&windowClass) != 0);
+    const auto open = [&windowClass] {
+        return CreateWindowExW(0, windowClass.lpszClassName, L"", WS_OVERLAPPEDWINDOW, 0, 0, 300,
+                               200, nullptr, nullptr, windowClass.hInstance, nullptr);
+    };
+    const HWND first = open();
+    CHECK(!ClassIcon(first, GCLP_HICON) && !ClassIcon(first, GCLP_HICONSM));
+    {
+        win::WindowIcons icons;
+        CHECK(icons.Give(first, 192));
+        DestroyWindow(first);
+    }
+    const HWND second = open();
+    const HICON big = ClassIcon(second, GCLP_HICON);
+    const HICON little = ClassIcon(second, GCLP_HICONSM);
+    CHECK(IconSide(big) == 64);
+    CHECK(IconSide(little) == 32);
+    // Another window of the class, or another scale, does not load them again.
+    win::WindowIcons icons;
+    CHECK(icons.Give(second, 96));
+    CHECK(icons.Give(second, 192));
+    CHECK(ClassIcon(second, GCLP_HICON) == big);
+    CHECK(ClassIcon(second, GCLP_HICONSM) == little);
+    CHECK(WindowIcon(second, ICON_BIG) != big);
+    DestroyWindow(second);
+    UnregisterClassW(windowClass.lpszClassName, windowClass.hInstance);
+    DestroyIcon(big);
+    DestroyIcon(little);
 }
 
 TEST(WindowIconsWithoutTheirSourceLeaveTheWindowAsItIs) {

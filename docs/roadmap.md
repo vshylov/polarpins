@@ -28,6 +28,10 @@ item here.
   with nine pictures a second, which can miss a flash.
 - **[The white boxes of a window that opens](tried.md#the-white-boxes-of-a-window-that-opens).** Not
   known to have been tried: Windows 10.
+- **[The icon on the button of the taskbar](tried.md#the-icon-on-the-button-of-the-taskbar).** Not
+  known to have been tried: Windows 10, and a window whose display scale is not the one at which the
+  program was started. Not looked into: such a window still reads pixels, and can stand still for
+  half a second.
 - **[A second start of the program](tried.md#a-second-start-of-the-program).** Not known: from where
   the owner started it again on his desktop, and whether the Photo Manager lay behind another window
   or was minimized then. Only scripts tried those, with Win+R on Windows 11 and with a shortcut [on
@@ -345,9 +349,7 @@ item here.
   "Start with Windows" was turned on by a message, not by a click.
 - **[The pictures for the page in the Microsoft Store](tried.md#the-pictures-for-the-page-in-the-microsoft-store).**
   Not tried: whether Partner Center takes them, and how the Store shows them. No native speaker has
-  read the words under the photos. Not looked into: why the taskbar had the icon that Windows gives
-  a program without one on the button of the Photo Manager, in one of the 15 pictures of it that
-  were made of 1.0.0, and whether that happens outside Windows Sandbox.
+  read the words under the photos.
 
 ### The site
 

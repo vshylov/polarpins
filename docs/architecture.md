@@ -623,6 +623,10 @@ loads them anew when a window is made, on `WM_DPICHANGED` and on `TaskbarCreated
 fetches the icon of a button only when the window gets another picture. `WindowIcons` copies what it
 loads, because at a system scale of 100% Windows hands out the same 32-pixel icon each time.
 
+The first window of a class gives the class an icon as well (`GCLP_HICON`, `GCLP_HICONSM`), which
+stays until the program ends. The taskbar takes it when the thread of a window has not answered for
+half a second, and without it the button would have the icon of a program that has none.
+
 ## 9. Main flows
 
 ### 9.1 Start

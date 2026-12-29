@@ -487,6 +487,7 @@ add_executable(polarpins_integration_tests
     tests/integration/muted_beeps.hpp
     tests/integration/notification_area.hpp
     tests/integration/order_moves.hpp
+    tests/integration/pixel_reads.hpp
     tests/integration/pointer_place.hpp
     tests/integration/refused_memory.cpp
     tests/integration/refused_memory.hpp

@@ -335,6 +335,71 @@ of a photo, the Crop Board and the options several times, in the dark palette, o
 where he had seen the white boxes. He found that all is well now. Not noted: which computers, their
 Windows and their display scales.
 
+### The icon on the button of the taskbar
+
+*When: 2026-12-29 · Windows: Windows Sandbox, build 26100; not written down for the owner · Screen:
+2560 x 1440 at 200% in the sandbox, through Remote Desktop; 100%, 125%, 150% and 200% for the owner ·
+By: a model and the owner.*
+
+One of the 15 [pictures for the Store](#the-pictures-for-the-page-in-the-microsoft-store) that were
+made of the Photo Manager of 1.0.0 had the icon that Windows gives a program without one on the
+button of the taskbar. A script opened windows, copied the button from the screen again and again,
+and asked the thread of the program for an answer every millisecond.
+
+**What the taskbar does** was seen with a window of a test program that has an icon of its own,
+another one in its file, and on request a third one for its class:
+
+- The taskbar asks for the icon (`WM_GETICON` with `ICON_BIG`) 10 to 21 ms after the window is shown,
+  and waits half a second. A window that was busy for up to 400 ms got its own icon in 21 of 21
+  openings, and one that was busy for 500 to 800 ms got the icon of Windows in 12 of 12.
+- The taskbar does not take the icon of the file then, only that of the class, if there is one: it
+  did in 6 of 6. A window that did answer, but that it has no icon, got the one of the file.
+- The wrong icon stays. It was still there after 30 seconds, when the window had long been idle.
+- If the taskbar has the icon already and a later question is not answered, the icon stays, too.
+
+**Polar Pins, held up on purpose** for 600 ms, by a hook from outside, so that the released program
+could be tried. The program with the change gives the classes of its windows an icon:
+
+| Held up | Program | Openings | Wrong icon | Wrong until the window closed |
+| --- | --- | --- | --- | --- |
+| at the question of the taskbar | 1.0.0, Photo Manager | 10 | 10 | 6 |
+| | 1.0.0, Crop Board | 6 | 6 | 4 |
+| | 1.0.0, properties | 6 | 6 | 6 |
+| | with the change, the same three | 32 | 0 | 0 |
+| as soon as the window can be seen | 1.0.0, Photo Manager and Crop Board | 16 | 16 | 0 |
+| | 0.8.1, Photo Manager | 6 | 6 | 0 |
+| | with the change, Photo Manager | 10 | 0 | 0 |
+
+So it has nothing to do with the picture that a window opens with since
+[decision 0122](decisions/0122-a-window-opens-with-a-picture-of-itself.md), which 0.8.1 does not have.
+
+**What holds the program up by itself.** The Photo Manager was opened 746 times without a hook that
+holds it up, with 1.0.0, 0.8.1, a build of `main` and one that had only the icons of the classes. It
+was opened as the script for the pictures does and without its clicks, after a start and again and
+again, with 8 photos and with 160, while these still came, on a first start, and beside threads that
+kept the processors busy. The wrong icon was not seen in any of them. But twice the program answered
+nothing for half a second, from the moment on when the taskbar asks: 507 and 511 ms. The first time
+the class had its icon, and the button was right. The second time the stack of the thread was saved,
+and the button was not looked at for long enough. The thread stood in `GetPixel`, with which the
+window looked for the line that Windows draws under its menu bar. It has done so since 0.8.0.
+
+- **What reading a pixel costs** was measured with a window that does only that. In 597 of 600
+  openings the longest of its reads took 10 to 50 ms, and never half a second. Without reading, 411 of
+  450 windows were shown in less than 10 ms, and all of them in less than 50.
+- **The program with both changes** reads no pixel of a window that has the display scale at which the
+  program was started. In 126 openings of the Photo Manager and 25 of the Crop Board, the thread never
+  stood still for half a second. That says little, for it was rare before. The windows do not open
+  faster: the Photo Manager answered again 63 ms after the command in place of 65, the median of 120
+  openings each.
+- **What held up the program in the picture for the Store was not seen.** Known is only that such a
+  pause gives that picture, and that one can come by itself.
+
+**The owner** tried the program with both changes on the same day, at 100%, 125%, 150% and 200%, in
+the light and in the dark theme. He had been asked to open the Photo Manager, the Crop Board and the
+properties several times, and the Photo Manager on a monitor with another scale. The icon was right,
+and there was no light line under the menu bar. Not noted: his Windows, which of the windows he
+opened, and whether he changed the scale while the program ran or had a second monitor.
+
 ### A second start of the program
 
 *When: 2026-12-22 · Windows: Windows Sandbox, Windows 11 build 26100.10251; the owner's Windows 11
@@ -4190,7 +4255,8 @@ set of 2026-12-26, pixel for pixel:
 - **One picture was wrong.** In the Italian picture of the Photo Manager, the button of the taskbar
   had the icon that Windows gives a program that has none, while the title bar of the window had
   the icon of Polar Pins. Made again alone, the picture had the right icon, and differed from the
-  older one as the other 13 do. Why the taskbar took the other icon was not looked into.
+  older one as the other 13 do. Why the taskbar took the other icon was not looked into. [Since
+  then it was: see [the icon on the button of the taskbar](#the-icon-on-the-button-of-the-taskbar).]
 
 A model looked at the six English pictures of the new set as a whole, and at the parts that
 differed. Nobody looked at the rest again: they are the pictures of 2026-12-26 but for these parts.

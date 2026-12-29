@@ -55,6 +55,12 @@ inline HICON WindowIcon(HWND window, WPARAM which) {
     return reinterpret_cast<HICON>(SendMessageW(window, WM_GETICON, which, 0));
 }
 
+// The icon that every window of the class of this one has if it does not name another (GCLP_HICON,
+// GCLP_HICONSM). The taskbar takes it when a window does not answer in time.
+inline HICON ClassIcon(HWND window, int which) {
+    return reinterpret_cast<HICON>(GetClassLongPtrW(window, which));
+}
+
 // The width of the picture of an icon, or 0 without one.
 inline int IconSide(HICON icon) {
     ICONINFO info{};

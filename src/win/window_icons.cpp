@@ -38,6 +38,14 @@ UniqueIcon LoadSide(int side) {
     return UniqueIcon(CopyIcon(loaded.get()));
 }
 
+// Gives the class of the window an icon, if it has none: GCLP_HICON or GCLP_HICONSM. It stays for
+// as long as the class does, which is until the program ends, so nobody destroys it.
+void GiveToClass(HWND window, int which, int side) {
+    if (GetClassLongPtrW(window, which) == 0) {
+        SetClassLongPtrW(window, which, reinterpret_cast<LONG_PTR>(LoadSide(side).release()));
+    }
+}
+
 }  // namespace
 
 void WindowIcons::SetSource(HMODULE program, int id) {
@@ -48,11 +56,16 @@ bool WindowIcons::Give(HWND window, UINT dpi) {
     if (TheSource().id == 0 || !window) {
         return false;
     }
-    UniqueIcon smallIcon = LoadSide(GetSystemMetricsForDpi(SM_CXSMICON, dpi));
-    UniqueIcon bigIcon = LoadSide(GetSystemMetricsForDpi(SM_CXICON, dpi));
+    const int smallSide = GetSystemMetricsForDpi(SM_CXSMICON, dpi);
+    const int bigSide = GetSystemMetricsForDpi(SM_CXICON, dpi);
+    UniqueIcon smallIcon = LoadSide(smallSide);
+    UniqueIcon bigIcon = LoadSide(bigSide);
     if (!smallIcon || !bigIcon) {
         return false;
     }
+    // The small one first: Windows makes one out of the big one for a class that has none.
+    GiveToClass(window, GCLP_HICONSM, smallSide);
+    GiveToClass(window, GCLP_HICON, bigSide);
     SendMessageW(window, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(smallIcon.get()));
     SendMessageW(window, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(bigIcon.get()));
     // The old pictures go once the window has the new ones.

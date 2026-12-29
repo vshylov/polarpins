@@ -566,6 +566,10 @@ of it.
   test of that way that resized the photos, once and then twice, passed when the way was
   broken: the results of the loader did what the test was looking for.
 
+- **Do not read a pixel of a window that can be seen.** `GetPixel` with the DC of a window waits for
+  the next picture of the desktop, 10 to 50 ms, and now and then the thread stood in it for half a
+  second. Read from a picture in memory. The tests count such reads (`pixel_reads.hpp`).
+
 ### What controls and windows repaint
 
 - **A trackbar repaints only its own old and new thumb,** at once (`TBM_SETPOS` with redraw, keys).
@@ -775,6 +779,12 @@ of it.
   the taskbar is told, make a window of a test the shell of a desktop of its own, with
   `SetShellWindow`, `SetTaskmanWindow` and `RegisterShellHookWindow`: without the first two, which
   user32 exports and does not document, no message comes (`test_window_icons.cpp`).
+- **The taskbar asks a window that opens for its icon, and waits half a second.** Without an answer
+  the button gets the icon of the window class, and if that has none, the one that Windows gives a
+  program without an icon. The taskbar does not look into the program file then, and most windows
+  were not asked again. So a class whose windows have a button needs an icon of its own, whatever
+  `WM_SETICON` gives them (`WindowIcons::Give`). Measured on build 26100, see
+  [what has been tried](tried.md#the-icon-on-the-button-of-the-taskbar).
 - **Explorer keeps old icons of a program file.** After changing the icon, call `SHChangeNotify`
   with `SHCNE_UPDATEITEM` for the file and then with `SHCNE_ASSOCCHANGED`.
 
@@ -1018,7 +1028,9 @@ of it.
   [decision 0007](decisions/0007-own-chrome-and-controls.md).
 - **Windows draws a line under a menu bar,** in the row above the client area, in the color of a
   light menu. No message asks a window to draw it. `SdiWindow` paints over it after
-  `WM_NCPAINT` and `WM_NCACTIVATE` have been handled.
+  `WM_NCPAINT` and `WM_NCACTIVATE` have been handled. It looks for the line in other rows only when
+  the window has another display scale than the program was started at, for that means to read pixels
+  of the window (see [When Windows paints](#when-windows-paints)).
 - **On Windows 10 that line can be a row higher or lower.** It depends on the display scale at
   which the program was started (`GetDpiForSystem`) and on that of the window: seen from the first
   row of the client area it is at -1 while the two are the same, at -2 from 125% to 175% and from
@@ -2765,6 +2777,14 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   when nothing is to change. The lines were in a header that four sources included, put in by
   a script and taken out by another that also gives the sources the time of now
   (see [MSBuild and CMake](#msbuild-and-cmake)). None of it is in the repository.
+- **Where the program stands still can be caught there, also in a release.** A thread of a probe
+  sends `WM_NULL` to the main window every millisecond with `SendMessageTimeout`. When an answer is
+  late, another one writes a minidump of the program (`MiniDumpWriteDump`), and `cdb` shows the stack
+  on this computer, with the symbols of a build with `/Zi` and `/DEBUG`. Write that of the program
+  first: one of Explorer takes up to a second, and the pause is over by then. In 2026-12 that
+  showed in one of 100 openings what a clock alone had not explained. A hook
+  (`WH_CALLWNDPROCRET`) that sleeps does the opposite: it holds the program up at a message of one's
+  choice, so that something rare can be seen every time.
 - **The Sandbox does not show everything that the owner's desktop shows.** With a copy of his
   profile of 153 photos and his steps, the notes had every move of Windows that explains what he
   saw, and the screen never had a photo gone: not at 16 to 32 looks a second, and not with
