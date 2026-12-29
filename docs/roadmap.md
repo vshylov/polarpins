@@ -339,8 +339,9 @@ item here.
   cloud. Whether a report of a false positive changes what the engines of VirusTotal say. Not
   noted of the owner's trial of 1.0.0: whether the older version ran while he installed over it
   with the pages of Setup. Of his trial of 1.0.1 nothing is noted but that he saw no change.
-- **[A package for the Microsoft Store](tried.md#a-package-for-the-microsoft-store).** Not tried:
-  the certification of the Store, an update by the Store itself, Windows 10, and the startup task
+- **[A package for the Microsoft Store](tried.md#a-package-for-the-microsoft-store).** Not known
+  yet: what the certification of the Store says of the package of 1.0.1, which went there on
+  2026-12-29. Not tried: an update by the Store itself, Windows 10, and the startup task
   turned off by hand in the settings of Windows. A package whose folder Windows does not name, which
   only the tests could make up. Which languages the page in the Store shows for
   the program, and a package on a Windows in another language than English or Russian. Nobody who
@@ -475,7 +476,8 @@ installed and used in Windows Sandbox, and Partner Center took it on 2026-12-29
 first one that is sent is to be that of 1.0.1, which was made at its tag the same day and passed
 the kit and the same trial. Partner Center has it since that evening, with the listings in all 14
 languages, their pictures and the icon
-([tried.md](tried.md#the-listings-imported-into-partner-center)). The copy has a small price,
+([tried.md](tried.md#the-listings-imported-into-partner-center)), and the owner sent the
+submission for certification that night. The copy has a small price,
 [4.99 USD](../packaging/store/submission.md#pricing-and-availability), which an account for an
 individual may ask
 ([decision 0102](decisions/0102-the-copy-in-the-store-has-a-small-price-and-is-under-the-gpl.md)).
@@ -486,13 +488,14 @@ page are made by `tools/make_store_screenshots.ps1`, in every language
 ([decision 0105](decisions/0105-the-pictures-for-the-store-are-made-in-windows-sandbox.md)).
 Left to do:
 
-- [ ] Send the submission of 1.0.1 for certification, which the owner does in Partner Center. On
-      2026-12-29 it had the package and the listings, and the page "Submission options" was left:
-      [submission.md](../packaging/store/submission.md#submission-options) has its texts. The
-      package and the pictures of the page are not in the repository:
-      [releasing.md](releasing.md#the-package-for-the-microsoft-store) says how they are made, of
-      the published release. Once the Store has published the program, enter the address of its
-      page as `store` in `site/zola.toml`.
+- [ ] Publish the program in the Store once the submission of 1.0.1 has passed the certification,
+      which it went to on 2026-12-29. If it is held as
+      [submission.md](../packaging/store/submission.md#submission-options) has it, the owner
+      publishes it with "Publish now" in Partner Center. Then enter the address of its page as
+      `store` in `site/zola.toml`, and take "It is not in the Store yet" out of the README and
+      what [releasing.md](releasing.md#the-package-for-the-microsoft-store) says of it. The
+      package and the pictures of the page are not in the repository: that part of releasing.md
+      says how they are made, of the published release.
 - [ ] Compare the privacy page with the reports of Partner Center once the product has some. What
       it says Microsoft shows the author is taken from the documentation of Microsoft, see
       [website.md](website.md#writing-it), and nobody has seen the reports themselves.

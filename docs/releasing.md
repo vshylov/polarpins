@@ -133,7 +133,8 @@ update the program starts with the real profile, so try that only where there is
 `tools/make_package.ps1` packs the program with `packaging/windows/AppxManifest.xml` as an MSIX
 package, with `makeappx` and `makepri` of the Windows SDK
 ([decision 0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)). It is not a
-part of a release yet, and nothing has been sent to the Store.
+part of a release yet. The package of 1.0.1 went to the Store for certification on 2026-12-29, and
+the program is not in the Store yet.
 
 ```powershell
 cmake --build --preset release --target PolarPins
