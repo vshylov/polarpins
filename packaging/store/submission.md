@@ -278,10 +278,14 @@ In the Windows App Certification Kit the optional test "Blocked executables" nam
 
 ### Restricted capabilities: runFullTrust
 
+The field takes 504 characters, as the owner found on 2026-12-29, and the text has 487. A longer
+one, of 677, also named the entry point of the manifest and the startup task, which the manifest
+shows anyway.
+
 ```text
-Polar Pins is a desktop program in C++ on the Windows API, packaged as MSIX. runFullTrust lets its only executable, PolarPins.exe, run as the desktop application that it is (EntryPoint Windows.FullTrustApplication).
+Polar Pins is a desktop program in C++ on the Windows API. runFullTrust lets its only executable, PolarPins.exe, run as the desktop application that it is.
 
-It uses this to show each photo as a window of its own on the desktop, over the wallpaper and under the windows of other programs, to show its icon in the notification area, and to read the picture files that the user chooses, drops or pastes.
+It needs this to show each photo as a window on the desktop, under the windows of other programs, to show its icon in the notification area, and to read the picture files that the user chooses.
 
-It runs with the rights of the user and never asks for those of an administrator. It installs no service and no driver, changes no settings of Windows but its own startup task, and has no code that uses the network.
+It runs with the rights of the user, never as an administrator. It installs no service or driver and has no code that uses the network.
 ```
