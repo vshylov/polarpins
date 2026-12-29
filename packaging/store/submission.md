@@ -12,10 +12,22 @@ in 2026-12. Nobody has filled them in yet, so Partner Center may call some of th
 
 | Field | Value |
 | --- | --- |
-| Base price | A small one, which the owner chooses ([decision 0102](../../docs/decisions/0102-the-copy-in-the-store-has-a-small-price-and-is-under-the-gpl.md)) |
+| Base price | 4.99 USD, for every market. The owner chose it on 2026-12-29. Why the copy has a price at all is in [decision 0102](../../docs/decisions/0102-the-copy-in-the-store-has-a-small-price-and-is-under-the-gpl.md). |
 | Free trial | No free trial. The copy on the site is free, and a trial that ends would need code of its own in the program. |
 
 A paid product needs a [tax profile and a payment profile](#tax-and-payment-profiles) first.
+
+The price is a first one. A price is changed with a submission of its own, without a new package,
+and Partner Center shows how many of those who saw the page bought the program: look at that after
+a month or two. This is what spoke for 4.99 USD on 2026-12-29, in the Store for the United States:
+
+- **Every neighbor is free.** The first ten results for "desktop photo frame" and for "photos on
+  desktop widget" were all free. A reader who compares turns away from any price, so 2.99 USD would
+  win few of them over, and it would need two thirds more buyers than 4.99 to bring the same.
+- **Free programs cost more there.** Paint.NET and Krita cost 14.99 USD and Files 9.99, and all
+  three are free on their own sites, as Polar Pins is. Whoever buys such a copy pays for the Store
+  that installs it and keeps it up to date, and for the work.
+- **Not 9.99 USD.** Those three are known to many, and Polar Pins has no ratings yet.
 
 ## Tax and payment profiles
 
