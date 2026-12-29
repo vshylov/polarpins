@@ -6,7 +6,8 @@ package is made is in [releasing.md](../../docs/releasing.md#the-package-for-the
 
 The names of the fields and their limits are those of the
 [documentation of Microsoft](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/create-app-submission)
-in 2026-12. Nobody has filled them in yet, so Partner Center may call some of them otherwise.
+in 2026-12. The owner began to fill them in on 2026-12-29, and came to the page "Packages". What
+he had not seen by then, Partner Center may call otherwise.
 
 ## Pricing and availability
 
@@ -73,6 +74,7 @@ Product declarations:
 | Tested to meet accessibility guidelines | No | Not all of what Microsoft asks for has been tried. |
 | Can be installed to alternate drives | Yes, as it comes | |
 | Windows can include its data in automatic backups to OneDrive | **No.** It comes checked | The privacy page says that the photos stay on the computer. |
+| Customers can use Windows 10/11 features to record and broadcast clips of this product | No | It is for the category Games alone: under any other it [has no effect](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/product-declarations), and Partner Center warns about it. |
 | Pen and ink input | No | |
 | Generative AI features | No | The program makes no pictures or texts. |
 
@@ -84,6 +86,26 @@ it does not know where they are, and nothing can be bought in it. It opens links
 the browser and shows no pages of the web itself.
 
 The rating service IARC gets the publisher display name and the mail address of the account.
+
+## Packages
+
+| Field | Value |
+| --- | --- |
+| Package | `dist\polarpins-X.Y.Z-x64.msix` of the release that is sent, the first time 1.0.1. `tools/make_package.ps1` makes it of the published release, as [releasing.md](../../docs/releasing.md#the-package-for-the-microsoft-store) says. It is not in the repository, and it is not signed: the Store signs what it accepts. What was tried with such a package is in [tried.md](../../docs/tried.md#a-package-for-the-microsoft-store). |
+| Device family availability | Windows 10/11 Desktop alone. Partner Center checks it by itself once it has taken the package: the manifest names no other family. |
+| Let Microsoft decide whether to make this app available to any future device families | As it comes, checked. |
+
+Partner Center lists `.msix` among the
+[files that it takes](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/upload-app-packages),
+and recommends an `.msixupload` file, which Visual Studio makes. A package that it refuses has to
+be removed there with "Delete", made again and uploaded again: its message says what is wrong, and
+the page cannot be saved before. On 2026-12-29 it refused a package of the program of 1.0.0 whose
+manifest named Windows 10 version 1703 as the oldest, and took one that named version 1809
+([decision 0123](../../docs/decisions/0123-the-copy-in-the-store-needs-windows-10-version-1809.md)).
+
+It also warns that the restricted capability `runFullTrust` needs approval. That is what the text
+under [Submission options](#restricted-capabilities-runfulltrust) is for. While the page has no
+valid package, no device family is checked.
 
 ## Store listings
 
@@ -202,7 +224,7 @@ Polar Pins keeps copies of the pictures in its app data folder and never changes
 
 Polar Pins is open source under the GNU GPL, version 3. Its publisher here is its only author and holds the copyright. The same program is free of charge on https://polarpins.com, which the description says, too.
 
-In the Windows App Certification Kit the optional test "Blocked executables" names ShellExecuteW, cmd, reg, cdb, csi and dnx. ShellExecuteW opens the links of the help in the default browser. The others are bytes inside compressed pictures: the program starts none of them.
+In the Windows App Certification Kit the optional test "Blocked executables" names ShellExecuteW and cmd. ShellExecuteW opens the links of the help in the default browser. The other is three bytes inside a compressed picture: the program never starts cmd.
 ```
 
 ### Restricted capabilities: runFullTrust

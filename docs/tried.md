@@ -3980,8 +3980,8 @@ On 2026-12-29 the owner released 1.0.0, the version that is to go to the Microso
 
 ### A package for the Microsoft Store
 
-*When: 2026-12-22 · Windows: Windows Sandbox, build 26100.10251 · Screen: 125% · By: the tests and a
-model.*
+*When: 2026-12-22 and 2026-12-29 · Windows: Windows Sandbox, build 26100.10251 · Screen: 125% · By:
+the tests and a model.*
 
 On 2026-12-22 the program of 0.6.0, unchanged, was packed as an MSIX package with `makeappx`, signed
 in Windows Sandbox with a certificate made there, and installed there for a user who is no
@@ -4077,9 +4077,63 @@ from the list of apps. Windows called it
 `LocalState\PolarPins`, and nothing was in `%APPDATA%`. Removing the package deleted the profile.
 The Store itself has not seen the package.
 
+**The package of 1.0.0.** On 2026-12-29 the package for the Store was made at the tag `v1.0.0`, of
+the portable copy of the published release, as
+[releasing.md](releasing.md#the-package-for-the-microsoft-store) says. `gh attestation verify` took
+that copy for one that `release.yml` had made at `refs/tags/v1.0.0`. The program, the changelog, the
+license and `NOTICE.txt` of the package were the files of the release byte for byte, and its
+manifest had the identity from Partner Center and the version 1.0.0.0. It was tried in Windows
+Sandbox on build 26100.10251 at 125%, signed there with a certificate that names the same
+publisher. The scripts were not kept in the repository.
+
+- **The Windows App Certification Kit,** 10.0.26100.9457, gave `PASS` again, with 23 of its 24
+  tests and all 13 that it does not call optional. "Blocked executables" names two things now:
+  `ShellExecuteW`, which the sources call in one place, for the links of the help, and `cmd`. The
+  file of the program has these three letters once, as `CmD`, inside the compressed wallpaper that
+  the pictures of the help show, `wallpaper.jxr`. The kit no longer names `reg`, `cdb`, `csi` and
+  `dnx`, which were in pictures of the help: the program has drawn those itself since
+  [decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md). The letters `reg`
+  are in the file 71 times, each time inside a word of a text, such as "Agregar".
+- **Installed for a user who is no administrator,** it was
+  `VladimirShylov.PolarPins_1.0.0.0_x64__db22ytv0tsc94` to Windows, and "Polar Pins" in the list of
+  apps. Started from there, the program of the package ran, with the five first photos, whose owner
+  was `Progman`, and the Photo Manager. Its profile was in `LocalState\PolarPins`, nothing was in
+  `%APPDATA%`, and Windows kept settings for its icon near the clock. Windows had the startup task
+  as off, and so had the settings of the program.
+- **Started again from the list while it ran,** with the Photo Manager closed before, it stayed one
+  process, and the Photo Manager was open again.
+- **"Start with Windows" was turned on in the settings,** by a message to the switch and to "OK",
+  not by a click. Windows had the startup task as on, also after the program was closed. After a
+  sign-out and a new sign-in Windows started the program by itself, with the five photos and
+  without the Photo Manager.
+- **With the state of the task set in the registry as when the user turns it off in Windows,** the
+  settings of the program showed "Start with Windows" as off, and as on again with the state that
+  it had before.
+- **Removed while it ran,** the package was gone in a second, with its profile and its process, and
+  the list of apps no longer had it.
+
+The pictures of the screen that the script took show little of this: the window of the script and
+the Start menu of a first sign-in covered the Photo Manager and all photos but one. A backup, and
+an update of one package by another, were not tried again with this package.
+
+**Partner Center refused that package** the same day, when the owner uploaded it: "You cannot
+upload msix/msixbundle/msixupload packages that targets Windows MinVersion <= 10.0.17134.0". Its
+manifest named build 15063, version 1703, and the kit had said nothing against that. With build
+17763 there
+([decision 0123](decisions/0123-the-copy-in-the-store-needs-windows-10-version-1809.md)), the
+package was made again of the same program, on the branch of that change and not at the tag.
+Unpacked, it differed from the refused one in the manifest and in the block map, which has the
+hash of the manifest, and in no other file. The kit gave the same result with the same two names,
+and the package did all of the above again, installed and used in the same way. Partner Center
+also warned that `runFullTrust` needs approval, as it had been expected to.
+
+Partner Center took the new package the same day, with that warning alone. It checked "Windows
+10/11 Desktop" for it by itself, and no other device family. The owner did not send it for
+certification: the first package for the Store is to be that of 1.0.1, made at its tag.
+
 ### The pictures for the page in the Microsoft Store
 
-*When: 2026-12-23 to 2026-12-26 · Windows: Windows Sandbox, build 26100 · Screen: not written down
+*When: 2026-12-23 to 2026-12-29 · Windows: Windows Sandbox, build 26100 · Screen: not written down
 · By: a model.*
 
 On 2026-12-23 `tools/make_store_screenshots.ps1` made the six pictures in all 14 languages, 84 PNG
@@ -4122,6 +4176,25 @@ box. What the words say was not read again.
   color at the most.
 
 The owner has not seen this set.
+
+On 2026-12-29 the 84 were made once more, at the tag `v1.0.0` and with the program of the published
+release, which `-Program` named, in two runs of seven languages each. They were compared with the
+set of 2026-12-26, pixel for pixel:
+
+- **19 were the same:** all 14 of the properties, and five of the grip.
+- **The 56 that show the taskbar differed in the clock.** The 28 of the Crop Board and of the Photo
+  Manager differed in one row of pixels besides: the line under the menu bar, which the windows no
+  longer have. It was 240 of 255 in each color, and the bar is 243.
+- **Nine of the grip differed in the photo that the grip had turned,** by 11 of 255 in a color at
+  the most, but for six pixels of the French one, which differed by up to 36.
+- **One picture was wrong.** In the Italian picture of the Photo Manager, the button of the taskbar
+  had the icon that Windows gives a program that has none, while the title bar of the window had
+  the icon of Polar Pins. Made again alone, the picture had the right icon, and differed from the
+  older one as the other 13 do. Why the taskbar took the other icon was not looked into.
+
+A model looked at the six English pictures of the new set as a whole, and at the parts that
+differed. Nobody looked at the rest again: they are the pictures of 2026-12-26 but for these parts.
+The owner has not seen this set either.
 
 ## The site
 

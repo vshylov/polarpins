@@ -2627,6 +2627,12 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   moment did nothing: the session stayed, and `polarpins_sandbox_session` waited for its end. In
   the next run a `logoff` three seconds later worked. The script in the session now waits, and
   tries again.
+- **A script for the session that Windows PowerShell 5.1 cannot read does nothing, and says
+  nothing.** The task ends at once, nobody signs out, and `polarpins_sandbox_session` waits for
+  its `--timeout`. In 2026-12 a function was named `Data`, which is a keyword there, and the run
+  stood for five minutes without a log. Have `powershell.exe`, which runs the script there, read a
+  new one before the sandbox starts: `[System.Management.Automation.Language.Parser]::ParseFile`
+  names every error with its line.
 
 ### The Windows of the sandbox
 

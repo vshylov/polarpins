@@ -340,10 +340,14 @@ item here.
   turned off by hand in the settings of Windows. A package whose folder Windows does not name, which
   only the tests could make up. Which languages the page in the Store shows for
   the program, and a package on a Windows in another language than English or Russian. Nobody who
-  speaks the languages has read what the help says of this copy, but for Ukrainian.
+  speaks the languages has read what the help says of this copy, but for Ukrainian. With the
+  package of 1.0.0, a backup and an update of one package by another were not tried again, and
+  "Start with Windows" was turned on by a message, not by a click.
 - **[The pictures for the page in the Microsoft Store](tried.md#the-pictures-for-the-page-in-the-microsoft-store).**
   Not tried: whether Partner Center takes them, and how the Store shows them. No native speaker has
-  read the words under the photos.
+  read the words under the photos. Not looked into: why the taskbar had the icon that Windows gives
+  a program without one on the button of the Photo Manager, in one of the 15 pictures of it that
+  were made of 1.0.0, and whether that happens outside Windows Sandbox.
 
 ### The site
 
@@ -456,10 +460,14 @@ item here.
 
 `tools/make_package.ps1` makes the package
 ([decision 0099](decisions/0099-the-package-for-the-store-has-a-profile-of-its-own.md)). The
-account in Partner Center is open and the name is reserved since 2026-12-22, and a package with
-the identity from there has passed the Windows App Certification Kit
-([tried.md](tried.md#a-package-for-the-microsoft-store)). The copy has a small price, which an
-account for an individual may ask
+account in Partner Center is open and the name is reserved since 2026-12-22. A package of the
+program of 1.0.0, with the identity from there, has passed the Windows App Certification Kit, was
+installed and used in Windows Sandbox, and Partner Center took it on 2026-12-29
+([tried.md](tried.md#a-package-for-the-microsoft-store)). It is for Windows 10 from version 1809 on
+([decision 0123](decisions/0123-the-copy-in-the-store-needs-windows-10-version-1809.md)), and the
+first one that is sent is to be that of 1.0.1. The copy has a small price,
+[4.99 USD](../packaging/store/submission.md#pricing-and-availability), which an account for an
+individual may ask
 ([decision 0102](decisions/0102-the-copy-in-the-store-has-a-small-price-and-is-under-the-gpl.md)).
 The tax profile and the payment profile were entered on 2026-12-23, when Microsoft still had to
 verify that they are assigned
@@ -468,10 +476,13 @@ page are made by `tools/make_store_screenshots.ps1`, in every language
 ([decision 0105](decisions/0105-the-pictures-for-the-store-are-made-in-windows-sandbox.md)).
 Left to do:
 
-- [ ] Send 1.0.0 to the Store as [submission.md](../packaging/store/submission.md) says, with a
-      package made of the published release
-      ([releasing.md](releasing.md#the-package-for-the-microsoft-store)) that has passed the kit
-      again. Once it is published, enter the address of its page as `store` in `site/zola.toml`.
+- [ ] Release 1.0.1, and send its package to the Store as
+      [submission.md](../packaging/store/submission.md) says, which the owner does in Partner
+      Center: he began to fill in the submission on 2026-12-29. The package and the pictures of
+      the page are not in the repository:
+      [releasing.md](releasing.md#the-package-for-the-microsoft-store) says how they are made, of
+      the published release. Once the Store has published the program, enter the address of its
+      page as `store` in `site/zola.toml`.
 - [ ] Compare the privacy page with the reports of Partner Center once the product has some. What
       it says Microsoft shows the author is taken from the documentation of Microsoft, see
       [website.md](website.md#writing-it), and nobody has seen the reports themselves.
