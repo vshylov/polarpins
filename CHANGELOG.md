@@ -7,6 +7,17 @@ release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-29
+
+Version 1.0.0 does what 0.8.1 does, and two things more: its windows open with everything in them,
+and the help says where to write to the author. Please do, when something goes wrong, when you miss
+something, or when a text reads badly in your language: most of the translations have not been read
+by a native speaker yet. The installer updates every version since 0.6.0 and keeps its photos and
+settings. The files are not signed yet, so Windows warns about them when they are first started: in
+"Windows protected your PC", click "More info", and then "Run anyway". Microsoft Edge may also hold
+the installer back after downloading it, as a file that "isn't commonly downloaded": keep it in the
+list of downloads.
+
 ### Added
 
 - The help says where to write to the author when something goes wrong, when you miss something,

@@ -5,8 +5,8 @@
 The version is set once, in the `project` command of `CMakeLists.txt`. The program takes it from
 there, for its file (`src/app/version.hpp.in`) and for its manifest (`src/app/app.manifest.in`),
 and so does the installer. The versions follow
-[Semantic Versioning](https://semver.org/). Until 1.0.0, new features raise the middle number and
-fixes raise the last one.
+[Semantic Versioning](https://semver.org/). New features raise the middle number, and fixes raise
+the last one.
 
 The version of the profile format is another number, in `src/core/profile_format.hpp`.
 
