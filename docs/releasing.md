@@ -153,6 +153,13 @@ Expand-Archive out\store\polarpins-X.Y.Z-x64.zip out\store\files
 
 - **The program is the one of the release.** So the Store sells the very file that everyone can
   have for free and check, and its source code stays under a tag that nobody can move.
+- **The package is of the tag, too,** manifest and all. When the manifest had to change after
+  1.0.0, the owner had the next release bring it, and did not send a package of 1.0.0 with a
+  manifest that its tag does not have.
+- **The oldest Windows of the package is version 1809,** build 17763 in the manifest, though the
+  program runs from version 1703 on. Partner Center refuses an `.msix` file for an older one, and
+  nothing says so before the file is uploaded there
+  ([decision 0123](decisions/0123-the-copy-in-the-store-needs-windows-10-version-1809.md)).
 
 - **The identity.** Partner Center gives the product a name, a publisher and the name shown for it,
   under "Product identity". They are in every package that the Store gives out, so they are no

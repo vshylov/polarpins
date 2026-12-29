@@ -7,6 +7,12 @@ release.
 
 ## [Unreleased]
 
+### Changed
+
+- The package for the Microsoft Store is for Windows 10 from version 1809 on, and for Windows 11:
+  the Store takes no package for an older one. The installer and the portable copy run on
+  Windows 10 from version 1703 on, as before.
+
 ## [1.0.0] - 2026-12-29
 
 Version 1.0.0 does what 0.8.1 does, and two things more: its windows open with everything in them,

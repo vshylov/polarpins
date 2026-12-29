@@ -134,3 +134,4 @@ it.
 | [0120](0120-a-ukrainian-model-read-the-ukrainian-texts.md) | A Ukrainian model read the Ukrainian texts |  |
 | [0121](0121-a-translated-privacy-page-promises-what-the-english-one-promises.md) | A translated privacy page promises what the English one promises |  |
 | [0122](0122-a-window-opens-with-a-picture-of-itself.md) | A window opens with a picture of itself |  |
+| [0123](0123-the-copy-in-the-store-needs-windows-10-version-1809.md) | The copy in the Microsoft Store needs Windows 10 version 1809 |  |
