@@ -7,6 +7,16 @@ release.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-29
+
+Version 1.0.1 does what 1.0.0 does, with one fix: the buttons of its windows on the taskbar always
+have the icon of Polar Pins. The package for the Microsoft Store is made of this version: Polar Pins
+is not in the Store yet. The installer updates every version since 0.6.0 and keeps its photos and
+settings. The files are not signed yet, so Windows warns about them when they are first started: in
+"Windows protected your PC", click "More info", and then "Run anyway". Microsoft Edge may also hold
+the installer back after downloading it, as a file that "isn't commonly downloaded": keep it in the
+list of downloads.
+
 ### Changed
 
 - The package for the Microsoft Store is for Windows 10 from version 1809 on, and for Windows 11:
