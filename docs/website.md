@@ -593,6 +593,10 @@ aws ses set-active-receipt-rule-set --region us-east-1 --rule-set-name polarpins
   ```
 
   Do this before the site names the new address, or the mail to it is lost.
+- **`support@polarpins.com` has to go on receiving mail.** The home page names it under "Good to
+  know", and so does the topic "Feedback" of the help, in every copy of the program that has been
+  given out since. A reader of the help types it by hand: the help opens only links that begin
+  with `https://`.
 - **An answer shows the address that it is sent from.** The mail is only forwarded, so whoever
   answers from the mailbox behind `ForwardTo` tells the other its address. Answer from an address
   that may be known, such as an alias of that mailbox made for Polar Pins.

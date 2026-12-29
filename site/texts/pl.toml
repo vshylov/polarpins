@@ -98,6 +98,8 @@ size = "Rozmiar"
 size_text = "Jeden plik wykonywalny mniejszy niż 5 MB — działa zarówno po instalacji, jak i bez niej."
 windows = "Windows"
 windows_text = "64-bitowy system Windows 11 oraz Windows 10 (od wersji 1703). Dotychczas program wypróbowano w systemie Windows 11 z jednym monitorem i z dwoma przy skali 125% i 100%, na jednym ekranie dotykowym oraz w systemie Windows 10 w wersji 22H2."
+feedback = "Uwagi i sugestie"
+feedback_text = 'Jeśli coś nie działa, czegoś Ci brakuje albo jakiś tekst źle brzmi w Twoim języku, napisz na adres <a href="mailto:support@polarpins.com">support@polarpins.com</a> albo wypełnij <a href="{issues}">formularz w serwisie GitHub</a>, gdzie każdy może go przeczytać.'
 
 [final]
 title = "Ułóż pierwsze zdjęcie na pulpicie"

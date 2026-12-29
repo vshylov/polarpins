@@ -7,6 +7,11 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- The help says where to write to the author when something goes wrong, when you miss something,
+  or when a text reads badly in your language: see "Feedback" under "About the program".
+
 ### Fixed
 
 - The windows open with everything in them. On some computers the settings, the properties of a

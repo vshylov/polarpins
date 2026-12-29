@@ -98,6 +98,8 @@ size = "Dimensioni"
 size_text = "Un unico eseguibile sotto i 5 MB, utilizzabile con o senza installazione."
 windows = "Windows"
 windows_text = "Windows 11 e Windows 10 (versione 1703 o successiva) a 64 bit. Finora testato su Windows 11 con uno e due monitor (scala al 125% e al 100%), su un touchscreen e su Windows 10 versione 22H2."
+feedback = "Feedback"
+feedback_text = 'Se qualcosa non funziona, se ti manca qualcosa o se un testo suona male nella tua lingua, scrivi a <a href="mailto:support@polarpins.com">support@polarpins.com</a> oppure compila un <a href="{issues}">modulo su GitHub</a>, dove chiunque può leggerlo.'
 
 [final]
 title = "Metti la tua prima foto sul desktop"

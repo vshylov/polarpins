@@ -98,6 +98,8 @@ size = "Tamaño"
 size_text = "Un único ejecutable de menos de 5 MB que funciona tanto instalado como de forma portátil."
 windows = "Windows"
 windows_text = "Windows 11 y Windows 10 (versión 1703 o posterior) de 64 bits. Probado hasta ahora en Windows 11 con uno y dos monitores (escalas del 125&nbsp;% y del 100&nbsp;%), en una pantalla táctil y en Windows 10 versión 22H2."
+feedback = "Comentarios"
+feedback_text = 'Si algo no funciona, si le falta algo o si un texto suena mal en su idioma, escriba a <a href="mailto:support@polarpins.com">support@polarpins.com</a> o complete un <a href="{issues}">formulario en GitHub</a>, donde cualquiera puede leerlo.'
 
 [final]
 title = "Ponga su primera foto en el escritorio"

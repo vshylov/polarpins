@@ -101,6 +101,8 @@ size = "Größe"
 size_text = "Eine einzige Programmdatei unter 5&nbsp;MB – sofort startklar, mit oder ohne Installation."
 windows = "Windows"
 windows_text = "64-Bit-Versionen von Windows 11 und Windows 10 (ab Version 1703). Bisher getestet unter Windows 11 mit einem und zwei Monitoren (125&nbsp;% und 100&nbsp;% Skalierung), auf einem einzigen Touchscreen sowie unter Windows 10 Version 22H2."
+feedback = "Feedback"
+feedback_text = 'Wenn etwas nicht funktioniert, wenn Ihnen etwas fehlt oder wenn sich ein Text in Ihrer Sprache nicht gut liest, schreiben Sie an <a href="mailto:support@polarpins.com">support@polarpins.com</a> oder füllen Sie ein <a href="{issues}">Formular bei GitHub</a> aus, wo es jeder lesen kann.'
 
 [final]
 title = "Legen Sie Ihr erstes Foto auf den Desktop"

@@ -345,6 +345,25 @@ TEST(HelpPagesShowTheLicenseOfTheProgram) {
     }
 }
 
+TEST(HelpPagesSayWhereToWriteToTheAuthor) {
+    // A translation that lost the address would still have the blocks of the English page, and
+    // its link would still lead to the same site.
+    for (const HelpPage& page : HelpPages()) {
+        const size_t start = page.text.find(L"<h3 id=\"feedback\">");
+        CHECK_FOR(start != std::wstring::npos, page.name);
+        if (start == std::wstring::npos) {
+            continue;
+        }
+        const std::wstring shown =
+            page.text.substr(start, page.text.find(L"<h3", start + 1) - start);
+        for (const wchar_t* part :
+             {L"support@polarpins.com",
+              L"href=\"https://github.com/vshylov/polarpins/issues/new/choose\""}) {
+            CHECK_FOR(shown.find(part) != std::wstring::npos, page.name + L" " + part);
+        }
+    }
+}
+
 TEST(HelpPagesBeginWithTheMarkOfTheirEncoding) {
     // Without the mark of UTF-8 the program takes a page for one in the code page of
     // Windows: a translated page would have other letters, in its contents and in its text.

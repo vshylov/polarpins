@@ -164,6 +164,7 @@
     <div><dt>{{ t.facts.theme | safe }}</dt><dd>{{ t.facts.theme_text | safe }}</dd></div>
     <div><dt>{{ t.facts.size | safe }}</dt><dd>{{ t.facts.size_text | safe }}</dd></div>
     <div><dt>{{ t.facts.windows | safe }}</dt><dd>{{ t.facts.windows_text | safe }}</dd></div>
+    <div><dt>{{ t.facts.feedback | safe }}</dt><dd>{{ t.facts.feedback_text | replace(from="{issues}", to=config.extra.repository ~ "/issues/new/choose") | safe }}</dd></div>
   </dl>
 </section>
 
