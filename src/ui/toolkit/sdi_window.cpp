@@ -37,6 +37,9 @@ constexpr int kMinWindowHeight = 240;
 // case, and the first rows of the client area with it, which are the room above the tools. On the
 // menu bar the line is looked for near the right end, where the bar has no item. It can end a
 // pixel or two before the last column.
+// At the scale of the program nothing is looked for. Windows answers what color a pixel of a
+// window has only with the next picture of the desktop, and now and then after half a second. The
+// window would stand still for so long each time that its frame is drawn.
 // The picture is that of the whole window: of the window itself, or one that it is printed
 // into.
 void CoverLineUnderMenuBar(HWND window, HDC dc, const chrome::Palette& palette) {
@@ -54,17 +57,19 @@ void CoverLineUnderMenuBar(HWND window, HDC dc, const chrome::Palette& palette) 
     const int usual = client.top - 1;
     const int reach = 1 + static_cast<int>(dpi) / USER_DEFAULT_SCREEN_DPI;
     const int column = client.right - 1 - reach;
+    const bool lineCanBeElsewhere = dpi != GetDpiForSystem();
     if (palette.highContrast) {
         // The menu bar and its line are those of Windows here. Only the row without either gets
         // the color that the bar has above it.
-        const COLORREF ground = GetPixel(dc, column, usual - reach - 1);
-        if (dpi != GetDpiForSystem() && ground != CLR_INVALID) {
+        const COLORREF ground =
+            lineCanBeElsewhere ? GetPixel(dc, column, usual - reach - 1) : CLR_INVALID;
+        if (ground != CLR_INVALID) {
             chrome::FillSolidRect(dc, {client.left, usual, client.right, client.top}, ground);
         }
         return;
     }
     chrome::FillSolidRect(dc, {client.left, usual, client.right, client.top + reach}, palette.base);
-    for (int row = usual - reach; row < usual; ++row) {
+    for (int row = usual - reach; lineCanBeElsewhere && row < usual; ++row) {
         // Where the pixel cannot be read, as beyond the edge of the screen, the line may be.
         if (GetPixel(dc, column, row) != palette.base) {
             chrome::FillSolidRect(dc, {client.left, row, client.right, row + 1}, palette.base);

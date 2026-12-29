@@ -26,6 +26,7 @@
 #include "dark_palette.hpp"
 #include "icon_checks.hpp"
 #include "menu_letters.hpp"
+#include "pixel_reads.hpp"
 #include "screen_checks.hpp"
 #include "stray_frame_line.hpp"
 #include "test_framework.hpp"
@@ -866,6 +867,28 @@ TEST(ManagerHasNoLineBesideTheUsualPlaceUnderItsMenuBar) {
             }
         }
         SendMessageW(window, WM_SYSCOLORCHANGE, 0, 0);
+    });
+    CHECK(ran);
+}
+
+TEST(ManagerReadsNoPixelOfItsWindowToCoverTheLine) {
+    // Windows answers only with the next picture of the desktop, and now and then after half a
+    // second. The taskbar asks the window for its icon at the same time and does not wait longer.
+    // At the scale of the program the line is always in the usual row, so there is nothing to read.
+    const bool ran = OnHiddenDesktop([] {
+        const test::PixelReads reads;
+        REQUIRE(reads.on());
+        Delegate delegate;
+        ui::PhotoManagerWindow window({}, delegate);
+        CHECK(window.Open(500, 400, false, {}));
+        const HWND hwnd = window.hwnd();
+        if (GetDpiForWindow(hwnd) != GetDpiForSystem()) {
+            return;
+        }
+        SendMessageW(hwnd, WM_NCACTIVATE, FALSE, 0);
+        SendMessageW(hwnd, WM_NCACTIVATE, TRUE, 0);
+        SendMessageW(hwnd, WM_NCPAINT, 1, 0);  // the whole frame
+        CHECK(reads.ofWindows() == 0);
     });
     CHECK(ran);
 }
@@ -2051,6 +2074,7 @@ TEST(ManagerTakesNewIconsWhenTheTaskbarOrTheScaleChanges) {
         CHECK(window.Open(500, 400, false, {}));
         const HWND hwnd = window.hwnd();
         CHECK(test::HasIconsForItsScale(hwnd));
+        CHECK(test::ClassIcon(hwnd, GCLP_HICON) != nullptr);  // for when it does not answer
         const HICON first = test::WindowIcon(hwnd, ICON_BIG);
         // As Explorer on Windows 10 announces itself after a change of the display scale.
         SendMessageW(hwnd, win::TaskbarCreatedMessage(), 0, 0);

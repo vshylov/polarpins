@@ -15,6 +15,12 @@ namespace polarpins::win {
 // the program started. When a scale changes, neither the title bar nor the taskbar asks for
 // another picture: they stretch the one they have, which blurs it, so the window has to be
 // given new ones.
+//
+// The class of the window gets an icon as well, for the taskbar. That asks a window that has just
+// opened for its icon, and waits half a second. If the thread of the window is busy for longer,
+// the button has the icon of the class from then on, and without one the icon that Windows gives
+// a program that has none. All windows of a class share its icon, so it has the sizes for the
+// scale of the first one.
 class WindowIcons {
 public:
     // The resource of the program that every window takes its icon from. Until it is set,

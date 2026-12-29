@@ -503,6 +503,8 @@ TEST(DialogsTakeBothIconsOfTheProgramForTheirScale) {
     bool ran = WithMessage(ui::MessageIcon::None, ui::MessageButtons::Ok, L"So it is.", answers,
                            [&](ui::MessageWindow&, const Shown& shown) {
                                CHECK(test::HasIconsForItsScale(shown.window));
+                               // For when it does not answer.
+                               CHECK(test::ClassIcon(shown.window, GCLP_HICON) != nullptr);
                                // When the taskbar announces itself, as Explorer on Windows 10 does
                                // after a change of the display scale, it has to be told to fetch
                                // the icon again: a new picture does it.
