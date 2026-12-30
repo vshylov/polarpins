@@ -219,7 +219,7 @@ private:
         D2D1_COLOR_F line{};
         D2D1_COLOR_F marker{};
         D2D1_COLOR_F title{};
-        D2D1_COLOR_F eyebrow{};
+        D2D1_COLOR_F eyebrow{};  // and of the version
         D2D1_COLOR_F mark{};
         D2D1_COLOR_F markText{};
         D2D1_COLOR_F currentMark{};
@@ -313,6 +313,7 @@ private:
     Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> ink_;
     Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> link_;
     Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> pointedLink_;
+    Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> quiet_;
     Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> markText_;
     Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> currentMarkText_;
 

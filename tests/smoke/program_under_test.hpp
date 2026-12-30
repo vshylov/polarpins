@@ -12,6 +12,7 @@
 #include <string>
 #include <string_view>
 #include <thread>
+#include <vector>
 
 #include "core/profile_format.hpp"
 #include "scratch_folder.hpp"
@@ -25,6 +26,24 @@ namespace polarpins::test {
 inline std::filesystem::path& ProgramUnderTest() {
     static std::filesystem::path path;
     return path;
+}
+
+// The version of the file as Windows shows it, with all four numbers.
+inline std::string FileVersion() {
+    const std::filesystem::path& program = ProgramUnderTest();
+    const DWORD size = GetFileVersionInfoSizeW(program.c_str(), nullptr);
+    std::vector<BYTE> info(size);
+    void* value = nullptr;
+    UINT length = 0;
+    if (size == 0 || !GetFileVersionInfoW(program.c_str(), 0, size, info.data()) ||
+        !VerQueryValueW(info.data(), L"\\", &value, &length) || length < sizeof(VS_FIXEDFILEINFO)) {
+        return {};
+    }
+    const auto* fixed = static_cast<const VS_FIXEDFILEINFO*>(value);
+    return std::to_string(HIWORD(fixed->dwFileVersionMS)) + "." +
+           std::to_string(LOWORD(fixed->dwFileVersionMS)) + "." +
+           std::to_string(HIWORD(fixed->dwFileVersionLS)) + "." +
+           std::to_string(LOWORD(fixed->dwFileVersionLS));
 }
 
 // A window station of its own, for a test that copies something. All the desktops of a station

@@ -49,12 +49,7 @@ std::string_view FileOfTheProgram(std::wstring_view name) {
 }
 
 core::HelpPage PageOf(const wchar_t* name) {
-    std::wstring text = test::BuiltInText(name);
-    constexpr std::wstring_view kMark = L"%APPNAME%";
-    for (size_t at = text.find(kMark); at != std::wstring::npos; at = text.find(kMark, at)) {
-        text.replace(at, kMark.size(), L"Polar Pins");
-    }
-    return core::ReadHelpPage(text);
+    return core::ReadHelpPage(test::HelpPageText(name));
 }
 
 struct Told final : ui::HelpPaneHost {
@@ -280,7 +275,7 @@ TEST(HelpPaneGivesScreenReadersEveryPartOfItsPage) {
         Shown shown;
         const Fragment root = shown.Root();
         CHECK(NumberOf(root, UIA_ControlTypePropertyId) == UIA_DocumentControlTypeId);
-        CHECK(NameOf(root) == L"Polar Pins");
+        CHECK(NameOf(root) == L"Polar Pins v 1.2.3");
 
         // The parts in the order of the tree of core, which has every part of the page once.
         const core::HelpPage& page = shown.pane.view()->page();
@@ -673,7 +668,7 @@ TEST(HelpPaneGivesScreenReadersTheTextOfItsPage) {
         const ComPtr<ITextRangeProvider> document = DocumentOf(shown);
         const std::wstring all = Read(document.Get());
         CHECK(all == core::HelpReading(page).text());
-        CHECK(all.starts_with(L"Help\nPolar Pins\nAbout the program\n"));
+        CHECK(all.starts_with(L"Help\nPolar Pins v 1.2.3\nAbout the program\n"));
         const size_t picture = static_cast<size_t>(
             std::ranges::find(page.blocks, core::HelpBlockKind::Picture, &core::HelpBlock::kind) -
             page.blocks.begin());
@@ -1170,7 +1165,7 @@ TEST(HelpPaneIsReadThroughUIAutomation) {
                     if (SUCCEEDED(
                             page->GetCurrentPatternAs(UIA_TextPatternId, IID_PPV_ARGS(&pattern))) &&
                         pattern && SUCCEEDED(pattern->get_DocumentRange(&document)) && document &&
-                        SUCCEEDED(document->GetText(40, &words)) && words) {
+                        SUCCEEDED(document->GetText(60, &words)) && words) {
                         read.text = words;
                         SysFreeString(words);
                     }
@@ -1190,13 +1185,13 @@ TEST(HelpPaneIsReadThroughUIAutomation) {
         reader.join();
         REQUIRE(read.done);
         CHECK(read.type == UIA_DocumentControlTypeId);
-        CHECK(read.name == L"Polar Pins");
+        CHECK(read.name == L"Polar Pins v 1.2.3");
         CHECK(read.links == static_cast<int>(links));
         const auto cropBoard = std::ranges::find(nodes, std::wstring(core::kHelpCropBoard),
                                                  &core::HelpAccessNode::anchor);
         REQUIRE(cropBoard != nodes.end());
         CHECK(read.heading == cropBoard->name);
-        CHECK(read.text.starts_with(L"Help\nPolar Pins\nAbout the program"));
+        CHECK(read.text.starts_with(L"Help\nPolar Pins v 1.2.3\nAbout the program"));
     });
     CHECK(ran);
 }

@@ -15,6 +15,7 @@
 
 #include "core/help_page.hpp"
 #include "ui/toolkit/combo_box.hpp"
+#include "version.hpp"
 #include "win/content.hpp"
 #include "win/dark_mode.hpp"
 #include "win/file_io.hpp"
@@ -39,6 +40,7 @@ constexpr int kSearchBoxId = 102;
 constexpr char kAppNameMark[] = "%APPNAME%";
 constexpr char kAppNameUtf8[] = "Polar Pins";
 constexpr wchar_t kAppNameMarkWide[] = L"%APPNAME%";
+constexpr char kVersionMark[] = "%VERSION%";
 
 // Logical pixels.
 constexpr int kSplitterWidth = 8;
@@ -69,6 +71,14 @@ std::optional<std::string_view> FindHelpPage() {
         }
     }
     return win::FindContent(core::kHelpPageName);
+}
+
+// A page as it is built in, with the name and the version of the program in their places.
+std::string WithNameAndVersion(std::string_view content) {
+    std::string page(content);
+    ReplaceAll(page, kAppNameMark, kAppNameUtf8);
+    ReplaceAll(page, kVersionMark, POLARPINS_VERSION_TEXT);
+    return page;
 }
 
 // A file of the page, which is built into the program.
@@ -275,8 +285,7 @@ void HelpWindow::BuildContents() {
     if (!content) {
         return;
     }
-    page_.assign(content->data(), content->size());
-    ReplaceAll(page_, kAppNameMark, kAppNameUtf8);
+    page_ = WithNameAndVersion(*content);
 
     SendMessageW(tree_, WM_SETREDRAW, FALSE, 0);
     syncingTree_ = true;
@@ -600,9 +609,7 @@ void HelpWindow::OnLanguageChanged() {
     if (!content) {
         return;
     }
-    std::string page(*content);
-    ReplaceAll(page, kAppNameMark, kAppNameUtf8);
-    if (page == page_) {
+    if (WithNameAndVersion(*content) == page_) {
         return;  // this language shares its page with the previous one
     }
     pendingTopic_ = SelectedAnchor();

@@ -61,6 +61,8 @@ struct HelpBlock {
     std::vector<HelpRange> strong;
     std::vector<HelpRange> keys;  // what to press: "Ctrl+V" is one key
     std::vector<HelpLink> links;
+    // Of the title: the version after the name of the program, in smaller letters.
+    std::vector<HelpRange> quiet;
     int number = 0;           // of an item, a feature, a step or an option in its list, from 1
     bool lastOfList = false;  // its list ends with it
 

@@ -167,6 +167,22 @@ TEST(HelpPagePartsAreInTheOrderOfTheTextAndEndWithIt) {
     CHECK((block.keys == std::vector<HelpRange>{{18, 2}}));
 }
 
+TEST(HelpPageKnowsTheVersionBesideTheNameOfTheProgram) {
+    const HelpPage page = ReadHelpPage(
+        L"<html lang=\"en\"><body><header class=\"cover\">"
+        L"<h1 id=\"home\">Polar Pins <small>v 1.2.3 </small></h1></header></body>");
+    CheckNoProblems(page);
+    REQUIRE(page.blocks.size() == 1);
+    CHECK(page.blocks[0].text == L"Polar Pins v 1.2.3");
+    // It ends with the text: the space at the end is no part of it.
+    CHECK((page.blocks[0].quiet == std::vector<HelpRange>{{11, 7}}));
+    const HelpPage bare = ReadHelpPage(
+        L"<html lang=\"en\"><body><header class=\"cover\">"
+        L"<h1 id=\"home\">Polar Pins<small> </small></h1></header></body>");
+    REQUIRE(bare.blocks.size() == 1);
+    CHECK(bare.blocks[0].text == L"Polar Pins" && bare.blocks[0].quiet.empty());
+}
+
 TEST(HelpPagePutsEveryPictureOnItsGround) {
     const HelpPage page = ReadHelpPage(
         Page(L"<figure><img src=\"img/screenshots/menu.webp\" width=\"203\" "
@@ -270,6 +286,7 @@ TEST(HelpPageSaysWhatItDoesNotKnowAndReadsOn) {
          L"a <figure> inside a list"},
         {L"</ul>", L"</ul> closes nothing"},
         {L"<strong>Bold</strong>", L"<strong> outside a block"},
+        {L"<p>In <small>small</small> letters</p>", L"<small> belongs in the <h1>"},
         {L"</p>", L"</p> closes nothing"},
         {L"<p>Text</p></img>", L"</img> closes nothing"},
         {L"<h1 id=\"second\">Name</h1>", L"<h1> belongs on the cover"},

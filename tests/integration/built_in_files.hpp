@@ -52,4 +52,17 @@ inline std::wstring BuiltInText(std::wstring_view name) {
     return bytes ? win::DecodeText(*bytes) : std::wstring{};
 }
 
+// A page of the help with a name and a version in the places that it has for them.
+inline std::wstring HelpPageText(std::wstring_view name) {
+    std::wstring text = BuiltInText(name);
+    const auto fill = [&text](std::wstring_view mark, std::wstring_view with) {
+        for (size_t at = text.find(mark); at != std::wstring::npos; at = text.find(mark, at)) {
+            text.replace(at, mark.size(), with);
+        }
+    };
+    fill(L"%APPNAME%", L"Polar Pins");
+    fill(L"%VERSION%", L"1.2.3");
+    return text;
+}
+
 }  // namespace polarpins::test
