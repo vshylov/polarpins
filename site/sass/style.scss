@@ -294,13 +294,8 @@ code {
     font-size: r(1.0625);
 
     summary {
-      display: flex;
-      align-items: center;
-      gap: r(0.45);
-      padding: r(0.38) r(0.6);
+      display: block;
       border-radius: 999px;
-      color: #e6edfb;
-      cursor: pointer;
       list-style: none;
       -webkit-user-select: none;
       user-select: none;
@@ -308,6 +303,39 @@ code {
       &::-webkit-details-marker {
         display: none;
       }
+    }
+
+    // While the menu is open, a sheet that nobody sees lies over the window, under the list and
+    // the button. It is a part of the <summary>, so a click or a tap on it closes the menu, and
+    // reaches nothing under it. The bar blurs what is behind it, and such a box takes the place
+    // of the window for what is `fixed` in it: the sheet begins where the bar does, at the top
+    // of the window, but `bottom: 0` would end it with the bar. So it has a height.
+    &[open] summary {
+      // Or a phone may light up the whole window at a tap.
+      -webkit-tap-highlight-color: transparent;
+
+      &::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        right: 0;
+        left: 0;
+        height: 100vh;
+        height: 100dvh;
+        cursor: default;
+      }
+    }
+
+    // The button, as the reader sees it.
+    .face {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: r(0.45);
+      padding: r(0.38) r(0.6);
+      border-radius: inherit;
+      color: #e6edfb;
+      cursor: pointer;
 
       &:hover {
         color: #fff;
@@ -320,7 +348,7 @@ code {
       }
     }
 
-    &[open] summary {
+    &[open] .face {
       background: rgb(255 255 255 / 16%);
     }
 

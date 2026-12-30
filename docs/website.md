@@ -302,12 +302,18 @@ A link that a translation has lost stops nothing, and only this check finds it.
   (`word-break: auto-phrase`), and a line of Korean only at a blank (`keep-all`). Left alone, a
   browser ends a line of either after any character, in the middle of a word.
 - **The menu of the languages** is in the bar at the top, in `base.html`. It is a `<details>`
-  element, so it opens without a script, and closes only when its button is clicked again. It
-  names each language in its own words, the `name` of its file of texts, in the order of
-  `languages` under `[extra]` of `site/zola.toml`, and leads to the page that is open in that
-  language. In a narrow window its button shows only a globe. The style sheet takes the list
-  away while the menu is closed: a browser only stops painting it, and the check of the widths
-  would find its names over the page.
+  element, so it opens without a script. It names each language in its own words, the `name` of
+  its file of texts, in the order of `languages` under `[extra]` of `site/zola.toml`, and leads
+  to the page that is open in that language. In a narrow window its button shows only a globe.
+  The style sheet takes the list away while the menu is closed: a browser only stops painting
+  it, and the check of the widths would find its names over the page.
+  - **It closes with a click or a tap anywhere beside its list**, also without a script. While
+    it is open, `summary::before` lies over the whole window, under the list and the button, and
+    nobody sees it. It is a part of the `<summary>`, so a click on it closes the menu. That
+    click does nothing else: a link under it does not open. The page can still be scrolled.
+  - **What looks like the button is the box `.face` in the `<summary>`.** The tooltip, the hand
+    of the pointer and the lighter color belong there: on the `<summary>` itself they would
+    appear all over the page while the menu is open.
 - **What every language shares is under `[extra]` of `site/zola.toml`**, as the name of the site
   and the version. Zola has a `title` and a `description` for each language, and `config.title`
   is that of the language of the page: with a title for English alone, the pages of the other

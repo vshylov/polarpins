@@ -405,15 +405,19 @@ item here.
   Portugal. A phone: in a window up to 375 px a title
   with a long word should be whole and smaller than the others, as "Téléchargement" is, and the
   menu of the languages should open as one column that can be scrolled where the screen is low.
-  Firefox and Safari, where the menu should open and close with a click on its globe, and where
-  the lines of a Japanese title may end in the middle of a word. The fonts that a Japanese,
-  Chinese or Korean Windows, a Mac and a phone show for these languages: the headings are in
-  whatever serif font the browser has for them. A search in another language, which should find
+  Firefox and Safari, where the lines of a Japanese title may end in the middle of a word. The
+  fonts that a Japanese, Chinese or Korean Windows, a Mac and a phone show for these languages:
+  the headings are in whatever serif font the browser has for them. A search in another language, which should find
   the page of that language on the published site. Every page with the menu open was not
   measured. The pictures of the windows were looked at in four languages of thirteen: in each,
   the windows and the menu of the icon should show the words of that language, whole, and the
   menu should stand on the taskbar of the page for downloading without a gap. A person's look at
   these pictures as Zola packs them once more for the pages.
+- **[The menu of the languages closed from beside its list](tried.md#the-menu-of-the-languages-closed-from-beside-its-list).**
+  Not tried: a real phone or tablet, Firefox and Safari. The menu should open with a tap or a
+  click on its globe, and close with another one there or anywhere beside the list, without
+  opening the link that is under it. The screen should not light up at that tap, and the page
+  should scroll under a finger while the menu is open.
 
 ## Known limits
 

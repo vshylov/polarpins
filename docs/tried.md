@@ -4787,6 +4787,34 @@ Microsoft Store and those of Setup
   last in Edge 159 with letters of 16 and 24 px. Setup was not compiled: no Inno Setup was at
   hand, and one sentence of its Portuguese text changed.
 
+### The menu of the languages closed from beside its list
+
+*When: 2026-12-30 · Browsers: Edge 159 without a window, with made-up touches, and the browser of
+the Claude desktop app, on Windows 11 · Screen: windows of 360 x 420, 412 x 892, 1024 x 768 and
+1280 x 800 px; the owner's not written down · By: a model, Claude Opus 5.6, and the owner.*
+
+Until then the menu closed only with a click on its button. The owner asked for it to close with a
+click or a tap beside it.
+
+- **With the mouse**, on the English privacy page in a window of 1280 x 800 px: a click on the text
+  of the page, on an empty place of the bar and on "Download" closed the menu, and "Download" did
+  not open. So did a click on the button. A click between the two columns of the list left it
+  open, and one on the Russian name led to the Russian page. The wheel scrolled the page with the
+  menu open. Enter opened and closed it, with the blue ring around the button only.
+- **With made-up touches**, on the home page, the German privacy page and the Russian page for
+  downloading, in the three other windows, with the content security policy of the stack: a tap
+  beside the list closed the menu at the top of the page and at its end, and opened nothing. A
+  finger that moved scrolled the page and left the menu open. On the pages as they were before,
+  the same taps left the menu open or opened a link under it.
+- **Nothing else moved.** No point of the window but the list and the button was left without the
+  sheet that closes the menu, and an open menu made no page longer or wider. On four pages, each in
+  another language, at 11 widths from 320 to 1920 px, everything in the bar, the list and the
+  footer had the same places and sizes as before, with the menu closed and open.
+- **The checks.** `python tools/check_repo.py`, `zola --root site check --skip-external-links` and
+  `tools/site_widths.py` in Edge 159, with letters of 16 and 24 px, passed.
+- **The owner** tried it in a desktop browser on the same day, and it worked. Which browser it was
+  is not written down.
+
 ## What the program no longer has
 
 What these parts are about is no longer in the program: the help had a browser, WebView2, until
