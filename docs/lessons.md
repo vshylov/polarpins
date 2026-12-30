@@ -1596,6 +1596,10 @@ can post):
   rectangles of the texts (`Range.getClientRects()`) with each other and with the window, see
   [website.md](website.md#measuring-it). After a change of the script, run its `--self-test`, and
   put a known fault into a copy of the site once: if it finds nothing there, it sees nothing.
+- **Two runs of `tools/site_widths.py` need two copies of the repository.** Each run begins by
+  deleting `site/static/images` and `site/screenshots` and copying the pictures anew, so of two
+  runs in one folder one failed, and the other could not be trusted. In two copies, one run with
+  `--letters 16` and one with `--letters 24` can go at the same time.
 - **Measure a page when nothing moves any more.** The photos of the first screen land one after
   another, and a text is measured where it is at that moment. End what moves first:
   `document.getAnimations()`, then `finish()`, or `cancel()` for what never ends.
@@ -1619,6 +1623,11 @@ can post):
   were shown. The list of the menu of the languages has a place of its own, under the bar, and
   the check of the widths found a name of a language over the title of every page. The style
   sheet now takes the list away while the menu is closed, with `display: none`.
+- **What is `fixed` in a box with a `backdrop-filter` is fixed to that box**, not to the window,
+  as with `transform` and `filter`. The bar at the top has one, so the sheet that closes the menu
+  of the languages would end with the bar if it had `inset: 0`: it has the height of the window
+  instead (`100dvh`). Not its width: `100vw` counts the scroll bar, and the page would get
+  wider than the window.
 
 ### A browser without a window
 
