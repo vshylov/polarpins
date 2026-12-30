@@ -175,7 +175,7 @@ TEST(ProgramGivesThePageOfItsHelpToScreenReaders) {
     // With the version of the program, which is that of its file.
     const std::string version = test::FileVersion();
     REQUIRE(version.ends_with(".0"));
-    const std::wstring title = L"Polar Pins " + std::wstring(version.begin(), version.end() - 2);
+    const std::wstring title = L"Polar Pins v" + std::wstring(version.begin(), version.end() - 2);
     CHECK_FOR(name == title, name);
     CHECK(focusable != FALSE);
     CHECK(pageText.starts_with(L"Help\n" + title + L"\n"));

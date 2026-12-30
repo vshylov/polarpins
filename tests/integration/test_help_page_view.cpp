@@ -514,8 +514,8 @@ TEST(HelpPageViewDrawsTheVersionBesideTheNameInQuietLetters) {
     const std::vector<core::RectF> versions = view.BoxesOf(title, version);
     REQUIRE(names.size() == 1 && versions.size() == 1);
     CHECK(versions[0].x > names[0].right());
-    // In letters as large as those of the name it would be almost half as wide as it.
-    CHECK(versions[0].width > 0 && versions[0].width < names[0].width / 3);
+    // In letters as large as those of the name it would be more than half as wide as it.
+    CHECK(versions[0].width > 0 && versions[0].width < names[0].width * 0.4f);
     // One line, as high as it was without the version.
     CHECK_NEAR(view.BoxOf(title).height, core::HelpLookFor(pane, kBar).titleLine, 0.01f);
 

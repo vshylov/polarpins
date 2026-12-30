@@ -170,12 +170,12 @@ TEST(HelpPagePartsAreInTheOrderOfTheTextAndEndWithIt) {
 TEST(HelpPageKnowsTheVersionBesideTheNameOfTheProgram) {
     const HelpPage page = ReadHelpPage(
         L"<html lang=\"en\"><body><header class=\"cover\">"
-        L"<h1 id=\"home\">Polar Pins <small>1.2.3 </small></h1></header></body>");
+        L"<h1 id=\"home\">Polar Pins <small>v1.2.3 </small></h1></header></body>");
     CheckNoProblems(page);
     REQUIRE(page.blocks.size() == 1);
-    CHECK(page.blocks[0].text == L"Polar Pins 1.2.3");
+    CHECK(page.blocks[0].text == L"Polar Pins v1.2.3");
     // It ends with the text: the space at the end is no part of it.
-    CHECK((page.blocks[0].quiet == std::vector<HelpRange>{{11, 5}}));
+    CHECK((page.blocks[0].quiet == std::vector<HelpRange>{{11, 6}}));
     const HelpPage bare = ReadHelpPage(
         L"<html lang=\"en\"><body><header class=\"cover\">"
         L"<h1 id=\"home\">Polar Pins<small> </small></h1></header></body>");

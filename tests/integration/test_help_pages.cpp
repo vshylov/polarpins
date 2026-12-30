@@ -387,7 +387,7 @@ TEST(HelpPagesNameTheProgram) {
 // name at its top, in the small letters for it. The contents have the name alone.
 TEST(HelpPagesHaveTheVersionBesideTheNameOfTheProgram) {
     constexpr std::wstring_view kName = L"%APPNAME% ";
-    constexpr std::wstring_view kVersion = L"%VERSION%";
+    constexpr std::wstring_view kVersion = L"v%VERSION%";
     for (const HelpPage& page : HelpPages()) {
         const core::HelpPage read = core::ReadHelpPage(page.text);
         const auto title =
