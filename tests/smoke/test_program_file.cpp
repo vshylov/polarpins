@@ -162,24 +162,6 @@ std::vector<std::filesystem::path> ModulesOf(DWORD process) {
     return modules;
 }
 
-// The version of the file as Windows shows it, with all four numbers.
-std::string FileVersion() {
-    const std::filesystem::path& program = test::ProgramUnderTest();
-    const DWORD size = GetFileVersionInfoSizeW(program.c_str(), nullptr);
-    std::vector<BYTE> info(size);
-    void* value = nullptr;
-    UINT length = 0;
-    if (size == 0 || !GetFileVersionInfoW(program.c_str(), 0, size, info.data()) ||
-        !VerQueryValueW(info.data(), L"\\", &value, &length) || length < sizeof(VS_FIXEDFILEINFO)) {
-        return {};
-    }
-    const auto* fixed = static_cast<const VS_FIXEDFILEINFO*>(value);
-    return std::to_string(HIWORD(fixed->dwFileVersionMS)) + "." +
-           std::to_string(LOWORD(fixed->dwFileVersionMS)) + "." +
-           std::to_string(HIWORD(fixed->dwFileVersionLS)) + "." +
-           std::to_string(LOWORD(fixed->dwFileVersionLS));
-}
-
 // The version by which the manifest names the program. It names other assemblies as well, the
 // common controls of Windows for one, each with a version of its own.
 std::string ManifestVersion(const MappedProgram& program) {
@@ -239,7 +221,7 @@ TEST(ProgramFileAsksForTheProtectionsOfWindows) {
 // notice it staying behind: CMake writes both from the version of the project.
 TEST(ManifestOfTheProgramHasTheVersionOfItsFile) {
     const MappedProgram program;
-    const std::string ofTheFile = FileVersion();
+    const std::string ofTheFile = test::FileVersion();
     CHECK(!ofTheFile.empty());
     CHECK_EQ(ManifestVersion(program), ofTheFile);
 }

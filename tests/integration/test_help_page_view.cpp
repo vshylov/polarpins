@@ -51,12 +51,7 @@ std::uint32_t Pixel(COLORREF color) {
 }
 
 core::HelpPage PageOf(const std::wstring& name) {
-    std::wstring text = test::BuiltInText(name);
-    constexpr std::wstring_view kMark = L"%APPNAME%";
-    for (size_t at = text.find(kMark); at != std::wstring::npos; at = text.find(kMark, at)) {
-        text.replace(at, kMark.size(), L"Polar Pins");
-    }
-    core::HelpPage page = core::ReadHelpPage(text);
+    core::HelpPage page = core::ReadHelpPage(test::HelpPageText(name));
     // A picture that the program draws is whole logical pixels large at every scale of a
     // screen. The pictures of the tests are as large as the page says, so the page says sizes
     // that every scale from 125% on has whole pixels for.
@@ -501,6 +496,42 @@ TEST(HelpPageViewDrawsTheSheetOnTheDesktopOfAWidePane) {
     // The text of the sheet is dark, and that of a heading as well.
     CHECK(top.Has(first, RGB(19, 25, 54), 30));
     CHECK(top.Has(view.BoxOf(FirstOf(page, core::HelpBlockKind::Paragraph)), RGB(30, 36, 64), 30));
+}
+
+// The version is read together with the name of the program, and does not compete with it: it
+// follows on the same line, in smaller letters of the color that the line above the name has.
+TEST(HelpPageViewDrawsTheVersionBesideTheNameInQuietLetters) {
+    const core::HelpPage page = PageOf(core::kHelpPageName);
+    Pictures pictures(page);
+    render::HelpPageView view(page, pictures.files(), pictures.scenes());
+    REQUIRE(view.ok());
+    const float pane = 1000;
+    view.Layout(pane, kBar);
+    const size_t title = FirstOf(page, core::HelpBlockKind::Title);
+    REQUIRE(page.blocks[title].quiet.size() == 1);
+    const core::HelpRange version = page.blocks[title].quiet[0];
+    const std::vector<core::RectF> names = view.BoxesOf(title, {0, version.start - 1});
+    const std::vector<core::RectF> versions = view.BoxesOf(title, version);
+    REQUIRE(names.size() == 1 && versions.size() == 1);
+    CHECK(versions[0].x > names[0].right());
+    // In letters as large as those of the name it would be almost half as wide as it.
+    CHECK(versions[0].width > 0 && versions[0].width < names[0].width / 3);
+    // One line, as high as it was without the version.
+    CHECK_NEAR(view.BoxOf(title).height, core::HelpLookFor(pane, kBar).titleLine, 0.01f);
+
+    // White of 78% on the wallpaper, and none of the white of the name. Twice as large, so
+    // that the thin letters have pixels of their full color.
+    pictures.SetScale(2);
+    view.SetScale(2);
+    view.Layout(pane, kBar);
+    const Pane drawn(view, pane - kBar, 200, 0, 2);
+    CHECK(drawn.Has(versions[0], RGB(203, 225, 212), 12));
+    CHECK(!drawn.Has(versions[0], kWhite, 10));
+    CHECK(drawn.Has(names[0], kWhite, 2));
+
+    // A contrast theme has one color for texts.
+    view.SetContrast(true);
+    CHECK(Pane(view, pane - kBar, 200, 0, 2).Has(versions[0], GetSysColor(COLOR_WINDOWTEXT), 12));
 }
 
 TEST(HelpPageViewDrawsEveryPictureOnItsGround) {

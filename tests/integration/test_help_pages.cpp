@@ -383,6 +383,26 @@ TEST(HelpPagesNameTheProgram) {
     }
 }
 
+// The help window puts the version of the program where a page has the mark for it: beside the
+// name at its top, in the small letters for it. The contents have the name alone.
+TEST(HelpPagesHaveTheVersionBesideTheNameOfTheProgram) {
+    constexpr std::wstring_view kName = L"%APPNAME% ";
+    constexpr std::wstring_view kVersion = L"%VERSION%";
+    for (const HelpPage& page : HelpPages()) {
+        const core::HelpPage read = core::ReadHelpPage(page.text);
+        const auto title =
+            std::ranges::find(read.blocks, core::HelpBlockKind::Title, &core::HelpBlock::kind);
+        const bool found = title != read.blocks.end();
+        CHECK_FOR(found, page.name);
+        if (found) {
+            CHECK_FOR(title->text == std::wstring(kName) + std::wstring(kVersion), page.name);
+            CHECK_FOR(
+                (title->quiet == std::vector<core::HelpRange>{{kName.size(), kVersion.size()}}),
+                page.name);
+        }
+    }
+}
+
 TEST(HelpPagesAreReadByTheProgramWithoutAProblem) {
     // A page may have only what core::ReadHelpPage knows. A help that draws its pages itself
     // would show a page without anything else, and the page would still look plausible.

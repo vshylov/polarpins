@@ -375,9 +375,10 @@ More about some of these files:
 - **`paint_pace`.** The work that comes message after message is the results of the loader and the
   photos that are drawn anew together.
 
-`version.hpp` is made by CMake from `src/app/version.hpp.in`, and the manifest of the program
+`version.hpp` is made by CMake from `src/ui/version.hpp.in`, and the manifest of the program
 from `src/app/app.manifest.in`, both in `generated` of the build folder. The version is set
-once, in the `project` command of `CMakeLists.txt`.
+once, in the `project` command of `CMakeLists.txt`. The template is in `ui`, as the help window
+shows the version, and `app.rc` takes it from there for the file of the program.
 
 ## 7. Threads
 
@@ -1072,8 +1073,9 @@ talk with the others, is in [section 7](#7-threads).
 #### Reading a page
 
 - **`core/help_page`.** `ReadHelpPage`: a page of the help as blocks of text and pictures
-  (`HelpPage`), with the bold words, keys and links of each text, and what the page has that the
-  reader does not know. The help window reads its page with it, and the tests every page
+  (`HelpPage`), with the bold words, keys and links of each text, the version in the title, and
+  what the page has that the reader does not know. The help window reads its page with it, and the
+  tests every page
   ([decision 0083](decisions/0083-the-program-reads-the-pages-of-its-help-itself.md)).
 - **`core/help_contents`.** The topics of the help, read from the contents of a page, the name under
   which the program has a file of a page, and what a link of the help may open: a site on the web,
@@ -1119,8 +1121,9 @@ talk with the others, is in [section 7](#7-threads).
   them (`NextHelpLink`).
 - **`ui/help_host`, `ui/help_window`.** The help on its own thread; its contents, its search box and
   its page, which get the colors of the palette from it: the tree is a control of Windows in a theme
-  of its own, and the search box one that the program draws (`StyleComboBoxWithField`). The program
-  tells the host what the pictures of the page need to know of it (`HelpSceneSetting`: the
+  of its own, and the search box one that the program draws (`StyleComboBoxWithField`). The window
+  puts the name and the version of the program where the page has `%APPNAME%` and `%VERSION%`. The
+  program tells the host what the pictures of the page need to know of it (`HelpSceneSetting`: the
   languages, and the icons of the notification area), again when the language changes.
 - How the UI thread asks for a topic (`HelpHost::Show`), and what the threads of the help wait for,
   is in [7.1](#71-how-threads-talk).

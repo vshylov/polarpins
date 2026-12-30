@@ -7,6 +7,11 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- The help shows the version of Polar Pins, beside the name at its top. Until now it was only in
+  the properties of the program file.
+
 ## [1.0.1] - 2026-12-29
 
 Version 1.0.1 does what 1.0.0 does, with one fix: the buttons of its windows on the taskbar always

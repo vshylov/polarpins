@@ -21,7 +21,7 @@ body:
     id: version
     attributes:
       label: Version of Polar Pins
-      description: In the properties of PolarPins.exe, on the Details tab.
+      description: At the top of the help, beside the name. Version 1.0.1 and older have it only in the properties of PolarPins.exe, on the Details tab.
     validations:
       required: true
   - type: input

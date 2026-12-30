@@ -299,10 +299,12 @@ void Reader::FinishBlock() {
     std::ranges::for_each(block_.strong, fit);
     std::ranges::for_each(block_.keys, fit);
     std::ranges::for_each(block_.links, fit, &HelpLink::range);
+    std::ranges::for_each(block_.quiet, fit);
     const auto isEmpty = [](const HelpRange& range) { return range.length == 0; };
     std::erase_if(block_.strong, isEmpty);
     std::erase_if(block_.keys, isEmpty);
     std::erase_if(block_.links, [](const HelpLink& link) { return link.range.length == 0; });
+    std::erase_if(block_.quiet, isEmpty);
     // A part is noted where it ends, and one inside another ends first.
     const auto byStart = [](const HelpRange& a, const HelpRange& b) { return a.start < b.start; };
     std::ranges::stable_sort(block_.strong, byStart);
@@ -493,7 +495,7 @@ void Reader::HandlePicture(Tag& tag) {
     page_.blocks.push_back(std::move(block));
 }
 
-// Bold letters, a key or a link inside the text of a block.
+// Bold letters, a key or a link inside the text of a block, or small letters in the title.
 void Reader::HandlePart(Tag& tag) {
     const std::wstring_view name = tag.name;
     if (!open_) {
@@ -501,6 +503,9 @@ void Reader::HandlePart(Tag& tag) {
         return;
     }
     if (!tag.closing) {
+        if (name == L"small" && block_.kind != HelpBlockKind::Title) {
+            Problem(L"<small> belongs in the <h1>");
+        }
         OpenPart part{name, block_.text.size(), {}};
         if (name == L"a") {
             part.target = Take(tag, L"href");
@@ -528,6 +533,8 @@ void Reader::HandlePart(Tag& tag) {
         block_.strong.push_back(range);
     } else if (name == L"kbd") {
         block_.keys.push_back(range);
+    } else if (name == L"small") {
+        block_.quiet.push_back(range);
     } else {
         block_.links.emplace_back(range, std::move(part.target));
     }
@@ -550,7 +557,7 @@ void Reader::Handle(Tag& tag) {
         HandleFigure(tag);
     } else if (name == L"img") {
         HandlePicture(tag);
-    } else if (name == L"strong" || name == L"kbd" || name == L"a") {
+    } else if (name == L"strong" || name == L"kbd" || name == L"a" || name == L"small") {
         HandlePart(tag);
     } else {
         Problem(std::format(L"<{}> is not a tag of the help", name));

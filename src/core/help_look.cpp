@@ -66,6 +66,10 @@ float HelpKeyRoom(float keySize) {
     return 1 + keySize * 0.5f;
 }
 
+float HelpQuietSize(float titleSize) {
+    return titleSize * 0.5f;
+}
+
 HelpFrame HelpFrameOf(const HelpBlock& block, const HelpLook&, bool firstOfSheet) {
     HelpFrame frame;
     frame.below = 12;

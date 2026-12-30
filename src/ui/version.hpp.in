@@ -5,7 +5,7 @@
 #pragma once
 
 // CMake makes version.hpp from this file. The version is set once, in the
-// project command of CMakeLists.txt. app.rc includes it, so only #define lines
-// and comments, see resource.hpp.
+// project command of CMakeLists.txt. The help shows it, and app.rc includes it
+// for the file of the program, so only #define lines and comments, see resource.hpp.
 #define POLARPINS_VERSION_NUMBERS @PROJECT_VERSION_MAJOR@, @PROJECT_VERSION_MINOR@, @PROJECT_VERSION_PATCH@, 0
 #define POLARPINS_VERSION_TEXT "@PROJECT_VERSION@"

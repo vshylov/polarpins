@@ -139,8 +139,8 @@ HelpPageView::HelpPageView(core::HelpPage page, HelpFiles files, HelpScenePictur
     // The "&" of such a pointer gives the place for what it points to, not its own address.
     for (ComPtr<ID2D1SolidColorBrush>* brush :
          {std::addressof(paint_), std::addressof(text_), std::addressof(ink_),
-          std::addressof(link_), std::addressof(pointedLink_), std::addressof(markText_),
-          std::addressof(currentMarkText_)}) {
+          std::addressof(link_), std::addressof(pointedLink_), std::addressof(quiet_),
+          std::addressof(markText_), std::addressof(currentMarkText_)}) {
         if (FAILED(target->CreateSolidColorBrush(Rgb(0), brush->GetAddressOf()))) {
             return;
         }
@@ -325,6 +325,7 @@ void HelpPageView::UseColors() {
     ink_->SetColor(colors_.ink);
     link_->SetColor(colors_.link);
     pointedLink_->SetColor(colors_.pointedLink);
+    quiet_->SetColor(colors_.eyebrow);
     markText_->SetColor(colors_.markText);
     currentMarkText_->SetColor(colors_.currentMarkText);
 }
@@ -432,6 +433,12 @@ HelpPageView::Words HelpPageView::MakeWords(const core::HelpBlock& block, float 
             spacing->SetCharacterSpacing(0, keyRoom, 0, {key.startPosition + key.length - 1, 1});
         }
     }
+    for (const core::HelpRange& range : block.quiet) {
+        const DWRITE_TEXT_RANGE quiet = RangeOf(words.shown.Shown(range));
+        layout->SetFontFamilyName(plainFamily.c_str(), quiet);
+        layout->SetFontSize(core::HelpQuietSize(letters.size), quiet);
+        layout->SetFontWeight(DWRITE_FONT_WEIGHT_NORMAL, quiet);
+    }
     DWRITE_TEXT_METRICS metrics{};
     layout->GetMetrics(&metrics);
     words.lines = metrics.lineCount;
@@ -439,8 +446,8 @@ HelpPageView::Words HelpPageView::MakeWords(const core::HelpBlock& block, float 
     return words;
 }
 
-// Gives the parts of the text of a block their colors: bold words, keys and links, what a search
-// has found, and the link under the pointer.
+// Gives the parts of the text of a block their colors: bold words, keys and links, the version,
+// what a search has found, and the link under the pointer.
 void HelpPageView::ColorWords(size_t index) {
     const Words& words = placed_[index].words;
     IDWriteTextLayout* layout = words.layout.Get();
@@ -461,6 +468,9 @@ void HelpPageView::ColorWords(size_t index) {
     for (size_t link = 0; link < block.links.size(); ++link) {
         const bool pointed = pointed_ == HelpLinkPlace{index, link};
         color(pointed ? pointedLink_.Get() : link_.Get(), block.links[link].range);
+    }
+    for (const core::HelpRange& range : block.quiet) {
+        color(quiet_.Get(), range);
     }
     for (size_t mark = 0; mark < marks_.size(); ++mark) {
         if (marks_[mark].block == index) {

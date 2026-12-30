@@ -45,12 +45,7 @@ std::string_view FileOfTheProgram(std::wstring_view name) {
 }
 
 core::HelpPage PageOf(const wchar_t* name) {
-    std::wstring text = test::BuiltInText(name);
-    constexpr std::wstring_view kMark = L"%APPNAME%";
-    for (size_t at = text.find(kMark); at != std::wstring::npos; at = text.find(kMark, at)) {
-        text.replace(at, kMark.size(), L"Polar Pins");
-    }
-    core::HelpPage page = core::ReadHelpPage(text);
+    core::HelpPage page = core::ReadHelpPage(test::HelpPageText(name));
     // A picture that the program draws is whole logical pixels large at every scale of a
     // screen. The pictures of the tests are as large as the page says, so the page says sizes
     // that every scale from 125% on has whole pixels for.

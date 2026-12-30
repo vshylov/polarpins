@@ -3,8 +3,8 @@
 ## Versions
 
 The version is set once, in the `project` command of `CMakeLists.txt`. The program takes it from
-there, for its file (`src/app/version.hpp.in`) and for its manifest (`src/app/app.manifest.in`),
-and so does the installer. The versions follow
+there, for its file and for the top of its help (`src/ui/version.hpp.in`) and for its manifest
+(`src/app/app.manifest.in`), and so does the installer. The versions follow
 [Semantic Versioning](https://semver.org/). New features raise the middle number, and fixes raise
 the last one.
 

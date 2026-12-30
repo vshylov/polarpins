@@ -43,7 +43,7 @@ float InLayoutUnits(float value);
 // Which of the fonts of the page a text is written in.
 enum class HelpFace {
     Text,
-    Interface,  // a key, the small line of the cover and the numbers of the steps
+    Interface,  // a key, the small line of the cover, the version and the numbers of the steps
     Banner,     // the name of the program
     Heading,
 };
@@ -61,6 +61,9 @@ HelpLetters HelpLettersOf(HelpBlockKind kind, const HelpLook& look);
 // of its letters.
 float HelpKeySize(float textSize);
 float HelpKeyRoom(float keySize);
+
+// The version stands after the name of the program, on the same line, in smaller letters.
+float HelpQuietSize(float titleSize);
 
 // Where a block of the sheet stands among the others, and where its text is in its box.
 struct HelpFrame {

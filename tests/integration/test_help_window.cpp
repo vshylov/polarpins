@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <initializer_list>
+#include <iterator>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -687,6 +688,52 @@ TEST(HelpWindowStaysAtItsPlaceInAnotherLanguage) {
         // The same words again are a new search, in the page that is there now.
         Run(window.hwnd(), kFindNext);
         CHECK(pane.marks() > 0);
+    });
+    CHECK(ran);
+}
+
+// The version stands beside the name at the top of the page, also after a change of the language,
+// and not in the contents. A smoke test compares it with that of the program file.
+TEST(HelpWindowNamesTheVersionOfTheProgram) {
+    const bool ran = OnHiddenDesktop([] {
+        ui::HelpWindow window{ui::HelpGeometry{}};
+        CHECK(window.Open(L""));
+        REQUIRE(window.pane() != nullptr && window.pane()->view() != nullptr);
+        const auto check = [&window](const wchar_t* language) {
+            const core::HelpPage& page = window.pane()->view()->page();
+            CHECK_FOR(page.language == language, language);
+            const auto title =
+                std::ranges::find(page.blocks, core::HelpBlockKind::Title, &core::HelpBlock::kind);
+            REQUIRE(title != page.blocks.end() && title->quiet.size() == 1);
+            const std::wstring version = title->text.substr(title->quiet[0].start);
+            CHECK_FOR(title->text == L"Polar Pins " + version, title->text);
+            CHECK_FOR(std::ranges::count(version, L'.') == 2 &&
+                          version.find_first_not_of(L"0123456789.") == std::wstring::npos,
+                      version);
+            // No mark is left in the page.
+            for (const core::HelpBlock& block : page.blocks) {
+                CHECK_FOR(block.text.find(L"%APPNAME%") == std::wstring::npos &&
+                              block.text.find(L"%VERSION%") == std::wstring::npos,
+                          block.text);
+            }
+        };
+        check(L"en");
+        const core::IniDocument german = core::IniDocument::Parse(test::BuiltInText(L"german.ini"));
+        ui::strings::SetLanguage(&german);
+        SendMessageW(window.hwnd(), ui::strings::LanguageChangedMessage(), 0, 0);
+        check(L"de");
+        ui::strings::SetLanguage(nullptr);
+
+        const HWND tree = FindWindowExW(window.hwnd(), nullptr, WC_TREEVIEWW, nullptr);
+        REQUIRE(tree != nullptr);
+        wchar_t text[64] = {};
+        TVITEMW item{};
+        item.mask = TVIF_TEXT;
+        item.hItem = TreeView_GetRoot(tree);
+        item.pszText = text;
+        item.cchTextMax = static_cast<int>(std::size(text));
+        CHECK(TreeView_GetItem(tree, &item) != FALSE);
+        CHECK_FOR(std::wstring_view(text) == L"Polar Pins", text);
     });
     CHECK(ran);
 }

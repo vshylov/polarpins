@@ -135,6 +135,8 @@ TEST(HelpLettersAreThoseOfTheStyleSheet) {
     // A key is 0.86 of its text, with a frame and half its own height of room at each side.
     CHECK_NEAR(HelpKeySize(15), 12.9, kExact);
     CHECK_NEAR(HelpKeyRoom(12.9f), 7.45, kExact);
+    // The version is half as large as the name before it.
+    CHECK_NEAR(HelpQuietSize(36), 18, kExact);
 }
 
 TEST(HelpFramesGiveEveryKindOfBlockItsRoom) {

@@ -172,9 +172,13 @@ TEST(ProgramGivesThePageOfItsHelpToScreenReaders) {
     });
     Quit(program, running);
     CHECK(type == UIA_DocumentControlTypeId);
-    CHECK(name == L"Polar Pins");
+    // With the version of the program, which is that of its file.
+    const std::string version = test::FileVersion();
+    REQUIRE(version.ends_with(".0"));
+    const std::wstring title = L"Polar Pins " + std::wstring(version.begin(), version.end() - 2);
+    CHECK_FOR(name == title, name);
     CHECK(focusable != FALSE);
-    CHECK(pageText.starts_with(L"Help\nPolar Pins\n"));
+    CHECK(pageText.starts_with(L"Help\n" + title + L"\n"));
     CHECK(pageText.size() > 10000);
     CHECK(parts > 200);
     CHECK(links > 30);

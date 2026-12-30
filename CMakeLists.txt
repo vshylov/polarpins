@@ -304,7 +304,9 @@ add_library(polarpins_ui STATIC
     src/ui/toolkit/top_level_window.hpp
     src/ui/window_picture.cpp
     src/ui/window_picture.hpp
+    ${CMAKE_CURRENT_BINARY_DIR}/generated/version.hpp
 )
+target_include_directories(polarpins_ui PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated)
 target_link_libraries(polarpins_ui PUBLIC polarpins_render comctl32 uxtheme shlwapi
     uiautomationcore)
 
@@ -341,8 +343,8 @@ add_library(polarpins_app STATIC
 )
 target_link_libraries(polarpins_app PUBLIC polarpins_ui)
 
-# The version of the project, for the file of the program and for its manifest.
-configure_file(src/app/version.hpp.in generated/version.hpp @ONLY)
+# The version of the project, for the help, for the file of the program and for its manifest.
+configure_file(src/ui/version.hpp.in generated/version.hpp @ONLY)
 configure_file(src/app/app.manifest.in generated/app.manifest @ONLY)
 
 add_executable(PolarPins WIN32
