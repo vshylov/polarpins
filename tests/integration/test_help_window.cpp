@@ -707,8 +707,8 @@ TEST(HelpWindowNamesTheVersionOfTheProgram) {
             REQUIRE(title != page.blocks.end() && title->quiet.size() == 1);
             const std::wstring version = title->text.substr(title->quiet[0].start);
             CHECK_FOR(title->text == L"Polar Pins " + version, title->text);
-            CHECK_FOR(version.starts_with(L'v') && std::ranges::count(version, L'.') == 2 &&
-                          version.find_first_not_of(L"0123456789.", 1) == std::wstring::npos,
+            CHECK_FOR(version.starts_with(L"v ") && std::ranges::count(version, L'.') == 2 &&
+                          version.find_first_not_of(L"0123456789.", 2) == std::wstring::npos,
                       version);
             // No mark is left in the page.
             for (const core::HelpBlock& block : page.blocks) {
