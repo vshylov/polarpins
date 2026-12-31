@@ -14,6 +14,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 # The pictures of the dialog that asks for the language have this in the place of a language.
 NO_LANGUAGE = "all"
+# And a sheet has this: OUT may be the folder of the pictures, and a sheet is no picture.
+SHEET = "sheet"
 # A page begins with its number, as in 03-folder.
 PAGE = re.compile(r"\d\d-.")
 LABEL = 40
@@ -27,7 +29,7 @@ def pages_of(folder):
     for path in folder.glob("*.png"):
         # No language of the installer has a hyphen in its name.
         language, _, page = path.stem.partition("-")
-        if PAGE.match(page) and language != NO_LANGUAGE:
+        if PAGE.match(page) and language.lower() not in (NO_LANGUAGE, SHEET):
             pages.setdefault(page, {})[language] = path
     return pages
 
@@ -64,11 +66,11 @@ def main():
         languages = sorted(by_language, key=lambda language: (language != "en", language))
         images = [(language, Image.open(by_language[language]).convert("RGB"))
                   for language in languages]
-        target = out / f"sheet-{page}.png"
+        target = out / f"{SHEET}-{page}.png"
         sheet_of(images, columns, font).save(target)
         made.add(target)
         print(target, len(images))
-    for earlier in out.glob("sheet-*.png"):
+    for earlier in out.glob(f"{SHEET}-*.png"):
         if earlier not in made:
             earlier.unlink()
 

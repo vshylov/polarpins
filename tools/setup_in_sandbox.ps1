@@ -63,7 +63,7 @@ Leaves out the dialog that asks for the language.
 .PARAMETER Output
 Where the pictures go. When the session has brought some, the pictures and the log.txt of an
 earlier run are taken out of it: a picture that is not made this time would be taken for a new
-one.
+one. If one of them cannot be taken out, the script stops, and the new ones stay in -Work.
 
 .PARAMETER Work
 Where the sandbox gets the files and leaves what it wrote. The folder is deleted first, and
@@ -199,17 +199,17 @@ try {
 
     # What the session got, also if it did not get to its end. The pictures and the log of an
     # earlier run go first, since this run may not have made each of them again. A session that
-    # brought nothing leaves them where they are.
+    # brought no picture leaves the earlier ones where they are: only log.txt is its own then.
     $new = @(Get-ChildItem -Path (Join-Path $out 'pictures\*.png') -ErrorAction SilentlyContinue)
     if ($new) {
         $earlier = Get-ChildItem -LiteralPath $Output -File |
             Where-Object { $_.Name -eq 'log.txt' -or $_.Name -match '^[A-Za-z_]+-\d\d-.+\.png$' }
-        foreach ($file in $earlier) {
-            try {
-                Remove-Item -LiteralPath $file.FullName -Force
-            } catch {
-                Write-Warning "$($file.Name) of an earlier run stays in ${Output}: $_"
-            }
+        try {
+            $earlier | Remove-Item -Force
+        } catch {
+            # As when a program that shows a picture holds its file.
+            throw ("A file of an earlier run could not be taken out of ${Output}: $_ " +
+                "The new pictures are in $(Join-Path $out 'pictures')")
         }
         $new | Copy-Item -Destination $Output -Force
     }
