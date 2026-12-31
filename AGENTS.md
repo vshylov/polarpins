@@ -142,6 +142,10 @@ checked nothing. Say so.
   ([decision 0094](docs/decisions/0094-only-the-owner-changes-polar-pins.md)). Do not copy code,
   texts or pictures from other programs, forks or issues. A wording from the form Translation may
   be used, as its author has dedicated it to the public domain.
+- **A reviewer that did not write the change reads it before the pull request,** if it changes
+  more than documents: a subagent or another session, which is given the diff and these rules and
+  not what you think of the change. Put right what it finds, or say in the pull request why not
+  ([decision 0125](docs/decisions/0125-a-change-of-code-is-reviewed-before-its-pull-request.md)).
 - **Only the owner merges.** Unless the owner has asked for exactly that, an agent does not push to
   `main`, push a tag, publish a release, or change settings, secrets or anything in AWS.
 - Never commit secrets, personal data, e-mail or IP addresses, or pictures without a known license.
@@ -153,6 +157,7 @@ checked nothing. Say so.
       was and why;
 - [ ] new behavior has tests, and coverage has not fallen below the minimums;
 - [ ] `python tools/check_repo.py` and `python tools/format.py --check` pass;
+- [ ] a reviewer that did not write the change has read it, unless only documents have changed;
 - [ ] the documents say what is true now:
 
   | What has changed | Update |

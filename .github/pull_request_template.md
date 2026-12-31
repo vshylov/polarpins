@@ -9,6 +9,8 @@
 - [ ] `tools/tests_in_sandbox.ps1` or `ctest --preset release` passes, and nothing was skipped
 - [ ] `python tools/check_repo.py` and `python tools/format.py --check` pass
 - [ ] What only a real desktop can show was tried on one, or is listed here as not tried
+- [ ] A reviewer that did not write the change has read the diff: who, what it found, and what
+      was done about it. Not for a change of documents alone
 
 ## Documents
 

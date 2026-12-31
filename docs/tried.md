@@ -3785,6 +3785,28 @@ than in the self-test. A computer without Python in the path, or without Git Bas
 cloud, on Linux. A settings file without the script beside it: Python then ends with 2, which is
 the code that refuses.
 
+### The first review before a pull request
+
+*When: 2026-12-31 · Windows: 11 Pro build 26300 · Screen: not written down · By: a model.*
+
+`/code-review medium` read the pull request of the hooks, number 98, after it was merged, in the
+session that had written it
+([decision 0125](decisions/0125-a-change-of-code-is-reviewed-before-its-pull-request.md)). It
+found six faults in `tools/claude_hooks.py`, each tried with a made-up command, which the self-test
+and the analysis had passed:
+
+- The check at the end of a turn holds the agent to what it did not change, such as unfinished
+  work of the owner in the folder.
+- `cmake` inside `"$(...)"` in Bash is not seen.
+- `<<` in quotes, as in `print(1 << 3)`, is taken for a text on lines of its own, and the lines
+  after it are not read.
+- A start with `--profile=` and the real profile is asked about, not refused.
+- `cmake --build --target RUN_TESTS` runs all the tests without a question.
+- `pwsh -c cmake ... /m` and `cmd //c cmake` pass in Bash, where Git Bash changes `/m` all the same.
+
+They were not put right on that day. Not tried: a review by a subagent or a new session, which is
+what the rule asks for, and how long one takes.
+
 ## Releases
 
 ### The files of a release, which are not signed
