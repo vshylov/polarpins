@@ -36,7 +36,7 @@ called in the code. Read the parts that fit your work:
 | CI | [SonarQube Cloud and GitHub](#sonarqube-cloud-and-github), [The coverage script](#the-coverage-script), [Where the tests run](#where-the-tests-run) |
 | the page in the Microsoft Store | [Partner Center](#partner-center), [Pictures of the screen in the sandbox](#pictures-of-the-screen-in-the-sandbox) |
 | a script | [Git Bash and PowerShell](#git-bash-and-powershell), [Python scripts](#python-scripts) |
-| a task done through an agent | [Pictures and pages that pass through an agent](#pictures-and-pages-that-pass-through-an-agent), [File names, paths and the profile folder](#file-names-paths-and-the-profile-folder) |
+| a task done through an agent | [Pictures and pages that pass through an agent](#pictures-and-pages-that-pass-through-an-agent), [The hooks of Claude Code](#the-hooks-of-claude-code), [File names, paths and the profile folder](#file-names-paths-and-the-profile-folder) |
 | file names and encodings | [Encodings and line ends](#encodings-and-line-ends), [File names, paths and the profile folder](#file-names-paths-and-the-profile-folder) |
 
 ## Windows and Z-order
@@ -1898,6 +1898,11 @@ can post):
   warnings are errors, and the tests then pass with the program that was built before. Look at the
   exit code of the build before the result of the tests, and break the code so that everything is
   still used, as with `* 0`.
+- **Count only the checks that fail because of the break.** A script broke `tools/claude_hooks.py`
+  in 22 places, one at a time, and ran the self-test of each copy in a temporary folder. One check
+  asks Git about the repository, and failed there for every copy, also for the whole one. So every
+  break counted as noticed, and two were not: their tests passed with and without the code. Run
+  the copy that is not broken first, and count what fails besides.
 
 ### Real windows on a hidden desktop
 
@@ -2566,6 +2571,34 @@ a window before.
   `data:` images missing. Put drawings into the page as inline SVG, and try it with the policy
   `default-src 'none'; style-src 'unsafe-inline'` first.
 
+### The hooks of Claude Code
+
+`tools/claude_hooks.py` is what `.claude/settings.json` has Claude Code run
+([decision 0124](decisions/0124-hooks-of-claude-code-keep-three-rules.md)). Seen with Claude Code
+2.1.341 in 2026-12.
+
+- **What a hook at the end of a turn says in `additionalContext` sends the agent on again.** The
+  hook told the agent once, with exit code 2, that the checks of the repository failed. The second
+  time it only wanted the person to know, and wrote `additionalContext`: the agent got that as
+  well, answered, the turn ended again, and so on until the limit of turns. `systemMessage` is shown
+  to the person as "Stop says: ..." and the agent does not get it: `answer_at_the_end`.
+- **Try a hook in a turn that needs no person.** In a worktree of the branch, with the settings,
+  the script and something that the checks refuse,
+  `claude -p "Reply with one word" --output-format stream-json --verbose --max-turns 6` runs a turn
+  and ends it. Its records show what the hook said to the agent ("Stop hook feedback") and to the
+  person. `--disallowedTools "Bash PowerShell Edit Write NotebookEdit Agent"` keeps that agent
+  from putting anything right. The run leaves a folder with its name under `~/.claude/projects`.
+- **A `cd` into another worktree moves the session there,** and what the agent does next lands in
+  that worktree. Start such a command in brackets, `(cd out/copy && ...)`, or use `git -C` and full
+  paths.
+- **The settings are read again while a session runs.** A hook that was written into
+  `.claude/settings.json` refused the next command of the same session. A mistake in the script
+  would reach the next command as fast. So the script ends with exit code 1 when it breaks: the
+  documents of Claude Code call that a hook that failed, not a refusal. That was not tried.
+- **What a session did with a question of a hook is in its records.** The `.jsonl` file of the
+  session under `~/.claude/projects` has a `permissionDecision` for every tool: `"source": "hook"`
+  for a refusal, and `"source": "user_temporary"` when the person allowed it once.
+
 ### Python scripts
 
 - **Python starts a program by its full path only.** `subprocess.run(["build/Release/x.exe"])`
@@ -2588,6 +2621,12 @@ a window before.
 - **GitHub prints the variables of a repository in the logs of workflows,** and anyone can read the
   logs of a public repository. A value that names the AWS account, such as the ARN of a role, goes
   into a secret. A condition (`if:`) cannot see secrets, so check a variable there.
+- **Give the analyzer the whole file before a push.** The SonarQube connector of an agent analyzes
+  a file that it is sent (`analyze_code_snippet`). A model sent it `tools/claude_hooks.py` without
+  the tables of its self-test, to have less to write, and it found nothing. The analysis of the
+  pull request then found five things, all in those tables: `python:S1192`, a text that is written
+  out more than three times. A table of cases names what it expects, as `SELF_TEST_COMMANDS` names
+  the verdicts, and does not repeat a text.
 
 ### Partner Center
 

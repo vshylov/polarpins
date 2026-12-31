@@ -35,6 +35,7 @@ jobs:
           python3 tools/check_repo.py --self-test
           python3 tools/release_guard.py --self-test
           python3 tools/format.py --self-test
+          python3 tools/claude_hooks.py --self-test
       - name: Links, layers, build list, language, notices, actions and the site
         run: python3 tools/check_repo.py
       # With the clang-format of the image. The first line of the step names its version.

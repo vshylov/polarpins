@@ -135,3 +135,4 @@ it.
 | [0121](0121-a-translated-privacy-page-promises-what-the-english-one-promises.md) | A translated privacy page promises what the English one promises |  |
 | [0122](0122-a-window-opens-with-a-picture-of-itself.md) | A window opens with a picture of itself |  |
 | [0123](0123-the-copy-in-the-store-needs-windows-10-version-1809.md) | The copy in the Microsoft Store needs Windows 10 version 1809 |  |
+| [0124](0124-hooks-of-claude-code-keep-three-rules.md) | Hooks of Claude Code keep three rules and check the repository when a turn ends |  |
