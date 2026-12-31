@@ -1,6 +1,10 @@
 # Runs at the sign-in of the user of Windows Sandbox, for tools\setup_in_sandbox.ps1: goes through
 # Setup and the uninstaller of Polar Pins in each language, takes a picture of every page and
 # message, and signs out. Under Windows PowerShell 5.1.
+#
+# Said here, though it is what PowerShell begins with: in a session that passes errors over in
+# silence, the throw below would not end the script.
+$ErrorActionPreference = 'Continue'
 $in = 'C:\shots\in'
 $out = 'C:\shots\out'
 # This script installs, uninstalls and signs out. Only the sandbox has the folder of its files.

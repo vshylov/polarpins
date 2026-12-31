@@ -2917,6 +2917,11 @@ the sandbox, in `tools/windows_sandbox.ps1`.
   to `.Count` then, but an item of `Get-StartApps` answers nothing: the check "it is in the list
   of apps, once" of `tools/package_trial/use.ps1` failed with the one app in its hand. Put `@()`
   around the call, where the result is counted.
+- **`throw` does not end a script in a session that passes errors over in silence.** With
+  `$ErrorActionPreference = 'SilentlyContinue'` the script goes on with its next line. A check at
+  the top of a script that must not run where it is, as the scripts of the sessions in Windows
+  Sandbox, which sign out at their end, is only a check once the script has set the preference
+  itself. Try such a check with every value of it.
 
 ### Encodings and line ends
 

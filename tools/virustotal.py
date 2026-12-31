@@ -172,7 +172,8 @@ def lookup(arguments):
         sys.exit("usage: virustotal.py lookup FOLDER FILE|NAME=SHA256 ...")
     folder = Path(arguments[0])
     files = [name_and_hash(argument) for argument in arguments[1:]]
-    names = [name for name, _ in files]
+    # As Windows compares the names of files.
+    names = [name.lower() for name, _ in files]
     twice = sorted({name for name in names if names.count(name) > 1})
     if twice:
         # Their reports would have one name, too.

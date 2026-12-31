@@ -61,8 +61,8 @@ boxes itself.
 Leaves out the dialog that asks for the language.
 
 .PARAMETER Output
-Where the pictures go. The pictures and the log.txt of an earlier run are taken out of it
-first: a picture that is not made this time would be taken for a new one.
+Where the pictures go. Once the session has run, the pictures and the log.txt of an earlier
+run are taken out of it: a picture that is not made this time would be taken for a new one.
 
 .PARAMETER Work
 Where the sandbox gets the files and leaves what it wrote. The folder is deleted first, and
@@ -154,10 +154,6 @@ if (Test-Path -LiteralPath $Work) { Remove-Item -LiteralPath $Work -Recurse -For
 $in = Join-Path $Work 'in'
 $out = Join-Path $Work 'out'
 New-Item $in, $out, $Output -ItemType Directory -Force | Out-Null
-# What an earlier run left among the pictures: the next one may not make each of them again.
-Get-ChildItem -LiteralPath $Output -File |
-    Where-Object { $_.Name -eq 'log.txt' -or $_.Name -match '^[A-Za-z_]+-\d\d-.+\.png$' } |
-    Remove-Item -Force
 Copy-Item -LiteralPath $Setup -Destination (Join-Path $in 'setup.exe')
 foreach ($file in 'driver.cs', 'session.ps1') {
     Copy-Item -LiteralPath (Join-Path $scripts $file) -Destination $in
@@ -200,6 +196,11 @@ try {
         --timeout $timeout | ForEach-Object { Write-Host $_ }
     $sessionExit = $LASTEXITCODE
 
+    # What an earlier run left among the pictures goes only now, when the session has run: this
+    # run may not have made each of them again.
+    Get-ChildItem -LiteralPath $Output -File |
+        Where-Object { $_.Name -eq 'log.txt' -or $_.Name -match '^[A-Za-z_]+-\d\d-.+\.png$' } |
+        Remove-Item -Force
     # What the session got, also if it did not get to its end.
     Copy-Item -Path (Join-Path $out 'pictures\*.png') -Destination $Output -Force `
         -ErrorAction SilentlyContinue

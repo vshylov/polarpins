@@ -1,7 +1,8 @@
 """Puts the pictures of one page of Setup in every language on one sheet, for comparing.
 
 The pictures are those of tools/setup_in_sandbox.ps1, LANGUAGE-NUMBER-PAGE.png. English comes
-first, then the other languages by their names. Needs Pillow.
+first, then the other languages by their names. The sheets that are in OUT already are taken out
+first: a page that has no picture this time would keep its old sheet. Needs Pillow.
 
     python tools/setup_shots/sheets.py PICTURES OUT [COLUMNS]
 """
@@ -52,6 +53,8 @@ def main():
     out = pathlib.Path(sys.argv[2])
     columns = int(sys.argv[3]) if len(sys.argv) > 3 else 3
     out.mkdir(parents=True, exist_ok=True)
+    for earlier in out.glob("sheet-*.png"):
+        earlier.unlink()
     font = ImageFont.truetype("segoeuib.ttf", 28)
     for page, by_language in sorted(pages_of(folder).items()):
         languages = sorted(by_language, key=lambda language: (language != "en", language))

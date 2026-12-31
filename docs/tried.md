@@ -4401,7 +4401,8 @@ again are tools now. Each was tried once more as a tool, with the files of 1.0.1
   of its own counts as not known: that was tried with the saved report in the place of an answer.
 - **The scripts of the sessions** install, uninstall and sign out, so each one stops at once
   where the folder of its sandbox is missing. The beginning of each, up to that check, was run
-  outside a sandbox, and stopped. The rest of them never ran there.
+  outside a sandbox, under Windows PowerShell 5.1 and PowerShell 7 and with each way of treating
+  errors, and stopped. The rest of them never ran there.
 - Not tried: `-From` with a version whose Setup `gh` has to download first, and with a draft.
   The package tried with `-Program` of a release. The kit when it does not say `PASS`. Setup in
   the other ten languages as a tool, and a language in which it fails. The scripts of the
