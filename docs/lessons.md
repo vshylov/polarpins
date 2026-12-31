@@ -2621,6 +2621,12 @@ a window before.
 - **GitHub prints the variables of a repository in the logs of workflows,** and anyone can read the
   logs of a public repository. A value that names the AWS account, such as the ARN of a role, goes
   into a secret. A condition (`if:`) cannot see secrets, so check a variable there.
+- **Give the analyzer the whole file before a push.** The SonarQube connector of an agent analyzes
+  a file that it is sent (`analyze_code_snippet`). A model sent it `tools/claude_hooks.py` without
+  the tables of its self-test, to have less to write, and it found nothing. The analysis of the
+  pull request then found five things, all in those tables: `python:S1192`, a text that is written
+  out more than three times. A table of cases names what it expects, as `SELF_TEST_COMMANDS` names
+  the verdicts, and does not repeat a text.
 
 ### Partner Center
 

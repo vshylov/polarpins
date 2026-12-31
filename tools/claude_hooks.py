@@ -443,62 +443,62 @@ cmake --build --preset release
 ctest --preset release
 EOF"""
 
-# Each command with the tool that runs it, and the rule and the decision that it has to meet.
+# Each command with the tool that runs it, and the verdict that it has to meet.
 SELF_TEST_COMMANDS = (
-    (BASH, "cmake --build --preset release", "cmake deny"),
-    (BASH, "cd build && cmake ..", "cmake deny"),
-    (BASH, 'VERBOSE=1 "C:/Program Files/CMake/bin/cmake.exe" --version', "cmake deny"),
-    (BASH, "if [ -d build ]; then cmake --build build; fi", "cmake deny"),
-    (BASH, "version=$(cmake --version)", "cmake deny"),
-    (BASH, "time cmake --build build \\\n  --target polarpins_tests", "cmake deny"),
-    (POWERSHELL, "bash -c 'cmake --preset default'", "cmake deny"),
+    (BASH, "cmake --build --preset release", CMAKE),
+    (BASH, "cd build && cmake ..", CMAKE),
+    (BASH, 'VERBOSE=1 "C:/Program Files/CMake/bin/cmake.exe" --version', CMAKE),
+    (BASH, "if [ -d build ]; then cmake --build build; fi", CMAKE),
+    (BASH, "version=$(cmake --version)", CMAKE),
+    (BASH, "time cmake --build build \\\n  --target polarpins_tests", CMAKE),
+    (POWERSHELL, "bash -c 'cmake --preset default'", CMAKE),
     (POWERSHELL, "cmake --build --preset release -- /m", None),
     (BASH, 'pwsh -NoProfile -Command "cmake --build --preset release"', None),
     (BASH, "grep -rn cmake docs && which cmake", None),
     (BASH, 'git commit -m "Run cmake; ctest comes later"', None),
     (BASH, COMMIT_WITH_A_HERE_DOCUMENT, None),
     (BASH, NOTES_IN_A_HERE_DOCUMENT, None),
-    (BASH, NOTES_IN_A_HERE_DOCUMENT + "\ncmake --version", "cmake deny"),
+    (BASH, NOTES_IN_A_HERE_DOCUMENT + "\ncmake --version", CMAKE),
     (POWERSHELL, COMMIT_WITH_A_HERE_STRING, None),
-    (POWERSHELL, "ctest --preset release", "tests ask"),
-    (POWERSHELL, "$log = ctest --preset release", "tests ask"),
-    (BASH, "cd build && ctest -C Release", "tests ask"),
-    (POWERSHELL, r".\tools\coverage.ps1 -Files", "tests ask"),
-    (BASH, "pwsh -File tools/coverage.ps1", "tests ask"),
-    (POWERSHELL, r"build\Release\polarpins_smoke_tests.exe", "tests ask"),
-    (POWERSHELL, r"& 'build\Release\polarpins_integration_tests.exe' --no-sounds", "tests ask"),
+    (POWERSHELL, "ctest --preset release", TESTS),
+    (POWERSHELL, "$log = ctest --preset release", TESTS),
+    (BASH, "cd build && ctest -C Release", TESTS),
+    (POWERSHELL, r".\tools\coverage.ps1 -Files", TESTS),
+    (BASH, "pwsh -File tools/coverage.ps1", TESTS),
+    (POWERSHELL, r"build\Release\polarpins_smoke_tests.exe", TESTS),
+    (POWERSHELL, r"& 'build\Release\polarpins_integration_tests.exe' --no-sounds", TESTS),
     (POWERSHELL, r"build\Release\polarpins_smoke_tests.exe --filter=Backup", None),
     (POWERSHELL, r"build\Release\polarpins_integration_tests.exe --list", None),
     (POWERSHELL, r"build\Release\polarpins_tests.exe", None),
     (POWERSHELL, r".\tools\tests_in_sandbox.ps1 -Filter CropBoard", None),
     (POWERSHELL, r"Get-Content tools\coverage.ps1 | Select-Object -First 20", None),
     (BASH, "git log --oneline -- tools/coverage.ps1", None),
-    (POWERSHELL, r"& build\Release\PolarPins.exe", "profile deny"),
+    (POWERSHELL, r"& build\Release\PolarPins.exe", START),
     (POWERSHELL, r"Start-Process build\Release\PolarPins.exe -ArgumentList '--no-welcome'",
-     "profile deny"),
-    (BASH, "./build/Release/PolarPins.exe --quit", "profile deny"),
+     START),
+    (BASH, "./build/Release/PolarPins.exe --quit", START),
     (POWERSHELL, r"& build\Release\PolarPins.exe --profile=$env:TEMP\pins --no-welcome", None),
     (POWERSHELL, r'Start-Process build\Release\PolarPins.exe -ArgumentList "--theme=dark'
                  r' --profile=$folder"', None),
     (POWERSHELL, r"Get-Item build\Release\PolarPins.exe", None),
-    (POWERSHELL, r"Copy-Item $env:APPDATA\PolarPins $copy -Recurse", "profile ask"),
-    (POWERSHELL, "Get-ChildItem (Join-Path $env:APPDATA PolarPins)", "profile ask"),
-    (BASH, 'ls "$APPDATA/PolarPins"', "profile ask"),
+    (POWERSHELL, r"Copy-Item $env:APPDATA\PolarPins $copy -Recurse", NAMED),
+    (POWERSHELL, "Get-ChildItem (Join-Path $env:APPDATA PolarPins)", NAMED),
+    (BASH, 'ls "$APPDATA/PolarPins"', NAMED),
     (BASH, "ls ~/AppData/Local/Packages/Someone.PolarPins_1a2b/LocalState/PolarPins",
-     "profile ask"),
+     NAMED),
     # A start without a profile is refused, whatever else the command does.
     (POWERSHELL, r"Copy-Item $env:APPDATA\PolarPins $copy -Recurse; build\Release\PolarPins.exe",
-     "profile deny"),
+     START),
     (BASH, "git log --grep 'AppData/Roaming/PolarPins'", None),
     (POWERSHELL, r"Remove-Item $env:APPDATA\PolarPins-trial -Recurse", None),
     (POWERSHELL, r"Remove-Item $env:TEMP\PolarPins -Recurse", None),
 )
 
 SELF_TEST_FILES = (
-    (r"C:\Users\someone\AppData\Roaming\PolarPins\photos.ini", "profile deny"),
-    ("C:/Users/someone/AppData/Roaming/PolarPins/languages/german.ini", "profile deny"),
+    (r"C:\Users\someone\AppData\Roaming\PolarPins\photos.ini", WRITE),
+    ("C:/Users/someone/AppData/Roaming/PolarPins/languages/german.ini", WRITE),
     (r"C:\Users\someone\AppData\Local\Packages\Someone.PolarPins_1a2b\LocalState\PolarPins"
-     r"\photos.ini", "profile deny"),
+     r"\photos.ini", WRITE),
     (r"C:\Users\someone\AppData\Roaming\PolarPins.old\photos.ini", None),
     (r"C:\Users\someone\AppData\Local\Temp\copy\PolarPins\photos.ini", None),
     (r"D:\Projects\PolarPins\src\app\main.cpp", None),
@@ -506,9 +506,10 @@ SELF_TEST_FILES = (
 
 
 def self_test_of_the_end(check) -> None:
+    problem = "build: 1 problem(s)"
     check("check_repo.py: what it found, without the checks that passed",
-          found_by_check_repo(1, "links: ok\nbuild: 1 problem(s)\n  a.cpp is not built\n")
-          == ["python tools/check_repo.py:", "build: 1 problem(s)", "  a.cpp is not built"])
+          found_by_check_repo(1, f"links: ok\n{problem}\n  a.cpp is not built\n")
+          == ["python tools/check_repo.py:", problem, "  a.cpp is not built"])
     check("check_repo.py: nothing when it passed", not found_by_check_repo(0, "links: ok\n"))
     check("format.py: the sources that are not formatted",
           found_by_format(1, "clang-format 22\nnot formatted: src/a.cpp\n  -x\n1 sources\n")[1:2]
@@ -517,10 +518,9 @@ def self_test_of_the_end(check) -> None:
     check("format.py: what it said when it broke",
           "Traceback" in found_by_format(1, "Traceback\n")[1])
 
-    code, output, errors = answer_at_the_end(["build: 1 problem(s)"], [], again=False)
-    check("problems keep the agent going", code == BLOCK and not output
-          and "build: 1 problem(s)" in errors)
-    code, output, errors = answer_at_the_end(["build: 1 problem(s)"], [], again=True)
+    code, output, errors = answer_at_the_end([problem], [], again=False)
+    check("problems keep the agent going", code == BLOCK and not output and problem in errors)
+    code, output, errors = answer_at_the_end([problem], [], again=True)
     check("the second time the person is told, and the agent is not", code == 0 and not errors
           and list(json.loads(output)) == ["systemMessage"] and "still fail" in output)
     code, output, errors = answer_at_the_end([], ["no clang-format"], again=False)
@@ -557,14 +557,14 @@ def self_test() -> int:
         failed = failed or not passed
         print(f"{'ok    ' if passed else 'FAIL  '} {name}")
 
-    def named(verdict: Verdict | None) -> str | None:
-        return f"{verdict.rule} {verdict.decision}" if verdict else None
+    def named(verdict: Verdict | None) -> str:
+        return f"{verdict.rule} {verdict.decision}" if verdict else "nothing"
 
     for shell, line, expected in SELF_TEST_COMMANDS:
-        check(f"{expected or 'nothing':13} {shell}: {line.splitlines()[0]}",
-              named(verdict_on_command(shell, line)) == expected)
+        check(f"{named(expected):13} {shell}: {line.splitlines()[0]}",
+              verdict_on_command(shell, line) == expected)
     for path, expected in SELF_TEST_FILES:
-        check(f"{expected or 'nothing':13} {path}", named(verdict_on_file(path)) == expected)
+        check(f"{named(expected):13} {path}", verdict_on_file(path) == expected)
     self_test_of_the_end(check)
     return 1 if failed else 0
 
