@@ -4381,11 +4381,14 @@ again are tools now. Each was tried once more as a tool, with the files of 1.0.1
   dark mode, it brought back nine for each: the window that shows the progress of the uninstaller
   was gone before its picture, as it was for one of two languages in one more run at 100%. A
   run in English alone into the folder of the first one left the 11 pictures of that run there,
-  and none of the other two languages. What stays of an earlier run when the session brings no
-  picture, or when another program holds one of the earlier files, was tried only with the
-  lines of the script on made-up folders: all of it, in both cases. A language that the
-  installer does not have was refused before the sandbox started. Of the sheets of
-  `tools/setup_shots/sheets.py`, a page at 100% and a message in the dark were looked at.
+  and none of the other two languages. What stays of an earlier run was tried only with the
+  lines of the script on made-up folders. When the session brings no picture, the earlier
+  pictures and sheets all stay, and `log.txt` is the log of the new session, if that wrote one.
+  When another program holds one of the earlier files, all of the earlier run stays, also if
+  that program would have let the file go: the script only looks whether anything else has it
+  open. A language that the installer does not have was refused before the sandbox started. Of
+  the sheets of `tools/setup_shots/sheets.py`, a page at 100% and a message in the dark were
+  looked at.
 - **The listings of the Store** are filled and checked by the five scripts of
   `tools/store_listings`. On the file that Partner Center had exported on 2026-12-29, they wrote
   and printed what the scripts of that day do, to the byte: the file with everything, the file of
