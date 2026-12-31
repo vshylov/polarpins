@@ -1,8 +1,8 @@
 """Puts the pictures of one page of Setup in every language on one sheet, for comparing.
 
 The pictures are those of tools/setup_in_sandbox.ps1, LANGUAGE-NUMBER-PAGE.png. English comes
-first, then the other languages by their names. The sheets that are in OUT already are taken out
-first: a page that has no picture this time would keep its old sheet. Needs Pillow.
+first, then the other languages by their names. A sheet that an earlier run left in OUT, for a
+page that has no picture this time, is taken out once the new ones are made. Needs Pillow.
 
     python tools/setup_shots/sheets.py PICTURES OUT [COLUMNS]
 """
@@ -49,20 +49,28 @@ def sheet_of(images, columns, font):
 
 
 def main():
+    if len(sys.argv) not in (3, 4):
+        sys.exit("usage: sheets.py PICTURES OUT [COLUMNS]")
     folder = pathlib.Path(sys.argv[1])
     out = pathlib.Path(sys.argv[2])
     columns = int(sys.argv[3]) if len(sys.argv) > 3 else 3
+    pages = pages_of(folder)
+    if not pages or columns < 1:
+        sys.exit(f"{folder} has no pictures of Setup, or there is no column for them")
     out.mkdir(parents=True, exist_ok=True)
-    for earlier in out.glob("sheet-*.png"):
-        earlier.unlink()
     font = ImageFont.truetype("segoeuib.ttf", 28)
-    for page, by_language in sorted(pages_of(folder).items()):
+    made = set()
+    for page, by_language in sorted(pages.items()):
         languages = sorted(by_language, key=lambda language: (language != "en", language))
         images = [(language, Image.open(by_language[language]).convert("RGB"))
                   for language in languages]
         target = out / f"sheet-{page}.png"
         sheet_of(images, columns, font).save(target)
+        made.add(target)
         print(target, len(images))
+    for earlier in out.glob("sheet-*.png"):
+        if earlier not in made:
+            earlier.unlink()
 
 
 if __name__ == "__main__":

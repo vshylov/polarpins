@@ -61,8 +61,9 @@ boxes itself.
 Leaves out the dialog that asks for the language.
 
 .PARAMETER Output
-Where the pictures go. Once the session has run, the pictures and the log.txt of an earlier
-run are taken out of it: a picture that is not made this time would be taken for a new one.
+Where the pictures go. When the session has brought some, the pictures and the log.txt of an
+earlier run are taken out of it: a picture that is not made this time would be taken for a new
+one.
 
 .PARAMETER Work
 Where the sandbox gets the files and leaves what it wrote. The folder is deleted first, and
@@ -196,14 +197,22 @@ try {
         --timeout $timeout | ForEach-Object { Write-Host $_ }
     $sessionExit = $LASTEXITCODE
 
-    # What an earlier run left among the pictures goes only now, when the session has run: this
-    # run may not have made each of them again.
-    Get-ChildItem -LiteralPath $Output -File |
-        Where-Object { $_.Name -eq 'log.txt' -or $_.Name -match '^[A-Za-z_]+-\d\d-.+\.png$' } |
-        Remove-Item -Force
-    # What the session got, also if it did not get to its end.
-    Copy-Item -Path (Join-Path $out 'pictures\*.png') -Destination $Output -Force `
-        -ErrorAction SilentlyContinue
+    # What the session got, also if it did not get to its end. The pictures and the log of an
+    # earlier run go first, since this run may not have made each of them again. A session that
+    # brought nothing leaves them where they are.
+    $new = @(Get-ChildItem -Path (Join-Path $out 'pictures\*.png') -ErrorAction SilentlyContinue)
+    if ($new) {
+        $earlier = Get-ChildItem -LiteralPath $Output -File |
+            Where-Object { $_.Name -eq 'log.txt' -or $_.Name -match '^[A-Za-z_]+-\d\d-.+\.png$' }
+        foreach ($file in $earlier) {
+            try {
+                Remove-Item -LiteralPath $file.FullName -Force
+            } catch {
+                Write-Warning "$($file.Name) of an earlier run stays in ${Output}: $_"
+            }
+        }
+        $new | Copy-Item -Destination $Output -Force
+    }
     # The session saves its log again and again, each time to a new file: the last one has it all.
     $log = Get-ChildItem -LiteralPath $out -Filter 'log-*.txt' | Sort-Object LastWriteTime |
         Select-Object -Last 1
