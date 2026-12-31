@@ -3824,6 +3824,35 @@ than in the self-test. A computer without Python in the path, or without Git Bas
 cloud, on Linux. A settings file without the script beside it: Python then ends with 2, which is
 the code that refuses.
 
+### The first review before a pull request
+
+*When: 2026-12-31 · Windows: 11 Pro build 26300 · Screen: not written down · By: a model.*
+
+`/code-review medium` read the pull request of the hooks, number 98, after it was merged, in the
+session that had written it
+([decision 0125](decisions/0125-a-change-of-code-is-reviewed-before-its-pull-request.md)). It
+found six faults in `tools/claude_hooks.py`, each tried with a made-up command, which the self-test
+and the analysis had passed:
+
+- The check at the end of a turn holds the agent to what it did not change, such as unfinished
+  work of the owner in the folder.
+- `cmake` inside `"$(...)"` in Bash is not seen.
+- `<<` in quotes, as in `print(1 << 3)`, is taken for a text on lines of its own, and the lines
+  after it are not read.
+- A start with `--profile=` and the real profile is asked about, not refused.
+- `cmake --build --target RUN_TESTS` runs all the tests without a question.
+- `pwsh -c cmake ... /m` and `cmd //c cmake` pass in Bash, where Git Bash changes `/m` all the same.
+
+They were put right on the same day, in pull request 99. Their fixes were reviewed as the rule asks
+for, three times, by a subagent that was given the command for the diff and `AGENTS.md`, and
+nothing of what the author thought of the change. It took 24, 20 and 8 minutes, compared the old
+and the new script on 250, 450 and 587 command lines, and found four, one and one faults that
+mattered. The first of them was a fault of a fix: it had passed 100 checks and 48 breaks made on
+purpose.
+
+Not tried: a review in a new session, a review of a change to the program itself, and a review
+by another agent than Claude Code.
+
 ## Releases
 
 ### The files of a release, which are not signed
