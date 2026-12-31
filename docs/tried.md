@@ -3778,12 +3778,20 @@ Claude desktop app, in its automatic mode, and tried them there and with Claude 
 - **The self-test:** its 63 checks pass. Of 22 breaks made on purpose it noticed all, after two
   tests were made stronger.
 - **After the first review,** on the same day, six faults were put right, each with tests that
-  failed before: 100 checks, and 48 breaks made on purpose, all noticed. In the session,
-  `out="$(cmake --version)"` in the Bash tool was refused. With `claude -p` in a worktree that
-  had a source which the checks refuse: a turn that only answered a question ended at once, and
-  the person was told what the checks had found. A turn in which the agent wrote a second such
-  source was kept going once, the agent left the first source alone and said why it would not
-  change its own, and then the person was told.
+  failed before. In the session, `out="$(cmake --version)"` in the Bash tool was refused. With
+  `claude -p` in a worktree that had a source which the checks refuse: a turn that only answered a
+  question ended at once, and the person was told what the checks had found. A turn in which the
+  agent wrote a second such source was kept going once, the agent left the first source alone and
+  said why it would not change its own, and then the person was told.
+- **A second review, of those six,** by a subagent that was given the diff and the rules. It took
+  24 minutes, tried some 250 command lines against the old and the new script, and broke the
+  script in 38 places of its own. It found four faults that mattered. One was new: a command
+  inside double quotes cut the command around it in two, so
+  `"$(pwd)/build/Release/PolarPins.exe"` was no longer refused. The others: `cmake --workflow`
+  runs the tests, `--profile=` with nothing after it is the real profile, and a prompt in a turn
+  that is going on, as when a subagent reports, moved the start of the turn. The reader of
+  commands and the end of a turn were written again. Not all of the seven smaller things were
+  put right: the decision record names what the script still cannot tell.
 - **A script that breaks:** while the script could not start, for a name that was missing in it,
   the commands of the session ran: Claude Code took that for a hook that failed, not for a refusal.
 

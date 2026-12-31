@@ -27,21 +27,25 @@ Claude Code has no sandbox for its Bash tool, so hooks and Windows Sandbox are w
 ## Decision
 
 `.claude/settings.json` has Claude Code run `tools/claude_hooks.py` before the tools Bash,
-PowerShell, Edit, Write and NotebookEdit, and at the end of a turn.
+PowerShell, Edit, Write and NotebookEdit, at every prompt, and at the end of a turn.
 
-- **Refused:** `cmake` in the Bash tool, `PolarPins.exe` without `--profile=`, and a file that Edit
-  or Write would put into the profile of the user, that of the installed program or that of the
-  copy from the Store. The agent is told why, and what to do instead.
-- **Put before the person:** `ctest`, `tools/coverage.ps1`, the integration tests and the smoke
-  tests without `--filter`, and a command that names the real profile. The person reads why, and
-  allows it or not.
+- **Refused:** `cmake` in the Bash tool, also where Bash hands it word by word to another shell.
+  `PolarPins.exe` without a profile of its own: without `--profile=`, with nothing after it, or
+  with the real profile there. And a file that Edit or Write would put into the profile of the
+  user, that of the installed program or that of the copy from the Store. The agent is told why,
+  and what to do instead.
+- **Put before the person:** `ctest`, `tools/coverage.ps1`, `cmake --workflow`, `cmake --build`
+  with the target that runs the tests, the integration tests and the smoke tests without
+  `--filter`, and a command that names the real profile. The person reads why, and allows it or
+  not.
 - **Checked at the end of a turn:** `tools/check_repo.py` and `tools/format.py --check`, if a
-  commit was made or a file has changed since they last ran. If the turn has changed the
-  repository, what they found goes to the agent, which goes on once to put it right. If they still
-  fail then, or if they fail on what was there before the turn, the person is told, and the turn
-  ends. To know what a turn has changed, the script writes down the state of the repository at
-  every prompt. The first version held the agent to everything in the folder, also to unfinished
-  work of the owner: a review found that on the day it was merged.
+  commit was made or a file has changed since they last ran. They run at every prompt as well, so
+  that the script knows what they found when the turn began. What they find at its end and had
+  not found then goes to the agent, which goes on once to put it right. If that is still there
+  then, the person is told, and the turn ends. What was there before the turn is not for the agent
+  to put right: the person is told about it, once. The first version held the agent to everything
+  in the folder, also to unfinished work of the owner: a review found that on the day it was
+  merged.
 - **The script has a self-test,** and CI runs it with those of the other checks.
 - **The rules stay in `AGENTS.md` and `CLAUDE.md`.** The hooks act for Claude Code only, and see
   only what the words of a command show.
@@ -75,17 +79,22 @@ PowerShell, Edit, Write and NotebookEdit, and at the end of a turn.
   script starts that the command runs. `--quit`, which closes a copy that the agent did not start,
   the startup entry, and the terminals of other tools are not looked at.
 - Every command and every change of a file waits for the script: 0.15 seconds, measured in a
-  session. The end of a turn takes 2.6 seconds when something has changed, and 0.3 otherwise, as
-  does every prompt.
-- A turn that no prompt begins, as after an event of the desktop app, is measured from the end of
-  the turn before it. What the owner changes in between then counts as changed by the agent. So
-  the agent is told to leave alone what it has not changed, and to say so.
+  session. A prompt and the end of a turn take 2.6 seconds each when something has changed since
+  the checks last ran, and 0.3 otherwise.
+- The script cannot tell who changed a file. What the owner, or another session, makes worse while
+  a turn is going on counts as made worse by that turn. So does what changes between two turns
+  when no prompt begins the second, as after an event of the desktop app, or when the first was
+  stopped before its end. So the agent is told only what the checks had not found before, and to
+  leave the rest alone.
 - The script needs `python` in the path of the shell that Claude Code runs hooks in. What happens
   without it was not tried.
-- What the checks last found, and the state at the start of the turn of each session, are in the
-  file `polarpins-hooks.json`, in the folder that Git keeps for the worktree. Deleting it makes the
-  checks run again.
+- What the checks last found, what the person was last told, and what the checks had found when
+  the turn of each session began, are in the file `polarpins-hooks.json`, in the folder that Git
+  keeps for the worktree. Deleting it makes the checks run again.
 - A command that only mentions a program can be taken for a start of it: the words after
   `Start-Process`, or a text in quotes that the reader splits wrongly. The answer then says what the
   rule is about, and the command can be written in another way.
+- The reader of commands knows quotes, comments, here-documents, and a command inside a command,
+  as in `"$(...)"`. It was written twice in a day: a second review found that the first way of
+  reading a command inside double quotes took the program away from the command around it.
 - [tried.md](../tried.md#the-hooks-of-claude-code) says what was tried, and what was not.

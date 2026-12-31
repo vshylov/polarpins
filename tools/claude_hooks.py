@@ -2,25 +2,27 @@
 r"""The hooks of Claude Code: .claude/settings.json has it run this script.
 
 A rule in AGENTS.md is kept as long as an agent remembers it. Claude Code asks this script before
-it runs a command or writes a file, and when it is about to end its turn, so these are kept always:
+it runs a command or writes a file, at every prompt, and when it is about to end its turn, so
+these are kept always:
 
-- cmake: CMake is not run in the Bash tool. Git Bash turns `/m` into a path, the build fails, and
-  the tests then run the old program (docs/lessons.md, "Git Bash and PowerShell"). The PowerShell
-  tool runs it.
-- profile: PolarPins.exe is not started without `--profile=`, and no file is written into the
-  profile of the user, `%APPDATA%\PolarPins` or that of the copy from the Store. A command that
-  names that profile is put before the person at the computer: an agent may copy it, to work on
-  the copy, and this script cannot tell a copy from a change.
-- tests: `ctest`, `tools/coverage.ps1`, and the integration tests and the smoke tests without
-  `--filter` are put before the person as well. They open hundreds of windows on the desktop, and
-  every program there stops answering meanwhile (docs/decisions/0079).
-  `tools/tests_in_sandbox.ps1` runs them where they disturb nobody.
-- checks: when a turn ends and the repository is not as the checks last saw it,
-  `tools/check_repo.py` and `tools/format.py --check` run. If the turn has changed the repository,
-  Claude Code is told what they found, and goes on once to put it right. If they still fail then,
-  or if they fail on what was there before the turn, the person is told, and the turn ends. To
-  know what a turn has changed, the script writes down the state of the repository at every
-  prompt.
+- cmake: CMake is not run in the Bash tool, nor handed word by word to another shell there. Git
+  Bash turns `/m` into a path, the build fails, and the tests then run the old program
+  (docs/lessons.md, "Git Bash and PowerShell"). The PowerShell tool runs it.
+- profile: PolarPins.exe is not started without a profile of its own, a folder after `--profile=`
+  that is not the real profile. No file is written into the profile of the user,
+  `%APPDATA%\PolarPins` or that of the copy from the Store. A command that names that profile is
+  put before the person at the computer: an agent may copy it, to work on the copy, and this
+  script cannot tell a copy from a change.
+- tests: `ctest`, `tools/coverage.ps1`, a workflow of CMake, its build with the target that runs
+  the tests, and the integration tests and the smoke tests without `--filter` are put before the
+  person as well. They open hundreds of windows on the desktop, and every program there stops
+  answering meanwhile (docs/decisions/0079). `tools/tests_in_sandbox.ps1` runs them where they
+  disturb nobody.
+- checks: at every prompt and when a turn ends, `tools/check_repo.py` and `tools/format.py
+  --check` run, if the repository is not as they last saw it. What they find at the end of a turn
+  and had not found when it began goes to Claude Code, which goes on once to put it right. If that
+  is still there then, the person is told, and the turn ends. What was there before the turn is
+  not for the agent to put right: the person is told about it, once.
 
 This is a net and not a wall. The script reads a command as far as these rules need it: it does not
 know what a variable holds, or what a script starts that the command runs. The rules themselves are
@@ -73,9 +75,9 @@ CMAKE = Verdict(
     " tests then run the old program. Run the same command with the PowerShell tool (CLAUDE.md).")
 START = Verdict(
     "profile", "deny",
-    "PolarPins.exe without --profile= uses the profile of the person at the computer. Start it"
-    " with --profile= and a temporary folder, on a hidden desktop (AGENTS.md, \"Do not disturb"
-    " the person at the computer\").")
+    "PolarPins.exe without a folder after --profile= uses the profile of the person at the"
+    " computer. Start it with --profile= and a temporary folder, on a hidden desktop (AGENTS.md,"
+    " \"Do not disturb the person at the computer\").")
 WRITE = Verdict(
     "profile", "deny",
     "This file is in the profile of the user, which an agent never changes. Copy the profile to a"
@@ -127,10 +129,11 @@ SHELLS = {"bash": BASH, "sh": BASH, "pwsh": POWERSHELL, "powershell": POWERSHELL
 SHELL_TEXT_FOLLOWS = re.compile(r"-c|-lc|-ic|-command|-file|-f|//?[ck]", re.IGNORECASE)
 HERE_DOCUMENT = re.compile(r"<<-?[ \t]*(['\"]?)(\w+)\1")
 HERE_STRING = re.compile(r"@(['\"])\s*$")
-# The option that gives the program a profile, with its folder: up to the next option.
+# The option that gives the program a profile, with its folder: up to the next option, where one
+# word holds several, as after -ArgumentList.
 PROFILE_OPTION = re.compile(r"--profile=(.*?)(?= --|$)")
-# The targets that run every test, among the words of a build by CMake.
-ALL_TESTS = re.compile(r"(?:^| )(?:RUN_TESTS|test)(?: |$)", re.IGNORECASE)
+# The targets that run every test, among the targets of a build by CMake.
+ALL_TESTS = re.compile(r"(?:--target|-t)[ =](?:[^- ]\S* )*(?i:RUN_TESTS|test)(?: |$)")
 
 
 @dataclass(frozen=True)
@@ -140,6 +143,22 @@ class Start:
     shell: str
     name: str
     words: tuple[str, ...]
+
+
+# What stands in a word for what a command inside the command prints.
+PRINTED = "$(...)"
+
+
+@dataclass
+class Outer:
+    """What goes on when a command inside a command ends: the letter that ends the inner one, and
+    the command, the word and the quote of the outer one. A bracket that only groups has only
+    the letter."""
+
+    closer: str
+    command: list[str] | None = None
+    word: str | None = None
+    quote: str = ""
 
 
 class Words:
@@ -152,16 +171,17 @@ class Words:
     without starting it.
     """
 
-    def __init__(self, shell: str) -> None:
+    def __init__(self, shell: str, quote: str = "") -> None:
         self.shell = shell
-        self.commands: list[list[str]] = [[]]
+        self.command: list[str] = []
+        self.commands = [self.command]
         self.word: str | None = None
-        self.quote = ""
-        # The brackets that are open in a command inside double quotes: the letter that closes
-        # each, and whether the quoted text goes on after it.
-        self.inside: list[tuple[str, bool]] = []
-        # The words that end the here-documents which begin on the line that is being read.
-        self.ends: list[str] = []
+        self.quote = quote
+        # The commands that go on when the commands inside them end, and the brackets in those.
+        self.outer: list[Outer] = []
+        # The here-documents that begin on the line which is being read: the word that ends
+        # each, and whether that word has quotes.
+        self.ends: list[tuple[str, bool]] = []
         # Between (( and )), two signs for "less than" move the bits of a number.
         self.arithmetic = False
 
@@ -179,12 +199,13 @@ class Words:
             if following != "\n":  # A line that goes on in the next one.
                 self.add(following)
             return 2
+        opener = self.opener(line, position)
+        if opener:
+            return self.open(opener)
         if self.quote:
-            return self.take_quoted(line, position)
-        taken = self.take_of_bash(line, position) if self.shell == BASH else 0
-        if not taken:
-            self.take_plain(letter)
-        return taken or 1
+            self.take_quoted(letter)
+            return 1
+        return self.take_outside_quotes(line, position)
 
     def escapes(self, following: str) -> bool:
         if not following or self.quote == "'":
@@ -192,20 +213,44 @@ class Words:
         # In the double quotes of Bash a backslash stays, but before these: so those of a path do.
         return not (self.shell == BASH and self.quote == '"') or following in '$`"\\\n'
 
-    def take_quoted(self, line: str, position: int) -> int:
-        letter = line[position]
+    def opener(self, line: str, position: int) -> str:
+        """The sign at a position that begins a command inside the command, or nothing.
+
+        "$(" does in both shells, also between double quotes, and a backtick does in Bash. "$(("
+        of Bash begins arithmetic, and between single quotes nothing begins anything.
+        """
+        if self.quote == "'":
+            return ""
+        if line.startswith("$(", position):
+            return "" if self.shell == BASH and line.startswith("$((", position) else "$("
+        closes = not self.quote and bool(self.outer) and self.outer[-1].closer == "`"
+        return "`" if self.shell == BASH and line[position] == "`" and not closes else ""
+
+    def open(self, opener: str) -> int:
+        """Begins a command inside the command, which goes on when that one ends."""
+        closer = ")" if opener == "$(" else "`"
+        self.outer.append(Outer(closer, self.command, self.word, self.quote))
+        self.word, self.quote = None, ""
+        self.command = []
+        self.commands.append(self.command)
+        return len(opener)
+
+    def take_quoted(self, letter: str) -> None:
         if letter == self.quote:
             self.quote = ""
-            return 1
-        command = line.startswith("$(", position) and not line.startswith("$((", position)
-        if not ((command or letter == "`") and self.shell == BASH and self.quote == '"'):
+        else:
             self.add(letter)
-            return 1
-        # Bash runs what follows as a command, and the quoted text goes on after it.
-        self.inside.append((")" if command else "`", True))
-        self.quote = ""
-        self.new_command()
-        return 2 if command else 1
+
+    def take_outside_quotes(self, line: str, position: int) -> int:
+        before = line[position - 1:position]
+        if line[position] == "#" and self.word is None and (not before or before in " \t\n;&|("):
+            # A comment: whatever stands in it, it ends with its line.
+            end = line.find("\n", position)
+            return (len(line) if end < 0 else end) - position
+        taken = self.take_of_bash(line, position) if self.shell == BASH else 0
+        if not taken:
+            self.take_plain(line[position])
+        return taken or 1
 
     def take_of_bash(self, line: str, position: int) -> int:
         """Takes what only Bash has, outside quotes, and says how many letters: 0 for none."""
@@ -224,56 +269,76 @@ class Words:
         match = HERE_DOCUMENT.match(line, position)
         if not match:
             return 0
-        self.ends.append(match.group(2))
+        self.ends.append((match.group(2), bool(match.group(1))))
         self.end_word()
         return match.end() - position
 
     def skip_here_documents(self, line: str, position: int) -> int:
-        """Goes past the texts of the here-documents that began on the line which ends here."""
+        """Goes past the texts of the here-documents that began on the line which ends here.
+
+        Bash reads the text of one whose end word has no quotes as a text between double quotes:
+        it runs the commands inside it.
+        """
         end = position
-        for word in self.ends:
-            end = end_of_here_document(line, end, word)
+        for word, quoted in self.ends:
+            start, end = end, end_of_here_document(line, end, word)
+            if not quoted:
+                self.commands += commands_in_text(line[start:end])
         self.ends = []
         self.new_command()
         return min(end + 1, len(line)) - position
 
     def take_plain(self, letter: str) -> None:
-        goes_on = self.closes(letter)
+        if self.outer and self.closes(letter):
+            return
         if letter in "\"'":
             self.quote = letter
             self.add("")
         elif letter in BREAKS[self.shell]:
-            # The text that goes on after a command inside double quotes is not a program: the
-            # empty word stands where the program of a command would.
-            self.new_command(*[""] * goes_on)
+            self.new_command()
         elif letter.isspace():
             self.end_word()
         else:
             self.add(letter)
 
     def closes(self, letter: str) -> bool:
-        """Follows the brackets of a command inside double quotes, and says whether this letter
-        ends that command, so that the quoted text goes on."""
-        if not self.inside:
-            return False
+        """Follows the brackets in a command inside a command, and says whether this letter has
+        ended it. The outer command then goes on, with a sign in its word for what was printed."""
         if letter == "(":
-            self.inside.append((")", False))
-        elif letter == self.inside[-1][0] and self.inside.pop()[1]:
-            self.quote = '"'
-            return True
-        return False
+            self.outer.append(Outer(")"))
+            return False
+        if letter != self.outer[-1].closer:
+            return False
+        ended = self.outer.pop()
+        if ended.command is None:  # A bracket that only groups: it ends a command, as always.
+            return False
+        self.end_word()
+        self.command, self.quote = ended.command, ended.quote
+        self.word = (ended.word or "") + PRINTED
+        return True
 
     def add(self, text: str) -> None:
         self.word = (self.word or "") + text
 
     def end_word(self) -> None:
         if self.word is not None:
-            self.commands[-1].append(self.word)
+            self.command.append(self.word)
         self.word = None
 
-    def new_command(self, *words: str) -> None:
+    def new_command(self) -> None:
         self.end_word()
-        self.commands.append(list(words))
+        self.command = []
+        self.commands.append(self.command)
+
+
+def commands_in_text(text: str) -> list[list[str]]:
+    """The commands that Bash runs inside a text which it reads as one between double quotes.
+
+    A double quote in such a text is a letter like any other, so it is taken out.
+    """
+    reader = Words(BASH, '"')
+    reader.split(text.replace('"', " "))
+    return reader.commands[1:]
 
 
 def end_of_here_document(line: str, position: int, word: str) -> int:
@@ -350,24 +415,30 @@ def starts(line: str, shell: str, through_bash: bool = False) -> Iterator[Start]
 
 # --- The rules -------------------------------------------------------------------------------
 
-def verdict_on_the_program(said: str) -> Verdict | None:
-    """On a start of PolarPins.exe: it needs a profile of its own, which is not the real one."""
-    profile = PROFILE_OPTION.search(said)
-    if not profile:
+def verdict_on_the_program(words: tuple[str, ...]) -> Verdict | None:
+    """On a start of PolarPins.exe: it needs a profile of its own.
+
+    The program takes the last folder that it is given, and the real profile for an empty one.
+    """
+    folders = [folder for word in words for folder in PROFILE_OPTION.findall(word)]
+    if not folders or not folders[-1].strip():
         return START
-    return REAL_START if REAL_PROFILE.search(profile.group(1)) else None
+    return REAL_START if REAL_PROFILE.search(folders[-1]) else None
+
+
+def runs_all_tests(said: str) -> bool:
+    """Whether the words of a start of CMake have it run ctest: a workflow of CMakePresets.json
+    ends with the tests, and the build by Visual Studio has a target for them."""
+    return "--workflow" in said or bool(ALL_TESTS.search(said))
 
 
 def verdict_on_start(start: Start) -> Verdict | None:
     said = " ".join(start.words)
     if start.name == "cmake" and start.shell == BASH:
         return CMAKE
-    if start.name == "polarpins" and verdict_on_the_program(said):
-        return verdict_on_the_program(said)
-    if start.name in ("ctest", "coverage.ps1"):
-        return TESTS
-    # The build by Visual Studio has a target that runs ctest.
-    if start.name == "cmake" and "--build" in said and ALL_TESTS.search(said):
+    if start.name == "polarpins" and verdict_on_the_program(start.words):
+        return verdict_on_the_program(start.words)
+    if start.name in ("ctest", "coverage.ps1") or (start.name == "cmake" and runs_all_tests(said)):
         return TESTS
     if start.name in WINDOW_TESTS and "--filter" not in said and "--list" not in said:
         return TESTS
@@ -410,8 +481,13 @@ def before_a_tool(event: dict) -> int:
 # Where the script keeps what it knows from one event to the next, in the folder that Git keeps
 # for a worktree: every worktree has one of its own, and nothing there is ever committed.
 KEPT = "polarpins-hooks.json"
-# For how many sessions the state at the start of their turn is kept.
+# Its parts: what the checks last found and in which state of the repository, what the person was
+# last told, and what the checks had found when the turn of each session began.
+KEPT_PARTS = {"checked": dict, "told": list, "turns": dict}
+# For how many sessions the start of their turn is kept.
 KEPT_SESSIONS = 20
+# The line of tools/check_repo.py that counts what one of its checks found.
+COUNT = re.compile(r"\w+: \d+ problem\(s\)")
 # What tools/format.py returns when it finds no clang-format.
 NO_CLANG_FORMAT = 2
 # How many lines of what the checks found the agent is given.
@@ -453,12 +529,14 @@ def kept_file(root: Path) -> Path | None:
 
 
 def read_kept(path: Path | None) -> dict:
-    """What was kept, and nothing if the file is missing or is not what this script wrote."""
+    """What was kept, and nothing if the file is missing or is not what this script writes."""
     try:
         kept = json.loads(path.read_text(encoding="utf-8")) if path else {}
     except (OSError, ValueError):
         return {}
-    return kept if isinstance(kept, dict) else {}
+    whole = isinstance(kept, dict) and all(
+        isinstance(kept.get(name, kind()), kind) for name, kind in KEPT_PARTS.items())
+    return kept if whole else {}
 
 
 def write_kept(path: Path | None, kept: dict) -> None:
@@ -466,24 +544,20 @@ def write_kept(path: Path | None, kept: dict) -> None:
         path.write_text(json.dumps(kept), encoding="utf-8")
 
 
-def begin_turn(kept: dict, session: str, state: str) -> None:
-    """Writes down the state that a turn of a session begins with, for the newest sessions."""
+def turn_of(kept: dict, session: str) -> dict:
+    """What is kept of the turn of a session: what the checks found when it began, and whether
+    it is going on."""
+    turn = kept.get("turns", {}).get(session)
+    return turn if isinstance(turn, dict) and isinstance(turn.get("before"), list) else {}
+
+
+def keep_turn(kept: dict, session: str, before: list[str], going: bool) -> None:
+    """Writes down what the checks found when a turn began, for the newest sessions."""
     turns = kept.setdefault("turns", {})
     turns.pop(session, None)
-    turns[session] = state
+    turns[session] = {"before": before, "going": going}
     for old in list(turns)[:-KEPT_SESSIONS]:
         del turns[old]
-
-
-def at_a_prompt(event: dict) -> int:
-    """Before a turn: writes down what the repository is like, so that the end of the turn can
-    tell what the turn has changed. It prints nothing, as the agent would be given that."""
-    root = repository_of(event.get("cwd"))
-    path = kept_file(root)
-    kept = read_kept(path)
-    begin_turn(kept, str(event.get("session_id", "")), state_of(root))
-    write_kept(path, kept)
-    return 0
 
 
 def run_check(root: Path, script: str, *options: str) -> tuple[int, str]:
@@ -525,31 +599,79 @@ def run_checks(root: Path) -> tuple[list[str], list[str]]:
     return problems, notes
 
 
-def answer_at_the_end(problems: list[str], notes: list[str], *, touched: bool, again: bool,
+def found_in(root: Path, state: str, path: Path | None, checks) -> tuple[list[str], list[str]]:
+    """What the checks find in the repository as it is, and the notes on a check that did not
+    run. A state that was checked is not checked again."""
+    last = read_kept(path).get("checked", {})
+    if last.get("state") == state and isinstance(last.get("problems"), list):
+        return last["problems"], []
+    problems, notes = checks(root)
+    # Read again: the checks take seconds, and another session may have written meanwhile.
+    kept = read_kept(path)
+    kept["checked"] = {"state": state, "problems": problems}
+    write_kept(path, kept)
+    return problems, notes
+
+
+def at_a_prompt(event: dict, checks=run_checks) -> int:
+    """Before a turn: writes down what the checks find in the repository, so that the end of the
+    turn can tell what the turn has made worse. It prints nothing, as the agent would be given
+    that.
+
+    A prompt changes nothing while a turn is going on, and nothing after a turn that was stopped
+    before its end: what the agent has changed in such a turn is still its own. Claude Code calls
+    it a prompt as well when a subagent reports, or when another session sends a message.
+    """
+    root = repository_of(event.get("cwd"))
+    path = kept_file(root)
+    session = str(event.get("session_id", ""))
+    if turn_of(read_kept(path), session).get("going"):
+        return 0
+    problems, _ = found_in(root, state_of(root), path, checks)
+    kept = read_kept(path)
+    keep_turn(kept, session, problems, True)
+    write_kept(path, kept)
+    return 0
+
+
+def new_among(problems: list[str], before: list[str] | None) -> list[str]:
+    """What the checks find that they had not found when the turn began.
+
+    The line that counts the problems of a check changes with every one of them, so it says
+    nothing. And without what was found when the turn began, nothing says that the turn has made
+    anything worse.
+    """
+    if before is None:
+        return []
+    return [line for line in problems if line not in before and not COUNT.fullmatch(line)]
+
+
+def answer_at_the_end(problems: list[str], new: list[str], notes: list[str], *, again: bool,
                       told: bool) -> tuple[int, str, str]:
     """The exit code, and what goes to the standard output and to the standard error.
 
-    What the checks found goes to the agent, which then does not stop, if the turn has changed
-    the repository: `touched`. What was there before the turn, such as unfinished work of the
-    owner, is not for the agent to put right, so the person is told instead, once: `told`. The
-    person is told as well if the agent has gone on because of this once already, `again`, and
-    the turn ends: an agent that cannot put something right must not go round in circles.
+    What the checks find that they had not found when the turn began, `new`, goes to the agent,
+    which then does not stop. What was there before the turn, such as unfinished work of the
+    owner, is not for the agent to put right: the person is told, once for what the checks find,
+    `told`. The person is told as well if the agent has gone on because of this once already,
+    `again`, and the turn ends: an agent that cannot put something right must not go round in
+    circles.
 
     The person is told with "systemMessage", which the agent does not get. With
     "additionalContext" the agent got it, and went on again and again, up to the limit of
     Claude Code.
     """
-    if problems and touched and not again:
+    if new and not again:
         return BLOCK, "", (
             "Before this turn ends, the checks of the repository have to pass (AGENTS.md, \"A"
-            " task is done when\"). Put right what you have changed in this turn. Where a check"
-            " is about a file that you have not changed, leave the file as it is, and say so:\n"
-            + shortened(problems))
+            " task is done when\"). They did not find this when the turn began, so put it"
+            " right:\n" + shortened(new) + "\nWhat they found before the turn began is not"
+            " yours to put right: leave those files as they are.")
     said = list(notes)
-    if problems and again:
+    if new:
         said = ["The checks of the repository still fail:", *problems, *notes]
     elif problems and not told:
-        said = ["The checks of the repository fail, on what this turn has not changed:",
+        said = ["The checks of the repository fail, on what was there before this turn:",
                 *problems, *notes]
     if not said:
         return 0, "", ""
@@ -557,25 +679,22 @@ def answer_at_the_end(problems: list[str], notes: list[str], *, touched: bool, a
 
 
 def end_of_turn(event: dict, checks=run_checks) -> tuple[int, str, str]:
-    """Checks the repository if it is not as the checks last saw it, and answers the event."""
+    """Checks the repository, if it is not as the checks last saw it, and answers the event."""
     root = repository_of(event.get("cwd"))
-    state = state_of(root)
     path = kept_file(root)
-    kept = read_kept(path)
     session = str(event.get("session_id", ""))
-    # Without a state from the start of the turn, nothing says that the turn changed anything.
-    touched = kept.get("turns", {}).get(session, state) != state
-    last = kept.get("checked", {})
-    if last.get("state") == state:
-        problems, notes, told = last.get("problems", []), [], bool(last.get("told"))
-    else:
-        (problems, notes), told = checks(root), False
-    answer = answer_at_the_end(problems, notes, touched=touched,
-                               again=bool(event.get("stop_hook_active")), told=told)
-    kept["checked"] = {"state": state, "problems": problems,
-                       "told": told or bool(problems and answer[1])}
-    # What the agent does after it was kept going counts from here.
-    begin_turn(kept, session, state)
+    problems, notes = found_in(root, state_of(root), path, checks)
+    kept = read_kept(path)
+    before = turn_of(kept, session).get("before")
+    answer = answer_at_the_end(problems, new_among(problems, before), notes,
+                               again=bool(event.get("stop_hook_active")),
+                               told=kept.get("told") == problems)
+    going = answer[0] == BLOCK
+    if answer[1] or not problems:
+        kept["told"] = problems
+    # A turn that is kept going is still measured from its beginning. After any other end the
+    # next turn begins here, also one that no prompt begins.
+    keep_turn(kept, session, before if going else problems, going)
     write_kept(path, kept)
     return answer
 
@@ -630,6 +749,33 @@ SELF_TEST_COMMANDS = (
     (BASH, 'echo "`cmake --version`"', CMAKE),
     (BASH, 'echo "built on $(date)cmake" "$(basename "$(pwd)")" cmake', None),
     (BASH, 'echo "$(basename "$(pwd)")"; cmake --version', CMAKE),
+    (BASH, 'echo "$(date) ; cmake --version"', None),
+    (BASH, "echo '$(cmake --version)'", None),
+    (BASH, 'echo "`date`"; cmake --version', CMAKE),
+    (POWERSHELL, '$version = "$(ctest --preset release)"', TESTS),
+    # The command around such a command keeps its program and all its words.
+    (BASH, '"$(pwd)/build/Release/PolarPins.exe" --no-welcome', START),
+    (BASH, 'PATH="$(pwd)/build/Release:$PATH" PolarPins.exe', START),
+    (BASH, 'CC="$(which cl)" cmake -S . -B build', CMAKE),
+    (BASH, 'LOG="$(mktemp)" ctest --preset release', TESTS),
+    (BASH, 'pwsh -File "$(pwd -W)/tools/coverage.ps1"', TESTS),
+    (BASH, 'bash -c "cd $(pwd)/build && cmake .."', CMAKE),
+    (BASH, 'pwsh -c "Set-Location $(pwd -W); ctest --preset release"', TESTS),
+    (BASH, 'build/Release/PolarPins.exe "--theme=$(cat theme.txt)" --profile=/tmp/pins', None),
+    (BASH, 'build/Release/PolarPins.exe --profile="$(mktemp -d)" --no-welcome', None),
+    (BASH, 'build/Release/polarpins_smoke_tests.exe "--log=$(pwd)/log.txt" --filter=Backup',
+     None),
+    (BASH, r'git commit -m "Fix ($(date +%F)): never touch %APPDATA%\PolarPins"', None),
+    # A comment ends with its line, whatever stands in it.
+    (BASH, "# don't forget the build\ncmake --build build", CMAKE),
+    (BASH, "echo ${#names[@]} # shift left: a << b\ncmake --build build", CMAKE),
+    (BASH, "echo ${#names[@]}; cmake --version", CMAKE),
+    (BASH, "echo issue#1; cmake --version", CMAKE),
+    (BASH, "git log --grep '#1' # cmake --build build", None),
+    # Bash runs the commands in a here-document whose end word has no quotes.
+    (BASH, "cat <<EOF\nversion: $(cmake --version)\nEOF", CMAKE),
+    (BASH, "cat <<'EOF'\nversion: $(cmake --version)\nEOF", None),
+    (BASH, "echo $((1 << 2))\ncat <<EOF\ncmake --build build\nEOF\nctest --preset release", TESTS),
     # Two signs for "less than" are a here-document only outside quotes and outside arithmetic.
     (BASH, 'python -c "print(1 << 3)"\ncmake --build build', CMAKE),
     (BASH, "echo $((1 << count))\ncmake --build build", CMAKE),
@@ -640,12 +786,17 @@ SELF_TEST_COMMANDS = (
     (BASH, "cat <<ONE <<'TWO'\ncmake\nONE\ncmake\nTWO\nctest --preset release", TESTS),
     # Git Bash changes the arguments before another shell reads them, unless they are one text.
     (BASH, "pwsh -c cmake --build build -- /m", CMAKE),
+    (BASH, "pwsh -c cmake --version", CMAKE),
     (BASH, "cmd //c cmake --build build -- /m", CMAKE),
     (BASH, r'pwsh -File "tools\coverage.ps1" -Files', TESTS),
     (POWERSHELL, "cmake --build --preset release --target RUN_TESTS", TESTS),
     (POWERSHELL, "cmake --build build --config Release -t polarpins_tests test", TESTS),
+    (POWERSHELL, "cmake --build --preset release --target=run_tests", TESTS),
+    (POWERSHELL, "cmake --workflow --preset release", TESTS),
     (POWERSHELL, "cmake --build --preset release --target polarpins_tests", None),
-    (POWERSHELL, "cmake -S test -B out/build-test", None),
+    (POWERSHELL, "cmake --build --preset release --target polarpins_tests --config test", None),
+    (POWERSHELL, "cmake --build test", None),
+    (POWERSHELL, "cmake -S test -B out/build-test -T test", None),
     (POWERSHELL, "ctest --preset release", TESTS),
     (POWERSHELL, "$log = ctest --preset release", TESTS),
     (BASH, "cd build && ctest -C Release", TESTS),
@@ -675,6 +826,14 @@ SELF_TEST_COMMANDS = (
      REAL_START),
     (POWERSHELL, r"build\Release\PolarPins.exe --profile=$env:TEMP\pins"
                  r" --restore=$env:APPDATA\PolarPins\backup.zip", NAMED),
+    (POWERSHELL, r"build\Release\PolarPins.exe --profile=$env:TEMP\pins"
+                 r" $env:APPDATA\PolarPins\photo.jpg", NAMED),
+    # The program takes the last folder that it is given, and the real profile for an empty one.
+    (POWERSHELL, r"build\Release\PolarPins.exe --profile=$env:TEMP\pins"
+                 r" --profile=$env:APPDATA\PolarPins", REAL_START),
+    (POWERSHELL, r"& build\Release\PolarPins.exe --profile=(Join-Path $env:TEMP pins)", START),
+    (POWERSHELL, r"build\Release\PolarPins.exe --profile= --no-welcome", START),
+    (POWERSHELL, r"& build\Release\PolarPins.exe --profile=$(Join-Path $env:TEMP pins)", None),
     (POWERSHELL, r"Copy-Item $env:APPDATA\PolarPins $copy -Recurse", NAMED),
     (POWERSHELL, "Get-ChildItem (Join-Path $env:APPDATA PolarPins)", NAMED),
     (BASH, 'ls "$APPDATA/PolarPins"', NAMED),
@@ -712,22 +871,25 @@ def self_test_of_the_end(check) -> None:
     check("format.py: what it said when it broke",
           "Traceback" in found_by_format(1, "Traceback\n")[1])
 
-    code, output, errors = answer_at_the_end([problem], [], touched=True, again=False, told=False)
-    check("problems of a turn that changed something keep the agent going",
-          code == BLOCK and not output and problem in errors)
-    code, output, errors = answer_at_the_end([problem], [], touched=True, again=True, told=False)
+    code, output, errors = answer_at_the_end([problem, "  b"], ["  b"], [], again=False,
+                                             told=False)
+    check("what a turn has made worse keeps the agent going, and nothing else is named",
+          code == BLOCK and not output and "  b\n" in errors and problem not in errors)
+    code, output, errors = answer_at_the_end([problem, "  b"], ["  b"], [], again=True, told=True)
     check("the second time the person is told, and the agent is not", code == 0 and not errors
           and list(json.loads(output)) == ["systemMessage"] and "still fail" in output)
-    code, output, errors = answer_at_the_end([problem], [], touched=False, again=False, told=False)
-    check("problems that the turn did not make are for the person", code == 0 and not errors
-          and list(json.loads(output)) == ["systemMessage"] and "has not changed" in output)
-    check("and the person is told once", answer_at_the_end(
-        [problem], [], touched=False, again=False, told=True) == (0, "", ""))
-    code, output, errors = answer_at_the_end([], ["no clang-format"], touched=True, again=False,
-                                             told=False)
+    code, output, errors = answer_at_the_end([problem], [], [], again=False, told=False)
+    check("what was there before the turn is for the person", code == 0 and not errors
+          and list(json.loads(output)) == ["systemMessage"] and "before this turn" in output)
+    check("and the person is told once",
+          answer_at_the_end([problem], [], [], again=False, told=True) == (0, "", ""))
+    code, output, errors = answer_at_the_end([], [], ["no clang-format"], again=False, told=False)
     check("a check that did not run is named", code == 0 and "no clang-format" in output)
-    check("nothing is said when all is well", answer_at_the_end(
-        [], [], touched=True, again=False, told=False) == (0, "", ""))
+    check("nothing is said when all is well",
+          answer_at_the_end([], [], [], again=False, told=False) == (0, "", ""))
+    check("the line that counts the problems of a check is not a problem",
+          not new_among([problem, "  a"], ["build: 2 problem(s)", "  a", "  b"])
+          and new_among(["  a", "  c"], ["  a"]) == ["  c"] and not new_among(["  a"], None))
     many = shortened([str(number) for number in range(SHOWN_LINES + 5)])
     check("a long list is cut", many.endswith("... and 5 more lines")
           and len(many.splitlines()) == SHOWN_LINES + 1)
@@ -753,64 +915,117 @@ def self_test_of_the_end(check) -> None:
 
 
 def self_test_of_the_turns(check, root: Path) -> None:
-    """Turns of two sessions in a made-up repository, whose checks find what `found` says."""
+    """Turns of sessions in a made-up repository, whose checks find what `found` says."""
     # With its own check script, the folder counts as a copy of the repository.
     (root / "tools").mkdir()
     (root / "tools" / "check_repo.py").write_text("", encoding="utf-8")
-    found: list[str] = ["unfinished work of the owner"]
+    found: list[str] = []
     runs: list[Path] = []
 
     def checks(folder: Path) -> tuple[list[str], list[str]]:
         runs.append(folder)
-        return list(found), []
+        counted = ["python tools/check_repo.py:", f"build: {len(found)} problem(s)", *found]
+        return (counted if found else []), []
 
     def prompt(session: str) -> None:
-        at_a_prompt({"cwd": str(root), "session_id": session})
+        at_a_prompt({"cwd": str(root), "session_id": session}, checks)
 
     def end(session: str, again: bool = False) -> tuple[int, str, str]:
         return end_of_turn({"cwd": str(root), "session_id": session, "stop_hook_active": again},
                            checks)
 
-    def change(text: str) -> None:
-        (root / "a.txt").write_text(text, encoding="utf-8")
+    def leave(source: str) -> str:
+        """Somebody leaves a source that the checks refuse: the line that they have about it."""
+        found.append(f"  {source}: not in CMakeLists.txt")
+        (root / source).write_text(source, encoding="utf-8")
+        return found[-1]
+
+    owners = leave("owner.cpp")
+    prompt("one")
+    code, output, errors = end("one")
+    check("a turn is not kept going by what was there before it",
+          code == 0 and not errors and "before this turn" in output and owners in output)
+    prompt("one")
+    check("the person is told once, and a state is checked once",
+          end("one") == (0, "", "") and len(runs) == 1)
 
     prompt("one")
+    agents = leave("agent.cpp")
     code, output, errors = end("one")
-    check("a turn that changed nothing is not kept going by what was there before",
-          code == 0 and not errors and "has not changed" in output)
+    check("a turn is kept going by what it has made worse, and is told only that",
+          code == BLOCK and agents in errors and owners not in errors)
     prompt("one")
-    check("the person is told once about a state, and it is checked once",
-          end("one") == (0, "", "") and len(runs) == 1)
-    prompt("one")
-    change("changed by the agent")
-    code, output, errors = end("one")
-    check("a turn that changed something is kept going", code == BLOCK and found[0] in errors)
     code, output, errors = end("one", again=True)
-    check("an agent that changed nothing more is not kept going again",
-          code == 0 and "still fail" in output and len(runs) == 2)
-    check("nor is a turn that no prompt began, and that changed nothing",
+    check("a prompt in a turn that is going on changes nothing: the person is told then",
+          code == 0 and "still fail" in output and agents in output)
+    check("a turn that no prompt begins, and that changes nothing, says nothing",
           end("one") == (0, "", ""))
-    change("changed again, in a turn that no prompt began")
-    check("what the agent changes after its last stop counts as its own",
-          end("one")[0] == BLOCK and len(runs) == 3)
-    change("changed by a session that is not known")
-    code, output, errors = end("two")
-    check("without a state from the start of a turn, nobody is kept going",
-          code == 0 and "has not changed" in output)
-    found.clear()
+    leave("second.cpp")
+    check("what such a turn makes worse counts from the end of the turn before",
+          end("one")[0] == BLOCK)
+    end("one", again=True)
+
+    third = leave("third.cpp")
     prompt("one")
-    change("put right")
+    code, output, errors = end("one")
+    check("what changes between two turns was there before the next one",
+          code == 0 and "before this turn" in output and third in output)
+
+    prompt("two")
+    fourth = leave("fourth.cpp")
+    end("one")
+    code, output, errors = end("two")
+    check("the end of a turn of one session is not the start of a turn of another",
+          code == BLOCK and fourth in errors)
+    end("one", again=True)
+    end("two", again=True)
+    fifth = leave("fifth.cpp")
+    code, output, errors = end("three")
+    check("without what the checks found when a turn began, nobody is kept going",
+          code == 0 and fifth in output)
+
+    prompt("one")
+    found.remove(owners)
+    (root / "owner.cpp").unlink()
+    check("a turn that puts right what was there before is not kept going", end("one")[0] == 0)
+    prompt("one")
+    sixth = leave("sixth.cpp")
+    prompt("one")
+    check("a prompt before the first end of a turn does not begin it anew",
+          end("one")[0] == BLOCK and sixth in end("one", again=True)[1])
+
+    def alone() -> tuple[int, str, str]:
+        """A turn after which one source that the checks refuse lies there, left by another."""
+        found.clear()
+        leave("alone.cpp")
+        prompt("one")
+        return end("one")
+
+    check("the person is told", "before this turn" in alone()[1])
+    prompt("one")
+    found.clear()
+    (root / "alone.cpp").write_text("put right", encoding="utf-8")
     check("checks that pass say nothing", end("one") == (0, "", ""))
+    check("what comes back after it was put right is told again",
+          "before this turn" in alone()[1])
 
     kept: dict = {}
     for number in range(KEPT_SESSIONS + 5):
-        begin_turn(kept, str(number), "state")
-    begin_turn(kept, "7", "state")
+        keep_turn(kept, str(number), [], False)
+    keep_turn(kept, "7", [], True)
     check("the newest sessions are kept", list(kept["turns"])[0] == "5"
           and list(kept["turns"])[-1] == "7" and len(kept["turns"]) == KEPT_SESSIONS)
-    (root / "list.json").write_text("[1]", encoding="utf-8")
-    check("a file that this script did not write keeps nothing", not read_kept(root / "a.txt")
-          and not read_kept(root / "list.json") and not read_kept(root / "missing"))
+
+    def reads(text: str) -> dict:
+        (root / "kept.json").write_text(text, encoding="utf-8")
+        return read_kept(root / "kept.json")
+
+    odd = ("[1]", '{"turns": null}', '{"checked": []}', '{"told": 1}', "no JSON")
+    check("a file that this script did not write keeps nothing",
+          not any(reads(text) for text in odd) and not read_kept(root / "missing"))
+    kept = reads('{"turns": {"one": 5, "two": {"before": 1}}}')
+    check("nor is a turn kept that is not one",
+          not turn_of(kept, "one") and not turn_of(kept, "two"))
 
     def answer(event: dict) -> tuple[int, str]:
         """What the script answers when Claude Code starts it with an event."""
@@ -823,9 +1038,9 @@ def self_test_of_the_turns(check, root: Path) -> None:
     check("the script refuses a tool on its standard output", code == 0
           and json.loads(output)["hookSpecificOutput"]["permissionDecision"] == "deny")
     code, output = answer({"hook_event_name": "UserPromptSubmit", "cwd": str(root),
-                           "session_id": "three"})
-    check("at a prompt it says nothing, and writes the state down",
-          (code, output) == (0, "") and "three" in read_kept(kept_file(root))["turns"])
+                           "session_id": "four"})
+    check("at a prompt it says nothing, and writes down what the checks find",
+          (code, output) == (0, "") and turn_of(read_kept(kept_file(root)), "four")["going"])
     check("an event that it does not know is none of its business",
           answer({"hook_event_name": "Notification"}) == (0, ""))
 

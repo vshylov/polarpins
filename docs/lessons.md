@@ -2599,9 +2599,18 @@ a window before.
 - **The end of a turn sees the whole folder, also what the agent has not made.** The first hook
   told the agent that the checks had to pass, whoever had left the source that they refused: the
   agent would have "put right" unfinished work of the owner after a turn that only answered a
-  question. The script now writes the state of the repository down at every prompt
-  (`at_a_prompt`), keeps the agent going only if the turn has changed it, and tells the person
-  otherwise.
+  question. The script now runs the checks at every prompt as well (`at_a_prompt`), keeps the
+  agent going only for what they had not found then (`new_among`), and tells the person about
+  the rest.
+- **Claude Code calls it a prompt when a subagent reports or another session writes,** not only
+  when the person does, and a turn that is stopped before its end has no end for a hook. A hook
+  that writes something down "at the start of a turn" has to know whether a turn is going on: the
+  script keeps that with what the checks found (`keep_turn`).
+- **A fix is reviewed like the code that it puts right.** The fix for a command inside double
+  quotes passed its own 100 checks and 48 breaks made on purpose, and took the program away from
+  every command around such a command. The author's tests had no command with a program or an
+  option after the inner one. A reviewer that compared the old and the new script on 250 command
+  lines found it.
 - **A reader of commands is tried with what a shell does, not with what the rule names.** The
   tests of the first hook had `cmake` at the start of a command, after `&&` and in `$(...)`. A
   review asked what else Bash runs: `"$(cmake ...)"` inside double quotes, `pwsh -c cmake ...`
