@@ -52,6 +52,8 @@ from typing import Iterator
 ROOT = Path(__file__).resolve().parent.parent
 
 BASH, POWERSHELL = "Bash", "PowerShell"
+# Not a tool of Claude Code, but a shell that a command of either tool can start.
+CMD = "cmd.exe"
 # The tools that write a file, and where each names it.
 FILE_TOOLS = {"Edit": "file_path", "Write": "file_path", "NotebookEdit": "notebook_path"}
 
@@ -114,18 +116,18 @@ REAL_PROFILE = re.compile(
 # --- Reading a command -----------------------------------------------------------------------
 
 # What takes the meaning of the next letter away, and what ends a command, besides a line break.
-ESCAPES = {BASH: "\\", POWERSHELL: "`"}
-BREAKS = {BASH: ";|&\n(){}`", POWERSHELL: ";|&\n(){}"}
+ESCAPES = {BASH: "\\", POWERSHELL: "`", CMD: "^"}
+BREAKS = {BASH: ";|&\n(){}`", POWERSHELL: ";|&\n(){}", CMD: "|&\n()"}
+# What keeps a text together. For cmd.exe an apostrophe is a letter like any other.
+QUOTES = {BASH: "\"'", POWERSHELL: "\"'", CMD: '"'}
 # Words that stand before the program of a command, and programs that start the one after them.
 BEFORE_A_PROGRAM = ("then", "do", "else", "elif", "if", "while", "until", "!", ".", "time",
                     "exec", "nohup", "winpty", "env")
 ASSIGNMENT = re.compile(r"[A-Za-z_]\w*=.*")
 # These start a program that is named anywhere after them, among their own options.
 STARTERS = ("start", "start-process", "saps")
-# A shell in a command, and how the text that it is given is read. cmd.exe changes no argument, so
-# what it starts is read as PowerShell would start it.
-SHELLS = {"bash": BASH, "sh": BASH, "pwsh": POWERSHELL, "powershell": POWERSHELL,
-          "cmd": POWERSHELL}
+# A shell in a command, and how the text that it is given is read.
+SHELLS = {"bash": BASH, "sh": BASH, "pwsh": POWERSHELL, "powershell": POWERSHELL, "cmd": CMD}
 SHELL_TEXT_FOLLOWS = re.compile(r"-c|-lc|-ic|-command|-file|-f|//?[ck]", re.IGNORECASE)
 HERE_DOCUMENT = re.compile(r"<<-?[ \t]*(['\"]?)(\w+)\1")
 HERE_STRING = re.compile(r"@(['\"])\s*$")
@@ -133,7 +135,7 @@ HERE_STRING = re.compile(r"@(['\"])\s*$")
 # word holds several, as after -ArgumentList.
 PROFILE_OPTION = re.compile(r"--profile=(.*?)(?= --|$)")
 # The targets that run every test, among the targets of a build by CMake.
-ALL_TESTS = re.compile(r"(?:--target|-t)[ =](?:[^- ]\S* )*(?i:RUN_TESTS|test)(?: |$)")
+ALL_TESTS = re.compile(r"(?:^| )(?:--target|-t)[ =](?:[^- ]\S* )*(?i:RUN_TESTS|test)(?: |$)")
 
 
 @dataclass(frozen=True)
@@ -165,10 +167,11 @@ class Words:
     """Splits a command line into its commands, and each command into its words.
 
     Quotes keep a text together, so that the message of a commit which names a program is not
-    taken for a start of that program. Two things of Bash are read as Bash reads them. A command
-    inside double quotes, as in "$(...)", is a command. And the text of a here-document, which a
-    command hands to a program on lines of their own, is not read: it can name any program
-    without starting it.
+    taken for a start of that program. A command inside the command, as in "$(...)", is a
+    command of its own, also between double quotes, and the command around it goes on after it.
+    A comment is not read. Nor is the text of a here-document of Bash, which a command hands to a
+    program on lines of their own: it can name any program without starting it. Only the
+    commands inside such a text are read, where Bash runs them.
     """
 
     def __init__(self, shell: str, quote: str = "") -> None:
@@ -216,10 +219,10 @@ class Words:
     def opener(self, line: str, position: int) -> str:
         """The sign at a position that begins a command inside the command, or nothing.
 
-        "$(" does in both shells, also between double quotes, and a backtick does in Bash. "$(("
-        of Bash begins arithmetic, and between single quotes nothing begins anything.
+        "$(" does in Bash and in PowerShell, also between double quotes, and a backtick does in
+        Bash. "$((" of Bash begins arithmetic, and between single quotes nothing begins anything.
         """
-        if self.quote == "'":
+        if self.quote == "'" or self.shell == CMD:
             return ""
         if line.startswith("$(", position):
             return "" if self.shell == BASH and line.startswith("$((", position) else "$("
@@ -242,15 +245,28 @@ class Words:
             self.add(letter)
 
     def take_outside_quotes(self, line: str, position: int) -> int:
-        before = line[position - 1:position]
-        if line[position] == "#" and self.word is None and (not before or before in " \t\n;&|("):
-            # A comment: whatever stands in it, it ends with its line.
-            end = line.find("\n", position)
-            return (len(line) if end < 0 else end) - position
-        taken = self.take_of_bash(line, position) if self.shell == BASH else 0
+        taken = self.comment(line, position)
+        if not taken and self.shell == BASH:
+            taken = self.take_of_bash(line, position)
         if not taken:
             self.take_plain(line[position])
         return taken or 1
+
+    def comment(self, line: str, position: int) -> int:
+        """How long the comment is that begins at a position: 0 for none.
+
+        Whatever stands in a comment, it ends with its line, and the one that PowerShell has
+        between <# and #> ends there. cmd.exe has neither.
+        """
+        if self.shell == POWERSHELL and line.startswith("<#", position):
+            end = line.find("#>", position + 2)
+            return (len(line) if end < 0 else end + 2) - position
+        before = line[position - 1:position]
+        begins = self.word is None and (not before or before in " \t\n;&|(")
+        if self.shell == CMD or line[position] != "#" or not begins:
+            return 0
+        end = line.find("\n", position)
+        return (len(line) if end < 0 else end) - position
 
     def take_of_bash(self, line: str, position: int) -> int:
         """Takes what only Bash has, outside quotes, and says how many letters: 0 for none."""
@@ -291,7 +307,7 @@ class Words:
     def take_plain(self, letter: str) -> None:
         if self.outer and self.closes(letter):
             return
-        if letter in "\"'":
+        if letter in QUOTES[self.shell]:
             self.quote = letter
             self.add("")
         elif letter in BREAKS[self.shell]:
@@ -429,7 +445,8 @@ def verdict_on_the_program(words: tuple[str, ...]) -> Verdict | None:
 def runs_all_tests(said: str) -> bool:
     """Whether the words of a start of CMake have it run ctest: a workflow of CMakePresets.json
     ends with the tests, and the build by Visual Studio has a target for them."""
-    return "--workflow" in said or bool(ALL_TESTS.search(said))
+    workflow = "--workflow" in said and "--list-presets" not in said
+    return workflow or bool(ALL_TESTS.search(said))
 
 
 def verdict_on_start(start: Start) -> Verdict | None:
@@ -461,7 +478,7 @@ def verdict_on_file(path: str) -> Verdict | None:
 def before_a_tool(event: dict) -> int:
     tool = event.get("tool_name", "")
     given = event.get("tool_input") or {}
-    if tool in ESCAPES:
+    if tool in (BASH, POWERSHELL):
         verdict = verdict_on_command(tool, str(given.get("command", "")))
     elif tool in FILE_TOOLS:
         verdict = verdict_on_file(str(given.get(FILE_TOOLS[tool], "")))
@@ -488,6 +505,14 @@ KEPT_PARTS = {"checked": dict, "told": list, "turns": dict}
 KEPT_SESSIONS = 20
 # The line of tools/check_repo.py that counts what one of its checks found.
 COUNT = re.compile(r"\w+: \d+ problem\(s\)")
+# The line that stands before what tools/check_repo.py found.
+CHECK_REPO_FOUND = "python tools/check_repo.py:"
+# The number of a line in what a check says. It changes when lines are added above, and the
+# problem is the same.
+LINE_NUMBER = re.compile(r":\d+")
+# The tasks of a session that work on the repository for it, as the event at the end of a turn
+# names them. A command that runs on, such as a server, is not one.
+WORKERS = ("subagent", "workflow", "teammate")
 # What tools/format.py returns when it finds no clang-format.
 NO_CLANG_FORMAT = 2
 # How many lines of what the checks found the agent is given.
@@ -570,7 +595,7 @@ def found_by_check_repo(code: int, output: str) -> list[str]:
     """The checks that found something, each with what it found."""
     if code == 0:
         return []
-    return ["python tools/check_repo.py:",
+    return [CHECK_REPO_FOUND,
             *(line for line in output.splitlines() if not line.endswith(": ok"))]
 
 
@@ -643,7 +668,16 @@ def new_among(problems: list[str], before: list[str] | None) -> list[str]:
     """
     if before is None:
         return []
-    return [line for line in problems if line not in before and not COUNT.fullmatch(line)]
+    known = {LINE_NUMBER.sub(":", line) for line in before}
+    return [line for line in problems
+            if LINE_NUMBER.sub(":", line) not in known and not COUNT.fullmatch(line)]
+
+
+def at_work(event: dict) -> bool:
+    """Whether a subagent of the session, or the like, is still at work when its turn ends."""
+    tasks = event.get("background_tasks")
+    return isinstance(tasks, list) and any(
+        isinstance(task, dict) and task.get("type") in WORKERS for task in tasks)
 
 
 def answer_at_the_end(problems: list[str], new: list[str], notes: list[str], *, again: bool,
@@ -689,12 +723,14 @@ def end_of_turn(event: dict, checks=run_checks) -> tuple[int, str, str]:
     answer = answer_at_the_end(problems, new_among(problems, before), notes,
                                again=bool(event.get("stop_hook_active")),
                                told=kept.get("told") == problems)
-    going = answer[0] == BLOCK
+    kept_going = answer[0] == BLOCK
     if answer[1] or not problems:
         kept["told"] = problems
     # A turn that is kept going is still measured from its beginning. After any other end the
-    # next turn begins here, also one that no prompt begins.
-    keep_turn(kept, session, before if going else problems, going)
+    # next turn begins here, also one that no prompt begins. And it goes on while a subagent of
+    # the session is at work: the report of that one is a prompt, and what it has made worse
+    # by then is the session's own.
+    keep_turn(kept, session, before if kept_going else problems, kept_going or at_work(event))
     write_kept(path, kept)
     return answer
 
@@ -771,10 +807,18 @@ SELF_TEST_COMMANDS = (
     (BASH, "echo ${#names[@]} # shift left: a << b\ncmake --build build", CMAKE),
     (BASH, "echo ${#names[@]}; cmake --version", CMAKE),
     (BASH, "echo issue#1; cmake --version", CMAKE),
+    (BASH, "echo two\\ #words; cmake --version", CMAKE),
     (BASH, "git log --grep '#1' # cmake --build build", None),
+    (POWERSHELL, "# don't forget the tests\nctest --preset release", TESTS),
+    (POWERSHELL, "Write-Host one <# two #>; ctest --preset release", TESTS),
+    (POWERSHELL, "Write-Host one <# two; ctest --preset release #>", None),
+    # cmd.exe has no such comments, and one kind of quotes.
+    (BASH, 'cmd //c "echo one #two & ctest --preset release"', TESTS),
+    (POWERSHELL, 'cmd /c "echo it\'s done & ctest --preset release"', TESTS),
     # Bash runs the commands in a here-document whose end word has no quotes.
     (BASH, "cat <<EOF\nversion: $(cmake --version)\nEOF", CMAKE),
     (BASH, "cat <<'EOF'\nversion: $(cmake --version)\nEOF", None),
+    (BASH, 'cat <<EOF\nsay "it\'s $(cmake --version)"\nEOF', CMAKE),
     (BASH, "echo $((1 << 2))\ncat <<EOF\ncmake --build build\nEOF\nctest --preset release", TESTS),
     # Two signs for "less than" are a here-document only outside quotes and outside arithmetic.
     (BASH, 'python -c "print(1 << 3)"\ncmake --build build', CMAKE),
@@ -796,6 +840,8 @@ SELF_TEST_COMMANDS = (
     (POWERSHELL, "cmake --build --preset release --target polarpins_tests", None),
     (POWERSHELL, "cmake --build --preset release --target polarpins_tests --config test", None),
     (POWERSHELL, "cmake --build test", None),
+    (POWERSHELL, "cmake --build out/build-t test", None),
+    (POWERSHELL, "cmake --workflow --list-presets", None),
     (POWERSHELL, "cmake -S test -B out/build-test -T test", None),
     (POWERSHELL, "ctest --preset release", TESTS),
     (POWERSHELL, "$log = ctest --preset release", TESTS),
@@ -833,6 +879,8 @@ SELF_TEST_COMMANDS = (
                  r" --profile=$env:APPDATA\PolarPins", REAL_START),
     (POWERSHELL, r"& build\Release\PolarPins.exe --profile=(Join-Path $env:TEMP pins)", START),
     (POWERSHELL, r"build\Release\PolarPins.exe --profile= --no-welcome", START),
+    (POWERSHELL, r'build\Release\PolarPins.exe "--profile=  "', START),
+    (POWERSHELL, r"build\Release\PolarPins.exe --profile= --profile=$env:TEMP\pins", None),
     (POWERSHELL, r"& build\Release\PolarPins.exe --profile=$(Join-Path $env:TEMP pins)", None),
     (POWERSHELL, r"Copy-Item $env:APPDATA\PolarPins $copy -Recurse", NAMED),
     (POWERSHELL, "Get-ChildItem (Join-Path $env:APPDATA PolarPins)", NAMED),
@@ -858,11 +906,15 @@ SELF_TEST_FILES = (
 )
 
 
+# By these words the person knows that the checks fail on what a turn has not made.
+WAS_THERE = "before this turn"
+
+
 def self_test_of_the_end(check) -> None:
     problem = "build: 1 problem(s)"
     check("check_repo.py: what it found, without the checks that passed",
           found_by_check_repo(1, f"links: ok\n{problem}\n  a.cpp is not built\n")
-          == ["python tools/check_repo.py:", problem, "  a.cpp is not built"])
+          == [CHECK_REPO_FOUND, problem, "  a.cpp is not built"])
     check("check_repo.py: nothing when it passed", not found_by_check_repo(0, "links: ok\n"))
     check("format.py: the sources that are not formatted",
           found_by_format(1, "clang-format 22\nnot formatted: src/a.cpp\n  -x\n1 sources\n")[1:2]
@@ -876,11 +928,12 @@ def self_test_of_the_end(check) -> None:
     check("what a turn has made worse keeps the agent going, and nothing else is named",
           code == BLOCK and not output and "  b\n" in errors and problem not in errors)
     code, output, errors = answer_at_the_end([problem, "  b"], ["  b"], [], again=True, told=True)
-    check("the second time the person is told, and the agent is not", code == 0 and not errors
-          and list(json.loads(output)) == ["systemMessage"] and "still fail" in output)
+    check("the second time the person is told all of it, and the agent is not",
+          code == 0 and not errors and list(json.loads(output)) == ["systemMessage"]
+          and "still fail" in output and problem in output)
     code, output, errors = answer_at_the_end([problem], [], [], again=False, told=False)
     check("what was there before the turn is for the person", code == 0 and not errors
-          and list(json.loads(output)) == ["systemMessage"] and "before this turn" in output)
+          and list(json.loads(output)) == ["systemMessage"] and WAS_THERE in output)
     check("and the person is told once",
           answer_at_the_end([problem], [], [], again=False, told=True) == (0, "", ""))
     code, output, errors = answer_at_the_end([], [], ["no clang-format"], again=False, told=False)
@@ -890,6 +943,13 @@ def self_test_of_the_end(check) -> None:
     check("the line that counts the problems of a check is not a problem",
           not new_among([problem, "  a"], ["build: 2 problem(s)", "  a", "  b"])
           and new_among(["  a", "  c"], ["  a"]) == ["  c"] and not new_among(["  a"], None))
+    check("a problem is the same in another line of its file",
+          not new_among(["  docs/a.md:14: b.md is missing"], ["  docs/a.md:12: b.md is missing"])
+          and new_among(["  docs/a.md:14: c.md is missing"], ["  docs/a.md:14: b.md is missing"]))
+    check("a subagent at work is told from a command that runs on",
+          at_work({"background_tasks": [{"type": "shell"}, {"type": "subagent"}]})
+          and not at_work({"background_tasks": [{"type": "shell"}, "odd"]})
+          and not at_work({}) and not at_work({"background_tasks": "odd"}))
     many = shortened([str(number) for number in range(SHOWN_LINES + 5)])
     check("a long list is cut", many.endswith("... and 5 more lines")
           and len(many.splitlines()) == SHOWN_LINES + 1)
@@ -912,6 +972,8 @@ def self_test_of_the_end(check) -> None:
         check("another folder is checked by the checks beside this script",
               repository_of(folder) == ROOT and repository_of(None) == ROOT)
         self_test_of_the_turns(check, root)
+        self_test_of_what_is_kept(check, root)
+        self_test_of_the_script(check, root)
 
 
 def self_test_of_the_turns(check, root: Path) -> None:
@@ -924,15 +986,15 @@ def self_test_of_the_turns(check, root: Path) -> None:
 
     def checks(folder: Path) -> tuple[list[str], list[str]]:
         runs.append(folder)
-        counted = ["python tools/check_repo.py:", f"build: {len(found)} problem(s)", *found]
+        counted = [CHECK_REPO_FOUND, f"build: {len(found)} problem(s)", *found]
         return (counted if found else []), []
 
     def prompt(session: str) -> None:
         at_a_prompt({"cwd": str(root), "session_id": session}, checks)
 
-    def end(session: str, again: bool = False) -> tuple[int, str, str]:
-        return end_of_turn({"cwd": str(root), "session_id": session, "stop_hook_active": again},
-                           checks)
+    def end(session: str, again: bool = False, task: str = "") -> tuple[int, str, str]:
+        return end_of_turn({"cwd": str(root), "session_id": session, "stop_hook_active": again,
+                            "background_tasks": [{"type": task}] if task else []}, checks)
 
     def leave(source: str) -> str:
         """Somebody leaves a source that the checks refuse: the line that they have about it."""
@@ -944,7 +1006,7 @@ def self_test_of_the_turns(check, root: Path) -> None:
     prompt("one")
     code, output, errors = end("one")
     check("a turn is not kept going by what was there before it",
-          code == 0 and not errors and "before this turn" in output and owners in output)
+          code == 0 and not errors and WAS_THERE in output and owners in output)
     prompt("one")
     check("the person is told once, and a state is checked once",
           end("one") == (0, "", "") and len(runs) == 1)
@@ -969,7 +1031,7 @@ def self_test_of_the_turns(check, root: Path) -> None:
     prompt("one")
     code, output, errors = end("one")
     check("what changes between two turns was there before the next one",
-          code == 0 and "before this turn" in output and third in output)
+          code == 0 and WAS_THERE in output and third in output)
 
     prompt("two")
     fourth = leave("fourth.cpp")
@@ -994,6 +1056,20 @@ def self_test_of_the_turns(check, root: Path) -> None:
     check("a prompt before the first end of a turn does not begin it anew",
           end("one")[0] == BLOCK and sixth in end("one", again=True)[1])
 
+    prompt("one")
+    end("one", task="subagent")
+    leave("subagent.cpp")
+    prompt("one")
+    check("what a subagent leaves after the turn that began it is the session's own",
+          end("one")[0] == BLOCK)
+    end("one", again=True)
+    prompt("one")
+    end("one", task="shell")
+    leave("meanwhile.cpp")
+    prompt("one")
+    check("what is left while only a command runs on was there before the next turn",
+          end("one")[0] == 0)
+
     def alone() -> tuple[int, str, str]:
         """A turn after which one source that the checks refuse lies there, left by another."""
         found.clear()
@@ -1001,13 +1077,28 @@ def self_test_of_the_turns(check, root: Path) -> None:
         prompt("one")
         return end("one")
 
-    check("the person is told", "before this turn" in alone()[1])
+    check("the person is told", WAS_THERE in alone()[1])
     prompt("one")
     found.clear()
     (root / "alone.cpp").write_text("put right", encoding="utf-8")
     check("checks that pass say nothing", end("one") == (0, "", ""))
     check("what comes back after it was put right is told again",
-          "before this turn" in alone()[1])
+          WAS_THERE in alone()[1])
+
+
+def self_test_of_what_is_kept(check, root: Path) -> None:
+    """The file that the script keeps in the made-up repository, and what may stand in it."""
+
+    def meanwhile(_: Path) -> tuple[list[str], list[str]]:
+        """Checks during which another session begins a turn."""
+        late = read_kept(kept_file(root))
+        keep_turn(late, "late", [], True)
+        write_kept(kept_file(root), late)
+        return [], []
+
+    found_in(root, "a state that was not checked", kept_file(root), meanwhile)
+    check("what another session writes down while the checks run is kept",
+          turn_of(read_kept(kept_file(root)), "late").get("going"))
 
     kept: dict = {}
     for number in range(KEPT_SESSIONS + 5):
@@ -1027,6 +1118,10 @@ def self_test_of_the_turns(check, root: Path) -> None:
     check("nor is a turn kept that is not one",
           not turn_of(kept, "one") and not turn_of(kept, "two"))
 
+
+def self_test_of_the_script(check, root: Path) -> None:
+    """The script as Claude Code starts it, with an event on its standard input."""
+
     def answer(event: dict) -> tuple[int, str]:
         """What the script answers when Claude Code starts it with an event."""
         result = subprocess.run([sys.executable, __file__], input=json.dumps(event).encode(),
@@ -1040,7 +1135,7 @@ def self_test_of_the_turns(check, root: Path) -> None:
     code, output = answer({"hook_event_name": "UserPromptSubmit", "cwd": str(root),
                            "session_id": "four"})
     check("at a prompt it says nothing, and writes down what the checks find",
-          (code, output) == (0, "") and turn_of(read_kept(kept_file(root)), "four")["going"])
+          (code, output) == (0, "") and turn_of(read_kept(kept_file(root)), "four").get("going"))
     check("an event that it does not know is none of its business",
           answer({"hook_event_name": "Notification"}) == (0, ""))
 

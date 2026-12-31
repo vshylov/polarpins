@@ -2602,10 +2602,13 @@ a window before.
   question. The script now runs the checks at every prompt as well (`at_a_prompt`), keeps the
   agent going only for what they had not found then (`new_among`), and tells the person about
   the rest.
-- **Claude Code calls it a prompt when a subagent reports or another session writes,** not only
-  when the person does, and a turn that is stopped before its end has no end for a hook. A hook
-  that writes something down "at the start of a turn" has to know whether a turn is going on: the
-  script keeps that with what the checks found (`keep_turn`).
+- **Claude Code calls it a prompt when a subagent reports,** not only when the person writes: the
+  file of the script had the turn of a session as going on again right after the report of its
+  subagent. Its documents say the same of a message from another session and of a scheduled
+  task, and that a turn which is stopped before its end has no end for a hook. A hook that writes
+  something down "at the start of a turn" has to know whether a turn is going on, and a turn
+  goes on while a subagent is at work: the event at the end of a turn lists such tasks
+  (`at_work`), and the script keeps it with what the checks found (`keep_turn`).
 - **A fix is reviewed like the code that it puts right.** The fix for a command inside double
   quotes passed its own 100 checks and 48 breaks made on purpose, and took the program away from
   every command around such a command. The author's tests had no command with a program or an

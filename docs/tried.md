@@ -3790,13 +3790,24 @@ Claude desktop app, in its automatic mode, and tried them there and with Claude 
   `"$(pwd)/build/Release/PolarPins.exe"` was no longer refused. The others: `cmake --workflow`
   runs the tests, `--profile=` with nothing after it is the real profile, and a prompt in a turn
   that is going on, as when a subagent reports, moved the start of the turn. The reader of
-  commands and the end of a turn were written again. Not all of the seven smaller things were
-  put right: the decision record names what the script still cannot tell.
+  commands and the end of a turn were written again.
+- **The same subagent looked again,** for 20 minutes, with 450 command lines and 58 breaks of its
+  own. The twelve commands that had lost their program had their verdicts back. One fault that
+  mattered was left: what a subagent in the background makes worse after the turn of its session
+  has ended counted as there before the next turn. A turn now goes on while such a subagent is at
+  work. Of the smaller things, comments of cmd.exe and of PowerShell between `<#` and `#>`, a
+  target after `build-t`, and the number of a line in what a check says were put right. The
+  decision record names what the script still does not see. The self-test has 157 checks now, and
+  notices each of 91 breaks made on purpose.
+- **A report of a subagent is a prompt:** after the second report, the file of the script had the
+  turn of the session as going on, which only a prompt writes there.
 - **A script that breaks:** while the script could not start, for a name that was missing in it,
   the commands of the session ran: Claude Code took that for a hook that failed, not for a refusal.
 
-Not tried: a turn that an event of the desktop app begins, without a prompt. A question of the hook
-about `cmake --build` with the target that runs all the tests, in a session. A
+Not tried: the end of a turn as it is now, in a session: with what the checks found when the turn
+began, with a subagent at work, and after a turn that was stopped. A turn that an event of the
+desktop app begins, without a prompt. A question of the hook about `cmake --build` with the target
+that runs all the tests, or about a workflow, in a session. A
 session that starts with the settings in place, which asks whether it trusts the
 folder first. A session that the desktop app starts in a worktree of its own. The question in
 another mode than the automatic one. A turn that ends with sources that are not formatted, other

@@ -85,7 +85,12 @@ PowerShell, Edit, Write and NotebookEdit, at every prompt, and at the end of a t
   a turn is going on counts as made worse by that turn. So does what changes between two turns
   when no prompt begins the second, as after an event of the desktop app, or when the first was
   stopped before its end. So the agent is told only what the checks had not found before, and to
-  leave the rest alone.
+  leave the rest alone. `tools/format.py` formats every source, though, also one of the owner
+  that the agent was not told about.
+- A turn goes on while a subagent of the session is at work, also after the session has ended its
+  own turn: the report of the subagent is a prompt for Claude Code, and what the subagent has made
+  worse is then still the session's to put right. A command that runs on, such as a server, does
+  not keep a turn going.
 - The script needs `python` in the path of the shell that Claude Code runs hooks in. What happens
   without it was not tried.
 - What the checks last found, what the person was last told, and what the checks had found when
@@ -97,4 +102,8 @@ PowerShell, Edit, Write and NotebookEdit, at every prompt, and at the end of a t
 - The reader of commands knows quotes, comments, here-documents, and a command inside a command,
   as in `"$(...)"`. It was written twice in a day: a second review found that the first way of
   reading a command inside double quotes took the program away from the command around it.
+- What the reader still does not see, besides variables: a script that a here-document hands to a
+  shell, as after `bash <<'EOF'`. A path that a command inside the command puts together, as in
+  `"$(cygpath -u "$APPDATA")/PolarPins"`. And a `case` inside `$(...)`, whose bracket it takes for
+  the end.
 - [tried.md](../tried.md#the-hooks-of-claude-code) says what was tried, and what was not.
