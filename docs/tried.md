@@ -3804,8 +3804,15 @@ and the analysis had passed:
 - `cmake --build --target RUN_TESTS` runs all the tests without a question.
 - `pwsh -c cmake ... /m` and `cmd //c cmake` pass in Bash, where Git Bash changes `/m` all the same.
 
-They were not put right on that day. Not tried: a review by a subagent or a new session, which is
-what the rule asks for, and how long one takes.
+They were put right on the same day, in pull request 99. Their fixes were reviewed as the rule asks
+for, three times, by a subagent that was given the command for the diff and `AGENTS.md`, and
+nothing of what the author thought of the change. It took 24, 20 and 8 minutes, compared the old
+and the new script on 250, 450 and 587 command lines, and found four, one and one faults that
+mattered. The first of them was a fault of a fix: it had passed 100 checks and 48 breaks made on
+purpose.
+
+Not tried: a review in a new session, a review of a change to the program itself, and a review
+by another agent than Claude Code.
 
 ## Releases
 

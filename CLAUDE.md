@@ -17,8 +17,9 @@ them in that file, and only what is about Claude Code in this one.
   person, and runs `tools/check_repo.py` and `tools/format.py --check` when a turn ends. The hooks
   are a net: the rules hold where they see nothing
   ([decision 0124](docs/decisions/0124-hooks-of-claude-code-keep-three-rules.md)).
-- **The review before a pull request** is `/code-review` in a subagent or in a new session. In the
-  session that wrote the change it reads with what the author already believes.
+- **The review before a pull request** is a subagent with a context of its own, which is given
+  the command for the diff and `AGENTS.md`, or `/code-review` in a new session. In the session
+  that wrote the change, `/code-review` reads with what the author already believes.
 - **Run CMake from PowerShell.** Git Bash turns `/m` into a path, the build fails, and the tests
   then run the old program.
 - **`%APPDATA%` may not be the real one.** In the Claude desktop app, the programs that tools start

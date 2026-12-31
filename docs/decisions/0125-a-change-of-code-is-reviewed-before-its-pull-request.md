@@ -44,6 +44,9 @@ found six faults that the self-test, 22 breaks made on purpose and the analysis 
 - The rule is a text, as the three rules of decision 0124 were before the hooks: an agent can
   forget it. The line in the template stays unchecked then, where the owner sees it before he
   merges.
-- A change takes one review longer. How long was not measured: the first one was read in the
-  session itself.
+- A change takes one review longer. The three reviews of the fixes for the hooks took a subagent
+  24, 20 and 8 minutes.
+- What is put right after a review can need a review of its own. The first fix for one of the six
+  faults broke more than it mended, and the second review found that. So a review can come more
+  than once before a pull request, each time of the new commit alone.
 - Other agents than Claude Code review with what they have. The rule does not name a tool.
