@@ -2776,7 +2776,7 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   Without them the kit goes on, and in 2026-12 it said that the program is not DPI-aware and has
   files for another processor. Its log, in `%LOCALAPPDATA%\Microsoft\AppCertKit`, said "Class not
   registered". The user has to be an administrator there and signed in. The task needs `-RunLevel
-  Highest`. A run takes about a minute.
+  Highest`. A run takes about a minute. `tools/package_in_sandbox.ps1 -Kit` does all of this.
 
 ### Pictures of the screen in the sandbox
 
@@ -2911,6 +2911,11 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
 - **`Test-Path` on a folder that is being deleted fails with "Access is denied"** under
   `$ErrorActionPreference = 'Stop'`, as it did while the uninstaller removed the folder of the
   program. `[IO.Directory]::Exists` answers `$true` or `$false`.
+- **In Windows PowerShell 5.1 a single object that PowerShell made itself has no `Count`.** A
+  function that ends with `@(...)` still gives one item back alone. A process or a file answers 1
+  to `.Count` then, but an item of `Get-StartApps` answers nothing: the check "it is in the list
+  of apps, once" of `tools/package_trial/use.ps1` failed with the one app in its hand. Put `@()`
+  around the call, where the result is counted.
 
 ### Encodings and line ends
 

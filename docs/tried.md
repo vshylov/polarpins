@@ -3998,7 +3998,9 @@ On 2026-12-25 the owner released 0.7.0, the version with two fingers on a touch 
 
 On 2026-12-27 a model asked VirusTotal what antivirus programs say about the files, as the owner
 had asked, with the owner's key for its public API and the Python package `vt-py`. The scripts were
-not kept in the repository. None of the files is signed.
+not kept in the repository. [Since then the look-up is `tools/virustotal.py`, without that
+package: see [the trials of a release, kept as tools](#the-trials-of-a-release-kept-as-tools).]
+None of the files is signed.
 
 - **A build of `main` at `6b25226`,** a `PolarPins.exe` of 4 576 256 bytes that the owner had
   uploaded six minutes after it was built, with the SHA-256
@@ -4274,7 +4276,9 @@ that copy for one that `release.yml` had made at `refs/tags/v1.0.0`. The program
 license and `NOTICE.txt` of the package were the files of the release byte for byte, and its
 manifest had the identity from Partner Center and the version 1.0.0.0. It was tried in Windows
 Sandbox on build 26100.10251 at 125%, signed there with a certificate that names the same
-publisher. The scripts were not kept in the repository.
+publisher. The scripts were not kept in the repository. [Since then they are
+`tools/package_in_sandbox.ps1`: see
+[the trials of a release, kept as tools](#the-trials-of-a-release-kept-as-tools).]
 
 - **The Windows App Certification Kit,** 10.0.26100.9457, gave `PASS` again, with 23 of its 24
   tests and all 13 that it does not call optional. "Blocked executables" names two things now:
@@ -4342,6 +4346,55 @@ the inch this time and 120 before. The package has 3 332 436 bytes.
   one. Partner Center had not seen this package when this was written. [Since then it has: the
   same evening Partner Center took it in place of that of 1.0.0 and showed it as "Validated", and
   the page of the submission named this package alone.]
+
+### The trials of a release, kept as tools
+
+*When: 2026-12-31 · Windows: Windows Sandbox, Windows 11 build 26100.10251, from Windows 11 Pro
+build 26300 · Screen: 100%, 125% and 150% in the sandbox · By: a model.*
+
+The scripts of the trials above had been written for one release each and left in `out`, which
+is not in the repository, so the next release began with a search for them. Those that are run
+again are tools now. Each was tried once more as a tool, with the files of 1.0.1 in `dist`.
+
+- **An update of a published version** is `tools/release_in_sandbox.ps1 -From`, in the place of a
+  script that made a changed copy of that tool for each version. Over the published 1.0.0 all its
+  40 checks passed. Without `-From` it has 40 checks too, five more than before: the files of the
+  profile to the letter, and the version of the program and of the entry among the installed apps
+  after Setup has run again. They passed. With the installer of 1.0.1 under the name of a version
+  0.0.1 it failed, as it should, on the program of the version before and on the entry among the
+  installed apps, and a Setup that was not the one of the `sha256sums.txt` beside it was refused
+  before the sandbox started.
+- **The package for the Store** is tried by `tools/package_in_sandbox.ps1`. The package of 1.0.1
+  passed all 27 checks of its two sign-ins, and the Windows App Certification Kit,
+  10.0.26100.9457, gave `PASS`, with 23 of its 24 tests, "Blocked executables" being the one.
+  Each of the two took about two minutes. The logs of the trials above only said what was seen.
+  Now the lines that have to be so are checks, and the script fails on one: it did at once, on a
+  mistake of the check itself ([lessons.md](lessons.md#git-bash-and-powershell)). It takes the
+  name and the publisher from the manifest of the package, and the numbers of the command and of
+  the switch from the sources.
+- **Setup in every language** is `tools/setup_in_sandbox.ps1`. In English, Czech and Japanese at
+  100% it brought back 32 pictures: two of the dialog of the languages, and ten for each
+  language. A language took 38 seconds. In Japanese and Ukrainian at 150%, with Windows in the
+  dark mode, it brought back nine for each: the window that shows the progress of the uninstaller
+  was gone before its picture, as it was for one of two languages in one more run at 100%. A
+  language that the installer does not have was refused before the sandbox started. Of the sheets
+  of `tools/setup_shots/sheets.py`, a page at 100% and a message in the dark were looked at.
+- **The listings of the Store** are filled and checked by the five scripts of
+  `tools/store_listings`. On the file that Partner Center had exported on 2026-12-29, they wrote
+  and printed what the scripts of that day do, to the byte: the file with everything, the file of
+  the texts alone, the 15 folders of the small steps, and the folder with the icon. A changed
+  text and a changed picture were noticed by the scripts that check.
+- **VirusTotal** is asked by `tools/virustotal.py`, which needs no package of Python now: it
+  talks to the API itself. For the published installer of 0.7.0 it printed the two engines of
+  2026-12-27, and saved the four reports. A file that VirusTotal has never seen came back as
+  `NotFoundError`. What it prints of the saved reports is what the scripts of that day print, to
+  the letter. It uploads nothing: the script that uploaded files was not taken over.
+- Not tried: `-From` with a version whose Setup `gh` has to download first, and with a draft.
+  The package tried with `-Program` of a release. The kit when it does not say `PASS`. Setup in
+  the other ten languages as a tool, and a language in which it fails. The scripts of the
+  listings on an export that has texts, pictures or "What's new in this version" already.
+  VirusTotal over its quota. Nothing was imported into Partner Center, and nothing was uploaded
+  to VirusTotal.
 
 ### The pictures for the page in the Microsoft Store
 
@@ -4435,7 +4488,9 @@ The owner exported the listings of the submission as a CSV file. It had the 14 l
 columns, and nothing in them but the name of the program. A model filled it in by a script, from
 `packaging/store/listing` and [submission.md](../packaging/store/submission.md#store-listings),
 and compared the result with these sources by another script, which reads the parts of a listing
-as `tools/check_repo.py` does. The scripts were not kept in the repository.
+as `tools/check_repo.py` does. The scripts were not kept in the repository. [Since then they are
+in `tools/store_listings`: see
+[the trials of a release, kept as tools](#the-trials-of-a-release-kept-as-tools).]
 
 - **A folder with the file and all 84 pictures, 143 MB, was not taken.** After "Import folder" the
   page showed "Importing" and a bar that stopped at about a third, while the console of the

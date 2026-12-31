@@ -217,7 +217,11 @@ A listing has 30 texts and seven pictures, and there are 14 of them, so they are
 "Export listings" on the page of the product gives a CSV file with a row for each field and a
 column for each language, and "Import listings" takes it back. The owner did that on 2026-12-29:
 [tried.md](../../docs/tried.md#the-listings-imported-into-partner-center) says how it went. The
-scripts that filled the files were not kept in the repository. The rules are those of the
+scripts that fill the files are in `tools/store_listings`, and each says at its top what it
+takes: `fill_listings.py` fills the export, `verify_listings.py` reads the result back in
+another way, `make_picture_steps.py` and `verify_picture_steps.py` make and check the folders of
+the small steps below, and `add_logo.py` adds the icon. None of them fills "What's new in this
+version". The rules are those of the
 [documentation of Microsoft](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/import-and-export-store-listings),
 but for the last one, which the first import taught.
 

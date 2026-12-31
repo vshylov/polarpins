@@ -42,14 +42,25 @@ The version of the profile format is another number, in `src/core/profile_format
      photos are the same after its folder has moved, and Setup refuses while it runs;
    - Setup, silent and for the current user: the files, the shortcut, the entry among the installed
      apps, a new start with the same photos, and the startup entry;
-   - Setup again while the program runs: it closes the program and starts it again, and the photos
-     and the startup entry stay;
+   - Setup again while the program runs: it closes the program and starts it again, the photos
+     and the startup entry stay, and `photos.ini` and `options.ini` are the same to the letter;
    - uninstalling while the program runs: the profile stays, and the program, the shortcut and the
      startup entry do not.
 
    It prints every check, and fails if one did not pass. Without `-Tag` it tries the files that
    `tools/make_installer.ps1` and `tools/make_portable_copy.ps1` have made in `dist`, so a release
    can be tried before it is tagged.
+
+   Then try the update from each version that was published, as a user gets it. With `-From` the
+   Setup of that version installs first, and its program makes the profile. `gh` downloads that
+   Setup into `out\published-X.Y.Z` if it is not there, and the script checks it against the
+   `sha256sums.txt` of its release. One sandbox runs at a time:
+
+   ```powershell
+   foreach ($before in '0.6.0', '0.8.1', '1.0.0') {
+       .\tools\release_in_sandbox.ps1 -Tag vX.Y.Z -From $before -Work out\release-update-$before
+   }
+   ```
 
    Then a person tries what the script cannot, best on a computer or a virtual machine without
    Polar Pins:
@@ -61,8 +72,8 @@ The version of the profile format is another number, in `src/core/profile_format
    - Add a photo by hand, quit and start the program again. The photo is still there.
    - Open the help in English and in another language, in the installed program and in the
      portable copy.
-   - Install it over the version before while that one runs. Setup closes it, and the photos and
-     settings stay. The script installs the files only over themselves.
+   - Install it over the version before on a computer that has photos of its own. The script
+     updates only a profile with the five photos of a first start.
 5. The owner publishes the draft.
 6. Set `release` in `site/zola.toml` to the version. This shows the download buttons on the site, so
    it comes **after** publishing. The links work only if the repository is public, too. See that
@@ -112,7 +123,11 @@ cmake --build --preset release --target PolarPins
   itself on another Windows has not been tried, see [the roadmap](roadmap.md). In the light
   theme the message boxes, such as the question before leaving Setup, are those of Windows,
   and their Yes and No are in the language of Windows. In the dark theme Inno Setup draws them
-  in the language of Setup.
+  in the language of Setup. For a new language, or a change of a page, look at them again:
+  `.\tools\setup_in_sandbox.ps1` goes through Setup and the uninstaller in every language in
+  Windows Sandbox, in 40 seconds a language, and brings back a picture of every page and
+  message. `-Scale` and `-Dark` give another display scale and the dark theme, and
+  `python tools\setup_shots\sheets.py` puts each page in every language on one sheet.
 - **Light and dark.** `WizardStyle=modern dynamic` follows the theme of Windows. `wizard.png`, the
   picture at the top right of the pages, is named for both themes, or the dark one would show
   that of Inno Setup.
@@ -172,10 +187,15 @@ Expand-Archive out\store\polarpins-X.Y.Z-x64.zip out\store\files
   ([decision 0105](decisions/0105-the-pictures-for-the-store-are-made-in-windows-sandbox.md)).
   Make them again when a window, a menu or a text that they show has changed, with
   `-Program out\store\files\PolarPins.exe` at the tag of the release, and look at each of them.
-- **It is not signed.** The Store signs what it accepts. To try it, sign a copy in Windows Sandbox
-  with a certificate made there. Never trust such a certificate on a real computer.
+- **It is not signed.** The Store signs what it accepts, and Windows installs no unsigned package.
+  `.\tools\package_in_sandbox.ps1` signs a copy in Windows Sandbox, with a certificate that is made
+  there and gone with it, and tries the package as a user who is no administrator, in two minutes:
+  installed, started from the list of apps, started again, "Start with Windows" turned on, the
+  start by Windows at the next sign-in, and removed while it runs. Never trust such a certificate
+  on a real computer.
 - **The Windows App Certification Kit** makes tests that the Store may make, too. Run it on the
-  package before sending it, in Windows Sandbox, since it wants an administrator
+  package before sending it: `.\tools\package_in_sandbox.ps1 -Kit` does that in Windows Sandbox,
+  since the kit wants an administrator
   ([lessons.md](lessons.md#windows-sandbox-and-remote-desktop)). What it says of the program is in
   [tried.md](tried.md#a-package-for-the-microsoft-store).
 - **The last number of the version is 0**, as the Store wants it for itself.
@@ -196,6 +216,14 @@ The files are not signed, so Windows SmartScreen warns about them. They will be 
 SignPath Foundation as soon as it accepts Polar Pins
 ([decision 0093](decisions/0093-the-files-are-signed-by-signpath-foundation-once-it-accepts-polar-pins.md)).
 Copies in the Microsoft Store are signed by Microsoft.
+
+Some antivirus programs take a file that is not signed and that few people have for a threat.
+VirusTotal can be asked what they say: `python tools/virustotal.py lookup out\virustotal
+dist\polarpins-X.Y.Z-x64-setup.exe` sends the SHA-256 of the file and prints the engines that
+found something. It needs a key for the API of VirusTotal in `VIRUSTOTAL_API_KEY`, and it uploads
+nothing. VirusTotal knows a file only once someone has uploaded it there, which makes a public
+record of it and gives the file to the vendors: the owner decides that. What was said of the
+files in 2026-12 is in [tried.md](tried.md#the-files-of-a-release-which-are-not-signed).
 
 [SignPath Foundation](https://signpath.org/terms) signs open source programs for free. In 2026-12 its
 terms asked for:

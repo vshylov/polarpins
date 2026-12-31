@@ -186,10 +186,17 @@ cmake --build --preset release --target PolarPins
 .\tools\make_portable_copy.ps1      # polarpins-X.Y.Z-x64.zip
 .\tools\make_package.ps1            # polarpins-X.Y.Z-x64.msix, one to try
 .\tools\release_in_sandbox.ps1      # tries the first two in Windows Sandbox
+.\tools\release_in_sandbox.ps1 -From 1.0.0  # the same, as an update of a published version
+.\tools\package_in_sandbox.ps1      # tries the package there, as a user would have it
+.\tools\package_in_sandbox.ps1 -Kit # has the Windows App Certification Kit look it over
+.\tools\setup_in_sandbox.ps1        # a picture of every page of Setup, in every language
 ```
 
 The files that people download are not made on a computer of ours: a tag has GitHub build them.
-[releasing.md](releasing.md) has the steps, and how the package for the Store is made.
+[releasing.md](releasing.md) has the steps, and how the package for the Store is made. It also
+says when `tools/virustotal.py` asks what antivirus programs make of the files, and
+[submission.md](../packaging/store/submission.md#importing-the-listings) when the scripts of
+`tools/store_listings` fill the texts and the pictures of the page in the Store.
 
 ## The site
 
