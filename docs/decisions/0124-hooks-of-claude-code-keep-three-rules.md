@@ -36,9 +36,12 @@ PowerShell, Edit, Write and NotebookEdit, and at the end of a turn.
   tests without `--filter`, and a command that names the real profile. The person reads why, and
   allows it or not.
 - **Checked at the end of a turn:** `tools/check_repo.py` and `tools/format.py --check`, if a
-  commit was made or a file has changed since they last passed. What they found goes to the agent,
-  which goes on once to put it right. If they still fail then, the person is told, and the turn
-  ends.
+  commit was made or a file has changed since they last ran. If the turn has changed the
+  repository, what they found goes to the agent, which goes on once to put it right. If they still
+  fail then, or if they fail on what was there before the turn, the person is told, and the turn
+  ends. To know what a turn has changed, the script writes down the state of the repository at
+  every prompt. The first version held the agent to everything in the folder, also to unfinished
+  work of the owner: a review found that on the day it was merged.
 - **The script has a self-test,** and CI runs it with those of the other checks.
 - **The rules stay in `AGENTS.md` and `CLAUDE.md`.** The hooks act for Claude Code only, and see
   only what the words of a command show.
@@ -72,11 +75,16 @@ PowerShell, Edit, Write and NotebookEdit, and at the end of a turn.
   script starts that the command runs. `--quit`, which closes a copy that the agent did not start,
   the startup entry, and the terminals of other tools are not looked at.
 - Every command and every change of a file waits for the script: 0.15 seconds, measured in a
-  session. The end of a turn takes 2.6 seconds when something has changed, and 0.3 otherwise.
+  session. The end of a turn takes 2.6 seconds when something has changed, and 0.3 otherwise, as
+  does every prompt.
+- A turn that no prompt begins, as after an event of the desktop app, is measured from the end of
+  the turn before it. What the owner changes in between then counts as changed by the agent. So
+  the agent is told to leave alone what it has not changed, and to say so.
 - The script needs `python` in the path of the shell that Claude Code runs hooks in. What happens
   without it was not tried.
-- The state that the checks last passed is in the file `polarpins-checks-passed`, in the folder
-  that Git keeps for the worktree. Deleting it makes the checks run again.
+- What the checks last found, and the state at the start of the turn of each session, are in the
+  file `polarpins-hooks.json`, in the folder that Git keeps for the worktree. Deleting it makes the
+  checks run again.
 - A command that only mentions a program can be taken for a start of it: the words after
   `Start-Process`, or a text in quotes that the reader splits wrongly. The answer then says what the
   rule is about, and the command can be written in another way.

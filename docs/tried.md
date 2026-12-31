@@ -3777,8 +3777,19 @@ Claude desktop app, in its automatic mode, and tried them there and with Claude 
   changed, and 0.3 when nothing has.
 - **The self-test:** its 63 checks pass. Of 22 breaks made on purpose it noticed all, after two
   tests were made stronger.
+- **After the first review,** on the same day, six faults were put right, each with tests that
+  failed before: 100 checks, and 48 breaks made on purpose, all noticed. In the session,
+  `out="$(cmake --version)"` in the Bash tool was refused. With `claude -p` in a worktree that
+  had a source which the checks refuse: a turn that only answered a question ended at once, and
+  the person was told what the checks had found. A turn in which the agent wrote a second such
+  source was kept going once, the agent left the first source alone and said why it would not
+  change its own, and then the person was told.
+- **A script that breaks:** while the script could not start, for a name that was missing in it,
+  the commands of the session ran: Claude Code took that for a hook that failed, not for a refusal.
 
-Not tried: a session that starts with the settings in place, which asks whether it trusts the
+Not tried: a turn that an event of the desktop app begins, without a prompt. A question of the hook
+about `cmake --build` with the target that runs all the tests, in a session. A
+session that starts with the settings in place, which asks whether it trusts the
 folder first. A session that the desktop app starts in a worktree of its own. The question in
 another mode than the automatic one. A turn that ends with sources that are not formatted, other
 than in the self-test. A computer without Python in the path, or without Git Bash. A session in the
