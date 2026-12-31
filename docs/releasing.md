@@ -219,8 +219,10 @@ Copies in the Microsoft Store are signed by Microsoft.
 
 Some antivirus programs take a file that is not signed and that few people have for a threat.
 VirusTotal can be asked what they say: `python tools/virustotal.py lookup out\virustotal
-dist\polarpins-X.Y.Z-x64-setup.exe` sends the SHA-256 of the file and prints the engines that
-found something. It needs a key for the API of VirusTotal in `VIRUSTOTAL_API_KEY`, and it uploads
+out\published-X.Y.Z\polarpins-X.Y.Z-x64-setup.exe` sends the SHA-256 of the file and prints the
+engines that found something. Ask about a file as it was downloaded from the release: one that
+`tools/make_installer.ps1` made here, in `dist`, has another hash, and VirusTotal does not know
+it. The script needs a key for the API of VirusTotal in `VIRUSTOTAL_API_KEY`, and it uploads
 nothing. VirusTotal knows a file only once someone has uploaded it there, which makes a public
 record of it and gives the file to the vendors: the owner decides that. What was said of the
 files in 2026-12 is in [tried.md](tried.md#the-files-of-a-release-which-are-not-signed).

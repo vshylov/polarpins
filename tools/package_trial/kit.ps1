@@ -5,6 +5,10 @@
 $ErrorActionPreference = 'Continue'
 $in = 'C:\polarpins\in'
 $out = 'C:\polarpins\out'
+# This script changes the registry and signs out. Only the sandbox has the folder of its files.
+if (-not (Test-Path (Join-Path $in 'settings.json'))) {
+    throw 'This script is for the session in Windows Sandbox of tools\package_in_sandbox.ps1'
+}
 # Lines appended to a file in a shared folder can be lost (docs/lessons.md): the log is kept
 # here and copied at the end.
 $log = Join-Path $env:TEMP 'kit-log.txt'

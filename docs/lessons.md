@@ -2670,8 +2670,9 @@ From 2026-12-29, when the listings of the Microsoft Store went in:
 ## Windows Sandbox and Remote Desktop
 
 `tools/shots_in_sandbox.ps1`, `tools/tests_in_sandbox.ps1`, `tools/release_in_sandbox.ps1`,
-`tools/make_store_screenshots.ps1` and `tools/sandbox_session` do what this section describes. The
-four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
+`tools/package_in_sandbox.ps1`, `tools/setup_in_sandbox.ps1`, `tools/make_store_screenshots.ps1`
+and `tools/sandbox_session` do what this section describes. The six scripts share the set-up of
+the sandbox, in `tools/windows_sandbox.ps1`.
 
 ### Starting a sandbox and sharing folders
 

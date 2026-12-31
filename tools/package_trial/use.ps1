@@ -8,6 +8,10 @@
 $ErrorActionPreference = 'Continue'
 $in = 'C:\polarpins\in'
 $out = 'C:\polarpins\out'
+# This script installs a package and signs out. Only the sandbox has the folder of its files.
+if (-not (Test-Path (Join-Path $in 'settings.json'))) {
+    throw 'This script is for the session in Windows Sandbox of tools\package_in_sandbox.ps1'
+}
 # Lines appended to a file in a shared folder can be lost (docs/lessons.md): the log is kept
 # here and copied at the end. The files here also tell the second sign-in that it is the second.
 $mine = Join-Path $env:USERPROFILE 'trial'
@@ -198,6 +202,14 @@ function Get-PackageData {
 }
 # The profile of the program in a package (docs/decisions/0099).
 function Get-PackageProfile { Join-Path (Get-PackageData) 'LocalState\PolarPins' }
+# The sections of the photos in photos.ini of that profile, in their order.
+function Get-Photos {
+    $ini = Join-Path (Get-PackageProfile) 'photos.ini'
+    if (-not (Test-Path -LiteralPath $ini)) { return '' }
+    return (@(Get-Content -LiteralPath $ini | Where-Object { $_ -match '^\[\d{5,9}\]$' }) -join ' ')
+}
+# Where the first sign-in leaves them for the second.
+$photosOfFirstSignIn = Join-Path $mine 'photos.txt'
 
 function Start-FromTheList([int]$seconds) {
     Start-Process explorer.exe "shell:AppsFolder\$((Get-Package).PackageFamilyName)!PolarPins"
@@ -256,10 +268,12 @@ function Test-Program([string]$when, [bool]$manager) {
         "$([Desk]::Photos()) visible photos, owner: $([Desk]::OwnersOfPhotos())"
 
     $windows = [Desk]::Tops()
-    $opened = $windows -like 'PolarPins.Sdi/*'
-    $state = if ($manager) { 'open' } else { 'not open' }
-    Check "$when the Photo Manager is $state" `
-        ($opened -eq $manager -and $windows -notlike '*;*') "windows: $windows"
+    if ($manager) {
+        Check "$when the Photo Manager is open, and no other window" `
+            ($windows -like 'PolarPins.Sdi/*' -and $windows -notlike '*;*') "windows: $windows"
+    } else {
+        Check "$when no window is open" ($windows -eq 'none') "windows: $windows"
+    }
 
     $folder = Get-PackageProfile
     $files = @(Get-ChildItem $folder -Recurse -File -ErrorAction SilentlyContinue)
@@ -355,6 +369,7 @@ function Test-FirstSignIn {
     $option = @(Get-Content (Join-Path (Get-PackageProfile) 'options.ini') |
         Where-Object { $_ -match '^AutoStart=' })
     Check 'options.ini has AutoStart=1' ($option -contains 'AutoStart=1') ($option -join ' ')
+    Set-Content $photosOfFirstSignIn (Get-Photos)
     Start-Process $classic '--quit' -Wait
     Check 'a program outside the package closes it with --quit' `
         (Wait-Until { -not (Get-Running) } 20) ''
@@ -366,6 +381,9 @@ function Test-SecondSignIn {
     Check 'Windows starts the program at the sign-in' (Wait-Until { Get-Running } 90) ''
     Start-Sleep -Seconds 8
     Test-Program 'after the sign-in:' $false
+    $first = "$(Get-Content $photosOfFirstSignIn -Raw -ErrorAction SilentlyContinue)".Trim()
+    $now = Get-Photos
+    Check 'after the sign-in: the same photos as before it' ($now -and $now -eq $first) $now
     [Desk]::Shot((Join-Path $mine 'after-sign-in.png'))
     Test-TaskIsOn 'after the sign-in: the task is on, and the settings show it'
 

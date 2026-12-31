@@ -4026,6 +4026,8 @@ None of the files is signed.
   did not know them, and the model uploaded them, as the owner had said.
   - The archive: none of the 68 engines that take an archive found anything. SecureAge is not one
     of them. The program inside was listed as a part of the archive, with no analysis of its own.
+    [Since then it has one, made four seconds after that of the installer: asked about on
+    2026-12-31, 1 of 70 engines, SecureAge, called the program malicious.]
   - The installer: 2 of 70. SecureAge said `Malicious` again, and CrowdStrike
     `win/malicious_confidence_60% (D)`. Microsoft found nothing in either file.
   - The sandbox Jujubox got as far as "Select Setup Language". CAPE installed the program and
@@ -4050,8 +4052,9 @@ None of the files is signed.
   of a model, CrowdStrike gave a confidence of 60%, and SecureAge gave no name.
 - Not tried: the files downloaded in a browser and started, with an antivirus program other than
   Microsoft Defender. Defender with a higher level of blocking by the cloud. The program of 0.7.0
-  at VirusTotal by itself. Whether a report of a false positive to Microsoft, SecureAge or
-  CrowdStrike changes what they say.
+  at VirusTotal by itself. [Since then VirusTotal was asked about it, see the archive above.]
+  Whether a report of a false positive to Microsoft, SecureAge or CrowdStrike changes what they
+  say.
 
 On 2026-12-27 the owner released 0.8.0, the version with the dark look and with pictures of the
 help that the program draws: the tag `v0.8.0` on `main` at `760ccc6`. `release.yml` took nine and a
@@ -4365,7 +4368,7 @@ again are tools now. Each was tried once more as a tool, with the files of 1.0.1
   installed apps, and a Setup that was not the one of the `sha256sums.txt` beside it was refused
   before the sandbox started.
 - **The package for the Store** is tried by `tools/package_in_sandbox.ps1`. The package of 1.0.1
-  passed all 27 checks of its two sign-ins, and the Windows App Certification Kit,
+  passed all 28 checks of its two sign-ins, and the Windows App Certification Kit,
   10.0.26100.9457, gave `PASS`, with 23 of its 24 tests, "Blocked executables" being the one.
   Each of the two took about two minutes. The logs of the trials above only said what was seen.
   Now the lines that have to be so are checks, and the script fails on one: it did at once, on a
@@ -4377,8 +4380,10 @@ again are tools now. Each was tried once more as a tool, with the files of 1.0.1
   language. A language took 38 seconds. In Japanese and Ukrainian at 150%, with Windows in the
   dark mode, it brought back nine for each: the window that shows the progress of the uninstaller
   was gone before its picture, as it was for one of two languages in one more run at 100%. A
-  language that the installer does not have was refused before the sandbox started. Of the sheets
-  of `tools/setup_shots/sheets.py`, a page at 100% and a message in the dark were looked at.
+  run in English alone into the folder of the first one left the 11 pictures of that run there,
+  and none of the other two languages. A language that the installer does not have was refused
+  before the sandbox started. Of the sheets of `tools/setup_shots/sheets.py`, a page at 100% and
+  a message in the dark were looked at.
 - **The listings of the Store** are filled and checked by the five scripts of
   `tools/store_listings`. On the file that Partner Center had exported on 2026-12-29, they wrote
   and printed what the scripts of that day do, to the byte: the file with everything, the file of
@@ -4388,7 +4393,15 @@ again are tools now. Each was tried once more as a tool, with the files of 1.0.1
   talks to the API itself. For the published installer of 0.7.0 it printed the two engines of
   2026-12-27, and saved the four reports. A file that VirusTotal has never seen came back as
   `NotFoundError`. What it prints of the saved reports is what the scripts of that day print, to
-  the letter. It uploads nothing: the script that uploaded files was not taken over.
+  the letter, but for the report of the program inside the archive, which has no analysis of its
+  own: the script of that day stopped there with an error. It uploads nothing: the script that
+  uploaded files was not taken over. Neither were two that printed the imports of the program
+  and the matches of chosen signatures, for one question of that day. Two files of one name are
+  refused, since their reports would have one name, and a file that is known without an analysis
+  of its own counts as not known: that was tried with the saved report in the place of an answer.
+- **The scripts of the sessions** install, uninstall and sign out, so each one stops at once
+  where the folder of its sandbox is missing. The beginning of each, up to that check, was run
+  outside a sandbox, and stopped. The rest of them never ran there.
 - Not tried: `-From` with a version whose Setup `gh` has to download first, and with a draft.
   The package tried with `-Program` of a release. The kit when it does not say `PASS`. Setup in
   the other ten languages as a tool, and a language in which it fails. The scripts of the

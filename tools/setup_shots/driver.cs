@@ -301,7 +301,7 @@ public static class Driver {
 
     public static IntPtr Foreground() { return GetForegroundWindow(); }
 
-    // Top-level windows of a class, including those that are not visible, such as a drop-down list.
+    // The visible top-level windows of a class, such as an open drop-down list.
     public static List<IntPtr> AllOfClass(string name) {
         Aware();
         List<IntPtr> found = new List<IntPtr>();

@@ -51,7 +51,8 @@ the sha256sums.txt of its release, and it is checked against that file. Without
 -From the script installs the files only over themselves.
 
 What a person still has to try is in docs/releasing.md: the files downloaded in
-browsers, SmartScreen, the pages of Setup, a photo added by hand, and the help.
+browsers, SmartScreen, the pages of Setup, a photo added by hand, the help, and
+an update on a computer that has photos of its own.
 
 Windows Sandbox has to be turned on once, as an administrator, and Windows
 restarted:

@@ -3,6 +3,10 @@
 # message, and signs out. Under Windows PowerShell 5.1.
 $in = 'C:\shots\in'
 $out = 'C:\shots\out'
+# This script installs, uninstalls and signs out. Only the sandbox has the folder of its files.
+if (-not (Test-Path (Join-Path $in 'settings.json'))) {
+    throw 'This script is for the session in Windows Sandbox of tools\setup_in_sandbox.ps1'
+}
 $pictures = Join-Path $out 'pictures'
 # Lines appended to a file in the shared folder were lost: the log is kept here and copied.
 $logFile = Join-Path $env:TEMP 'setup-shots-log.txt'

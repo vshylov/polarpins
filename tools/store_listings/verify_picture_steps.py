@@ -122,7 +122,10 @@ class Steps:
     def last_problems(self, last):
         """The last folder: a file alone, with every caption and the terms of the license."""
         problems = []
-        for row, old in zip(rows_of_step(last), self.base):
+        rows = rows_of_step(last)
+        if len(rows) != len(self.base):
+            problems.append(f"{last.name}: another number of rows")
+        for row, old in zip(rows, self.base):
             caption = CAPTION.match(row[0])
             for column, language in self.languages():
                 if caption:

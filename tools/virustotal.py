@@ -9,7 +9,9 @@ it answered.
     python tools/virustotal.py members ARCHIVE.zip
 
 lookup     asks for each file, saves the report as FOLDER/NAME.json and prints the verdicts in
-           short. Of a file on this computer only the SHA-256 is sent.
+           short. Of a file on this computer only the SHA-256 is sent. Ask about the files of
+           a release as they were downloaded: a file that was built here has another hash.
+           Fails if a file is not known, or was never analyzed by itself.
 fetch      saves all that VirusTotal has about one file: file.json, and what its sandboxes saw
            in behaviour_summary.json, behaviours.json and mitre.json.
 verdicts   prints the engines that found something, from reports that lookup or fetch saved.
@@ -170,6 +172,11 @@ def lookup(arguments):
         sys.exit("usage: virustotal.py lookup FOLDER FILE|NAME=SHA256 ...")
     folder = Path(arguments[0])
     files = [name_and_hash(argument) for argument in arguments[1:]]
+    names = [name for name, _ in files]
+    twice = sorted({name for name in names if names.count(name) > 1})
+    if twice:
+        # Their reports would have one name, too.
+        sys.exit(f"more than one file is called {', '.join(twice)}: give them as NAME=SHA256")
     key = key_of_environment()
     folder.mkdir(parents=True, exist_ok=True)
     unknown = 0
@@ -182,6 +189,11 @@ def lookup(arguments):
             continue
         save(data, folder / f"{name}.json")
         attributes = data["data"]["attributes"]
+        if not attributes.get("last_analysis_date"):
+            # As the program inside an archive that was uploaded: no engine has looked at it.
+            print(f"{name}: known, but never analyzed by itself")
+            unknown += 1
+            continue
         hits = {engine: result["result"]
                 for engine, result in attributes.get("last_analysis_results", {}).items()
                 if result["category"] in FOUND}

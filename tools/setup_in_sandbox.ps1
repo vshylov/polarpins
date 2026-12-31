@@ -61,10 +61,12 @@ boxes itself.
 Leaves out the dialog that asks for the language.
 
 .PARAMETER Output
-Where the pictures go.
+Where the pictures go. The pictures and the log.txt of an earlier run are taken out of it
+first: a picture that is not made this time would be taken for a new one.
 
 .PARAMETER Work
-Where the sandbox gets the files and leaves what it wrote.
+Where the sandbox gets the files and leaves what it wrote. The folder is deleted first, and
+again after a run that ended well, so it is for nothing else.
 
 .PARAMETER Build
 The build folder of CMake, where polarpins_sandbox_session is built in Release if it is not
@@ -137,11 +139,25 @@ if (-not (Test-Path -LiteralPath $session)) {
     if ($LASTEXITCODE) { throw 'The build of polarpins_sandbox_session failed' }
 }
 
+# -Work is deleted, so the pictures must not be in it.
+function Get-FullPath([string]$path) {
+    $full = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
+    return $full.TrimEnd('\') + '\'
+}
+$deleted = Get-FullPath $Work
+if ((Get-FullPath $Output).StartsWith($deleted, [StringComparison]::OrdinalIgnoreCase)) {
+    throw "-Output $Output is in -Work $Work, which is deleted"
+}
+
 # Everything the sandbox reads has to be in place before it starts.
 if (Test-Path -LiteralPath $Work) { Remove-Item -LiteralPath $Work -Recurse -Force }
 $in = Join-Path $Work 'in'
 $out = Join-Path $Work 'out'
 New-Item $in, $out, $Output -ItemType Directory -Force | Out-Null
+# What an earlier run left among the pictures: the next one may not make each of them again.
+Get-ChildItem -LiteralPath $Output -File |
+    Where-Object { $_.Name -eq 'log.txt' -or $_.Name -match '^[A-Za-z_]+-\d\d-.+\.png$' } |
+    Remove-Item -Force
 Copy-Item -LiteralPath $Setup -Destination (Join-Path $in 'setup.exe')
 foreach ($file in 'driver.cs', 'session.ps1') {
     Copy-Item -LiteralPath (Join-Path $scripts $file) -Destination $in
@@ -205,7 +221,7 @@ try {
     }
 
     $pictures = @(Get-ChildItem -LiteralPath $Output -Filter '*.png').Count
-    Write-Host ("Setup was gone through in $(@($Languages).Count) languages. " +
+    Write-Host ("Setup was gone through in $($Languages -join ', '). " +
         "$Output has $pictures pictures")
     $done = $true
 } finally {

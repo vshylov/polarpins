@@ -50,8 +50,9 @@ Runs the Windows App Certification Kit, and does not install the package.
 
 .PARAMETER Program
 Without -Kit: a program outside a package, whose --quit closes the one of the package. By
-default, the Release build. It finds the settings and their switch by the numbers that the
-sources of this checkout have, so try a package at the commit that it was made from.
+default, the Release build in -Build. The session finds the settings and their switch by the
+numbers that the sources of this checkout have, so try a package at the commit that it was
+made from.
 
 .PARAMETER Build
 The build folder of CMake, where polarpins_sandbox_session is built in Release if it is not
@@ -104,7 +105,7 @@ if (-not (Test-Path -LiteralPath $Package)) {
     throw "There is no $Package. Make it with tools\make_package.ps1"
 }
 if (-not $Kit) {
-    if (-not $Program) { $Program = Join-Path $root 'build\Release\PolarPins.exe' }
+    if (-not $Program) { $Program = Join-Path $Build 'Release\PolarPins.exe' }
     if (-not (Test-Path -LiteralPath $Program)) {
         throw "There is no $Program. Build the program first"
     }
