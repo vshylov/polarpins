@@ -182,7 +182,7 @@ try {
             }
             # The page Installing may be over before this; the finished page has no Cancel.
             $deadline = (Get-Date).AddSeconds(60)
-            while ([Driver]::FindButton([IntPtr]$wizard.Handle, @($t.ButtonFinish)) -eq $null) {
+            while ($null -eq [Driver]::FindButton([IntPtr]$wizard.Handle, @($t.ButtonFinish))) {
                 if ((Get-Date) -gt $deadline) { throw 'Setup did not finish' }
                 Start-Sleep -Milliseconds 200
             }

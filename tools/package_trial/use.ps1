@@ -196,9 +196,10 @@ function Wait-Until([scriptblock]$condition, [int]$seconds = 15) {
 # has a Count (docs/lessons.md): where these are counted, the call is in @().
 function Get-Running { Get-Process PolarPins -ErrorAction SilentlyContinue }
 function Get-ListedApps { Get-StartApps | Where-Object AppID -like "$name*" }
-function Get-Package { Get-AppxPackage $name }
+# Not Get-Package: PowerShell has a command of that name.
+function Get-InstalledPackage { Get-AppxPackage $name }
 function Get-PackageData {
-    Join-Path $env:LOCALAPPDATA "Packages\$((Get-Package).PackageFamilyName)"
+    Join-Path $env:LOCALAPPDATA "Packages\$((Get-InstalledPackage).PackageFamilyName)"
 }
 # The profile of the program in a package (docs/decisions/0099).
 function Get-PackageProfile { Join-Path (Get-PackageData) 'LocalState\PolarPins' }
@@ -212,7 +213,8 @@ function Get-Photos {
 $photosOfFirstSignIn = Join-Path $mine 'photos.txt'
 
 function Start-FromTheList([int]$seconds) {
-    Start-Process explorer.exe "shell:AppsFolder\$((Get-Package).PackageFamilyName)!PolarPins"
+    $family = (Get-InstalledPackage).PackageFamilyName
+    Start-Process explorer.exe "shell:AppsFolder\${family}!PolarPins"
     Start-Sleep -Seconds $seconds
 }
 
@@ -220,7 +222,7 @@ function Start-FromTheList([int]$seconds) {
 # 0 is off, 1 is turned off by the user in the settings of Windows, and 2 is on.
 function Get-TaskKey {
     'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\' +
-        "SystemAppData\$((Get-Package).PackageFamilyName)\PolarPinsStartup"
+        "SystemAppData\$((Get-InstalledPackage).PackageFamilyName)\PolarPinsStartup"
 }
 function Get-TaskState {
     "$((Get-ItemProperty (Get-TaskKey) -ErrorAction SilentlyContinue).State)"
@@ -259,7 +261,7 @@ function Test-TaskIsOn([string]$what) {
 function Test-Program([string]$when, [bool]$manager) {
     $running = @(Get-Running)
     $inPackage = $running.Count -eq 1 -and
-        "$($running[0].Path)".StartsWith((Get-Package).InstallLocation)
+        "$($running[0].Path)".StartsWith((Get-InstalledPackage).InstallLocation)
     $seen = $running | ForEach-Object {
         "$($_.Id) $($_.Path) $($_.MainModule.FileVersionInfo.ProductVersion)"
     }
@@ -314,7 +316,7 @@ function Test-FirstSignIn {
     } catch {
         Say "  Add-AppxPackage: $_"
     }
-    $package = Get-Package
+    $package = Get-InstalledPackage
     $shown = if ($package) {
         (Get-AppxPackageManifest $package).Package.Properties.PublisherDisplayName
     }
@@ -401,13 +403,13 @@ function Test-SecondSignIn {
     $data = Get-PackageData
     $before = Get-Date
     try {
-        Get-Package | Remove-AppxPackage -ErrorAction Stop
+        Get-InstalledPackage | Remove-AppxPackage -ErrorAction Stop
         Say "  removed in $([int]((Get-Date) - $before).TotalSeconds) s"
     } catch {
         Say "  Remove-AppxPackage: $_"
     }
     Start-Sleep -Seconds 3
-    $left = [bool](Get-Package)
+    $left = [bool](Get-InstalledPackage)
     $running = [bool](Get-Running)
     $apps = (@(Get-ListedApps) | ForEach-Object { $_.Name }) -join '; '
     Check 'nothing of the package is left' `

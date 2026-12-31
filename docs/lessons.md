@@ -2650,6 +2650,14 @@ a window before.
   pull request then found five things, all in those tables: `python:S1192`, a text that is written
   out more than three times. A table of cases names what it expects, as `SELF_TEST_COMMANDS` names
   the verdicts, and does not repeat a text.
+- **That analyzer does not see all that SonarQube Cloud sees.** It has no PowerShell among its
+  languages, and it found nothing in two scripts of Python in which the analysis of pull request
+  101 then found `pythonsecurity:S8707`: a path from the command line that goes into `write_text`
+  or `mkdir`. That gave the new code a security rating of C, and the quality gate failed. The
+  analysis of a pull request does read PowerShell. There it found a function with the name of a
+  command of PowerShell itself, `Get-Package` (S8625), and `$null` on the right of a comparison
+  (S8641). In a new script, ask `Get-Command` about the name of each function, and write
+  `$null -eq`.
 
 ### Partner Center
 
