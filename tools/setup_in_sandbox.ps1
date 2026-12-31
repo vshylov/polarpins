@@ -63,7 +63,9 @@ Leaves out the dialog that asks for the language.
 .PARAMETER Output
 Where the pictures go. When the session has brought some, the pictures and the log.txt of an
 earlier run are taken out of it: a picture that is not made this time would be taken for a new
-one. If one of them cannot be taken out, the script stops, and the new ones stay in -Work.
+one. If another program holds one of them, the script stops and takes none out, and what the
+run brought stays in -Work. A session that brought no picture leaves the earlier ones, and
+brings only its log.txt, if it wrote one.
 
 .PARAMETER Work
 Where the sandbox gets the files and leaves what it wrote. The folder is deleted first, and
@@ -199,18 +201,24 @@ try {
 
     # What the session got, also if it did not get to its end. The pictures and the log of an
     # earlier run go first, since this run may not have made each of them again. A session that
-    # brought no picture leaves the earlier ones where they are: only log.txt is its own then.
+    # brought no picture leaves the earlier ones where they are, and brings its log, if it wrote
+    # one.
     $new = @(Get-ChildItem -Path (Join-Path $out 'pictures\*.png') -ErrorAction SilentlyContinue)
     if ($new) {
-        $earlier = Get-ChildItem -LiteralPath $Output -File |
-            Where-Object { $_.Name -eq 'log.txt' -or $_.Name -match '^[A-Za-z_]+-\d\d-.+\.png$' }
-        try {
-            $earlier | Remove-Item -Force
-        } catch {
-            # As when a program that shows a picture holds its file.
-            throw ("A file of an earlier run could not be taken out of ${Output}: $_ " +
-                "The new pictures are in $(Join-Path $out 'pictures')")
+        $earlier = @(Get-ChildItem -LiteralPath $Output -File |
+            Where-Object { $_.Name -eq 'log.txt' -or $_.Name -match '^[A-Za-z_]+-\d\d-.+\.png$' })
+        # None of them goes unless all of them can: a program that shows a picture may hold its
+        # file, and a folder with a part of the earlier run would be worse than one with all of it.
+        foreach ($file in $earlier) {
+            try {
+                [IO.File]::Open($file.FullName, 'Open', 'Read', 'None').Dispose()
+            } catch {
+                throw ("$($file.Name) of an earlier run cannot be taken out of ${Output}, so " +
+                    "nothing was: $($_.Exception.InnerException.Message) " +
+                    "What this run brought is in $out")
+            }
         }
+        $earlier | Remove-Item -Force
         $new | Copy-Item -Destination $Output -Force
     }
     # The session saves its log again and again, each time to a new file: the last one has it all.
