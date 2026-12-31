@@ -3797,8 +3797,17 @@ Claude desktop app, in its automatic mode, and tried them there and with Claude 
   has ended counted as there before the next turn. A turn now goes on while such a subagent is at
   work. Of the smaller things, comments of cmd.exe and of PowerShell between `<#` and `#>`, a
   target after `build-t`, and the number of a line in what a check says were put right. The
-  decision record names what the script still does not see. The self-test has 157 checks now, and
-  notices each of 91 breaks made on purpose.
+  decision record names what the script still does not see.
+- **A third look, at that commit alone,** took 8 minutes and 587 command lines. One fault that
+  mattered was left: an end that did not keep the agent going still moved the start of the turn,
+  also while a subagent was at work. A turn that ends then only waits now, and says nothing. One
+  command line was worse than before, `cmd /c "bash -c 'cmake ...'"`, and is refused again. The
+  self-test has 168 checks, and notices every break made on purpose: 91 before the third look, and
+  23 in what changed after it.
+- **The analyzer of the SonarQube connector was given the whole script** before the push, and
+  found three things that the self-test cannot: a pattern with a reluctant quantifier, a function
+  that returned 0 wherever it returned, and a list made to read its first item. They were put
+  right, and the analyzer found nothing in the changed lines.
 - **A report of a subagent is a prompt:** after the second report, the file of the script had the
   turn of the session as going on, which only a prompt writes there.
 - **A script that breaks:** while the script could not start, for a name that was missing in it,

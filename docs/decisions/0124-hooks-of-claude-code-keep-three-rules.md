@@ -87,10 +87,11 @@ PowerShell, Edit, Write and NotebookEdit, at every prompt, and at the end of a t
   stopped before its end. So the agent is told only what the checks had not found before, and to
   leave the rest alone. `tools/format.py` formats every source, though, also one of the owner
   that the agent was not told about.
-- A turn goes on while a subagent of the session is at work, also after the session has ended its
-  own turn: the report of the subagent is a prompt for Claude Code, and what the subagent has made
-  worse is then still the session's to put right. A command that runs on, such as a server, does
-  not keep a turn going.
+- A turn that ends while a subagent of the session is at work only waits: the script says nothing
+  then, and the turn goes on, measured from its beginning. The report of the subagent is a prompt
+  for Claude Code, and at the end after it, what the session and the subagent have made worse is
+  the session's to put right. A command that runs on, such as a server, does not keep a turn
+  going.
 - The script needs `python` in the path of the shell that Claude Code runs hooks in. What happens
   without it was not tried.
 - What the checks last found, what the person was last told, and what the checks had found when

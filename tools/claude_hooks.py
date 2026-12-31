@@ -43,6 +43,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from itertools import dropwhile
@@ -117,7 +118,7 @@ REAL_PROFILE = re.compile(
 
 # What takes the meaning of the next letter away, and what ends a command, besides a line break.
 ESCAPES = {BASH: "\\", POWERSHELL: "`", CMD: "^"}
-BREAKS = {BASH: ";|&\n(){}`", POWERSHELL: ";|&\n(){}", CMD: "|&\n()"}
+BREAKS = {BASH: ";|&\n(){}`", POWERSHELL: ";|&\n(){}", CMD: "|&\n"}
 # What keeps a text together. For cmd.exe an apostrophe is a letter like any other.
 QUOTES = {BASH: "\"'", POWERSHELL: "\"'", CMD: '"'}
 # Words that stand before the program of a command, and programs that start the one after them.
@@ -133,7 +134,7 @@ HERE_DOCUMENT = re.compile(r"<<-?[ \t]*(['\"]?)(\w+)\1")
 HERE_STRING = re.compile(r"@(['\"])\s*$")
 # The option that gives the program a profile, with its folder: up to the next option, where one
 # word holds several, as after -ArgumentList.
-PROFILE_OPTION = re.compile(r"--profile=(.*?)(?= --|$)")
+PROFILE_OPTION = re.compile(r"--profile=((?:(?! --).)*)")
 # The targets that run every test, among the targets of a build by CMake.
 ALL_TESTS = re.compile(r"(?:^| )(?:--target|-t)[ =](?:[^- ]\S* )*(?i:RUN_TESTS|test)(?: |$)")
 
@@ -387,8 +388,11 @@ def without_here_strings(line: str) -> str:
 
 
 def name_of(word: str) -> str:
-    """The name of a program as the rules have it: no folder, no .exe, in small letters."""
-    return re.split(r"[\\/]", word)[-1].lower().removesuffix(".exe")
+    """The name of a program as the rules have it: no folder, no .exe, in small letters.
+
+    For cmd.exe a bracket is a letter, but for one before a command, which begins a group.
+    """
+    return re.split(r"[\\/]", word.lstrip("("))[-1].lower().removesuffix(".exe")
 
 
 def from_the_program(words: list[str]) -> list[str]:
@@ -424,6 +428,10 @@ def starts(line: str, shell: str, through_bash: bool = False) -> Iterator[Start]
             yield from (Start(by, name_of(word), tuple(words)) for word in words[1:])
         elif name in SHELLS:
             given = words_given(words[1:])
+            if shell == CMD:
+                # cmd.exe hands the apostrophes over, and the shell that it starts takes them
+                # for quotes around its text.
+                given = [word.strip("'") for word in given]
             yield from starts(" ".join(given), SHELLS[name], by == BASH and len(given) > 1)
         else:
             yield Start(by, name, tuple(words[1:]))
@@ -638,7 +646,7 @@ def found_in(root: Path, state: str, path: Path | None, checks) -> tuple[list[st
     return problems, notes
 
 
-def at_a_prompt(event: dict, checks=run_checks) -> int:
+def at_a_prompt(event: dict, checks=run_checks) -> None:
     """Before a turn: writes down what the checks find in the repository, so that the end of the
     turn can tell what the turn has made worse. It prints nothing, as the agent would be given
     that.
@@ -651,12 +659,11 @@ def at_a_prompt(event: dict, checks=run_checks) -> int:
     path = kept_file(root)
     session = str(event.get("session_id", ""))
     if turn_of(read_kept(path), session).get("going"):
-        return 0
+        return
     problems, _ = found_in(root, state_of(root), path, checks)
     kept = read_kept(path)
     keep_turn(kept, session, problems, True)
     write_kept(path, kept)
-    return 0
 
 
 def new_among(problems: list[str], before: list[str] | None) -> list[str]:
@@ -668,9 +675,16 @@ def new_among(problems: list[str], before: list[str] | None) -> list[str]:
     """
     if before is None:
         return []
-    known = {LINE_NUMBER.sub(":", line) for line in before}
-    return [line for line in problems
-            if LINE_NUMBER.sub(":", line) not in known and not COUNT.fullmatch(line)]
+    # Counted, since a second problem can have the words of the first, in another line.
+    known = Counter(LINE_NUMBER.sub(":", line) for line in before)
+    new = []
+    for line in problems:
+        same = LINE_NUMBER.sub(":", line)
+        if known[same]:
+            known[same] -= 1
+        elif not COUNT.fullmatch(line):
+            new.append(line)
+    return new
 
 
 def at_work(event: dict) -> bool:
@@ -717,9 +731,11 @@ def end_of_turn(event: dict, checks=run_checks) -> tuple[int, str, str]:
     root = repository_of(event.get("cwd"))
     path = kept_file(root)
     session = str(event.get("session_id", ""))
+    before = turn_of(read_kept(path), session).get("before")
+    if at_work(event):
+        return wait_for_the_end(root, path, session, before, checks)
     problems, notes = found_in(root, state_of(root), path, checks)
     kept = read_kept(path)
-    before = turn_of(kept, session).get("before")
     answer = answer_at_the_end(problems, new_among(problems, before), notes,
                                again=bool(event.get("stop_hook_active")),
                                told=kept.get("told") == problems)
@@ -727,12 +743,26 @@ def end_of_turn(event: dict, checks=run_checks) -> tuple[int, str, str]:
     if answer[1] or not problems:
         kept["told"] = problems
     # A turn that is kept going is still measured from its beginning. After any other end the
-    # next turn begins here, also one that no prompt begins. And it goes on while a subagent of
-    # the session is at work: the report of that one is a prompt, and what it has made worse
-    # by then is the session's own.
-    keep_turn(kept, session, before if kept_going else problems, kept_going or at_work(event))
+    # next turn begins here, also one that no prompt begins.
+    keep_turn(kept, session, before if kept_going else problems, kept_going)
     write_kept(path, kept)
     return answer
+
+
+def wait_for_the_end(root: Path, path: Path | None, session: str, before: list[str] | None,
+                     checks) -> tuple[int, str, str]:
+    """Answers the end of a turn that only waits for a subagent of the session: nothing yet.
+
+    The turn goes on, measured from its beginning, and it ends after the subagent has reported,
+    which is a prompt for Claude Code. What the subagent has made worse by then is the
+    session's to put right, and what it has only half done now is nobody's yet.
+    """
+    if before is None:
+        before, _ = found_in(root, state_of(root), path, checks)
+    kept = read_kept(path)
+    keep_turn(kept, session, before, True)
+    write_kept(path, kept)
+    return 0, "", ""
 
 
 def at_the_end(event: dict) -> int:
@@ -815,6 +845,12 @@ SELF_TEST_COMMANDS = (
     # cmd.exe has no such comments, and one kind of quotes.
     (BASH, 'cmd //c "echo one #two & ctest --preset release"', TESTS),
     (POWERSHELL, 'cmd /c "echo it\'s done & ctest --preset release"', TESTS),
+    (POWERSHELL, 'cmd /c "echo one; ctest --preset release"', None),
+    (POWERSHELL, "cmd /c 'echo $(ctest --preset release)'", None),
+    (POWERSHELL, 'cmd /c "(ctest --preset release)"', TESTS),
+    (POWERSHELL, "cmd /c 'echo one`ctest --preset release'", None),
+    (POWERSHELL, "cmd /c \"bash -c 'cmake --build build'\"", CMAKE),
+    (BASH, "cat <#1; cmake --version #>", CMAKE),
     # Bash runs the commands in a here-document whose end word has no quotes.
     (BASH, "cat <<EOF\nversion: $(cmake --version)\nEOF", CMAKE),
     (BASH, "cat <<'EOF'\nversion: $(cmake --version)\nEOF", None),
@@ -874,6 +910,8 @@ SELF_TEST_COMMANDS = (
                  r" --restore=$env:APPDATA\PolarPins\backup.zip", NAMED),
     (POWERSHELL, r"build\Release\PolarPins.exe --profile=$env:TEMP\pins"
                  r" $env:APPDATA\PolarPins\photo.jpg", NAMED),
+    (POWERSHELL, r'Start-Process build\Release\PolarPins.exe -ArgumentList "--profile=$folder'
+                 r' --restore=$env:APPDATA\PolarPins\backup.zip"', NAMED),
     # The program takes the last folder that it is given, and the real profile for an empty one.
     (POWERSHELL, r"build\Release\PolarPins.exe --profile=$env:TEMP\pins"
                  r" --profile=$env:APPDATA\PolarPins", REAL_START),
@@ -946,8 +984,13 @@ def self_test_of_the_end(check) -> None:
     check("a problem is the same in another line of its file",
           not new_among(["  docs/a.md:14: b.md is missing"], ["  docs/a.md:12: b.md is missing"])
           and new_among(["  docs/a.md:14: c.md is missing"], ["  docs/a.md:14: b.md is missing"]))
+    twice = ["  docs/a.md:12: b.md is missing", "  docs/a.md:40: b.md is missing"]
+    check("but not a second problem with the words of the first, nor one in another file",
+          new_among(twice, twice[:1]) == twice[1:]
+          and new_among(["  docs/a2.md: b.md is missing"], ["  docs/a1.md: b.md is missing"]))
     check("a subagent at work is told from a command that runs on",
-          at_work({"background_tasks": [{"type": "shell"}, {"type": "subagent"}]})
+          all(at_work({"background_tasks": [{"type": "shell"}, {"type": kind}]})
+              for kind in ("subagent", "workflow", "teammate"))
           and not at_work({"background_tasks": [{"type": "shell"}, "odd"]})
           and not at_work({}) and not at_work({"background_tasks": "odd"}))
     many = shortened([str(number) for number in range(SHOWN_LINES + 5)])
@@ -1057,12 +1100,20 @@ def self_test_of_the_turns(check, root: Path) -> None:
           end("one")[0] == BLOCK and sixth in end("one", again=True)[1])
 
     prompt("one")
-    end("one", task="subagent")
-    leave("subagent.cpp")
+    mine = leave("mine.cpp")
+    check("a turn that waits for a subagent is not at its end yet",
+          end("one", task="subagent") == (0, "", "") and end("one", task="teammate") == (0, "", ""))
+    theirs = leave("subagent.cpp")
     prompt("one")
-    check("what a subagent leaves after the turn that began it is the session's own",
-          end("one")[0] == BLOCK)
+    code, output, errors = end("one")
+    check("what a session and its subagent have left is the session's to put right",
+          code == BLOCK and mine in errors and theirs in errors)
     end("one", again=True)
+    check("a session that is not known and waits for a subagent begins its turn there",
+          end("five", task="subagent") == (0, "", "") and not end("five")[2])
+    later = leave("later.cpp")
+    check("and is kept going by what comes after that", later in end("five")[2])
+    end("five", again=True)
     prompt("one")
     end("one", task="shell")
     leave("meanwhile.cpp")
@@ -1104,7 +1155,7 @@ def self_test_of_what_is_kept(check, root: Path) -> None:
     for number in range(KEPT_SESSIONS + 5):
         keep_turn(kept, str(number), [], False)
     keep_turn(kept, "7", [], True)
-    check("the newest sessions are kept", list(kept["turns"])[0] == "5"
+    check("the newest sessions are kept", next(iter(kept["turns"])) == "5"
           and list(kept["turns"])[-1] == "7" and len(kept["turns"]) == KEPT_SESSIONS)
 
     def reads(text: str) -> dict:
@@ -1169,7 +1220,8 @@ def main() -> int:
     event = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
     handlers = {"PreToolUse": before_a_tool, "UserPromptSubmit": at_a_prompt, "Stop": at_the_end}
     handler = handlers.get(event.get("hook_event_name"))
-    return handler(event) if handler else 0
+    # The exit code of the event: a handler that has nothing to say about it returns none.
+    return (handler(event) or 0) if handler else 0
 
 
 if __name__ == "__main__":
