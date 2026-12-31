@@ -11,6 +11,12 @@ them in that file, and only what is about Claude Code in this one.
   and `\x` in C++ or Python code can turn into other characters without a warning. Unicode escapes
   can turn into the letters themselves, also in Write. Search changed sources for
   unexpected characters.
+- **Hooks.** `.claude/settings.json` has `tools/claude_hooks.py` refuse CMake in the Bash tool, a
+  start of `PolarPins.exe` without `--profile=` and a file written into the real profile. It puts
+  tests that open windows on this desktop, and a command that names the real profile, before the
+  person, and runs `tools/check_repo.py` and `tools/format.py --check` when a turn ends. The hooks
+  are a net: the rules hold where they see nothing
+  ([decision 0124](docs/decisions/0124-hooks-of-claude-code-keep-three-rules.md)).
 - **Run CMake from PowerShell.** Git Bash turns `/m` into a path, the build fails, and the tests
   then run the old program.
 - **`%APPDATA%` may not be the real one.** In the Claude desktop app, the programs that tools start

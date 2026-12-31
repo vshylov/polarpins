@@ -3755,6 +3755,36 @@ Zola 0.22.1 and Inno Setup 7.1.0:
 The names of the packages were looked up with `winget show`, and which component of Visual Studio
 2026 has which tool in the catalog that its installer keeps. Nothing was installed.
 
+### The hooks of Claude Code
+
+*When: 2026-12-31 · Windows: 11 Pro build 26300 · Screen: not written down · By: a model, and the
+owner for one question.*
+
+A model wrote `tools/claude_hooks.py` and `.claude/settings.json`
+([decision 0124](decisions/0124-hooks-of-claude-code-keep-three-rules.md)) in a session of the
+Claude desktop app, in its automatic mode, and tried them there and with Claude Code 2.1.341:
+
+- **A refusal, in the session itself:** `cmake --version` in the Bash tool was refused with the
+  reason of the hook, and ran in the PowerShell tool. Write was refused a file in a temporary
+  folder whose path ends as that of the real profile does, and no file was made.
+- **A question:** `ctest --version` in the PowerShell tool was put before the owner, although the
+  session decides most things without him. He allowed it once, and it ran.
+- **The end of a turn:** in a worktree with a source that no build list names and that has no
+  notice of the license, a turn of `claude -p` without the tools to change files ended twice. The
+  first time the agent was told what `check_repo.py` had found, and went on. The second time the
+  person was told, and the turn ended.
+- **The time:** 0.15 seconds before a tool. 2.6 seconds at the end of a turn when something has
+  changed, and 0.3 when nothing has.
+- **The self-test:** its 63 checks pass. Of 22 breaks made on purpose it noticed all, after two
+  tests were made stronger.
+
+Not tried: a session that starts with the settings in place, which asks whether it trusts the
+folder first. A session that the desktop app starts in a worktree of its own. The question in
+another mode than the automatic one. A turn that ends with sources that are not formatted, other
+than in the self-test. A computer without Python in the path, or without Git Bash. A session in the
+cloud, on Linux. A settings file without the script beside it: Python then ends with 2, which is
+the code that refuses.
+
 ## Releases
 
 ### The files of a release, which are not signed

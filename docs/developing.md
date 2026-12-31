@@ -168,6 +168,11 @@ python tools/format.py              # formats the C++ sources
 python tools/check_repo.py          # links, layers, the build list, translations and more
 ```
 
+Claude Code runs both by itself when it ends a turn, and is kept from three mistakes that cost the
+person at the computer: `.claude/settings.json` has it ask `tools/claude_hooks.py`
+([decision 0124](decisions/0124-hooks-of-claude-code-keep-three-rules.md)). The script needs
+`python` in the path.
+
 [tests/README.md](../tests/README.md) describes the tests, and [ci.md](ci.md) what GitHub checks.
 
 ## The installer and the other files of a release
