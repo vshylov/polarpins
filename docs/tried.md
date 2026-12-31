@@ -3777,8 +3777,47 @@ Claude desktop app, in its automatic mode, and tried them there and with Claude 
   changed, and 0.3 when nothing has.
 - **The self-test:** its 63 checks pass. Of 22 breaks made on purpose it noticed all, after two
   tests were made stronger.
+- **After the first review,** on the same day, six faults were put right, each with tests that
+  failed before. In the session, `out="$(cmake --version)"` in the Bash tool was refused. With
+  `claude -p` in a worktree that had a source which the checks refuse: a turn that only answered a
+  question ended at once, and the person was told what the checks had found. A turn in which the
+  agent wrote a second such source was kept going once, the agent left the first source alone and
+  said why it would not change its own, and then the person was told.
+- **A second review, of those six,** by a subagent that was given the diff and the rules. It took
+  24 minutes, tried some 250 command lines against the old and the new script, and broke the
+  script in 38 places of its own. It found four faults that mattered. One was new: a command
+  inside double quotes cut the command around it in two, so
+  `"$(pwd)/build/Release/PolarPins.exe"` was no longer refused. The others: `cmake --workflow`
+  runs the tests, `--profile=` with nothing after it is the real profile, and a prompt in a turn
+  that is going on, as when a subagent reports, moved the start of the turn. The reader of
+  commands and the end of a turn were written again.
+- **The same subagent looked again,** for 20 minutes, with 450 command lines and 58 breaks of its
+  own. The twelve commands that had lost their program had their verdicts back. One fault that
+  mattered was left: what a subagent in the background makes worse after the turn of its session
+  has ended counted as there before the next turn. A turn now goes on while such a subagent is at
+  work. Of the smaller things, comments of cmd.exe and of PowerShell between `<#` and `#>`, a
+  target after `build-t`, and the number of a line in what a check says were put right. The
+  decision record names what the script still does not see.
+- **A third look, at that commit alone,** took 8 minutes and 587 command lines. One fault that
+  mattered was left: an end that did not keep the agent going still moved the start of the turn,
+  also while a subagent was at work. A turn that ends then only waits now, and says nothing. One
+  command line was worse than before, `cmd /c "bash -c 'cmake ...'"`, and is refused again. The
+  self-test has 168 checks, and notices every break made on purpose: 91 before the third look, and
+  23 in what changed after it.
+- **The analyzer of the SonarQube connector was given the whole script** before the push, and
+  found three things that the self-test cannot: a pattern with a reluctant quantifier, a function
+  that returned 0 wherever it returned, and a list made to read its first item. They were put
+  right, and the analyzer found nothing in the changed lines.
+- **A report of a subagent is a prompt:** after the second report, the file of the script had the
+  turn of the session as going on, which only a prompt writes there.
+- **A script that breaks:** while the script could not start, for a name that was missing in it,
+  the commands of the session ran: Claude Code took that for a hook that failed, not for a refusal.
 
-Not tried: a session that starts with the settings in place, which asks whether it trusts the
+Not tried: the end of a turn as it is now, in a session: with what the checks found when the turn
+began, with a subagent at work, and after a turn that was stopped. A turn that an event of the
+desktop app begins, without a prompt. A question of the hook about `cmake --build` with the target
+that runs all the tests, or about a workflow, in a session. A
+session that starts with the settings in place, which asks whether it trusts the
 folder first. A session that the desktop app starts in a worktree of its own. The question in
 another mode than the automatic one. A turn that ends with sources that are not formatted, other
 than in the self-test. A computer without Python in the path, or without Git Bash. A session in the

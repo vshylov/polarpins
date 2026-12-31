@@ -2593,8 +2593,31 @@ a window before.
   paths.
 - **The settings are read again while a session runs.** A hook that was written into
   `.claude/settings.json` refused the next command of the same session. A mistake in the script
-  would reach the next command as fast. So the script ends with exit code 1 when it breaks: the
-  documents of Claude Code call that a hook that failed, not a refusal. That was not tried.
+  would reach the next command as fast. So the script ends with exit code 1 when it breaks: for
+  Claude Code that is a hook that failed, not a refusal, and the commands ran while a name was
+  missing in the script.
+- **The end of a turn sees the whole folder, also what the agent has not made.** The first hook
+  told the agent that the checks had to pass, whoever had left the source that they refused: the
+  agent would have "put right" unfinished work of the owner after a turn that only answered a
+  question. The script now runs the checks at every prompt as well (`at_a_prompt`), keeps the
+  agent going only for what they had not found then (`new_among`), and tells the person about
+  the rest.
+- **Claude Code calls it a prompt when a subagent reports,** not only when the person writes: the
+  file of the script had the turn of a session as going on again right after the report of its
+  subagent. Its documents say the same of a message from another session and of a scheduled
+  task, and that a turn which is stopped before its end has no end for a hook. A hook that writes
+  something down "at the start of a turn" has to know whether a turn is going on, and a turn
+  goes on while a subagent is at work: the event at the end of a turn lists such tasks
+  (`at_work`), and the script keeps it with what the checks found (`keep_turn`).
+- **A fix is reviewed like the code that it puts right.** The fix for a command inside double
+  quotes passed its own 100 checks and 48 breaks made on purpose, and took the program away from
+  every command around such a command. The author's tests had no command with a program or an
+  option after the inner one. A reviewer that compared the old and the new script on 250 command
+  lines found it.
+- **A reader of commands is tried with what a shell does, not with what the rule names.** The
+  tests of the first hook had `cmake` at the start of a command, after `&&` and in `$(...)`. A
+  review asked what else Bash runs: `"$(cmake ...)"` inside double quotes, `pwsh -c cmake ...`
+  word by word, and a `<<` in `print(1 << 3)` that hid every line after it.
 - **What a session did with a question of a hook is in its records.** The `.jsonl` file of the
   session under `~/.claude/projects` has a `permissionDecision` for every tool: `"source": "hook"`
   for a refusal, and `"source": "user_temporary"` when the person allowed it once.
