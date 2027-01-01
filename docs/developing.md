@@ -160,6 +160,12 @@ The other options are in the [README](../README.md#running-it), and the layers o
 | `ctest --preset release` | All the tests on this desktop. Other programs stop answering for seconds at a time meanwhile, and the smoke tests are skipped while Polar Pins runs | 2 minutes |
 | `.\tools\coverage.ps1` | Measures what the tests run, on this desktop as well | 2 minutes |
 | `.\tools\fuzz.ps1` | Feeds made-up files to the code that reads them | 5 minutes |
+| `.\tools\desk_in_sandbox.ps1` | Does with the photos what a person does, on a desktop with Explorer in Windows Sandbox, and brings back notes of how the windows lay. It compares nothing | 6 minutes |
+
+What shows on the desktop of a person only can be written down there. `tools\watch_windows.ps1`
+notes how the windows of the program lie while it runs, without a click or a key.
+`tools\video_frames.ps1` takes the pictures out of a recording of the screen, and
+`tools\frame_sheets.py` puts those that differ on a sheet. The help of each says how.
 
 Before a commit:
 

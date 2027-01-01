@@ -424,7 +424,9 @@ On 2026-12-22, in Windows Sandbox, whose Windows 11 said that it is build 26100.
   call is what brings the window forward: Windows there kept the foreground locked
   (`SPI_GETFOREGROUNDLOCKTIMEOUT` gave 2147483647 ms).
 
-The script and that copy were not kept in the repository.
+That copy was not kept. The script is the step `start` of `tools/desk_in_sandbox.ps1` since
+2027-01: see
+[the trials on a real desktop, kept as tools](#the-trials-on-a-real-desktop-kept-as-tools).
 
 **The owner** started the program again on his desktop on the same day, on Windows 11, and the
 Photo Manager opened. Not noted: from where he started it, and whether the window had been open
@@ -3584,7 +3586,8 @@ four runs of the same steps as it grew, the last one with the program as it is n
   is all that is known of it. The owner tried the program without the notes, so nothing was
   written down there: neither the questions of Windows nor where the desktop lay afterwards.
   The build that notes them, and a script that notes the order of the windows without touching
-  anything, are what that would need.
+  anything, are what that would need. The script is `tools/watch_windows.ps1` since 2027-01. The
+  build was not kept.
 
 ## Touch screens
 
@@ -3852,6 +3855,82 @@ purpose.
 
 Not tried: a review in a new session, a review of a change to the program itself, and a review
 by another agent than Claude Code.
+
+### The trials on a real desktop, kept as tools
+
+*When: 2027-01-01 · Windows: Windows Sandbox, Windows 11 build 26100.10251, from Windows 11 Pro
+build 26300 · Screen: 2560 x 1440 at 100% and at 125% in the sandbox · By: a model.*
+
+The scripts that did on the desktop of Explorer what the owner had done, for
+[the shade after a click on the desktop](#the-shade-after-a-click-on-the-desktop),
+[the order of the photos that Windows undoes](#the-order-of-the-photos-that-windows-undoes-and-a-heap-moved-one-window-at-a-time),
+[all the photos of a large heap gone for a moment](#all-the-photos-of-a-large-heap-gone-for-a-moment)
+and [a second start of the program](#a-second-start-of-the-program), had been left in `out`,
+which is not in the repository. They are tools now, and each was tried once more as a tool, with
+the program as it was built on 2026-12-30.
+
+- **The desktop of Explorer in Windows Sandbox** is `tools/desk_in_sandbox.ps1`: three of those
+  scripts in one, with six steps that can be run alone. On a heap of thirty made-up photos, with
+  three rounds of each part, all six were gone through in five and a half minutes, two of them
+  for the sandbox: 1,051 lines of notes, 72 parts and 48 pictures of the screen.
+- **The notes agree with the trials above.** After a click on the desktop, with the properties of
+  the lowest photo open and with a photo selected in the Photo Manager, the photos lay as at the
+  start and the layer was hidden, in 3 of 3 rounds each. After Win+D and the button on the
+  taskbar, the window had the foreground again and the layer was shown, in 3 of 3 each. After No
+  in the question before a deletion, and after the properties and the Photo Manager had been
+  closed with their crosses, the photos lay as at the start, in 3 of 3 each. Started again
+  through the Run dialog, the Photo Manager was shown and in the foreground each of four times,
+  with one copy of the program throughout. It was so too when the script itself started the
+  program, which proves nothing ([lessons](lessons.md#a-real-desktop-for-clicks-keys-and-notes)).
+- **A fault shows in the notes.** The program was built once with every window counting as the
+  active one, as it was before
+  [decision 0066](decisions/0066-a-window-told-that-it-is-not-active-is-not-the-foreground-window.md).
+  After a click on the desktop the layer was still shown, with the photo over it, in 1 of 3
+  rounds with the properties and in 2 of 3 with the Photo Manager. In 2026-12 it was 35 of 40 and
+  18 of 20, with five photos and another script, so how often it shows is not the same. The tool
+  compares nothing: a reader has to see such lines, best beside the notes of the program of
+  `main`.
+- **The menus are read, not counted.** The scripts of 2026-12 pressed Up a fixed number of times
+  in the menu of a photo, and posted a command of the Photo Manager by a number that they had
+  from the sources of that day. The tool finds the items by their English texts in the program as
+  it runs ([lessons](lessons.md#a-real-desktop-for-clicks-keys-and-notes)): the window that was
+  asked for opened from the menu of a photo each of 22 times, and "Bring forward selected photos"
+  was found off and turned on.
+- **A copy of a profile** went into the sandbox in the place of the heap: a made-up one of twelve
+  photos, in a session at 125%. Its log stayed behind, the twelve photos came, and the two steps
+  that were asked for, the Photo Manager and the closing of both windows, were gone through in
+  one round each.
+- **Two faults of the tool itself showed in the first runs.** The Photo Manager of a new profile
+  opened over the properties, so the step that closes both found no place to click in the title
+  of the properties, and then none in the title of the Photo Manager: it failed in 3 of 3 rounds
+  and in 2 of 2. The Photo Manager is now moved below the title of the properties, with the
+  middle of its own title beside them. And that step, run alone, left "Bring forward selected
+  photos" off, so that a selection changed nothing: it turns it on now, as the step before it
+  does.
+- **The order of the windows on the desktop of a person** is noted by `tools/watch_windows.ps1`,
+  which only looks. In the sandbox, beside the program with the five photos of a first start, it
+  noted the five photos, the windows that were there by their classes, every change of the
+  order while the program was started again and ended, and ended by itself when the program
+  did. With no photo on the desktop it stopped after the seconds that it was given, in the
+  sandbox and on this computer. It was not tried on a desktop with Polar Pins and a person.
+- **The pictures of a recording** are taken out by `tools/video_frames.ps1`, and
+  `tools/frame_sheets.py` reads them. Of one second of a recording of 2026-12, the 30 pictures
+  were those of the script of that day, to the byte, and so were the sheet of the pictures that
+  differ, with the same number of columns, and a sheet of four pictures of the trial above. For
+  two pictures and a list of photos, it printed the line of the script of that day.
+- **The script of the session** clicks, presses keys and signs out, so it stops at once where the
+  folder of its sandbox is missing. Its beginning, up to that check, was run outside a sandbox
+  under Windows PowerShell 5.1 and PowerShell 7, with four ways of treating errors each, and
+  stopped in all eight. Without the line that sets the way itself, it went past the check in
+  both. The rest of it never ran outside a sandbox.
+- Not tried: a profile of the owner, with its 153 photos. Another size of the screen than 2560 x
+  1440, and a scale over 125%. The four steps that were left out at 125%. A Windows in another
+  language than English, where the taskbar names the buttons otherwise. A profile that does not
+  ask before a deletion, and one whose Photo Manager opens maximized. The steps in another order
+  than the usual one. The fourth script of those days, which opened a window in
+  the background with a program that was built to note it
+  ([an editor that opens in the background](#an-editor-that-opens-in-the-background)), was not
+  taken over, nor was the build that notes what Windows asks of a window.
 
 ## Releases
 

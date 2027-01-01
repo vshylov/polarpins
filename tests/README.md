@@ -118,6 +118,13 @@ its owner. Which photos the windows that work on photos bring forward is in
 the window in the foreground, which a hidden desktop does not have: that is
 tried with a real desktop.
 
+`.\tools\desk_in_sandbox.ps1` has one in Windows Sandbox, with Explorer, and
+does there what a person does: the menu of a photo, clicks on the desktop,
+Win+D, the Photo Manager, another program over the photos, and a second start.
+It brings back notes of how the windows lay and what the screen showed, and
+compares nothing: see its help. What the owner saw on his desktop did not
+always show there, so a person still looks.
+
 ### What a test cannot do, and what it does instead
 
 Look here before you write a test for something that seems out of reach. The files are in
