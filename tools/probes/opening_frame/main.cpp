@@ -4,11 +4,11 @@
 
 // A probe, not a part of the program: does the frame of a window that is placed first and
 // shown then appear for a moment in another place, such as the top left corner of the screen?
-// It keeps every picture of the screen that Windows puts together while a window opens, and
-// looks in each for pixels away from the window that differ from the first picture and from
-// the last. It sends a key and clicks to the desktop that it runs on, and changes settings of
-// the user. So it runs in Windows Sandbox, where tools\probe_in_sandbox.ps1 starts it, and
-// does nothing anywhere else: see probe_session.hpp.
+// It keeps the pictures of the screen that Windows puts together while a window opens, as
+// Desktop Duplication hands them over, and looks in each for pixels away from the window that
+// differ from the first picture and from the last. It sends a key and clicks to the desktop
+// that it runs on, and changes settings of the user. So it runs in Windows Sandbox, where
+// tools\probe_in_sandbox.ps1 starts it, and does nothing anywhere else: see probe_session.hpp.
 //
 //     polarpins_probe_opening_frame FOLDER RESULTS LOG MODE
 //                                   [ROUNDS [ANIMATIONS [LOAD [SECONDS [VARIANT...]]]]]
@@ -26,19 +26,35 @@
 // messages  what a window of the probe hears while it is shown without its frame, six times.
 //
 // ANIMATIONS is "animate" or "still" for the animations of Windows turned on or off, and
-// "as-is" for what the session has. An empty word is the same as none.
+// "as-is" for what the session has. Without the word it is "animate", and "still" for
+// messages. An empty word is the same as none.
 //
 // A flash is a picture with more than 50 such pixels. The log says for each opening whether
 // there was one, and whether its pixels begin within 60 pixels of the top left corner of the
-// screen, which is the flash that the question is about: other things on a desktop change
-// too. Kept are the first 16 pictures of the first opening of each kind, the pictures with a
-// flash, up to 60 of them, and for the program the last picture of the first three openings.
+// screen. That one is the flash that the question is about. The others are what else changes
+// on a desktop for a moment: a photo that comes to the front when the properties of a photo
+// open, in every opening, or the window of the way that flashes on purpose.
+//
+// The last lines of the log count, for each kind of window: the openings with a flash, those
+// with one at the corner, those in which Windows had put together a picture that the probe
+// did not see alone, where a flash of one picture can hide, and those that were not recorded
+// and are not in the other counts. With the animations a window comes in a dozen pictures or
+// more, and an opening with fewer than ten of them was not recorded, nor was one during which
+// the access to the screen was lost. Without the animations, and in the six ways that hide a
+// window or make it transparent before it is seen, a window comes in three to nine pictures,
+// and the probe cannot tell. The log ends with how many pictures there were, and
+// how far apart.
+//
+// Kept are the first 16 pictures of the first opening of each kind, every picture with a flash
+// at the corner, up to 60, the first four with another flash in the first two openings of a
+// kind that had one, and for the program the last picture of the first three openings.
 //
 // It ends with 0 if it could do its work, with 2 for a command line that it cannot read or a
 // LOG that it cannot write, 4 if the program did not start, 5 if the five photos of a new
-// profile did not come, 6 if no picture of the screen came or the pictures were not what the
-// screen showed, 7 if the Photo Manager or a window that was asked for never came, and 9
-// outside that session.
+// profile did not come, 6 if no picture of the screen came, the pictures were not what the
+// screen showed or were not those of Desktop Duplication, or no opening of a kind was
+// recorded, 7 if the Photo Manager or a window that was asked for never came, and 9 outside
+// that session.
 
 #include <windows.h>
 
@@ -55,6 +71,7 @@
 #include <fstream>
 #include <functional>
 #include <iterator>
+#include <map>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -94,32 +111,44 @@ struct Change {
     }
 };
 
-int g_saved = 0;
+// Which pictures of flashes are kept. Every one at the top left corner, up to 60: those are
+// what the question is about. Of the others, the first four of the first two openings of a
+// kind that had any: the properties of a photo have one in every opening, and the way that
+// flashes on purpose has three.
+int g_keptAtCorner = 0;
+std::map<std::string, int> g_keptElsewhere;
+bool g_animated = false;
 
 struct Seen {
+    bool recorded = true;  // whether the pictures say anything of this opening
     bool elsewhere = false;
     bool atCorner = false;  // the flash begins at the top left corner of the screen
+    int missed = 0;         // pictures that were not seen alone
 };
 
 // A flash: pixels away from the window that differ both from the first frame and from the last.
-Seen Tell(const std::string& name, const std::vector<Frame>& frames, const RECT& window,
-          double shownAt, bool save) {
+Seen Tell(const std::string& kind, const std::string& name, const std::vector<Frame>& frames,
+          const RECT& window, double shownAt, bool save, bool animated) {
     const int width = g_recorder.width();
     const int height = g_recorder.height() - 70;  // without the taskbar
     RECT place = window;
     InflateRect(&place, 110, 110);  // with the shadow
+    const opening::Pictures pictures = opening::Weigh(frames, animated, g_recorder.interrupted());
     Seen seen;
-    int index = 0;
+    seen.recorded = pictures.recorded;
+    seen.missed = pictures.missed;
     std::string lines;
-    std::vector<int> odd;
-    for (const Frame& frame : frames) {
+    // For each picture: 1 for a flash elsewhere, 2 for one at the corner.
+    std::vector<int> flashes(frames.size());
+    for (size_t index = 0; index < frames.size(); ++index) {
+        const Frame& frame = frames[index];
         Change inside;
         Change flash;
         for (int y = 0; y < height; ++y) {
             const size_t row = static_cast<size_t>(y) * static_cast<size_t>(width);
-            const uint32_t* now = frame.pixels.data() + row;
-            const uint32_t* before = frames.front().pixels.data() + row;
-            const uint32_t* after = frames.back().pixels.data() + row;
+            const uint32_t* now = frame.data() + row;
+            const uint32_t* before = frames.front().data() + row;
+            const uint32_t* after = frames.back().data() + row;
             if (memcmp(now, before, static_cast<size_t>(width) * 4) == 0) {
                 continue;
             }
@@ -142,24 +171,36 @@ Seen Tell(const std::string& name, const std::vector<Frame>& frames, const RECT&
                                  inside.count, inside.count ? Text(inside.box) : "");
             if (flash.count > 50) {
                 lines += std::format("  FLASH {:7} {}", flash.count, Text(flash.box));
+                const bool atCorner = flash.box.left < 60 && flash.box.top < 60;
+                flashes[index] = atCorner ? 2 : 1;
                 seen.elsewhere = true;
-                seen.atCorner = seen.atCorner || (flash.box.left < 60 && flash.box.top < 60);
-                odd.push_back(index);
+                seen.atCorner = seen.atCorner || atCorner;
             }
             lines += "\n";
         }
-        ++index;
     }
-    for (int i = 0; i < static_cast<int>(frames.size()); ++i) {
-        const bool isOdd = std::ranges::find(odd, i) != odd.end();
-        if ((isOdd && odd.size() < 12 && g_saved++ < 60) || (save && i < 16)) {
-            opening::SavePng(frames[static_cast<size_t>(i)], width, g_recorder.height(),
-                             g_out / std::format("{}-{:02}{}.png", name, i, isOdd ? "-flash" : ""));
+    const bool keepElsewhere = g_keptElsewhere[kind] < 2;
+    int elsewhere = 0;
+    for (size_t i = 0; i < frames.size(); ++i) {
+        bool keep = save && i < 16;
+        if (flashes[i] == 2 && g_keptAtCorner < 60) {
+            ++g_keptAtCorner;
+            keep = true;
+        } else if (flashes[i] == 1 && keepElsewhere && elsewhere < 4) {
+            ++elsewhere;
+            keep = true;
+        }
+        if (keep) {
+            opening::SavePng(
+                frames[i], width, g_recorder.height(),
+                g_out / std::format("{}-{:02}{}.png", name, i, flashes[i] ? "-flash" : ""));
         }
     }
-    Log(std::format("  {}: window {}, {} frames{}{}", name, Text(window), frames.size(),
+    g_keptElsewhere[kind] += elsewhere > 0;
+    Log(std::format("  {}: window {}, {} frames{}{}{}", name, Text(window), frames.size(),
                     seen.elsewhere ? "  <-- FLASH" : "",
-                    seen.atCorner ? ", at the top left corner" : ""));
+                    seen.atCorner ? ", at the top left corner" : "",
+                    seen.recorded ? "" : "  NOT RECORDED, and not counted"));
     opening::LogLines(lines);
     return seen;
 }
@@ -226,6 +267,37 @@ HWND Create(int x, int y, int width, int height) {
                            nullptr, GetModuleHandleW(nullptr), nullptr);
 }
 
+// What the openings of one kind came to.
+struct Count {
+    int shown = 0;  // openings whose pictures can be counted
+    int found = 0;
+    int atCorner = 0;
+    int notRecorded = 0;
+    int withMissed = 0;
+
+    void Add(const Seen& seen) {
+        if (!seen.recorded) {
+            ++notRecorded;
+            return;
+        }
+        ++shown;
+        found += seen.elsewhere;
+        atCorner += seen.atCorner;
+        withMissed += seen.missed > 0;
+    }
+
+    // The line of the kind at the end of the log. None of them recorded is no answer.
+    void Tell(const char* name) const {
+        Log(
+            std::format("{:18} flashes in {} of {}, at the top left corner in {}; a picture was "
+                        "not seen alone in {} of them; not recorded {}",
+                        name, found, shown, atCorner, withMissed, notRecorded));
+        if (shown == 0 && notRecorded > 0) {
+            opening::Fail(opening::kNoPictures);
+        }
+    }
+};
+
 void Variants(int rounds, bool animated, bool busy, double limit,
               const std::vector<std::string>& names) {
     RegisterProbeClass();
@@ -241,6 +313,9 @@ void Variants(int rounds, bool animated, bool busy, double limit,
     struct Variant {
         const char* name;
         std::function<HWND()> open;
+        // The window is there at once, without the animation of Windows: it then comes in a
+        // few pictures, also where all the others have a dozen.
+        bool atOnce = false;
     };
     const auto asProgram = [&] {
         const HWND window = Create(0, 0, 1, 1);
@@ -304,7 +379,8 @@ void Variants(int rounds, bool animated, bool busy, double limit,
              DwmFlush();
              cloak(window, FALSE);
              return window;
-         }},
+         },
+         true},
         {"border-flush",
          [&] {
              const HWND window = asProgram();
@@ -332,7 +408,8 @@ void Variants(int rounds, bool animated, bool busy, double limit,
              Pump(40);
              SetLayeredWindowAttributes(window, 0, 255, LWA_ALPHA);
              return window;
-         }},
+         },
+         true},
         {"alpha-gone",
          [&] {
              const HWND window = asProgram();
@@ -344,7 +421,8 @@ void Variants(int rounds, bool animated, bool busy, double limit,
              Pump(60);
              layered(window, false);
              return window;
-         }},
+         },
+         true},
         {"cloaked-later",
          [&] {
              const HWND window = asProgram();
@@ -353,7 +431,8 @@ void Variants(int rounds, bool animated, bool busy, double limit,
              Pump(40);
              cloak(window, FALSE);
              return window;
-         }},
+         },
+         true},
         // Known to DWM at its place before it is shown.
         {"warmed",
          [&] {
@@ -366,7 +445,8 @@ void Variants(int rounds, bool animated, bool busy, double limit,
              cloak(window, FALSE);
              show(window);
              return window;
-         }},
+         },
+         true},
         {"no-frame",
          [&] {
              const HWND window = asProgram();
@@ -398,7 +478,8 @@ void Variants(int rounds, bool animated, bool busy, double limit,
              cloak(window, FALSE);
              show(window);
              return window;
-         }},
+         },
+         true},
         {"quiet",
          [&] {
              const HWND window = asProgram();
@@ -503,11 +584,9 @@ void Variants(int rounds, bool animated, bool busy, double limit,
         }).detach();
         Pump(300);
     }
-    std::vector<int> found(variants.size());
-    std::vector<int> atCorner(variants.size());
+    std::vector<Count> counts(variants.size());
     const double begun = Now();
-    int done = 0;
-    for (int round = 0; round < rounds && Now() - begun < limit; ++round, ++done) {
+    for (int round = 0; round < rounds && Now() - begun < limit; ++round) {
         for (size_t i = 0; i < variants.size(); ++i) {
             Pump(animated ? 520 : 130);  // the last one fades away
             g_recorder.Start();
@@ -517,17 +596,14 @@ void Variants(int rounds, bool animated, bool busy, double limit,
             RECT rect{};
             GetWindowRect(window, &rect);
             const std::vector<Frame> frames = g_recorder.Stop();
-            const Seen seen = Tell(std::format("{}-{}", variants[i].name, round), frames, rect,
-                                   shownAt, round == 0);
-            found[i] += seen.elsewhere;
-            atCorner[i] += seen.atCorner;
+            counts[i].Add(Tell(variants[i].name, std::format("{}-{}", variants[i].name, round),
+                               frames, rect, shownAt, round == 0, animated && !variants[i].atOnce));
             DestroyWindow(window);
         }
     }
     Log("");
     for (size_t i = 0; i < variants.size(); ++i) {
-        Log(std::format("{:18} flashes in {} of {}, at the top left corner in {}", variants[i].name,
-                        found[i], done, atCorner[i]));
+        counts[i].Tell(variants[i].name);
     }
 }
 
@@ -557,12 +633,6 @@ void CALLBACK OnEvent(HWINEVENTHOOK, DWORD event, HWND window, LONG object, LONG
     const std::scoped_lock lock(g_eventsMutex);
     g_events.push_back(entry);
 }
-
-struct Count {
-    int shown = 0;
-    int found = 0;
-    int atCorner = 0;
-};
 
 // Waits for a new window of the program and tells how it appeared. False if none came.
 bool WatchOne(int number, double milliseconds, int round, Count& count) {
@@ -632,10 +702,8 @@ bool WatchOne(int number, double milliseconds, int round, Count& count) {
         opening::SavePng(frames.back(), g_recorder.width(), g_recorder.height(),
                          g_out / std::format("final-{:02}.png", number));
     }
-    const Seen seen = Tell(std::format("window-{:02}", number), frames, rect, shownAt, round == 0);
-    ++count.shown;
-    count.found += seen.elsewhere;
-    count.atCorner += seen.atCorner;
+    count.Add(Tell(plain, std::format("window-{:02}", number), frames, rect, shownAt, round == 0,
+                   g_animated));
     return true;
 }
 
@@ -676,7 +744,8 @@ bool MovePhotos(const std::filesystem::path& list) {
     out.write("\xFF\xFE", 2);
     out.write(reinterpret_cast<const char*>(moved.data()),
               static_cast<std::streamsize>(moved.size() * sizeof(wchar_t)));
-    return places > 0 && out.good();
+    out.close();
+    return places > 0 && !out.fail();
 }
 
 void CloseWindowsBut(HWND manager) {
@@ -767,9 +836,8 @@ void OfProgram(const std::filesystem::path& folder, int rounds) {
             CloseWindowsBut(manager);
             Pump(600);
         }
-        Log(std::format("{:18} flashes in {} of {}, at the top left corner in {}", scene.name,
-                        count.found, count.shown, count.atCorner));
-        if (count.shown == 0) {
+        count.Tell(scene.name);
+        if (count.shown == 0 && count.notRecorded == 0) {
             opening::Fail(opening::kNoWindow);
         }
     }
@@ -842,14 +910,16 @@ int wmain(int argc, wchar_t** argv) {
         return probe::kNotInProbeSession;
     }
     const std::wstring mode = argc > 4 ? argv[4] : L"";
-    const std::wstring animations = argc > 6 ? argv[6] : L"";
+    std::wstring animations = argc > 6 ? argv[6] : L"";
+    if (animations.empty()) {
+        animations = mode == L"messages" ? L"still" : L"animate";
+    }
     const std::wstring load = argc > 7 ? argv[7] : L"";
     const int rounds = Number(argc, argv, 5, mode == L"program" ? 40 : 60);
     const int seconds = Number(argc, argv, 8, 280);
     if ((mode != L"program" && mode != L"variants" && mode != L"messages") || rounds == 0 ||
         seconds == 0 ||
-        (!animations.empty() && animations != L"animate" && animations != L"still" &&
-         animations != L"as-is") ||
+        (animations != L"animate" && animations != L"still" && animations != L"as-is") ||
         (!load.empty() && load != L"busy" && load != L"idle")) {
         return opening::kBadCommandLine;
     }
@@ -872,7 +942,6 @@ int wmain(int argc, wchar_t** argv) {
         return opening::kBadCommandLine;
     }
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     Gdiplus::GdiplusStartupInput startup;
     ULONG_PTR token = 0;
     Gdiplus::GdiplusStartup(&token, &startup, nullptr);
@@ -889,6 +958,7 @@ int wmain(int argc, wchar_t** argv) {
         SystemParametersInfoW(SPI_SETANIMATION, sizeof(animation), &animation, SPIF_SENDCHANGE);
     }
     SystemParametersInfoW(SPI_GETANIMATION, sizeof(animation), &animation, 0);
+    g_animated = animation.iMinAnimate != 0;
     // A session of Remote Desktop can have windows without shadows.
     SystemParametersInfoW(SPI_SETDROPSHADOW, 0, reinterpret_cast<void*>(static_cast<INT_PTR>(TRUE)),
                           SPIF_SENDCHANGE);
@@ -906,7 +976,7 @@ int wmain(int argc, wchar_t** argv) {
         opening::Fail(opening::kNoPictures);
     } else {
         if (mode == L"variants") {
-            Variants(rounds, animation.iMinAnimate != 0, load == L"busy", seconds * 1000.0, names);
+            Variants(rounds, g_animated, load == L"busy", seconds * 1000.0, names);
         } else if (mode == L"messages") {
             Messages();
         } else {
@@ -918,9 +988,10 @@ int wmain(int argc, wchar_t** argv) {
             opening::Fail(opening::kNoPictures);
         }
     }
+    opening::LogPictures();
     Log(std::format("the screen was lost {} times", g_recorder.lost()));
     Log(std::format("the probe has ended with {}", opening::g_result.load()));
-    opening::g_log.close();
+    opening::CloseLog();
     // With the recorder still at work.
     ExitProcess(static_cast<UINT>(opening::g_result.load()));
 }

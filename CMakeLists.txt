@@ -432,8 +432,7 @@ foreach(name IN ITEMS opening_frame opening_paint)
     target_sources(polarpins_probe_${name} PRIVATE tools/probes/opening.hpp)
     set_target_properties(polarpins_probe_${name} PROPERTIES WIN32_EXECUTABLE ON)
     target_link_options(polarpins_probe_${name} PRIVATE /ENTRY:wmainCRTStartup)
-    target_link_libraries(polarpins_probe_${name} PRIVATE
-        comctl32 d3d11 dwmapi dxgi gdiplus ole32)
+    target_link_libraries(polarpins_probe_${name} PRIVATE d3d11 dwmapi dxgi gdiplus)
 endforeach()
 
 enable_testing()

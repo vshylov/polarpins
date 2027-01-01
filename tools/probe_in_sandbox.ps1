@@ -36,31 +36,38 @@ opening-frame  Whether the frame of a window that opens is seen for a moment in 
                such as the top left corner of the screen. -Arguments: "program" (by default)
                for the Crop Board and the properties of a photo, opened from the Photo Manager
                of the program, "variants" for windows of the probe, which are placed and
-               shown in twenty ways, or "messages"; then the rounds (40 by default); then
-               "animate" (by default) or "still" for the animations of Windows; and for
-               "variants" more, as tools\probes\opening_frame\main.cpp says at its top. In
-               the folder of a run: log.txt, with a line for each opening and the counts at
-               its end, and pictures of the screen as PNG files. Four minutes for "program",
-               six for "variants" without more words, one for "messages".
+               shown in twenty ways, or "messages"; then the rounds (40, and 60 for
+               "variants"); then "animate" (by default), "still" or "as-is" for the
+               animations of Windows; and for "variants" more, as
+               tools\probes\opening_frame\main.cpp says at its top. In the folder of a run:
+               log.txt, with a line for each opening and the counts at its end, of which the
+               one "at the top left corner" is the answer, and pictures of the screen as PNG
+               files. Four minutes for "program", six for "variants" without more words, one
+               for "messages".
 opening-paint  Whether a window has white places while it opens, where its controls have not
                painted yet. -Arguments: "program" (by default) for seven windows of the
-               program, or "own" for a window of the probe; then the rounds (6 by default);
-               then how the program is slowed down (6 by default: its thread of the windows
-               stands still for 6 ms after every millisecond that it runs; 0 for its own
-               speed); then one of the windows, as tools\probes\opening_paint\main.cpp says
-               at its top. In the folder of a run: log.txt, with a line for each opening and
-               one for each window, and pictures of the screen as PNG files. Three minutes for
-               "program", one and a half for "own".
+               program, or "own" for a window of the probe; then the rounds (6, and 2 for
+               "own"); then how the program is slowed down: 6 by default, for a thread of the
+               windows that stands still for 6 ms after every millisecond that it runs, 0 for
+               its own speed, and a number below 0 for the whole program on one processor
+               beside so many busy threads; then one of the windows, as
+               tools\probes\opening_paint\main.cpp says at its top. In the folder of a run:
+               log.txt, with a line for each opening and one for each window, and for
+               "program" pictures of the screen as PNG files. Three minutes for "program", one
+               and a half for "own".
 
 The three probes of the help start the program on a hidden desktop of the session, and print
 lines with commas: output.csv in the folder of a run, errors.txt beside it. The times are of
 the whole tool, with the sandbox, for one program that is run once. From its second opening
 on, the help takes two seconds longer to be there on that desktop, as docs\tried.md says.
 
-The two probes of a window that opens keep every picture of the screen that Windows puts
-together meanwhile. For them the session has 60 pictures a second, as a monitor has, and not
-the 30 of a session of Remote Desktop, and a screen of 1920 by 1080 pixels. They were written
-for a display scale of 125%: they take the lowest 70 pixels of the screen for the taskbar.
+The two probes of a window that opens keep the pictures of the screen that Windows puts
+together meanwhile, as Desktop Duplication hands them over: one in ten or twenty comes together
+with the one before it, which is then not seen alone, and the log counts those. An opening
+that has too few pictures is not counted, and the log says so. For the two probes the session
+has 60 pictures a second, as a monitor has, and not the 30 of a session of Remote Desktop, and
+a screen of 1920 by 1080 pixels. The one of the frame was written for a display scale of 125%:
+it takes the lowest 70 pixels of the screen for the taskbar.
 
 A probe does nothing outside the session of this tool: see tools\probes\probe_session.hpp.
 
@@ -358,16 +365,25 @@ try {
         # begun keeps its 30 pictures a second. The first command can come before Windows in
         # the sandbox is ready for it, so it says when it is done.
         $taken = Join-Path $out 'pictures.txt'
-        $setting = "New-ItemProperty -Force -PropertyType DWord -Name DWMFRAMEINTERVAL -Value 15 " +
-            "-Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations' | " +
-            "Out-Null; Set-Content 'C:\probe\out\pictures.txt' 60"
+        $setting = '$ErrorActionPreference = ''Stop''; ' +
+            '$stations = ''HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations''; ' +
+            'New-ItemProperty -Force -PropertyType DWord -Name DWMFRAMEINTERVAL -Value 15 ' +
+            '-Path $stations | Out-Null; ' +
+            'Set-Content ''C:\probe\out\pictures.txt'' ' +
+            '(Get-ItemProperty $stations).DWMFRAMEINTERVAL'
         $deadline = (Get-Date).AddMinutes(3)
         while (-not (Test-Path -LiteralPath $taken)) {
             $code = Invoke-InSandbox $id $setting
             if ((Get-Date) -gt $deadline) {
-                throw "Windows Sandbox does not run commands (exit $code)"
+                throw ('Windows Sandbox did not take the setting for 60 pictures a second ' +
+                    "(exit $code)")
             }
             if (-not (Test-Path -LiteralPath $taken)) { Start-Sleep -Seconds 3 }
+        }
+        # What the sandbox has now, not what it was asked for.
+        $interval = (Get-Content -LiteralPath $taken -Raw).Trim()
+        if ($interval -ne '15') {
+            throw "Windows Sandbox has $interval for the time between two pictures, not 15 ms"
         }
     }
 

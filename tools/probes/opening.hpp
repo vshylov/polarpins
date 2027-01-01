@@ -5,8 +5,8 @@
 #pragma once
 
 // What the two probes of a window that opens share: their log, the numbers that they end with,
-// every picture of the screen that Windows puts together while they look, and the portable
-// copy of the program that they start.
+// the pictures of the screen that Windows puts together while they look, and the portable copy
+// of the program that they start.
 
 #include <windows.h>
 
@@ -14,12 +14,14 @@
 #include <dxgi1_2.h>
 #include <wrl/client.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -36,6 +38,7 @@ inline constexpr int kNoProgram = 4;
 inline constexpr int kNoPhotos = 5;
 inline constexpr int kNoPictures = 6;
 inline constexpr int kNoWindow = 7;
+inline constexpr int kNotSlowed = 8;
 inline std::atomic<int> g_result{0};
 
 inline void Fail(int result) {
@@ -58,6 +61,12 @@ inline void LogLines(const std::string& lines) {
     g_log << lines << std::flush;
 }
 
+// The recorder may still have a line to write: it finds the log closed then.
+inline void CloseLog() {
+    const std::scoped_lock lock(g_logMutex);
+    g_log.close();
+}
+
 inline double Now() {
     static const LARGE_INTEGER frequency = [] {
         LARGE_INTEGER f;
@@ -73,14 +82,24 @@ inline std::string Text(const RECT& r) {
     return std::format("({},{})-({},{})", r.left, r.top, r.right, r.bottom);
 }
 
+// The pixels of a picture belong to whoever has the picture: the recorder keeps the last one
+// without copying it, since every copy of a screen costs time in which the next picture waits.
+using Pixels = std::shared_ptr<const std::vector<uint32_t>>;
+
 struct Frame {
     double at = 0;
     int missed = 0;  // pictures put together since the one before that were not seen alone
-    std::vector<uint32_t> pixels;
+    Pixels pixels;
+    const uint32_t* data() const { return pixels->data(); }
 };
 
-// Every picture of the screen that DWM puts together (Desktop Duplication), or looks at the
-// screen again and again where there is no duplication.
+// The pictures of the screen that DWM puts together, as Desktop Duplication hands them over.
+// Not every one of them: when Windows has put together two before the recorder asks again, it
+// gets the second, and the number of those that it did not see alone. At 60 pictures a second
+// in a session of Remote Desktop, that was one picture in four or five while the recorder went
+// over each picture three times, until 2027-01, and one in ten to one in twenty since.
+// Where there is no duplication, it looks at the screen again and again, and the probe ends
+// with the number for no pictures: those are not the pictures of DWM.
 class Recorder {
 public:
     void Init() {
@@ -152,7 +171,7 @@ public:
             }
             {
                 const std::scoped_lock lock(mutex_);
-                if (!last_.empty() && i > 60) {
+                if (last_ && i > 60) {
                     Log(
                         std::format("a picture of the screen after {:.0f} ms, the screen lost {} "
                                     "times until then",
@@ -170,6 +189,7 @@ public:
         const std::scoped_lock lock(mutex_);
         frames_.clear();
         frames_.push_back({Now(), 0, last_});
+        lostAtStart_ = lost_;
         recording_ = true;
     }
 
@@ -177,24 +197,30 @@ public:
     std::vector<Frame> Stop() {
         const std::scoped_lock lock(mutex_);
         recording_ = false;
+        interrupted_ = lost_ != lostAtStart_;
         return std::move(frames_);
     }
 
+    // Whether the access to the screen was lost between the last Start and Stop.
+    bool interrupted() const { return interrupted_; }
+
     // Whether the last picture is what the screen shows, while nothing moves there. In one
-    // session of 2027-01, Desktop Duplication gave pictures with half of their pixels black
-    // and the rest in broken lines, three of them for a window that opened where there are
-    // twenty, and the probe counted nothing in them, as if all had been well.
+    // run of 2026-12 and in one of 2027-01, Desktop Duplication gave pictures with seven
+    // tenths of their pixels black and the rest in broken lines, two to five of them for a
+    // window that opened where there are twenty, and the probe counted nothing in them, as if
+    // all had been well.
     bool SeesTheScreen() {
         Sleep(300);
-        std::vector<uint32_t> last;
+        Pixels held;
         {
             const std::scoped_lock lock(mutex_);
-            last = last_;
+            held = last_;
         }
         const size_t size = static_cast<size_t>(width_) * static_cast<size_t>(height_);
-        if (last.size() != size || size == 0) {
+        if (!held || held->size() != size || size == 0) {
             return false;
         }
+        const std::vector<uint32_t>& last = *held;
         const HDC screen = GetDC(nullptr);
         const HDC memory = CreateCompatibleDC(screen);
         BITMAPINFO info{};
@@ -284,12 +310,21 @@ private:
                                static_cast<double>(frequency.QuadPart);
                     frame.missed = static_cast<int>(info.AccumulatedFrames) - 1;
                     const size_t width = static_cast<size_t>(width_);
-                    frame.pixels.resize(width * static_cast<size_t>(height_));
-                    for (size_t y = 0; y < static_cast<size_t>(height_); ++y) {
-                        memcpy(frame.pixels.data() + y * width,
-                               static_cast<const BYTE*>(mapped.pData) + y * mapped.RowPitch,
-                               width * 4);
+                    const size_t size = width * static_cast<size_t>(height_);
+                    auto pixels = std::make_shared<std::vector<uint32_t>>();
+                    if (mapped.RowPitch == width * 4) {
+                        // One copy, and no filling with nothing before it.
+                        const auto* from = static_cast<const uint32_t*>(mapped.pData);
+                        pixels->assign(from, from + size);
+                    } else {
+                        pixels->resize(size);
+                        for (size_t y = 0; y < static_cast<size_t>(height_); ++y) {
+                            memcpy(pixels->data() + y * width,
+                                   static_cast<const BYTE*>(mapped.pData) + y * mapped.RowPitch,
+                                   width * 4);
+                        }
                     }
+                    frame.pixels = std::move(pixels);
                     context_->Unmap(staging_.Get(), 0);
                     Keep(std::move(frame));
                 }
@@ -299,7 +334,8 @@ private:
     }
 
     void Look() {
-        Log("looking with BitBlt");
+        Log("looking with BitBlt: these are not the pictures that Windows puts together");
+        Fail(kNoPictures);
         const HDC screen = GetDC(nullptr);
         const HDC memory = CreateCompatibleDC(screen);
         BITMAPINFO info{};
@@ -319,8 +355,8 @@ private:
             GdiFlush();
             const auto* from = static_cast<const uint32_t*>(bits);
             // Only this thread changes it.
-            if (last_.empty() || memcmp(last_.data(), from, size * 4) != 0) {
-                Keep({at, 0, {from, from + size}});
+            if (!last_ || memcmp(last_->data(), from, size * 4) != 0) {
+                Keep({at, 0, std::make_shared<std::vector<uint32_t>>(from, from + size)});
             }
         }
     }
@@ -331,19 +367,67 @@ private:
     Microsoft::WRL::ComPtr<ID3D11DeviceContext> context_;
     Microsoft::WRL::ComPtr<IDXGIOutputDuplication> duplication_;
     Microsoft::WRL::ComPtr<ID3D11Texture2D> staging_;
-    std::vector<uint32_t> last_;
+    Pixels last_;
     std::vector<Frame> frames_;
     std::mutex mutex_;
     bool recording_ = false;
     std::atomic<int> lost_ = 0;
+    int lostAtStart_ = 0;
+    bool interrupted_ = false;
     Microsoft::WRL::ComPtr<IDXGIOutput1> output_;
 };
 
 inline void SavePng(const Frame& frame, int width, int height, const std::filesystem::path& path) {
     Gdiplus::Bitmap bitmap(width, height, width * 4, PixelFormat32bppRGB,
-                           reinterpret_cast<BYTE*>(const_cast<uint32_t*>(frame.pixels.data())));
+                           reinterpret_cast<BYTE*>(const_cast<uint32_t*>(frame.data())));
     const CLSID png = {0x557cf406, 0x1a04, 0x11d3, {0x9a, 0x73, 0, 0, 0xf8, 0x1e, 0xf3, 0x2e}};
-    bitmap.Save(path.c_str(), &png, nullptr);
+    if (bitmap.Save(path.c_str(), &png, nullptr) != Gdiplus::Ok) {
+        Log(std::format("a picture could not be kept: {}", path.filename().string()));
+    }
+}
+
+// What the pictures of one opening are worth, and of all of them together at the end.
+struct Pictures {
+    int missed = 0;        // put together by Windows, and not seen alone
+    bool recorded = true;  // whether the opening can be counted in
+};
+inline std::mutex g_timesMutex;
+inline std::vector<double> g_between;  // from one picture of an opening to the next
+inline int g_seen = 0;
+inline int g_missed = 0;
+
+// With the animations of Windows, a window comes in a dozen pictures or more: 12 to 30 in the
+// logs of 2026-12 and of 2027-01. Some openings there have two to five, in pictures that are
+// right: nothing was seen of the window while it came, and such an opening says nothing about
+// it. Without the animations a window comes in four to six, and the probe cannot tell.
+inline Pictures Weigh(const std::vector<Frame>& frames, bool animated, bool interrupted) {
+    Pictures pictures;
+    const std::scoped_lock lock(g_timesMutex);
+    for (size_t i = 1; i < frames.size(); ++i) {
+        pictures.missed += frames[i].missed;
+        if (i > 1) {
+            g_between.push_back(frames[i].at - frames[i - 1].at);
+        }
+    }
+    g_seen += static_cast<int>(frames.size()) - 1;
+    g_missed += pictures.missed;
+    pictures.recorded = !interrupted && (!animated || frames.size() >= 10);
+    return pictures;
+}
+
+// How fast the pictures came, which is what says whether the session had 60 of them a second.
+inline void LogPictures() {
+    const std::scoped_lock lock(g_timesMutex);
+    if (g_between.empty()) {
+        return;
+    }
+    const auto middle = static_cast<std::ptrdiff_t>(g_between.size() / 2);
+    std::ranges::nth_element(g_between, g_between.begin() + middle);
+    Log(
+        std::format("{} pictures of the openings, {:.1f} ms from one to the next in the median, "
+                    "and {} more that were not seen alone",
+                    g_seen, g_between[g_between.size() / 2], g_missed));
+    g_between.clear();
 }
 
 // The window of the script that started the probe would lie over what the probe looks at.

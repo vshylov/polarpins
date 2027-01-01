@@ -3,12 +3,12 @@
 // NOTICE.txt has the additional permission and terms under section 7.
 
 // A probe, not a part of the program: does a window show white places while it opens, where
-// its controls have not painted yet? It keeps every picture of the screen that Windows puts
-// together while a window opens, and counts in each the places that are lighter than they were
-// before and than they are afterwards. It can slow the program down meanwhile, as a slow
-// computer would. It sends a key and a click to the desktop that it runs on, and changes
-// settings of the user. So it runs in Windows Sandbox, where tools\probe_in_sandbox.ps1 starts
-// it, and does nothing anywhere else: see probe_session.hpp.
+// its controls have not painted yet? It keeps the pictures of the screen that Windows puts
+// together while a window opens, as Desktop Duplication hands them over, and counts in each the
+// places that are lighter than they were before and than they are afterwards. It can slow the
+// program down meanwhile, as a slow computer would. It sends a key and a click to the desktop that
+// it runs on, and changes settings of the user. So it runs in Windows Sandbox, where
+// tools\probe_in_sandbox.ps1 starts it, and does nothing anywhere else: see probe_session.hpp.
 //
 //     polarpins_probe_opening_paint FOLDER RESULTS LOG MODE [ROUNDS [SLOW [SCENE]]]
 //
@@ -19,26 +19,33 @@
 //          manager, help, options, style, properties, crop and delete, or none for all seven
 //          in that order. SLOW is 0 for the program at its own speed, a number above it for
 //          the milliseconds that the thread of its windows stands still after every
-//          millisecond that it runs, and a number below it for the whole program on one
-//          processor beside so many threads that never rest. The help has a thread of its
-//          own, which only the second slows down. The log says at its end how long the
-//          thread of the windows really stood still and ran.
+//          millisecond that it runs (6 by default), and a number below it for the whole
+//          program on one processor beside so many threads that never rest. The help has a
+//          thread of its own, which only the second slows down. The log says at its end how
+//          long the thread of the windows really stood still and ran.
 // own      a window of the probe with five controls that take 30 ms each to paint, shown in
 //          nine ways, each ROUNDS times (2 by default): what the screen has when. SLOW and
 //          SCENE say nothing here.
 //
 // A light box is a place of 16 by 8 pixels that is lighter all over than in the first picture
 // and than in the last, inside the window. A picture with more than 8 of them is a bright
-// one. The palette of the session has to be the dark one, as the tool has it for this probe:
-// in a light window, white places are no lighter than what comes after them. For the first
-// four openings of each window, the picture with the most light boxes and the last picture are
-// kept.
+// one: a button and a photo that move with the window give up to 21 of them in a window that
+// has no white. The palette of the session has to be the dark one, as the tool has it for
+// this probe: in a light window, white places are no lighter than what comes after them. For
+// the first four openings of each window, the picture with the most light boxes and the last
+// picture are kept.
+//
+// The animations of Windows are on, so a window comes in a dozen pictures or more. An opening
+// with fewer than ten, or one during which the access to the screen was lost, was not
+// recorded: its line says so, and the line of its window counts it apart. Each line of an
+// opening also has the pictures that Windows had put together and the probe did not see alone.
 //
 // It ends with 0 if it could do its work, with 2 for a command line that it cannot read or a
 // LOG that it cannot write, 4 if the program did not start, 5 if the five photos of a new
-// profile did not come, 6 if no picture of the screen came or the pictures were not what the
-// screen showed, 7 if the Photo Manager or a window that was asked for never came, and 9
-// outside that session.
+// profile did not come, 6 if no picture of the screen came, the pictures were not what the
+// screen showed or were not those of Desktop Duplication, or no opening of a window was
+// recorded, 7 if the Photo Manager or a window that was asked for never came, 8 if the program
+// could not be slowed down, and 9 outside that session.
 
 #include <windows.h>
 
@@ -260,10 +267,16 @@ void Own(int rounds) {
             std::string lines = std::format("way {} round {}\n", way, round) + g_story;
             std::string last;
             for (const Frame& frame : frames) {
-                const auto at = [&](int x, int y) {
-                    return frame.pixels[static_cast<size_t>(origin.y + y) *
-                                            static_cast<size_t>(g_recorder.width()) +
-                                        static_cast<size_t>(origin.x + x)];
+                // Nothing for a place that a small screen does not have.
+                const auto at = [&](int x, int y) -> uint32_t {
+                    x += origin.x;
+                    y += origin.y;
+                    if (x < 0 || y < 0 || x >= g_recorder.width() || y >= g_recorder.height()) {
+                        return 0;
+                    }
+                    return frame
+                        .data()[static_cast<size_t>(y) * static_cast<size_t>(g_recorder.width()) +
+                                static_cast<size_t>(x)];
                 };
                 std::string line = Hex(at(20, 250)) + " |";
                 for (int i = 0; i < 5; ++i) {
@@ -383,9 +396,13 @@ void OfProgram(int rounds, int slow, const std::string& only) {
         DWORD process = 0;
         GetWindowThreadProcessId(main, &process);
         const HANDLE handle = OpenProcess(PROCESS_SET_INFORMATION, FALSE, process);
-        Log(std::format("pinned {}", handle && SetProcessAffinityMask(handle, 2)));
+        const bool pinned = handle && SetProcessAffinityMask(handle, 2);
+        Log(std::format("pinned {}", pinned));
         if (handle) {
             CloseHandle(handle);
+        }
+        if (!pinned) {
+            opening::Fail(opening::kNotSlowed);
         }
         for (int i = 0; i < -slow; ++i) {
             std::thread([] {
@@ -407,11 +424,12 @@ void OfProgram(int rounds, int slow, const std::string& only) {
             const HANDLE timer = CreateWaitableTimerExW(
                 nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
             int stops = 0;
+            int refused = 0;
             double still = 0;
             const double begun = Now();
             while (thread && g_slowing) {
                 const double from = Now();
-                SuspendThread(thread);
+                refused += SuspendThread(thread) == static_cast<DWORD>(-1);
                 Wait(timer, slow);
                 ResumeThread(thread);
                 still += Now() - from;
@@ -430,6 +448,11 @@ void OfProgram(int rounds, int slow, const std::string& only) {
                     std::format("the thread of the windows stood still {} times, for {:.1f} ms "
                                 "each, and ran for {:.1f} ms between",
                                 stops, still / stops, (Now() - begun - still) / stops));
+            }
+            if (!thread || refused > 0) {
+                Log(std::format("the thread of the windows could not be stopped: {} of {} times",
+                                thread ? refused : 1, thread ? stops : 1));
+                opening::Fail(opening::kNotSlowed);
             }
         });
     }
@@ -459,9 +482,16 @@ void OfProgram(int rounds, int slow, const std::string& only) {
             Pump(500);
             opening::Click(rect.left + 110, rect.top + 110);
             Pump(1200);
-            Log(std::format("selected: {}", SendMessageW(list, LVM_GETSELECTEDCOUNT, 0, 0)));
+            const LRESULT selected = SendMessageW(list, LVM_GETSELECTEDCOUNT, 0, 0);
+            Log(std::format("selected: {}", selected));
+            if (selected == 0) {
+                Log("no photo is selected in the Photo Manager, so no window can be asked for");
+                opening::Fail(opening::kNoWindow);
+                return;
+            }
         }
         std::vector<int> worsts;
+        int notRecorded = 0;
         std::vector<int> brightFrames;
         std::vector<double> askedFor;
         double lastAll = 0;
@@ -495,6 +525,9 @@ void OfProgram(int rounds, int slow, const std::string& only) {
             rect.top = std::max<LONG>(rect.top, 0);
             rect.right = std::min<LONG>(rect.right, g_recorder.width());
             rect.bottom = std::min<LONG>(rect.bottom, g_recorder.height());
+            // The animations are on, so a window that was recorded has a dozen pictures or more.
+            const opening::Pictures pictures =
+                opening::Weigh(frames, true, g_recorder.interrupted());
             int worst = 0;
             int bright = 0;
             size_t index = 0;
@@ -509,9 +542,9 @@ void OfProgram(int rounds, int slow, const std::string& only) {
                     const size_t at =
                         static_cast<size_t>(y) * static_cast<size_t>(g_recorder.width()) +
                         static_cast<size_t>(x);
-                    const double now = Luma(frame.pixels[at]);
-                    return now > Luma(frames.front().pixels[at]) + 12 &&
-                           now > Luma(frames.back().pixels[at]) + 12;
+                    const double now = Luma(frame.data()[at]);
+                    return now > Luma(frames.front().data()[at]) + 12 &&
+                           now > Luma(frames.back().data()[at]) + 12;
                 };
                 for (LONG top = rect.top; top + 8 <= rect.bottom; top += 8) {
                     for (LONG left = rect.left; left + 16 <= rect.right; left += 16) {
@@ -538,12 +571,18 @@ void OfProgram(int rounds, int slow, const std::string& only) {
                 ++index;
             }
             Log(std::format(
-                "  {} {}: asked {:.0f} ms before, {} frames, worst {} boxes, {} bright frames{}",
-                scene.name, round, g_shownAt - asked, frames.size(), worst, bright, line));
-            worsts.push_back(worst);
-            askedFor.push_back(g_shownAt - asked);
-            brightFrames.push_back(bright);
-            lastAll = std::max(lastAll, lastBright);
+                "  {} {}: asked {:.0f} ms before, {} frames and {} not seen alone, "
+                "worst {} boxes, {} bright frames{}{}",
+                scene.name, round, g_shownAt - asked, frames.size(), pictures.missed, worst, bright,
+                line, pictures.recorded ? "" : "  NOT RECORDED, and not counted"));
+            if (pictures.recorded) {
+                worsts.push_back(worst);
+                askedFor.push_back(g_shownAt - asked);
+                brightFrames.push_back(bright);
+                lastAll = std::max(lastAll, lastBright);
+            } else {
+                ++notRecorded;
+            }
             if (round < 4) {
                 SaveFrame(frames[worstIndex], std::format("{}-{}-worst", scene.name, round));
                 SaveFrame(frames.back(), std::format("{}-{}-final", scene.name, round));
@@ -551,8 +590,9 @@ void OfProgram(int rounds, int slow, const std::string& only) {
             CloseAllBut(manager);
         }
         if (worsts.empty()) {
-            Log(std::format("== {:11} no window came", scene.name));
-            opening::Fail(opening::kNoWindow);
+            Log(std::format("== {:11} {}", scene.name,
+                            notRecorded > 0 ? "no opening was recorded" : "no window came"));
+            opening::Fail(notRecorded > 0 ? opening::kNoPictures : opening::kNoWindow);
             continue;
         }
         std::ranges::sort(worsts);
@@ -565,9 +605,10 @@ void OfProgram(int rounds, int slow, const std::string& only) {
         }
         Log(
             std::format("== {:11} openings with bright frames {} of {}, bright frames {}, worst "
-                        "boxes median {} max {}, last at {:.0f} ms, shown after {:.0f} ms",
+                        "boxes median {} max {}, last at {:.0f} ms, shown after {:.0f} ms; not "
+                        "recorded {}",
                         scene.name, with, worsts.size(), sum, worsts[worsts.size() / 2],
-                        worsts.back(), lastAll, askedFor[askedFor.size() / 2]));
+                        worsts.back(), lastAll, askedFor[askedFor.size() / 2], notRecorded));
     }
 }
 
@@ -606,7 +647,7 @@ int wmain(int argc, wchar_t** argv) {
                        });
     if ((mode != L"program" && mode != L"own") ||
         !Number(argc, argv, 5, mode == L"program" ? 6 : 2, rounds) || rounds < 1 ||
-        !Number(argc, argv, 6, 0, slow) || slow > 1000 || !known) {
+        !Number(argc, argv, 6, mode == L"program" ? 6 : 0, slow) || slow > 1000 || !known) {
         return opening::kBadCommandLine;
     }
     const std::filesystem::path folder = argv[1];
@@ -618,7 +659,6 @@ int wmain(int argc, wchar_t** argv) {
         return opening::kBadCommandLine;
     }
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     Gdiplus::GdiplusStartupInput startup;
     ULONG_PTR token = 0;
     Gdiplus::GdiplusStartup(&token, &startup, nullptr);
@@ -658,9 +698,10 @@ int wmain(int argc, wchar_t** argv) {
             opening::Fail(opening::kNoPictures);
         }
     }
+    opening::LogPictures();
     Log(std::format("the screen was lost {} times", g_recorder.lost()));
     Log(std::format("the probe has ended with {}", opening::g_result.load()));
-    opening::g_log.close();
+    opening::CloseLog();
     // With the recorder still at work.
     ExitProcess(static_cast<UINT>(opening::g_result.load()));
 }
