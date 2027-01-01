@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
-What tools\shots_in_sandbox.ps1, tools\tests_in_sandbox.ps1 and
-tools\release_in_sandbox.ps1 share: a Windows Sandbox without a window, with
-Remote Desktop and a user of its own.
+What the scripts of this folder that work in Windows Sandbox share, as
+tools\tests_in_sandbox.ps1 and tools\release_in_sandbox.ps1: a sandbox without
+a window, with Remote Desktop and a user of its own.
 
 .DESCRIPTION
 The scripts load these functions with

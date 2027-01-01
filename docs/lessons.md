@@ -2650,6 +2650,14 @@ a window before.
   pull request then found five things, all in those tables: `python:S1192`, a text that is written
   out more than three times. A table of cases names what it expects, as `SELF_TEST_COMMANDS` names
   the verdicts, and does not repeat a text.
+- **That analyzer does not see all that SonarQube Cloud sees.** It has no PowerShell among its
+  languages, and it found nothing in two scripts of Python in which the analysis of pull request
+  101 then found `pythonsecurity:S8707`: a path from the command line that goes into `write_text`
+  or `mkdir`. That gave the new code a security rating of C, and the quality gate failed. The
+  analysis of a pull request does read PowerShell. There it found a function with the name of a
+  command of PowerShell itself, `Get-Package` (S8625), and `$null` on the right of a comparison
+  (S8641). In a new script, ask `Get-Command` about the name of each function, and write
+  `$null -eq`.
 
 ### Partner Center
 
@@ -2670,8 +2678,9 @@ From 2026-12-29, when the listings of the Microsoft Store went in:
 ## Windows Sandbox and Remote Desktop
 
 `tools/shots_in_sandbox.ps1`, `tools/tests_in_sandbox.ps1`, `tools/release_in_sandbox.ps1`,
-`tools/make_store_screenshots.ps1` and `tools/sandbox_session` do what this section describes. The
-four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
+`tools/package_in_sandbox.ps1`, `tools/setup_in_sandbox.ps1`, `tools/make_store_screenshots.ps1`
+and `tools/sandbox_session` do what this section describes. The six scripts share the set-up of
+the sandbox, in `tools/windows_sandbox.ps1`.
 
 ### Starting a sandbox and sharing folders
 
@@ -2776,7 +2785,7 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
   Without them the kit goes on, and in 2026-12 it said that the program is not DPI-aware and has
   files for another processor. Its log, in `%LOCALAPPDATA%\Microsoft\AppCertKit`, said "Class not
   registered". The user has to be an administrator there and signed in. The task needs `-RunLevel
-  Highest`. A run takes about a minute.
+  Highest`. A run takes about a minute. `tools/package_in_sandbox.ps1 -Kit` does all of this.
 
 ### Pictures of the screen in the sandbox
 
@@ -2911,6 +2920,16 @@ four scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
 - **`Test-Path` on a folder that is being deleted fails with "Access is denied"** under
   `$ErrorActionPreference = 'Stop'`, as it did while the uninstaller removed the folder of the
   program. `[IO.Directory]::Exists` answers `$true` or `$false`.
+- **In Windows PowerShell 5.1 a single object that PowerShell made itself has no `Count`.** A
+  function that ends with `@(...)` still gives one item back alone. A process or a file answers 1
+  to `.Count` then, but an item of `Get-StartApps` answers nothing: the check "it is in the list
+  of apps, once" of `tools/package_trial/use.ps1` failed with the one app in its hand. Put `@()`
+  around the call, where the result is counted.
+- **`throw` does not end a script in a session that passes errors over in silence.** With
+  `$ErrorActionPreference = 'SilentlyContinue'` the script goes on with its next line. A check at
+  the top of a script that must not run where it is, as the scripts of the sessions in Windows
+  Sandbox, which sign out at their end, is only a check once the script has set the preference
+  itself. Try such a check with every value of it.
 
 ### Encodings and line ends
 

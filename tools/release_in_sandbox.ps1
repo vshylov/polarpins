@@ -29,7 +29,9 @@ out:
    start, the same photos at the next one, and its startup entry once
    AutoStart=1 is in options.ini.
 4. Setup again, while the program runs: it closes the program and starts it
-   again, and the photos and the startup entry stay.
+   again, and the photos and the startup entry stay. photos.ini and options.ini
+   are the same to the letter, and the program and the entry among the
+   installed apps have the version of the release.
 5. The uninstaller, while the program runs: it closes the program and removes
    its folder, the shortcut, the entry among the installed apps and the
    startup entry. The profile stays.
@@ -41,10 +43,16 @@ stays in out\release-in-sandbox\out. A run takes less than two minutes, besides
 the download. Whether it can run while another sandbox is open has not been
 tried.
 
+With -From the Setup of a version that was published before installs in step 2,
+so that step 4 is an update as a user gets it: the older program has made the
+profile, and the Setup of the release updates it while it runs. That Setup is
+taken from out\published-<version>. If it is not there, gh downloads it, with
+the sha256sums.txt of its release, and it is checked against that file. Without
+-From the script installs the files only over themselves.
+
 What a person still has to try is in docs/releasing.md: the files downloaded in
 browsers, SmartScreen, the pages of Setup, a photo added by hand, the help, and
-an update over the version before. This script installs the files only over
-themselves.
+an update on a computer that has photos of its own.
 
 Windows Sandbox has to be turned on once, as an administrator, and Windows
 restarted:
@@ -60,6 +68,11 @@ commit of its tag.
 Without -Tag: the version in the names of the files in dist, as -Version of
 tools\make_installer.ps1 and tools\make_portable_copy.ps1 had it, such as
 0.6.0-rc1. By default, the version in CMakeLists.txt.
+
+.PARAMETER From
+A version that was published before, such as 0.8.1. Its Setup installs first,
+and the Setup that is tried updates it. Each version needs a run of its own:
+give each one its -Work, and let one sandbox end before the next starts.
 
 .PARAMETER Build
 The build folder of CMake, where polarpins_sandbox_session is built in Release
@@ -82,6 +95,9 @@ cmake --build --preset release --target PolarPins
 .\tools\make_installer.ps1 -Version 0.6.0-rc1
 .\tools\make_portable_copy.ps1 -Version 0.6.0-rc1
 .\tools\release_in_sandbox.ps1 -Version 0.6.0-rc1
+
+.EXAMPLE
+.\tools\release_in_sandbox.ps1 -Tag v1.0.1 -From 0.8.1 -Work out\release-update-0.8.1
 #>
 [CmdletBinding(DefaultParameterSetName = 'Dist')]
 param(
@@ -89,6 +105,7 @@ param(
     [ValidatePattern('^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$')] [string]$Tag,
     [Parameter(ParameterSetName = 'Dist')]
     [ValidatePattern('^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$')] [string]$Version,
+    [ValidatePattern('^\d+\.\d+\.\d+$')] [string]$From,
     [string]$Build = (Join-Path (Split-Path $PSScriptRoot -Parent) 'build'),
     [ValidateRange(100, 500)] [int]$Scale = 125,
     [ValidatePattern('^\d+x\d+$')] [string]$Size = '2560x1440',
@@ -146,6 +163,19 @@ $setupName = "polarpins-$Version-x64-setup.exe"
 $zipName = "polarpins-$Version-x64.zip"
 $tried = $setupName, $zipName
 $problems = @()
+
+# The hashes that a sha256sums.txt has, by the names of the files. sha256sum writes the hash, a
+# blank and a blank or an asterisk, and the name.
+function Get-ListedHashes([string]$sums) {
+    $listed = @{}
+    if (Test-Path -LiteralPath $sums) {
+        foreach ($line in Get-Content -LiteralPath $sums) {
+            if ($line -match '^([0-9a-f]{64}) [ *](.+)$') { $listed[$Matches[2]] = $Matches[1] }
+        }
+    }
+    return $listed
+}
+
 if ($Tag) {
     gh release download $Tag --repo $repository --dir $files
     if ($LASTEXITCODE) { throw "gh could not download the files of $Tag" }
@@ -154,14 +184,7 @@ if ($Tag) {
     if (($names -join ', ') -ne ($expected -join ', ')) {
         $problems += "The draft has $($names -join ', '), not $($expected -join ', ')"
     }
-    # As sha256sum writes them: the hash, a blank and a blank or an asterisk, and the name.
-    $listed = @{}
-    $sums = Join-Path $files 'sha256sums.txt'
-    if (Test-Path -LiteralPath $sums) {
-        foreach ($line in Get-Content -LiteralPath $sums) {
-            if ($line -match '^([0-9a-f]{64}) [ *](.+)$') { $listed[$Matches[2]] = $Matches[1] }
-        }
-    }
+    $listed = Get-ListedHashes (Join-Path $files 'sha256sums.txt')
     if ($listed.Count -ne 2) { $problems += "sha256sums.txt names $($listed.Count) files, not 2" }
     foreach ($name in $tried) {
         $file = Join-Path $files $name
@@ -188,6 +211,26 @@ foreach ($name in $tried) {
     }
 }
 
+# The Setup of the version before, as its release has it. It joins the files only now: a draft
+# must have brought nothing but its own.
+if ($From) {
+    if ($From -eq $Version) { throw "-From $From is the version that is tried" }
+    $published = Join-Path $root "out\published-$From"
+    $earlierName = "polarpins-$From-x64-setup.exe"
+    foreach ($name in $earlierName, 'sha256sums.txt') {
+        if (Test-Path -LiteralPath (Join-Path $published $name)) { continue }
+        gh release download "v$From" --repo $repository --pattern $name --dir $published
+        if ($LASTEXITCODE) { throw "gh could not download $name of v$From" }
+    }
+    $earlier = Join-Path $published $earlierName
+    $hash = (Get-FileHash -LiteralPath $earlier -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ((Get-ListedHashes (Join-Path $published 'sha256sums.txt'))[$earlierName] -ne $hash) {
+        throw "The SHA-256 of $earlier is not the one in the sha256sums.txt beside it"
+    }
+    Copy-Item -LiteralPath $earlier -Destination $files
+    Write-Host "The Setup of $From is the one of its sha256sums.txt"
+}
+
 Set-Content (Join-Path $in 'session.ps1') -Value @'
 # Runs at the sign-in of the user in Windows Sandbox, under Windows PowerShell 5.1, and tries the
 # files of a release: the portable copy, then the installer (installing, starting again, updating
@@ -198,6 +241,8 @@ $files = 'C:\polarpins\in\files'
 $out = 'C:\polarpins\out'
 $programVersion = 'THE_PROGRAM_VERSION'
 $releaseVersion = 'THE_RELEASE_VERSION'
+# Empty unless the Setup of a version before installs first.
+$versionBefore = 'THE_VERSION_BEFORE'
 $appId = 'THE_APP_ID'
 
 # The task runs at a sign-in. If it ever ran at the next connection, it must not try the files
@@ -397,18 +442,32 @@ try {
         -Destination (Join-Path $out 'portable-PolarPins.log') -ErrorAction SilentlyContinue
 
     # --- Installing ---
-    $code = Invoke-Setup $setup ($setupArguments + "/LOG=$out\setup-install.log")
+    # The Setup of the version before, if there is one: the Setup of the release updates it below.
+    $first = $setup
+    $installedVersion = $releaseVersion
+    if ($versionBefore) {
+        $first = Join-Path $files "polarpins-$versionBefore-x64-setup.exe"
+        $installedVersion = $versionBefore
+    }
+    $code = Invoke-Setup $first ($setupArguments + "/LOG=$out\setup-install.log")
     Add-Check 'install: Setup succeeds' ($code -eq 0) "exit $code"
     $exe = Join-Path $app 'PolarPins.exe'
     $missing = @('LICENSE.txt', 'NOTICE.txt', 'PolarPins.exe', 'unins000.exe' |
         Where-Object { -not (Test-Path (Join-Path $app $_)) })
     Add-Check 'install: the files' (-not $missing) "missing: $($missing -join ', ')"
     $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
-    Add-Check 'install: the same program as in the zip' ($hash -eq $portableHash) ''
+    if ($versionBefore) {
+        $info = (Get-Item -LiteralPath $exe).VersionInfo
+        $older = $info.ProductVersion -eq $versionBefore -and $hash -ne $portableHash
+        Add-Check 'install: the program of the version before' $older `
+            "ProductVersion $($info.ProductVersion)"
+    } else {
+        Add-Check 'install: the same program as in the zip' ($hash -eq $portableHash) ''
+    }
     Add-Check 'install: Start menu shortcut' (Test-Path -LiteralPath $shortcut) ''
     $entry = Get-ItemProperty -Path $uninstallKey -ErrorAction SilentlyContinue
     $listed = $null -ne $entry -and $entry.DisplayName -eq 'Polar Pins' -and
-        $entry.DisplayVersion -eq $releaseVersion
+        $entry.DisplayVersion -eq $installedVersion
     Add-Check 'install: entry in Installed apps' $listed ("DisplayName $($entry.DisplayName), " +
         "DisplayVersion $($entry.DisplayVersion), Publisher $($entry.Publisher)")
     Start-Sleep -Seconds 3
@@ -429,6 +488,14 @@ try {
 
     # --- Installing over it while it runs ---
     $before = Get-ProgramIds
+    # The files of the profile, to compare them to the letter and to look at afterwards.
+    $profileFiles = 'photos.ini', 'options.ini'
+    $profileBefore = @{}
+    foreach ($name in $profileFiles) {
+        $file = Join-Path $roaming $name
+        $profileBefore[$name] = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+        Copy-Item -LiteralPath $file -Destination (Join-Path $out "before-$name")
+    }
     $code = Invoke-Setup $setup ($setupArguments + "/LOG=$out\setup-update.log")
     Add-Check 'update: Setup succeeds while the program runs' ($code -eq 0) "exit $code"
     $again = Wait-Until {
@@ -441,6 +508,21 @@ try {
     Add-Check 'update: the same photos' (Test-Same (Get-Photos $roaming) $photos) `
         ((Get-Photos $roaming) -join ' ')
     Add-Check 'update: the startup entry stays' ((Get-StartupEntry) -eq $exe) "$(Get-StartupEntry)"
+    foreach ($name in $profileFiles) {
+        $file = Join-Path $roaming $name
+        Copy-Item -LiteralPath $file -Destination (Join-Path $out "after-$name")
+        $now = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+        Add-Check "update: $name is the same to the letter" ($now -eq $profileBefore[$name]) ''
+    }
+    $info = (Get-Item -LiteralPath $exe).VersionInfo
+    Add-Check 'update: the version of the release' ($info.ProductVersion -eq $programVersion) `
+        "ProductVersion $($info.ProductVersion)"
+    $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
+    Add-Check 'update: the same program as in the zip' ($hash -eq $portableHash) ''
+    $entry = Get-ItemProperty -Path $uninstallKey -ErrorAction SilentlyContinue
+    Add-Check 'update: the entry in Installed apps has the version of the release' `
+        ($null -ne $entry -and $entry.DisplayVersion -eq $releaseVersion) `
+        "DisplayVersion $($entry.DisplayVersion)"
 
     # --- Uninstalling while it runs ---
     $code = Invoke-Setup (Join-Path $app 'unins000.exe') ($quiet + "/LOG=$out\uninstall.log")
@@ -476,7 +558,7 @@ try {
     }
 }
 '@.Replace('THE_PROGRAM_VERSION', $programVersion).Replace('THE_RELEASE_VERSION', $Version).Replace(
-    'THE_APP_ID', $appId)
+    'THE_VERSION_BEFORE', $From).Replace('THE_APP_ID', $appId)
 
 $password = New-SandboxPassword
 $id = Start-WindowsSandbox @(
@@ -522,7 +604,8 @@ try {
             "The session wrote: $notes")
     }
     $windows = Get-Content -LiteralPath (Join-Path $out 'windows.txt') -Raw
-    Write-Host ("All the $($rows.Count) checks of $Version passed, on Windows build " +
+    $over = if ($From) { ", installed over $From," } else { '' }
+    Write-Host ("All the $($rows.Count) checks of $Version$over passed, on Windows build " +
         "$($windows.Trim()) in the sandbox. What the session wrote is in $out")
     $done = $true
 } finally {
