@@ -128,6 +128,7 @@ Other targets in `CMakeLists.txt`:
 | `polarpins_help_shots` | Has the program draw the pictures of its help into files (`ui::DrawHelpScene`), in every language, for the site and for the sizes that the pages say: `tools/make_screenshots.ps1` runs it. Not a part of the usual build |
 | `polarpins_icon_frames` | Draws the frames of the toolbar icons from their drawings, with Direct2D, when `tools/draw_toolbar_icons.py` runs it ([decision 0115](decisions/0115-the-toolbar-icons-are-frames-of-drawings-of-the-program.md)). A part of the usual build, so that a change that breaks it is noticed |
 | `polarpins_sandbox_session` | Holds a Remote Desktop session at a display scale of its own, out of sight, so that `tools/make_screenshots.ps1 -Scale` can make the pictures in Windows Sandbox. Not a part of the usual build |
+| `polarpins_probe_*`, `polarpins_probes` | The probes of `tools/probes`, each a program that tries one thing which no test can, and the target that builds them all: `polarpins_probe_touch` injects touches, `polarpins_probe_help_speed`, `polarpins_probe_help_scroll` and `polarpins_probe_help_leak` open the help of the real program and measure it. `tools/probe_in_sandbox.ps1` runs one in Windows Sandbox. Not a part of the usual build, and not analyzed by SonarQube Cloud ([decision 0126](decisions/0126-the-probes-in-c-are-outside-the-usual-build-and-the-analysis.md)) |
 
 More about some of these targets:
 
@@ -142,7 +143,8 @@ More about some of these targets:
   connected. `tools/release_in_sandbox.ps1` tries the files of a release there,
   `tools/package_in_sandbox.ps1` the package for the Store, `tools/setup_in_sandbox.ps1` goes
   through Setup in every language, `tools/desk_in_sandbox.ps1` does with the photos what a person
-  does, and `tools/make_store_screenshots.ps1` makes the pictures for the Store.
+  does, `tools/probe_in_sandbox.ps1` runs a probe, and `tools/make_store_screenshots.ps1` makes
+  the pictures for the Store.
 
 ## 2. `core`: the model
 
@@ -1322,6 +1324,7 @@ and of the notification icon have no access letters.
 | A command of a menu | `Command` in `ui/commands.hpp`, its item, and what is done in `Application`: the steps are under the table |
 | A toolbar icon | `ToolbarIcon` and `ResourceStem`, its drawing in `tools/draw_toolbar_icons.py`, which writes the drawings and the frames, and a line for each frame in `content.rc` |
 | A test program or a tool | `polarpins_note` in `CMakeLists.txt` gives it an icon. For a new one, a drawing in `resources/icons/notes` and its line in `tools/make_icon.ps1`. `tools/check_repo.py` refuses a program that has no note |
+| A probe | A folder of its own in `tools/probes` with its `main.cpp`, which asks `probe_session.hpp` first whether it may do anything. Its line in the list of the probes in `CMakeLists.txt`, which gives it a target with the name of the folder, the note `probes` and a place among those that `polarpins_probes` builds. In `tools/probe_in_sandbox.ps1`, its name among those that `-Probe` takes, its line in the list there, which says how its command line begins, and its lines in the help. [Decision 0126](decisions/0126-the-probes-in-c-are-outside-the-usual-build-and-the-analysis.md) says what a probe is |
 | A help topic | The comment, and a heading that has its `id`, in the page of every language |
 | A help picture | A scene in `ui/help_scenes.cpp`, in `HelpScenes` and `DrawHelpScene`, and an `<img src="scene:...">` on the page of every language. `tools/make_screenshots.ps1` sets its size on the pages. A new photo in it goes through `tools/make_help_photos.py` into `content.rc` |
 | A picture for the page in the Store | Its photos and its part of the screen in `tools/store_shots/scenes.py`, what is done for it in `tools/store_shots/session.ps1`, and a caption in every file of `packaging/store/listing` |

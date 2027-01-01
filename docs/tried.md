@@ -1754,7 +1754,8 @@ desktop, by the owner" below.
   thread of the help when the page came to it, and got those near the page ready only while it
   rested. They are made on another thread now, while the page moves
   ([decision 0116](decisions/0116-the-program-draws-the-pictures-of-its-help.md)). A probe that
-  is not kept opened the help of the real program, maximized, on a hidden desktop in Windows
+  was not kept then, and is `tools/probe_in_sandbox.ps1 -Probe help-scroll` since 2027-01,
+  opened the help of the real program, maximized, on a hidden desktop in Windows
   Sandbox, turned the wheel a notch every 50 ms from the beginning of the page to its end, back
   and down again, and asked the thread of the pane for an answer every few milliseconds
   ([the lessons](lessons.md#the-help-and-its-pages) say how). What counts is the first time
@@ -3614,7 +3615,8 @@ which Windows and which display scale was not written down.
   ([decision 0007](decisions/0007-own-chrome-and-controls.md)). (Since then the program follows the
   mode of Windows: see [the dark palette](#the-dark-palette).)
 
-On the same day a probe outside the repository tried touches in Windows Sandbox, build
+On the same day a probe tried touches in Windows Sandbox (it was outside the repository then,
+and is `tools/probes/touch` since 2027-01, run by `tools/probe_in_sandbox.ps1 -Probe touch`), build
 26100.10251 at 125%, in a session that nobody saw. It injects them with `InjectTouchInput`: a tap,
 a finger held for 1.6 s, one finger and two that move, two that spread, pinch or turn. It notes
 what windows of its own get of them, and what the real program does with them on the desktop of
@@ -3972,6 +3974,155 @@ the program as it was built on 2026-12-30.
   a window in the background with a program that was built to note it
   ([an editor that opens in the background](#an-editor-that-opens-in-the-background)), was not
   taken over, nor was the build that notes what Windows asks of a window.
+
+### The probes of the touches and of the help, kept as tools
+
+*When: 2027-01-01 · Windows: Windows Sandbox, Windows 11 build 26100.10251, from Windows 11 Pro
+build 26300 · Screen: 2560 x 1440 at 125% in the sandbox · By: a model.*
+
+The program that injected the touches for [a touch screen](#a-touch-screen), and the three that
+measured the help from outside, for
+[the pictures of the help that the program draws](#the-pictures-of-the-help-that-the-program-draws)
+and for [what the help leaves behind](lessons.md#speed-and-memory-of-the-help), had been left in
+`out`, which is not in the repository. They are in `tools/probes` now
+([decision 0126](decisions/0126-the-probes-in-c-are-outside-the-usual-build-and-the-analysis.md)),
+built with the flags of the program, and `tools/probe_in_sandbox.ps1` runs one of them in Windows
+Sandbox. Each was tried again there, with the program as it was built on 2026-12-30: first as it
+had come from `out`, which is what the comparisons below are of, and once more after the
+reviews, as it is now.
+
+- **What the move changed in them.** They take the numbers of the messages and the commands from
+  the headers of the program, where they had them written out: the numbers are the same. For the
+  flags of the program, one call became another (`_wfopen_s`) and one header was added
+  (`<timeapi.h>`). The one that opens and closes the help lost its way to have UMDH take the
+  heaps, which had collected no stacks in the sandbox. After the reviews: a probe does nothing
+  outside the session that the tool makes, the probe of the touches ends with a number of its
+  own when the program, its photos or the touches did not come, the probes of the help refuse
+  a profile without a name, which would be the real one, and two of them take several words
+  for the command line of the program.
+- **The touches, all of them,** in 3 minutes and a half: 627 lines and 20 pictures of the screen.
+  They agree with the last such run of 2026-12-24, which had 623 lines, in every mark and menu,
+  in the place and the size of the photo within one pixel after each gesture, and in the scroll
+  bars of the Crop Board within one step. Two fingers that spread to three times the distance
+  made a photo of 250 as large as it may be, 392 in its list from 258, at its 358 degrees. Two
+  that turned by 45 degrees turned it to 43. Two that pinched from 120 to 80 pixels, turned by 30
+  degrees the other way and moved by 150 and 100 left it at 266 in the list, 13 degrees, and 150
+  and 100 from where it was. A held finger opened the menu of the photo, none on the toolbar and
+  the status bar of the Crop Board, and the menu of the window on its title bar. Nothing was
+  marked a second after a finger had left it, and the tile of the Photo Manager was selected.
+- **No gesture failed to be injected,** of 220 in five runs. In 2026-12, 3 of 838 had, in 18
+  runs, so that says little.
+- **A photo under two fingers, and the handles of the Crop Board,** in two minutes. While two
+  fingers turned at a touch every 4 ms, the middle of the window went back 17 and 47 times and
+  its width 30 times, at 16 ms the middle 11 and 28 times, and 9 and 15 times while they
+  pinched: the counts of the last run of 2026-12-24. At 8 ms some differ by a few, such as 13
+  for 15. No menu opened after any of the 18 gestures, and the size did not change while they
+  only moved. By the numbers in the status bar of the four pictures, a finger selected 240 by
+  180 pixels of the screen, one that came down 20 pixels inside the top left corner took that
+  corner along by 60 and 40, one 20 pixels outside the bottom right corner took that one, and
+  one in the middle moved the selection.
+- **The grip of a photo,** in a minute: a finger that came down 19 pixels from the middle of the
+  grip and went by 30 and 60 left the photo at 15 degrees and 310 long, 318 in its list, in the
+  same rectangles as on 2026-12-24.
+- **Windows of the probe with a menu bar,** in a minute: a tap on a title opened its menu and a
+  second tap closed it, in all three windows, as then. The lines differ in the numbers that
+  Windows gives the touches, and in a few moves of the mouse pointer.
+- **The session had a digitizer before the probe asked for one** (`SM_DIGITIZER` 0xc5, with a
+  pen, and two touches), where it had none in 2026-12 (0, and 0xc1 afterwards). What the
+  computer under the sandbox has of such devices was not looked up.
+- **A release with the old faults shows them.** The program of 2026-12-24 before its changes,
+  version 0.6.1, under the same probe: two fingers that spread turned the photo from 358 to 318
+  degrees and left its size, two that turned did nothing, a held finger opened a menu on the
+  toolbar and the status bar of the Crop Board, and a button of the Settings window, a tile of
+  the Photo Manager and a button of a toolbar were still marked a second after the finger had
+  left them. That is what the owner had seen.
+- **The wheel over the page of the help,** maximized, 0.3 s after the help was there and a notch
+  every 50 ms, in a minute and a half with the sandbox: the pane of 2179 by 1245 pixels. Of five
+  runs, four had none or one answer of the thread over 20 ms on the first way down, the one of
+  25 ms, where the table above has one or two for the program as it is now. The fifth had 0.39 s
+  at the very beginning of the page, then 0.10 s a little further down, which the table does not
+  have, and 25 ms. Two more runs, whose files were not kept, had two answers each, of 20 to
+  25 ms.
+- **The program of before of that table beside it,** each twice in turn in one session. Counted
+  as the table counts, without the first steps after a rest: 9 and 10 answers over 20 ms on its
+  first way down, 7 and 6 of them over 40 ms, the longest 180 and 183 ms, and 0.55 and 0.60 s
+  all together. The table has 11, 6, 174 to 183 ms, and 0.63 to 0.64 s. A program of
+  2026-12-26 in the morning, which still decoded its pictures from files, had 3 and 4 such
+  answers, the longest 168 and 176 ms.
+- **The first steps after a rest** took 0.38 to 0.45 s in four runs, at the beginning or at the
+  end of the page, with the program of before and with the one of now. The record above says
+  what those were in 2026-12: Windows, drawing for a hidden desktop. On the way back up, two
+  runs of the program of now had five and nine answers of 20 to 44 ms near one place, where the
+  record above has none over 26 ms on the second and the third time over the page. Neither was
+  looked into.
+- **Eight openings of the help, each with every topic opened twice,** in two minutes: 36 topics
+  now, the first time through them in 0.76 to 0.91 s and the second in 0.08 to 0.13 s. With
+  every topic shown the program held 73 to 79 MB of its own, 393 to 396 handles after each
+  closing and 424 to 429 with the help open, as in 2026-12. It has 76 or 77 GDI objects and 47 or
+  48 windows and menus after a closing now, where it had 64 and 43 or 44.
+- **From the second opening on, the help took 2.2 s to be there,** and 0.2 s the first time:
+  2.17 to 2.20 s in each of seven openings, though the probe waits 2.5 s after a closing before
+  it asks for the help again. The logs of 2026-12-26 and 2026-12-27 have the same, 2.15 to 2.67 s
+  with the program of before and the changed one, and nobody wrote it down then. One log of
+  2026-12-26 does not: there the second and the third opening took 0.16 s, and the program had
+  374 handles and 52 windows and menus before the first, not 247 and 17, which may mean that
+  something of it was open. On 2026-12-19, 300 openings and closings took 301 s, so the wait was
+  not there yet. The probes start the program on a hidden desktop in a session of Remote
+  Desktop. Not known: whether a desktop that somebody sees has this wait, and what the program
+  waits for ([roadmap](roadmap.md#the-help)).
+- **The help opened and closed 300 times,** in 14 minutes because of that wait: 392 handles after
+  ten rounds and 387 after 300, 67 GDI objects throughout, and 46, then 45 windows and menus. Of
+  its own memory the program had 4.5 MB before the help, 16.6 MB after ten rounds, 27 after 100,
+  29 after 290, 19 after 300, and 15.2 MB five seconds later. The program of 2026-12-19 had 225
+  handles, 30 GDI objects, 13 windows and menus and 27 MB there: other numbers. None of the
+  counts grows with the rounds now either.
+- **A picture of the help at each topic,** with `{out}` for the folder and `--theme=dark`: 36
+  pictures of the help window, 938 by 700 pixels, in the dark palette, each with its topic
+  selected in the contents. Two were looked at.
+- **A run that takes too long, and a program that is none.** With a limit of a minute for the
+  300 rounds, the tool stopped the probe, said so, failed, kept the 24 lines that the probe had
+  printed, and left the folder of the run where it said. Given `polarpins_help_shots.exe` for a
+  program, by a slip in the trial, the probe of the wheel said that there was no main window, and
+  the tool failed with the numbers of those two runs. The files of that trial were not kept.
+- **After the reviews, each probe ran again as it is now,** on the same day. The wheel: one
+  answer of 22 ms on the first way down, and none over 20 ms after it. The touches, all of them:
+  628 lines, the photo in the same rectangles after each gesture and the same scroll bars as in
+  the first run of the day. The grip: the same rectangles. The menu bar: the same answers. A
+  photo under two fingers: no menu after any of the 18 gestures, and counts that differ from
+  those of the first run by up to four in 9 of their 72 lines. In four of those lines the size
+  of the photo went a pixel or two up and back while two fingers only moved, at a touch every
+  8 ms and every 4 ms, where the first run and the table of 2026-12 have none: a run of
+  2026-12-24 had the same at 8 ms. No gesture failed. Twenty openings and closings of the help:
+  389 to 392 handles and 67 GDI objects. A picture of the help at each topic, with two words for
+  the program, `--theme=dark --language=german`: 36 pictures of the help in German in the dark
+  palette, of which two were looked at. With an empty word for the folder and `--theme=dark`
+  after it: two rounds and no picture, with the empty word in its place in `runs.txt`. What
+  changed after a second reading was tried with two more runs: the grip, with the same
+  rectangles, and the wheel with `--theme=dark` as a word for the program, which had four
+  answers of 21 to 30 ms on the first way down, and 0.52 s at the first step of the third pass.
+- **A probe that cannot do its work says so now.** Given "nonsense" for what to do, the probe of
+  the touches ended with 2, and given `polarpins_help_shots.exe` for the program, on purpose this
+  time, it noted that the five photos did not come and ended with 5. The tool failed both times,
+  said which run and how it had ended, and left the folder of the run where it said. Asked for
+  an options.ini with the probe of the touches, the tool refused before it had made anything.
+- **Outside a sandbox,** each of the four probes ended with the number that says so, and left no
+  file and no folder: the three of the help with a line of why, the one of the touches without a
+  word, since it has no console. The beginning of the script of the session, up to its check of
+  the user and the folder, run as a file under both shells with each of four ways of treating
+  errors: it stopped in all eight. A copy that cannot end a program or sign out, run line by
+  line as in a console, did not get to the sign-out, and got there with the answer of the check
+  turned round.
+- Not tried: a scale other than 125%, where the probe of the touches has some places as numbers
+  of pixels, and another size of the screen. A touch screen, and a finger of a person. The
+  probes of the help on a desktop that somebody sees. A -Program built from other sources than
+  the probe, whose commands have other numbers: the release of 2026-12-24 had the same. A build
+  that fails, results that cannot be copied back, a program that does not start, and touches
+  that Windows refuses: the probe of the touches has its numbers 4 and 6 for the last two. A
+  probe of the help without a name for the profile. Two sandboxes at a time. The
+  probes in C++ that are still in `out`, among them those that record what DWM shows while a
+  window opens, the one of the dark parts of Windows, of the button on the taskbar, of the list
+  of fonts, of the Photo Manager with many photos, of what the tests do to the session, and the
+  two that are sources for the program of the integration tests.
 
 ## Releases
 

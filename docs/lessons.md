@@ -425,8 +425,8 @@ like any other list of Windows, if you know this:
 ## Touch screens
 
 Seen on Windows 11 build 26100 in Windows Sandbox in 2026-12, with touches that a program
-injected, and by the owner on a touch screen, with version 0.6.1 and with the changes that came
-of it.
+injected (`tools/probe_in_sandbox.ps1 -Probe touch` runs it), and by the owner on a touch
+screen, with version 0.6.1 and with the changes that came of it.
 
 ### A finger as a mouse
 
@@ -1301,6 +1301,12 @@ of it.
 
 ### Speed and memory of the help
 
+- **On the hidden desktop of a probe, the help takes two seconds longer to be there from its
+  second opening on:** 2.2 s where the first takes 0.2 s, in Windows Sandbox since 2026-12-26.
+  So a time of opening that is measured there says little after the first one, and 300
+  openings take 14 minutes. Nobody knows yet what the program waits for, or whether a desktop
+  that somebody sees has the wait: see
+  [what was tried](tried.md#the-probes-of-the-touches-and-of-the-help-kept-as-tools).
 - **A picture of the help costs its making when it is first shown, and the page stands still
   that long.** As files, in 2026-12, the six PNG pictures of a page took 0.4 to 2.7 ms each,
   the seven JPEG XR ones 8 to 41 ms, and the wallpaper 100 ms at any size. Drawn by the
@@ -1330,8 +1336,9 @@ of it.
     setting of the pictures, and another function when the setting changes: the one that the
     thread of the help had, which read a member of the help window, would have been read and
     written at once.
-- **How long the page stands still while it scrolls is asked from another program.** A probe sent
-  the pane `WM_NULL` every few milliseconds while it turned the wheel: "To see how long the thread
+- **How long the page stands still while it scrolls is asked from another program.** A probe,
+  `tools/probes/help_scroll/main.cpp`, sent the pane `WM_NULL` every few milliseconds while it
+  turned the wheel: "To see how long the thread
   of a window stands still" under [Speed in a test](#speed-in-a-test) says how, and what it found
   besides the pictures.
 - **Draw the page before the window is shown.** The first drawing of a page takes 120 ms, 100
@@ -1344,9 +1351,10 @@ of it.
   pane has drawn before anything was painted (`HelpWindowHasItsPageDrawnWhenItAppears`).
 - **What the help leaves at each opening is kept by Windows, about a kilobyte.** The owner saw
   the memory grow while he opened and closed the help. Done 300 times in Windows Sandbox in
-  2026-12, the program kept its 225 handles, 30 GDI and 13 USER objects, and had 3 MB of its
-  own memory before the help, 10.5 after the first opening, about 25 after the 30th and 27 after
-  the 300th: the heap keeps what the pictures and fonts took. Of the blocks of the heaps that
+  2026-12, by what is now `tools/probes/help_leak/main.cpp`, the program kept its 225 handles,
+  30 GDI and 13 USER objects, and had 3 MB of its own memory before the help, 10.5 after the
+  first opening, about 25 after the 30th and 27 after the 300th: the heap keeps what the
+  pictures and fonts took. Of the blocks of the heaps that
   were asked for after 30 openings, 90 KB were still there 100 openings later, and as much for
   a bare window of Win32 with a menu and a field, on a thread of its own each time. MSCTF keeps
   about 940 bytes for every new thread that gets the keyboard
@@ -1858,7 +1866,8 @@ can post):
   sent message is answered between two messages of the thread, so the longest answer is the longest
   that the thread did in one go, and the program is measured as it is built, with nothing added.
   Three things were measured so:
-  - **The help while it scrolls.** A probe that is not kept turned the wheel over the help of the
+  - **The help while it scrolls.** A probe, in the repository since 2027-01
+    (`tools/probe_in_sandbox.ps1 -Probe help-scroll`), turned the wheel over the help of the
     real program, on a hidden desktop in Windows Sandbox, with a posted `WM_MOUSEWHEEL` every 25 or
     50 ms, and sent the pane `WM_NULL` meanwhile. To see what a drawing alone costs, draw the page
     from end to end in steps of 60 pixels and time each drawing, with and without a rest now and
@@ -2679,8 +2688,9 @@ From 2026-12-29, when the listings of the Microsoft Store went in:
 
 `tools/shots_in_sandbox.ps1`, `tools/tests_in_sandbox.ps1`, `tools/release_in_sandbox.ps1`,
 `tools/package_in_sandbox.ps1`, `tools/setup_in_sandbox.ps1`, `tools/desk_in_sandbox.ps1`,
-`tools/make_store_screenshots.ps1` and `tools/sandbox_session` do what this section describes.
-The seven scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
+`tools/probe_in_sandbox.ps1`, `tools/make_store_screenshots.ps1` and `tools/sandbox_session` do
+what this section describes. The eight scripts share the set-up of the sandbox, in
+`tools/windows_sandbox.ps1`.
 
 ### Starting a sandbox and sharing folders
 

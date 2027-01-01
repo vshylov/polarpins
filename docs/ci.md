@@ -38,6 +38,14 @@
   palettes and near the size that the pages say. Only a person can say whether a picture looks
   right. After a change of what the site shows, or of the size of a window or a menu in the
   help, somebody still has to run `tools/make_screenshots.ps1` and look at the pictures.
+- **The probes** (`polarpins_probes`, which is all the targets of `tools/probes`) are built in the
+  same step, and not run either. The usual build leaves them out as well, and SonarQube Cloud
+  does not analyze their C++
+  ([decision 0126](decisions/0126-the-probes-in-c-are-outside-the-usual-build-and-the-analysis.md)),
+  so this step is what keeps a probe compiling without warnings. They take the numbers of
+  messages and commands from the headers of the program: a change of those shows here. That a
+  probe still finds the windows of the program shows only when somebody runs it, with
+  `tools/probe_in_sandbox.ps1`.
 - **Fuzzing is random.** Each run starts from the same inputs, but libFuzzer changes them in
   another way every time, so it can stop at a fault that the pull request did not bring, and pass
   when it runs again. Do not run it again until it passes: download `fuzz-crashes`, see the fault
@@ -138,7 +146,8 @@ How it works:
   A probe tries one thing, and no test, no workflow, no release and no picture depends on it. The
   scripts of the folder stay in the analysis, like the rest of `tools`. The line "Excluded
   sources" in the log of the job "Analysis" says which patterns the scanner has read. Whether
-  these two hold has not been seen, because the folder has no file yet: see
+  these two hold has not been seen: the folder has its first probes since 2027-01, and only
+  the analysis of a pull request with them shows it. See
   [roadmap.md](roadmap.md#working-on-polar-pins).
 - **The C# in `tools` is not analyzed.** The scanner of CI cannot read it, and says so in a
   warning of its log. `tools/setup_shots/driver.cs` and `tools/desk_trial/desk.cs` are counted as

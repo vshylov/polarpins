@@ -128,6 +128,13 @@ item here.
 
 ### The help
 
+- **The help, opened a second time**
+  ([tried](tried.md#the-probes-of-the-touches-and-of-the-help-kept-as-tools)).
+  On the hidden desktop of the probes in Windows Sandbox, the help takes 2.2 s to be there from
+  its second opening on, and 0.2 s the first time. One log of 2026-12 has no such wait: the
+  program held more handles and windows there before the help, so something of it may have
+  been open. Not tried: the same on a desktop that somebody sees, and what the program waits
+  for.
 - **[The help asked for again while it opens](tried.md#the-help-asked-for-again-while-it-opens).**
   Not known: whether a second request by hand has ever come in time. On a real desktop the window
   opens in a few hundredths of a second and takes the keyboard, and nothing shows whether the second
@@ -332,12 +339,12 @@ item here.
   Nothing that is not in the document should be needed.
 - **The probes in C++ outside the analysis**
   ([decision 0126](decisions/0126-the-probes-in-c-are-outside-the-usual-build-and-the-analysis.md)).
-  Not tried: `sonar.exclusions` with a file in `tools/probes`. In the log of the job "Analysis" of
-  the first pull request with a probe, the line "files ignored because of inclusion/exclusion
-  patterns" should count the sources of the probe, and SonarQube Cloud should name no file of C++
-  from that folder among the files of the pull request. A script in the folder should be there.
-  That pull request also adds the target of the probe to the step of CI that builds
-  `polarpins_help_shots`, and says how the probe was tried again after it moved.
+  Not tried: `sonar.exclusions` with a file in `tools/probes`, which has its first four probes
+  since 2027-01. In the log of the job "Analysis" of the pull request that brings them, the line
+  "files ignored because of inclusion/exclusion patterns" should count the five files of C++
+  there, the four probes and the header that they share, and
+  SonarQube Cloud should name no file of C++ from that folder among the files of the pull
+  request. The script of the folder, `tools/probes/session.ps1`, should be there.
 
 ### Releases
 
