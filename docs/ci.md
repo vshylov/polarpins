@@ -145,10 +145,11 @@ How it works:
   [decision 0126](decisions/0126-the-probes-in-c-are-outside-the-usual-build-and-the-analysis.md).
   A probe tries one thing, and no test, no workflow, no release and no picture depends on it. The
   scripts of the folder stay in the analysis, like the rest of `tools`. The line "Excluded
-  sources" in the log of the job "Analysis" says which patterns the scanner has read. Whether
-  these two hold has not been seen: the folder has its first probes since 2027-01, and only
-  the analysis of a pull request with them shows it. See
-  [roadmap.md](roadmap.md#working-on-polar-pins).
+  sources" in the log of the job "Analysis" says which patterns the scanner has read, and the
+  line "files ignored because of inclusion/exclusion patterns" how many files they took. On
+  the pull request with the first probes, in 2027-01, those were the five files of C++ of the
+  folder, and SonarQube Cloud had its script and none of them: see
+  [what was tried](tried.md#the-probes-of-the-touches-and-of-the-help-kept-as-tools).
 - **The C# in `tools` is not analyzed.** The scanner of CI cannot read it, and says so in a
   warning of its log. `tools/setup_shots/driver.cs` and `tools/desk_trial/desk.cs` are counted as
   files, and that is all: Windows PowerShell compiles them when a trial runs, and a reviewer reads

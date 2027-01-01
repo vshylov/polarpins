@@ -337,14 +337,6 @@ item here.
   beginning on a clean Windows, with every `winget` command, the Build Tools of 2026, the first start
   of Windows Sandbox after it was turned on, and `tools/install_inno.ps1` without an Inno Setup.
   Nothing that is not in the document should be needed.
-- **The probes in C++ outside the analysis**
-  ([decision 0126](decisions/0126-the-probes-in-c-are-outside-the-usual-build-and-the-analysis.md)).
-  Not tried: `sonar.exclusions` with a file in `tools/probes`, which has its first four probes
-  since 2027-01. In the log of the job "Analysis" of the pull request that brings them, the line
-  "files ignored because of inclusion/exclusion patterns" should count the five files of C++
-  there, the four probes and the header that they share, and
-  SonarQube Cloud should name no file of C++ from that folder among the files of the pull
-  request. The script of the folder, `tools/probes/session.ps1`, should be there.
 
 ### Releases
 

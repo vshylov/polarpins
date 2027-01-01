@@ -4112,6 +4112,15 @@ reviews, as it is now.
   errors: it stopped in all eight. A copy that cannot end a program or sign out, run line by
   line as in a console, did not get to the sign-out, and got there with the answer of the check
   turned round.
+- **SonarQube Cloud leaves the C++ of the probes out,** as decision 0126 wants. In the log of
+  the job "Analysis" of pull request 103, which brought them: "5 files ignored because of
+  inclusion/exclusion patterns", where the two pull requests before it had 0, and both patterns
+  in the line "Excluded sources". Of 279 compilation units, 128 were skipped as not indexed,
+  four more than before, and 140 were analyzed, as before. Among the files of the pull
+  request, SonarQube Cloud had `tools/probe_in_sandbox.ps1` and `tools/probes/session.ps1`,
+  with 188 and 89 lines of code, and no file of C++ of the folder. Its gate passed with no
+  new issue. CI built the four probes without a warning, in the step for the tools that the
+  usual build leaves out, and the job "Repository" took their layout.
 - Not tried: a scale other than 125%, where the probe of the touches has some places as numbers
   of pixels, and another size of the screen. A touch screen, and a finger of a person. The
   probes of the help on a desktop that somebody sees. A -Program built from other sources than

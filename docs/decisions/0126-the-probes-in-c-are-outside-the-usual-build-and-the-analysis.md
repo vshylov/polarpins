@@ -82,5 +82,5 @@ warnings.
 - The folder must not become a way around the analysis. When a test, a workflow, a release or a
   picture begins to depend on a probe, it moves into a folder of `tools` that is analyzed.
 - When this record was written, the folder had no file, so the exclusion had not been tried.
-  [roadmap.md](../roadmap.md#working-on-polar-pins) says what the first pull request with a probe
-  has to show.
+  The first pull request with probes showed that it holds: see
+  [what was tried](../tried.md#the-probes-of-the-touches-and-of-the-help-kept-as-tools).
