@@ -137,3 +137,4 @@ it.
 | [0123](0123-the-copy-in-the-store-needs-windows-10-version-1809.md) | The copy in the Microsoft Store needs Windows 10 version 1809 |  |
 | [0124](0124-hooks-of-claude-code-keep-three-rules.md) | Hooks of Claude Code keep three rules and check the repository when a turn ends |  |
 | [0125](0125-a-change-of-code-is-reviewed-before-its-pull-request.md) | A change of code is reviewed before its pull request, by a reviewer that did not write it |  |
+| [0126](0126-the-probes-in-c-are-outside-the-usual-build-and-the-analysis.md) | The probes in C++ are outside the usual build and the analysis by SonarQube Cloud |  |
