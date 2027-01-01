@@ -97,8 +97,8 @@ struct Frame {
 // Not every one of them: when Windows has put together two before the recorder asks again, it
 // gets the second, and the number of those that it did not see alone. At 60 pictures a second
 // in a session of Remote Desktop, that was one picture in four or five while the recorder went
-// over each picture three times, until 2027-01. Since then it is one in ten to one in twenty
-// for the windows of the program, and fewer for the windows of a probe.
+// over each picture three times, until 2027-01. Since then it is one in ten to one in
+// twenty-five for the windows of the program, and fewer for the windows of a probe.
 // Where there is no duplication, it looks at the screen again and again, and the probe ends
 // with the number for no pictures: those are not the pictures of DWM.
 class Recorder {
@@ -413,7 +413,9 @@ inline Pictures Weigh(const std::vector<Frame>& frames, bool animated, bool inte
     const std::scoped_lock lock(g_timesMutex);
     for (size_t i = 1; i < frames.size(); ++i) {
         pictures.missed += frames[i].missed;
-        if (i > 1) {
+        // Only while a window comes with the animations does the screen change with every
+        // picture: otherwise the time from one to the next is that of the probe's own steps.
+        if (i > 1 && animated) {
             g_between.push_back(frames[i].at - frames[i - 1].at);
         }
     }
@@ -423,22 +425,26 @@ inline Pictures Weigh(const std::vector<Frame>& frames, bool animated, bool inte
     return pictures;
 }
 
-// How fast the pictures came, which is what says whether the session had a picture every
-// 15 ms, as tools\probe_in_sandbox.ps1 sets it. With the 33 ms of a session of Remote Desktop
-// as it comes, a window would have half as many pictures, and ten would be no measure for an
-// opening that was recorded.
+// How many pictures the openings had, and for those with the animations how fast they came,
+// which is what says whether the session had a picture every 15 ms, as
+// tools\probe_in_sandbox.ps1 sets it. With the 33 ms of a session of Remote Desktop as it
+// comes, a window would have half as many pictures, and ten would be no measure for an opening
+// that was recorded.
 inline void LogPictures() {
     const std::scoped_lock lock(g_timesMutex);
+    if (g_seen == 0) {
+        return;
+    }
+    Log(std::format("{} pictures of the openings, and {} more that were not seen alone", g_seen,
+                    g_missed));
     if (g_between.empty()) {
         return;
     }
     const auto middle = static_cast<std::ptrdiff_t>(g_between.size() / 2);
     std::ranges::nth_element(g_between, g_between.begin() + middle);
     const double median = g_between[g_between.size() / 2];
-    Log(
-        std::format("{} pictures of the openings, {:.1f} ms from one to the next in the median, "
-                    "and {} more that were not seen alone",
-                    g_seen, median, g_missed));
+    Log(std::format("with the animations, {:.1f} ms from one picture to the next in the median",
+                    median));
     if (median > 20) {
         Log("the session does not have a picture every 15 ms, which the probe counts on");
         Fail(kNoPictures);
@@ -452,8 +458,11 @@ inline void MinimizeConsoles() {
         [](HWND window, LPARAM) -> BOOL {
             wchar_t name[64]{};
             GetClassNameW(window, name, 64);
-            if (IsWindowVisible(window) && (wcscmp(name, L"ConsoleWindowClass") == 0 ||
-                                            wcscmp(name, L"CASCADIA_HOSTING_WINDOW_CLASS") == 0)) {
+            // Not one that is minimized already: that would make another window the active one
+            // again and again.
+            if (IsWindowVisible(window) && !IsIconic(window) &&
+                (wcscmp(name, L"ConsoleWindowClass") == 0 ||
+                 wcscmp(name, L"CASCADIA_HOSTING_WINDOW_CLASS") == 0)) {
                 ShowWindow(window, SW_MINIMIZE);
             }
             return TRUE;

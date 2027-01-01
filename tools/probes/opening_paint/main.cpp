@@ -38,10 +38,11 @@
 // The animations of Windows are on, so a window of the program comes in a dozen pictures or
 // more. An opening with fewer than ten, or one during which the access to the screen was lost,
 // was not recorded: its line says so, and the line of its window counts it apart, with how
-// many of those had bright pictures all the same. Each line of an opening also has the
-// pictures that Windows had put together and the probe did not see alone, and the log ends
-// with how many pictures there were, and how far apart. The window of the probe is not weighed
-// so: its lines have the moment of each picture in which a color changed.
+// many of those had bright pictures all the same, and how often no window came. Each line of
+// an opening also has the pictures that Windows had put together and the probe did not see
+// alone, and the log ends with how many pictures there were, and how far apart. The window of
+// the probe is not weighed so: its lines have the moment of each picture in which a color
+// changed.
 //
 // It ends with 0 if it could do its work, with 2 for a command line that it cannot read or a
 // LOG that it cannot write, 4 if the program did not start, 5 if the five photos of a new
@@ -495,11 +496,14 @@ void OfProgram(int rounds, int slow, const std::string& only) {
         }
         std::vector<int> worsts;
         int notRecorded = 0;
-        int notRecordedBright = 0;  // too few pictures can hide white, and cannot make it
+        int notRecordedBright = 0;  // white that was seen all the same is told
+        int missing = 0;
         std::vector<int> brightFrames;
         std::vector<double> askedFor;
         double lastAll = 0;
         for (int round = 0; round < rounds; ++round) {
+            // A console that another program opened meanwhile would lie over the window.
+            opening::MinimizeConsoles();
             Pump(slow != 0 ? 1100 : 600);
             g_shown = nullptr;
             g_shownAt = 0;
@@ -517,6 +521,7 @@ void OfProgram(int rounds, int slow, const std::string& only) {
             if (!g_shown) {
                 g_recorder.Stop();
                 Log(std::format("  {} {}: no window", scene.name, round));
+                ++missing;
                 CloseAllBut(manager);
                 continue;
             }
@@ -595,8 +600,11 @@ void OfProgram(int rounds, int slow, const std::string& only) {
             CloseAllBut(manager);
         }
         if (worsts.empty()) {
-            Log(std::format("== {:11} {}", scene.name,
-                            notRecorded > 0 ? "no opening was recorded" : "no window came"));
+            Log(std::format(
+                "== {:11} {}: not recorded {}, {} of them with bright frames; no "
+                "window {}",
+                scene.name, notRecorded > 0 ? "no opening was recorded" : "no window came",
+                notRecorded, notRecordedBright, missing));
             opening::Fail(notRecorded > 0 ? opening::kNoPictures : opening::kNoWindow);
             continue;
         }
@@ -611,9 +619,9 @@ void OfProgram(int rounds, int slow, const std::string& only) {
         Log(std::format(
             "== {:11} openings with bright frames {} of {}, bright frames {}, worst "
             "boxes median {} max {}, last at {:.0f} ms, shown after {:.0f} ms; not "
-            "recorded {}, {} of them with bright frames",
+            "recorded {}, {} of them with bright frames; no window {}",
             scene.name, with, worsts.size(), sum, worsts[worsts.size() / 2], worsts.back(), lastAll,
-            askedFor[askedFor.size() / 2], notRecorded, notRecordedBright));
+            askedFor[askedFor.size() / 2], notRecorded, notRecordedBright, missing));
     }
 }
 

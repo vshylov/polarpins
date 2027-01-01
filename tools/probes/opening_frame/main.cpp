@@ -43,8 +43,10 @@
 // fewer than ten of them was not recorded. Without the animations, and in the six ways that
 // hide a window or make it transparent before it is seen, a window comes in one to ten
 // pictures after the one from before it, and only an opening with none was not recorded. Nor
-// was one during which the access to the screen was lost. The log ends with how many pictures
-// there were, and how far apart. Nothing of this is in the log of messages.
+// was one during which the access to the screen was lost, or one of the probe's own windows
+// before which no picture came of the screen without the window before it. The log ends with
+// how many pictures there were, and how far apart they came with the animations. Nothing of
+// this is in the log of messages.
 //
 // Kept are the first 16 pictures of the first opening of each kind that was recorded, every
 // picture with a flash at the corner, up to 60, the first four with another flash in the
@@ -132,12 +134,14 @@ struct Seen {
 
 // A flash: pixels away from the window that differ both from the first frame and from the last.
 Seen Tell(const std::string& kind, const std::string& name, const std::vector<Frame>& frames,
-          const RECT& window, double shownAt, bool animated) {
+          const RECT& window, double shownAt, bool animated, bool stale = false) {
     const int width = g_recorder.width();
     const int height = g_recorder.height() - 70;  // without the taskbar
     RECT place = window;
     InflateRect(&place, 110, 110);  // with the shadow
-    const opening::Pictures pictures = opening::Weigh(frames, animated, g_recorder.interrupted());
+    // Stale: the picture from before the window may still have the window before it.
+    const opening::Pictures pictures =
+        opening::Weigh(frames, animated, g_recorder.interrupted() || stale);
     Seen seen;
     seen.recorded = pictures.recorded;
     seen.missed = pictures.missed;
@@ -279,7 +283,7 @@ struct Count {
     int found = 0;
     int atCorner = 0;
     int notRecorded = 0;
-    int notRecordedAtCorner = 0;  // too few pictures can hide a flash, and cannot make one
+    int notRecordedAtCorner = 0;  // a flash that was seen all the same is told
     int withMissed = 0;
 
     void Add(const Seen& seen) {
@@ -595,8 +599,13 @@ void Variants(int rounds, bool animated, bool busy, double limit,
     }
     std::vector<Count> counts(variants.size());
     const double begun = Now();
+    bool stale = false;
+    int ranOut = 0;
+    double longest = 0;
     for (int round = 0; round < rounds && Now() - begun < limit; ++round) {
         for (size_t i = 0; i < variants.size(); ++i) {
+            // A console that another program opened meanwhile would be taken for a flash.
+            opening::MinimizeConsoles();
             Pump(animated ? 520 : 130);  // the last one fades away
             g_recorder.Start();
             const HWND window = variants[i].open();
@@ -606,21 +615,31 @@ void Variants(int rounds, bool animated, bool busy, double limit,
             GetWindowRect(window, &rect);
             const std::vector<Frame> frames = g_recorder.Stop();
             counts[i].Add(Tell(variants[i].name, std::format("{}-{}", variants[i].name, round),
-                               frames, rect, shownAt, animated && !variants[i].atOnce));
-            // The picture from before the next window has to be one without this window. In
+                               frames, rect, shownAt, animated && !variants[i].atOnce, stale));
+            // The picture from before the next window should be one without this window. In
             // 2027-01 a quarter of the openings without the animations began with the window
-            // of the opening before in their first picture.
+            // of the opening before in their first picture. So wait for a picture that
+            // Windows put together after this window was destroyed, which the time for the
+            // window to fade away then follows. If none comes within a second, the next
+            // opening is not counted.
             DestroyWindow(window);
             const double destroyed = Now();
             while (g_recorder.lastAt() < destroyed && Now() < destroyed + 1000) {
                 Pump(5);
             }
+            stale = g_recorder.lastAt() < destroyed;
+            ranOut += stale;
+            longest = std::max(longest, Now() - destroyed);
         }
     }
     Log("");
     for (size_t i = 0; i < variants.size(); ++i) {
         counts[i].Tell(variants[i].name);
     }
+    Log(
+        std::format("after a window was destroyed, a picture came within {:.0f} ms at the "
+                    "longest, and not within a second {} times",
+                    longest, ranOut));
 }
 
 // What the windows of the program do, as Windows tells about it.
@@ -840,18 +859,28 @@ void OfProgram(const std::filesystem::path& folder, int rounds) {
     int number = 0;
     for (const auto& scene : scenes) {
         Count count;
+        int missing = 0;
         for (int round = 0; round < rounds; ++round) {
+            // A console that another program opened meanwhile would be taken for a flash.
+            opening::MinimizeConsoles();
             SetForegroundWindow(manager);
             Pump(700);
             PostMessageW(manager, WM_COMMAND, MAKEWPARAM(scene.command, 0), 0);
             if (!WatchOne(number, 5000, round, count)) {
                 Log(std::format("  {}: no window", scene.name));
+                ++missing;
             }
             ++number;
             CloseWindowsBut(manager);
             Pump(600);
         }
         count.Tell(scene.name);
+        if (missing > 0) {
+            Log(
+                std::format("{:18} no window came, or none was shown, {} of the {} times that "
+                            "one was asked for",
+                            scene.name, missing, rounds));
+        }
         if (count.shown == 0 && count.notRecorded == 0) {
             opening::Fail(opening::kNoWindow);
         }
