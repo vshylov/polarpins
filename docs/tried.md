@@ -237,10 +237,13 @@ on Windows 11 build 26300, saw the frame of a window flash in another place now 
 window showed, most of all with the Crop Board opened from the Photo Manager.
 
 **Recorded** on the same day in Windows Sandbox, build 26100, 1920 x 1080 at 125%, through Remote
-Desktop: every picture of the screen while windows opened. A flash is a picture with the bare border
-and the shadow of the window at the top left corner of the screen. The program that recorded was
-not kept then, and is `tools/probe_in_sandbox.ps1 -Probe opening-frame` since 2027-01,
-[tried again](#the-probes-of-a-window-that-opens-kept-as-tools).
+Desktop: the pictures of the screen while windows opened, as Desktop Duplication hands them over.
+A flash is a picture with the bare border and the shadow of the window at the top left corner of
+the screen. The program that recorded was outside the repository then, and is
+`tools/probe_in_sandbox.ps1 -Probe opening-frame` since 2027-01,
+[tried again](#the-probes-of-a-window-that-opens-kept-as-tools). What was found then of these
+recordings: at 60 pictures a second, about one picture in four came together with the one before
+it and was not seen alone.
 
 In the first recordings the windows had no shadows, because the session had them turned off, and only
 the border was seen. A window that was placed and shown by one call flashed in 6 of 160 openings
@@ -262,6 +265,11 @@ part at 60 pictures a second:
 | Shown hidden in that way, taken away, then shown | 0 of 764 | It does not move as it opens |
 | No frame for 40 ms | 0 of 871 | The blue frame is seen if the animations are off |
 | No frame until it is shown | 0 of 297 | |
+
+Found in 2027-01, in the logs of these runs: of some openings no picture came but the one from
+before the window, and those say nothing. In the order of the lines, they are 13 of the 1061, 5
+and none of the two 339, 12 of the 297, 1 of the 339, none of the 764, 27 of the 871 and 11 of the
+297. With the animations, some more have fewer than ten pictures where most have a dozen.
 
 Then Polar Pins itself, with the commands of the Photo Manager, with and without animations:
 
@@ -292,11 +300,12 @@ boxes in the places of the controls, in the dark palette. Not noted: which compu
 and their display scales.
 
 **Recorded** on the same day in Windows Sandbox, build 26100, 1920 x 1080 at 125%, through Remote
-Desktop with 60 pictures a second, in the dark palette with the animations of Windows on: every
-picture of the screen while the windows opened. The program ran at its own speed, and slowed down:
-its thread of the windows was stopped for 6 ms after every millisecond that it ran. The first
-picture of a window came some 55 ms after it had been shown. The program that recorded was not
-kept then, and is `tools/probe_in_sandbox.ps1 -Probe opening-paint` since 2027-01,
+Desktop with 60 pictures a second, in the dark palette with the animations of Windows on: the
+pictures of the screen while the windows opened, as Desktop Duplication hands them over. The
+program ran at its own speed, and slowed down: its thread of the windows was to stand still for
+6 ms after every millisecond that it ran. What it got was not measured then. The first picture of
+a window came some 55 ms after it had been shown. The program that recorded was outside the
+repository then, and is `tools/probe_in_sandbox.ps1 -Probe opening-paint` since 2027-01,
 [tried again](#the-probes-of-a-window-that-opens-kept-as-tools).
 
 A window of a test program, whose five controls took 30 ms each to paint, had them pure white,
@@ -4140,19 +4149,20 @@ reviews, as it is now.
 ### The probes of a window that opens, kept as tools
 
 *When: 2027-01-01 · Windows: Windows Sandbox, Windows 11 build 26100.10251, from Windows 11 Pro
-build 26300 · Screen: 1920 x 1080 at 125% in the sandbox, through Remote Desktop with 60 pictures
-a second · By: a model.*
+build 26300 · Screen: 1920 x 1080 at 125% in the sandbox, through Remote Desktop with a picture
+every 15 ms · By: a model.*
 
 The two programs that recorded the screen while a window opened, for
 [the frame of a window in the corner of the screen](#the-frame-of-a-window-in-the-corner-of-the-screen)
 and for [the white boxes of a window that opens](#the-white-boxes-of-a-window-that-opens), had
-been left in `out`, which is not in the repository. They are `tools/probes/opening_frame` and
+been outside the repository, in `out`. They are `tools/probes/opening_frame` and
 `tools/probes/opening_paint` now, with what they share in `tools/probes/opening.hpp`
 ([decision 0126](decisions/0126-the-probes-in-c-are-outside-the-usual-build-and-the-analysis.md)),
 and `tools/probe_in_sandbox.ps1` runs them as `-Probe opening-frame` and `-Probe opening-paint`.
 Each was tried again in Windows Sandbox, with the program as it was built on 2026-12-30 and with
-programs of 2026-12 that still had the faults: first as it was moved, and once more after two
-reviews, as it is now. The numbers are of the second time, unless an item says otherwise.
+programs of 2026-12 that still had the faults, three times: as it was moved, after a first
+review, and after a second one, as it is now. The numbers are of the last time, unless an item
+says otherwise. What the tool printed each time is kept beside the results.
 
 - **What the move changed in them.** They start the program themselves, as a portable copy with
   a new profile, and close it, which the scripts of their sessions had done. The one of the
@@ -4168,162 +4178,192 @@ reviews, as it is now. The numbers are of the second time, unless an item says o
   place of 10. The thread that slows the program down waits with a timer of high resolution.
   The probes compare a picture with what `BitBlt` reads from the screen, before and after their
   work. They count the pictures that Windows had put together and they did not see alone, and
-  do not count an opening that has too few pictures. A picture costs the recorder one copy of
-  the screen, where it had cost three passes over it. Every picture of a flash at the corner is
-  kept, and only a few of the other flashes. A word that is left out is what the help of the
-  tool says: the animations on, and the program slowed down by 6. The items below say what
-  each of these came from.
+  do not count an opening of which too few pictures came. A picture costs the recorder one copy
+  of the screen, where it had cost three passes over it. A window of the probe is not shown
+  before a picture has come of the screen without the window before it. Every picture of a
+  flash at the corner is kept, and only a few of the other flashes. A word that is left out is
+  what the help of the tool says: the animations on, and the program slowed down by 6. The
+  items below say what each of these came from.
 - **What the tool got for them.** `-Theme` gives the session the dark mode of Windows for
   programs, which the program follows, or the contrast theme: the scripts of 2026-12 had set
   both. The dark one is what the probe of the white boxes gets by default. For the two probes
-  the session has 60 pictures a second and a screen of 1920 by 1080 pixels, as it had then.
-  The tool reads the setting for the pictures back from the sandbox, and the probes log how
-  far apart their pictures came: 15.1 to 15.4 ms in the median of each run.
+  the session has a picture every 15 ms, which these documents call 60 pictures a second, and
+  a screen of 1920 by 1080 pixels, as it had then. The tool reads that setting back from the
+  sandbox, and the probes log how far apart their pictures came: 14.8 to 15.4 ms in the median
+  of each run, and a probe ends with the number for no pictures if it is more than 20 ms.
 - **The frame, with the program of now:** the Crop Board and the properties of a photo, 40
   openings each from the Photo Manager, with the animations of Windows, in 4 minutes with the
-  sandbox. No flash at the top left corner in any picture of the 80 openings, in three runs:
-  one of the probe as it was first moved, and two after changes. The script of 2026-12 counts
-  the same in the three logs. In the second of them, two of the 80 had 3 and 9 pictures, which
-  the probe now leaves out of its count. Without the animations, 40 openings each: none at the
-  corner either, in 5 to 9 pictures for an opening.
+  sandbox. No flash at the top left corner in any picture of the 80 openings, in four runs of
+  the three times. In one of them, two of the 80 had 3 and 9 pictures, which the probe leaves
+  out of its count now. The script of 2026-12 counts the same in each log. Without the
+  animations, 40 openings each, the last two times: none at the corner either, in 5 to 9
+  pictures for an opening.
 - **With a program of 2026-12-17, whose windows were still shown with their frame:** a flash at
   the corner in 2 of the 39 openings of the Crop Board that were recorded, and in none of the
-  40 of the properties, in one session with the program of now. The first time it was 2 of 40
-  and none. The script counts the same both times. Three logs of then have 8 and 2, and 1 and 1
-  of 40 for such a program with the animations, and 1 and 2 of 40 without. The flash is 39514
-  pixels in a box of 835 by 741 from the corner, for a window of 818 by 672, as in the logs of
-  then. One picture was looked at: the border and the shadow of a window over the photos in the
-  corner, with nothing in it.
+  40 of the properties, each of the three times, and the script counts the same. Three logs
+  of then have 8 and 2, and 1 and 1 of 40 for such a program with the animations, and 1 and 2
+  of 40 without. The flash is 39514 pixels in a box of 835 by 741 from the corner, for a window
+  of 818 by 672, as in the logs of then. One picture was looked at: the border and the shadow
+  of a window over the photos in the corner, with nothing in it.
 - **The other flashes of the log are not the question.** The line of the properties says
-  "flashes in 40 of 40" for every program, and that of the Crop Board 1 of 40 for the program
-  of now and 9 of 39 for the one of 2026-12-17. In the one picture of them that was looked at,
-  a photo comes to the front beside the window. The count at the corner is the answer.
-- **One picture in ten was not seen alone.** Windows had put together 186 and 136 pictures
-  more than the 1498 and 1581 that the probe of the frame got in those two runs, and each came
-  to the probe together with the next. A flash of one picture can be in such a one. 37 and 32
-  of the openings of the Crop Board had at least one. The first time it was more, as in the
-  logs of 2026-12: about a quarter of the lines of pictures say "missed", and in 21 to 24 of
-  80 openings a picture near the moment when the window was shown does, then and now. So "none of
-  80" is none in the pictures that were seen, and the comparison with 2026-12 is of like with
-  like. The probe of the white boxes had 39 and 48 such pictures beside 860 and 838.
-- **Windows of the probe, shown in twenty ways,** 27 times each in the 280 s that it had,
-  without the animations. At the corner: 1 of 27 for the way of the program of before, of
-  which the record above has 28 in 1061, 1 for the same in one call, 1 for a window made at its
-  place, 3 for one without its border until DWM has drawn once, 2 and 7 for the two that are
-  transparent for 40 ms, 2 for one shown without becoming the active window, and 1 for one
-  that is made the active window before it is shown. None for the four ways that hide the
-  window from the desktop and the five that leave its frame undrawn while it is shown, as in
-  the record above, nor for a border that comes back after 70 ms and for a window that becomes
-  active 40 ms after it was shown: 27 say little of those two. The way that flashes on purpose
-  did in 27 of 27, where the window had waited. The first time the eight ways had 0, 0, 2, 2, 3
-  and 3, 1 and 2 at the corner, and the others none. With the animations, 10 or 11 times each:
-  a flash at the corner in the same ways but the one shown without becoming active, 1 to 4
-  times each, and in none of the others. The way that flashes on purpose did in 5 of 10 then,
-  and in 5 of 40 in a log of 2026-12. In a shorter run with the animations, the first time, the
-  way of the program of before flashed at the corner in 1 of 3: 78833 pixels in a box of 729 by
-  569, which are the numbers of the logs of then, and the window was in its place at the end in
-  the same 467084 pixels.
+  "flashes in 40 of 40" with the animations, for every program, and 39 of 40 without them.
+  That of the Crop Board says 5 of 39 for the program of 2026-12-17, 2 of which are those at
+  the corner, and 1 of 40 for the program of now the second time. In the one picture of them
+  that was looked at, a photo comes to the front beside the window. The count at the corner is
+  the answer.
+- **One picture in ten was not seen alone.** In the run with the program of 2026-12-17, Windows
+  had put together 143 pictures more than the 1544 that the probe got, and each came to the
+  probe together with the next. A flash of one picture can be in such a one. 32 of the 39
+  openings of the Crop Board had at least one. The first time it was more, as in the logs of
+  2026-12: about a quarter of the lines of pictures say "missed", and in 21 to 24 of 80
+  openings a picture at or before the first one of the window does, where five logs of 2026-12
+  have 9 to 24. So "none of 80" is none in the pictures that were seen, and the comparison
+  with 2026-12 is of like with like. The probe of the white boxes had 35 and 37 such pictures
+  beside 890 and 840.
+- **Windows of the probe, shown in twenty ways,** 32 times each in the 280 s that it had,
+  without the animations. At the corner: none of 32 for the way of the program of before, of
+  which the record above has 28 in 1061, 1 for the same in one call, 4 for a window made at its
+  place, 4 for one without its border until DWM has drawn once and 1 for one whose border
+  comes back after 70 ms, 5 and 2 for the two that are transparent for 40 ms, 1 for one shown
+  without becoming the active window and 5 for one that becomes active 40 ms later, and 1 for
+  one that is made the active window before it is shown. None for the four ways that hide the
+  window from the desktop and the five that leave its frame undrawn while it is shown, in 288
+  openings, as in the record above. The way that flashes on purpose did in 32 of 32, where the
+  window had waited. The two times before, 27 times each: 0 and 1, 0 and 1, 2 and 1, 2 and 3, 0
+  and 0, 3 and 2, 3 and 7, 1 and 2, 0 and 0, and 2 and 1 for those ten ways, and none for the
+  nine. With the animations, 12 times each: 2 for the border that comes back, 2 and 1 for the
+  two transparent ones, 1 for the one made active first, and none for the others. The way
+  that flashes on purpose did in 1 of 12 then, in 5 of 10 and 1 of 13 the time before, and in
+  5 of 40 and 3 of 6 in two logs of 2026-12. In a shorter run with the animations, the first
+  time, the way of the program of before flashed at the corner in 1 of 3: 78833 pixels in a
+  box of 729 by 569, which are the numbers of the logs of then, and the window was in its
+  place at the end in the same 467084 pixels.
+- **A window of the probe began with the window before it.** Found by the second review: in
+  143 of the 540 openings of the run without the animations, the picture from before the window
+  still had the window of the opening before, though that one had been destroyed 130 ms
+  earlier, and in 10 of 220 with the animations. The flash at the corner is looked for away
+  from the place of the window, so it was still found, but in 1 of those 143 openings against
+  17 of the other 397. The probe now waits for a picture that is newer than the end of the
+  window before: none of the 640 openings began so. The logs of 2026-12 were not counted for
+  this.
 - **What a window hears while it is shown without its frame,** six times. Windows said that DWM
-  draws the frame as soon as it was allowed to again, and 0.2 to 4.0 ms later when the probe
-  asked once more (0.2 to 3.9 ms in the log of 2026-12). The messages of the first time are
-  those of that log but for six: three `WM_GETICON` are not there, two `WM_GETOBJECT` are, and
-  one registered message has another number.
+  draws the frame as soon as it was allowed to again. The probe asked once more 0.2 to 4.2 ms
+  later the second time, and 0.2 to 3.9 ms in the log of 2026-12. Against that log, each of the
+  six had two `WM_GETOBJECT` more the first time, and one registered message under another
+  number. `WM_GETICON` came three times less in the first of the six, and three times more in
+  four of the others.
 - **The window of the probe with five controls that take 30 ms each to paint,** shown in nine
-  ways, twice each. Where nothing is drawn over the controls, 3, 10 and 6 of the pictures that
-  differ have white in their places, 5, 10 and 6 the first time, and 4, 10 and 6 in the log of
-  2026-12. Where everything is drawn over them when Windows asks for the background, or right
-  after `ShowWindow`, no picture in which the probe saw a change has white, in the six ways,
-  then and now. In one opening of them the first time, no picture came for half a second.
+  ways, twice each. Where nothing is drawn over the controls, 2, 10 and 6 of the pictures that
+  differ have white in their places, 5, 10 and 6 the first time, 3, 10 and 6 the second, and 4,
+  10 and 6 in the log of 2026-12. Where everything is drawn over them when Windows asks for the
+  background, or right after `ShowWindow`, no picture in which the probe saw a change has
+  white, in the six ways, then and now. In one opening of them the first time, no picture came
+  for half a second. This window is not weighed by its pictures.
 - **The thread of the windows was not slowed down as the probe asked.** In its first slowed
   run with the program of 2026-12-28, of before the change, that program had at most 134 light
   boxes in its options, where the record above has 1661, and its Crop Board was shown 25 ms
   after the command, in the median of six openings. The probe waited with `Sleep`, for 6 ms
-  and for 1 ms, after it had asked Windows for a clock of 1 ms (`timeBeginPeriod`). Measured in
-  a run of the options alone: the thread stood still for 15.9 ms and ran for 16.3 ms at a
-  time, as if the clock of Windows ticked every 16 ms for the probe. Microsoft writes that
-  since Windows 11 a program of whose windows none is seen is not promised the clock that it
-  asked for: the probe has only hidden windows of its own. It waits with a timer of high
-  resolution now, and the thread stood still for 6.3 to 6.4 ms and ran for 1.6 to 1.7 ms, in
-  seven runs. The probe writes both numbers into its log. Not known: whether the probe of
-  2026-12, a program with a console, had the clock that it asked for.
+  and for 1 ms, after it had asked Windows for a clock of 1 ms (`timeBeginPeriod`), as the
+  probe of 2026-12 had. Measured in a run of the options alone: the thread stood still for
+  15.9 ms and ran for 16.3 ms at a time, as if the clock of Windows ticked every 16 ms for the
+  probe. Microsoft writes that since Windows 11 a program of whose windows none is seen is not
+  promised the clock that it asked for: the probe has only hidden windows of its own. It waits
+  with a timer of high resolution now, and the thread stood still for 6.3 to 6.4 ms and ran
+  for 1.6 to 1.7 ms, in nine runs. The probe writes both numbers into its log. Not known:
+  whether the probe of 2026-12, a program with a console, had the clock that it asked for.
 - **Slowed down so, 6 openings each,** both programs in turn in one session, with the numbers
   of the record above in brackets:
 
   | | Openings with white, before | Most light boxes, before | Since |
   | --- | --- | --- | --- |
-  | Options | 6 (6) | 1379 (1661) | 9 (9) |
-  | Default style | 6 (6) | 2094 (2094) | 18 (18) |
-  | Properties of a photo | 5 of the 5 that were recorded (6) | 1238 (1224) | 11 (11) |
-  | Crop Board | 6 (6) | 3192 (3192) | 21 (21) |
+  | Options | 6 (6) | 1469 (1661) | 10 (9) |
+  | Default style | 5 of the 5 that were recorded (6) | 2094 (2094) | 19 (18) |
+  | Properties of a photo | 6 (6) | 1228 (1224) | 11 (11) |
+  | Crop Board | 6 (6) | 3285 (3192) | 21 (21) |
   | Question before a deletion | 6 (6) | 286 (270) | 4 (1) |
-  | Photo Manager | 5 (3) | 1605 (1309) | 1 (1) |
+  | Photo Manager | 3 (3) | 1936 (1309) | 1 (1) |
 
-  The help, whose thread is not stopped, had no light box with either program. In two
-  sessions of the first time the program of before had at most 1596 and 1268, 2094 and 2143,
-  1224 and 1238, 3287 and 3190, 332 and 254, and 1590 and 1593 light boxes, and the program of
-  now 9, 18, 11, 21, 2 and 1.
+  One opening of the default style had 9 pictures, three of them with white, and is not in
+  its count. The help,
+  whose thread is not stopped, had no light box with either program, in 6 and 5 openings that
+  were recorded. In three sessions of the two times before, the program of before had at most
+  1268 to 1596, 2094 to 2143, 1224 to 1238, 3190 to 3287, 254 to 332 and 1590 to 1605 light
+  boxes, and in two sessions the program of now 9, 18, 11, 21, 2 and 4, and 1.
 - **The help with the whole program on one processor, beside three busy threads,** 8 openings:
-  4 of them with white and up to 1182 light boxes for the program of before, and none for the
-  one of now. The first time it was 1 of the 7 that were recorded, with 1108, and none. The
-  record above has 2 of 8 and up to 842.
-- **At its own speed,** the Crop Board alone, 4 openings each: the program of before had more
-  than the 21 light boxes that stay in 3 of them, 49, 718 and 1036, and the program of now had
-  21 in each. The probe counts an opening as one with white from 9 light boxes on, so it says
-  4 of 4 for both. The first time, with all seven windows, 4 openings each: more than those 21
+  5 of the 7 that were recorded with white, and up to 2560 light boxes, for the program of
+  before, and none for the one of now. The two times before it was 1 of 7 with 1108, and 4 of 8
+  with 1182, and none for the one of now. The record above has 2 of 8 and up to 842.
+- **At its own speed,** the Crop Board alone, 4 openings each: the program of now had the 21
+  light boxes that stay in each, and the one of before more than those in 1 of them, 139, and
+  in 3 the time before, 49, 718 and 1036. The windows were shown 25 to 29 ms after the command
+  with the program of now and 11 to 25 ms with the one of before, which is what the record
+  above has. The probe counts an opening as one with white from 9 light boxes on, so it says 4
+  of 4 for both programs. The
+  first time, with all seven windows, 4 openings each: more than the 21 light boxes that stay
   for the program of before in 2 of the Crop Board, 48 and 1036, in 1 of the default style
   with 192 and in 1 of the properties with 100, and in none of the options, where the record
   has 2. The program of now had at most 21.
-- **A window was often shown long after it was asked for, and then it was not.** At its own
-  speed with all seven windows, 18 of the 28 openings of the program of now took more than
-  0.3 s from the command until the window was shown, up to 0.62 s, and the others 9 to 193 ms.
-  So did 20 of 28 of the program of before. The logs of 2026-12 have 6 to 46 ms for the program
-  since, 169 to 224 ms for its help, and 0 of 42 and 5 of 28 over 0.3 s for the one before. In
-  the runs of the other probe, the Crop Board was shown 71 to 76 ms after it was made, in the
-  median of 40 openings, with the program of now and with the one of 2026-12-17, and 15 ms in
-  four logs of then. The properties were shown 65 to 84 ms after they were made, and 57 to
-  78 ms then. But in the later run of the Crop Board alone, it was shown 26 to 29 ms after the
-  command with the program of now and 14 to 25 ms with the one of before, which is what the
-  record above has. Not looked into: the sandbox, the computer and its Windows are those of
-  then by their numbers, and the probes start the program themselves now
+- **A window was often shown long after it was asked for.** The first time, at its own speed
+  with all seven windows in one session, 18 of the 28 openings of the program of now took more
+  than 0.3 s from the command until the window was shown, up to 0.62 s, and the others 9 to
+  193 ms. So did 20 of 28 of the program of before. The logs of 2026-12 have 6 to 46 ms for the
+  program since, 169 to 224 ms for its help, and 0 of 42 and 5 of 28 over 0.3 s for the one
+  before. In seven runs of the other probe, all three times, the Crop Board was shown 71 to
+  78 ms after it was made, in the median of 40 openings with the animations, with the program
+  of now and with the one of 2026-12-17, and 122 and 136 ms without the animations. Five logs
+  of then have 14 to 16 ms, and 12 to 15 without. The properties were shown 63 to 84 ms after
+  they were made, and 57 to 78 ms then. Two kinds of runs had no such wait: those of the Crop
+  Board alone, as the item before this one says, and the four openings with the contrast
+  theme, 28 ms after the window was made. Not looked into: the sandbox and its Windows are
+  those of then by the number of the build, and the probes start the program themselves now
   ([roadmap](roadmap.md#windows)).
-- **When a probe first records in a session, it gets nothing for some seconds.**
-  `AcquireNextFrame` of Desktop Duplication failed 45 to 173 times in a row before the first
-  picture came, in the 29 runs that were the first of their session: mostly with
-  `DXGI_ERROR_ACCESS_LOST`, of the three failures that each log names. With the 50 ms that the
-  probe waits after each, that took 3.0 to 17.2 s, and over 10 s in the last two runs of the
-  day. In the 9 runs that came later in a session it failed 3 to 52 times, in 1.0 to 5.4 s. The
-  probe had waited 10 s, as in 2026-12, and the first run of these probes ended without a
-  picture after 70 such failures. A log of 2026-12 ends so as well. The probe waits 30 s now,
-  says how long it took, and ends with a number of its own if nothing came. The logs of 2026-12
-  have up to 97 such failures each, and no time.
-- **In one run, the recorder gave pictures that were not the screen.** It was the second run of
-  a session, with the program of now, slowed down. Every picture that was kept has some seven
-  tenths of its pixels black, 68 to 79%, and the rest in broken lines. A window that opened
-  had 3 to 5 pictures where there are some twenty, and the probe counted no light box anywhere
-  and ended with 0, as if all had been well. The same two runs again were as they should be.
-  It had happened once in 2026-12 as well, unnoticed: the second run of the help with the
-  program since has 2 or 3 pictures for an opening, and the same pictures. So the "none of 8
-  since" of the record above was none of 4, and it says so now. The probes compare their last
-  picture with what `BitBlt` reads from the screen now, before their work and after it, and end
-  with the number for no pictures if more than 5% of the pixels differ: 0.00% both times in
-  the 22 runs since. What made the pictures so is not known, and the check was not
-  seen to fail, since it came after that run.
+- **In the first seconds of a session, the screen cannot be recorded.** `AcquireNextFrame` of
+  Desktop Duplication failed 45 to 175 times in a row before the first picture came, in the 39
+  runs that began to record with their session and got a picture: mostly with
+  `DXGI_ERROR_ACCESS_LOST`, of the three or four failures that each log names. With the 50 ms
+  that the probe waits after each, that took 3.0 to 17.2 s, and over 10 s in three runs late in
+  the day. In 13 runs that began later it failed 0 to 52 times, in 1.0 to 5.4 s: the 12 second
+  runs of a session, and the one with the contrast theme, for which the session waits 12 s
+  more. The probe had waited 10 s, as in 2026-12, and the first
+  run of these probes ended without a picture after 70 such failures. A log of 2026-12 ends so
+  as well. The probe waits 30 s now, says how long it took, and ends with a number of its own
+  if nothing came. The logs of 2026-12 have up to 97 such failures each, and no time.
+- **In some runs, the recorder gave pictures that were not the screen.** The first time it was
+  the second run of a session, with the program of now, slowed down. Every picture that was
+  kept has some seven tenths of its pixels black, 68 to 79%, and the rest in broken lines. A
+  window that opened had 3 to 5 pictures where there are some twenty, and the probe counted no
+  light box anywhere and ended with 0, as if all had been well. It had happened once in
+  2026-12 as well, unnoticed: the second run of the help with the program since has 2 or 3
+  pictures for an opening, and the same pictures. So the "none of 8 since" of the record above
+  was none of 4, and it says so now. The probes compare their last picture with what `BitBlt`
+  reads from the screen now, before their work and after it, and end with the number for no
+  pictures if more than 5% of the pixels differ. The last time it happened again, in the second
+  run of a session once more: the probe of the frame found 92.17% of the pixels different
+  before its work, did nothing and ended with that number, and the tool failed and said which
+  run. In the 35 other runs since the check came, it was 0.00% both times. Of the 12 runs that
+  were the second of their session on this day, two had such pictures, and none of the 40 that
+  were the first. What makes the pictures so is not known.
 - **Now and then a single opening has as few pictures, in a run whose pictures are right.**
   The first time, four openings of three runs of the probe of the white boxes had 4 or 5
   pictures and no light box, and the probe counted them as openings without white: two of the
-  six of the properties in one session, so that its "4 of 6" was 4 of 4. With the animations an
-  opening has 12 to 30 pictures in every other line of the logs, of 2026-12 too. The probes do
-  not count an opening with fewer than ten now, say so in its line, count those apart, and end
-  with the number for no pictures if none of a kind was recorded: 1 of 80, 1 of 42, 1 of 42
-  and 5 of 220 openings in four of the runs since. Of such an opening, Windows had put together 3 and 4 pictures
-  more than the 5 and 4 that the probe saw, so it was not the recorder that lost twenty.
-  Without the animations an opening has 5 to 9 pictures, and the probe cannot tell.
+  six of the properties in one session, so that its "4 of 6" was 4 of 4. With the animations
+  an opening of the program has 12 to 25 pictures in all the other lines of the logs of
+  2027-01, and 12 to 32 in those of 2026-12, but for five with 9 to 11. The probes do not
+  count an opening with fewer than ten now, say so in its line, count those apart, and end
+  with the number for no pictures if none of a kind was recorded: 1 of 80, 1 of 42, 2 of 42
+  and 1 of 8 openings in the runs of the last time. In three of these five, Windows had put
+  together 3 or 4 pictures more than the 2 to 4 that the probe saw after the one from before
+  the window, so nothing was there to record. In the other two it had put together 13 and 14
+  more than the 8 and 7 that the probe saw: there the recorder was late, and one of them had
+  white in three of its pictures, which the line of its window says apart. Without the animations an
+  opening of the program has 5 to 9 pictures and one of the twenty ways 2 to 11, and only an
+  opening with no picture but the one from before the window is left out: 5 of 540 the second
+  time, when they were still counted, and none of 640 the last time.
 - **A rule that was too strict.** The first run of the twenty ways with the animations after
-  the reviews ended with the number for no pictures. The six ways that hide a window or make
-  it transparent before it is seen bring it at once, in 3 to 8 pictures, and the probe took
-  all 78 such openings for openings that were not recorded. Those six are marked in the probe
-  now, and are not weighed by their pictures. The run again ended with 0, with 5 of its 220
-  openings not recorded.
+  the first review ended with the number for no pictures. The six ways that hide a window or
+  make it transparent before it is seen bring it at once, in 3 to 8 pictures, and the probe
+  took all 78 such openings for openings that were not recorded. Those six are marked in the
+  probe now, and are weighed as an opening without the animations is.
 - **With `-Theme contrast`,** 4 openings each of the Crop Board and the properties, the first
   time: no flash at the corner in the 8. The one picture that was looked at has the black
   desktop and the yellow frame of a contrast theme of Windows, and the Crop Board in its
@@ -4334,23 +4374,32 @@ reviews, as it is now. The numbers are of the second time, unless an item says o
   have with 2 and a line in its log. Given `polarpins_help_shots.exe` for the program, the
   probe of the white boxes noted that the five photos did not come and ended with 5. The tool
   failed each time, said which run and how it had ended, and left the folder of the run where
-  it said: the last two were tried both times, and what the tool printed is kept beside the
-  results.
+  it said. The last two were tried the first two times.
+- **One run did not begin.** The sandbox could not stop its service of Remote Desktop while
+  the tool set it up, once in the day. The tool said so and ended, and the same run again went
+  well.
 - **Outside a sandbox,** each of the two probes, started on the computer of the owner with a
-  folder for its results, ended with 9 and left no file and no folder, both times.
+  folder for its results, ended with 9 and left no file and no folder, each of the three
+  times. The last time is in the file of what the tool printed.
 - Not tried: a scale other than 125%, for which the probe of the frame takes the lowest 70
   pixels of the screen for the taskbar, and a screen of another size. The light palette with
-  the probe of the white boxes, in which white is hardly lighter than what follows, and the
-  contrast theme with it. What a window hears in a contrast theme, which 2026-12 has. A
-  desktop that somebody sees, and a screen that is no session of Remote Desktop: the owner saw
-  both faults on his own computers, and that is where he found them gone. The busy little
-  window beside the twenty ways, and the animations left as the session has them. The numbers
-  for a program that did not start, for a list of photos that could not be changed, for a
-  window that never came, for pictures that are not the screen and for a program that could not
-  be slowed down. Two sandboxes at a time. The probes in C++ that are still in `out`, among
-  them the one of the button on the taskbar, of the dark parts of Windows, of the list of
-  fonts, of the Photo Manager with many photos, of what the tests do to the session, and the
-  two that are sources for the program of the integration tests.
+  the probe of the white boxes, in which white is hardly lighter than what follows, the dark
+  one with the probe of the frame, and the contrast theme with the probes as they are now.
+  What a window hears in a contrast theme, which 2026-12 has. A desktop that somebody sees,
+  and a screen that is no session of Remote Desktop: the owner saw both faults on his own
+  computers, and that is where he found them gone. The busy little window beside the twenty
+  ways, and the animations left as the session has them. The program of 2026-12-17 without the
+  animations, and all seven windows at their own speed after the first time. An opening during
+  which the access to the screen is lost: it was lost only before the first picture. The
+  numbers for a program that did not start, for a list of photos that could not be changed,
+  for a window that never came, for pictures that come too far apart and for a program that
+  could not be slowed down, a log that cannot be written, and a sandbox that does not take the
+  setting for the pictures. Whether ending the recorder in good order, or a sandbox of its own
+  for each run, keeps the pictures of a second run right. Two sandboxes at a time. The probes
+  in C++ that are still in `out`, among them the one of the button on the taskbar, of the dark
+  parts of Windows, of the list of fonts, of the Photo Manager with many photos, of what the
+  tests do to the session, and the two that are sources for the program of the integration
+  tests.
 
 ## Releases
 

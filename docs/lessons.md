@@ -55,7 +55,7 @@ called in the code. Read the parts that fit your work:
   that was made at its place. Do not look for it in the order of the calls. Show a window that has
   a frame with `win::Window::ShowFramed`
   ([decision 0077](decisions/0077-a-window-has-no-frame-while-it-is-shown.md)). What was seen for one
-  picture is found by recording every picture of the screen (Desktop Duplication, in Windows
+  picture is found by recording the pictures of the screen (Desktop Duplication, in Windows
   Sandbox) and looking for pixels that differ from the first one and from the last:
   `tools/probe_in_sandbox.ps1 -Probe opening-frame` does that.
 - **What a new window has not painted yet is white, and it is seen.** Windows shows the window and
@@ -66,7 +66,7 @@ called in the code. Read the parts that fit your work:
   ([decision 0122](decisions/0122-a-window-opens-with-a-picture-of-itself.md)). Whoever changes the
   window right after it is shown has the old state seen for a moment: change it before.
 - **To see what a slow computer shows,** stop the thread of the windows for 6 ms after every
-  millisecond that it runs (`SuspendThread`, `ResumeThread`) and record every picture of the screen
+  millisecond that it runs (`SuspendThread`, `ResumeThread`) and record the pictures of the screen
   meanwhile, as `tools/probe_in_sandbox.ps1 -Probe opening-paint` does. With the whole program on
   one processor beside three busy threads, that thread was hardly slower. The help has a thread
   of its own, which has to be stopped by itself. Set a thread free before the probe ends, or the
@@ -89,15 +89,17 @@ called in the code. Read the parts that fit your work:
   `DWMFRAMEINTERVAL` = 15 under `Terminal Server\WinStations`, set before the session begins, it has
   60 pictures a second. The two probes of a window that opens have both.
 - **A recording of the screen begins late, misses pictures, and can be of something else.**
-  When a probe first records in a session of Remote Desktop, `AcquireNextFrame` of Desktop
-  Duplication fails 50 to 170 times in a row, mostly with `DXGI_ERROR_ACCESS_LOST`: make the
-  duplication anew each time, and wait for the first picture, which came after 3 to 17 s. At 60
-  pictures a second, one picture in ten to one in four comes together with the one before it,
-  which is then not seen alone (`AccumulatedFrames`): count them, for a flash of one picture
-  can hide there, and copy a picture only once before asking for the next. Now and then a window that opens has two to five pictures where there are twenty. Once
-  in 2026-12 and once in 2027-01 a whole run had, in pictures that were seven tenths black, and a
-  probe that counted white in them found none and said that all was well. Do not count an
-  opening with so few pictures, and compare a picture with what `BitBlt` reads from the screen,
+  In the first seconds of a session of Remote Desktop, `AcquireNextFrame` of Desktop Duplication
+  fails 50 to 170 times in a row, mostly with `DXGI_ERROR_ACCESS_LOST`: make the duplication
+  anew each time, and wait for the first picture, which came after 3 to 17 s. With a picture
+  every 15 ms, some come together with the one before them, which is then not seen alone
+  (`AccumulatedFrames`): one in four while the recorder went over each picture three times, and
+  one in ten to one in twenty since it copies it once. Count them, for a flash of one picture
+  can hide there. Now and then a window that opens has two to five pictures where there are
+  twenty, or none. Once in 2026-12 and once in 2027-01 every opening of a run had so few, in
+  pictures that were seven tenths black, and a probe that counted white in them found none and
+  said that all was well. Do not count an opening with so few pictures, and compare a picture
+  with what `BitBlt` reads from the screen,
   before the work and after it, as `tools/probes/opening.hpp` does
   ([what was tried](tried.md#the-probes-of-a-window-that-opens-kept-as-tools)).
 - **In a program that Explorer has started, each window that is shown gives the pointer the ring
