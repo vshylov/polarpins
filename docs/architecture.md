@@ -141,8 +141,8 @@ More about some of these targets:
   again, so that `tools/tests_in_sandbox.ps1` can run the tests there, also while nobody is
   connected. `tools/release_in_sandbox.ps1` tries the files of a release there,
   `tools/package_in_sandbox.ps1` the package for the Store, `tools/setup_in_sandbox.ps1` goes
-  through Setup in every language, and `tools/make_store_screenshots.ps1` makes the pictures for
-  the Store.
+  through Setup in every language, `tools/desk_in_sandbox.ps1` does with the photos what a person
+  does, and `tools/make_store_screenshots.ps1` makes the pictures for the Store.
 
 ## 2. `core`: the model
 

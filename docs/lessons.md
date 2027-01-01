@@ -2678,9 +2678,9 @@ From 2026-12-29, when the listings of the Microsoft Store went in:
 ## Windows Sandbox and Remote Desktop
 
 `tools/shots_in_sandbox.ps1`, `tools/tests_in_sandbox.ps1`, `tools/release_in_sandbox.ps1`,
-`tools/package_in_sandbox.ps1`, `tools/setup_in_sandbox.ps1`, `tools/make_store_screenshots.ps1`
-and `tools/sandbox_session` do what this section describes. The six scripts share the set-up of
-the sandbox, in `tools/windows_sandbox.ps1`.
+`tools/package_in_sandbox.ps1`, `tools/setup_in_sandbox.ps1`, `tools/desk_in_sandbox.ps1`,
+`tools/make_store_screenshots.ps1` and `tools/sandbox_session` do what this section describes.
+The seven scripts share the set-up of the sandbox, in `tools/windows_sandbox.ps1`.
 
 ### Starting a sandbox and sharing folders
 
@@ -2831,8 +2831,9 @@ the sandbox, in `tools/windows_sandbox.ps1`.
   and an empty place of the desktop is one where it gives the list of the icons, `SysListView32`
   in `Progman`. Clicks at two places in turn make no double click. In 2026-12 such a script made
   the clicks on the desktop that showed why the other photos stayed dimmed (see
-  [Windows and Z-order](#windows-and-z-order)), in a session at 100%. It was not kept: it is
-  `Add-Type` with a dozen functions of `user32.dll` and a loop.
+  [Windows and Z-order](#windows-and-z-order)), in a session at 100%. That script was not kept.
+  `tools/desk_in_sandbox.ps1` does the same since 2027-01, with the functions of `user32.dll`
+  in `tools/desk_trial/desk.cs`.
 - **Who may take the foreground can be tried there, with keys.** A script starts a program as a
   person does with Win+R, the path typed key by key (`VkKeyScanW`, `keybd_event`), and Enter: the
   program that Explorer then starts may come to the foreground, as one from the Start menu. A
@@ -2843,7 +2844,8 @@ the sandbox, in `tools/windows_sandbox.ps1`.
   [tried.md](tried.md#a-second-start-of-the-program). `SPI_GETFOREGROUNDLOCKTIMEOUT` says whether
   Windows locks the foreground at all. In PowerShell, `$null` for a string of a function of
   Windows arrives as an empty text, so `FindWindowW` looks for a window without a title: pass
-  `[NullString]::Value`.
+  `[NullString]::Value`. The step `start` of `tools/desk_in_sandbox.ps1` starts the program so.
+  It waits for the Run dialog by its class, `#32770`, which is the same in every language.
 - **To have a window of the program open in the background there, start the program anew for each
   round,** give the foreground to a window of Explorer with a click, and post the command. In
   2026-12 a program that no click had reached yet opened its window behind that one every time.
@@ -2863,6 +2865,27 @@ the sandbox, in `tools/windows_sandbox.ps1`.
   the program, not of the window: "Polar Pins - 1 running window". In 2026-12 these notes showed
   what the owner had seen, and what no test on a hidden desktop shows: the order that Windows
   undoes, and a photo that sinks through the heap one window at a time.
+  `tools/desk_in_sandbox.ps1` writes such notes now. For a heap of any size, a line of them
+  counts the photos that lie one under another, and names only the three that the steps work
+  with. `tools/watch_windows.ps1` writes the notes of the order alone, on the desktop of a
+  person, without a click or a key.
+- **The menu of another program can be read, so a script need not count its items.** The
+  window of a menu that is open has the class `#32768`, and answers the message `MN_GETHMENU`
+  (0x01E1) with its menu. `GetMenuItemCount`, `GetMenuStringW` and `GetMenuState` take that
+  handle from any program of the session, as they take the one that `GetMenu` gives for the
+  menu bar of a window. `tools/desk_trial/desk.cs` finds an item by how its text begins, and
+  says how often Up leads to it from below, whether it is checked, and which number it has for
+  `WM_COMMAND`. The script of 2026-12 pressed Up once, twice or three times, and posted the
+  command of an item of the Photo Manager by a number that it had from the sources of that day.
+- **A window that opens later can lie over the place that a script is to click.** The Photo
+  Manager of a new profile opened over the properties of a photo, and the script found no free
+  place in their title. A window is as wide as its title only where nothing is over it, and the
+  search for a place leaves out the ends, where the icon and the buttons are. The script moves
+  the second window below the title of the first, with the middle of its own title beside it,
+  and notes where the two are. An empty place of the desktop is no other: the script looked for
+  one at its start, and in every second round its click "on the desktop" went to a window of
+  Explorer that it had put there itself, while the notes said "click on the desktop". It looks
+  for the place before each click now, and notes where it clicked.
 - **What Windows asks of a window can be noted by the program itself.** For one investigation
   in 2026-12, a build wrote a line for every `WM_WINDOWPOSCHANGING` and `WM_WINDOWPOSCHANGED`
   of a photo and of the layer: the window that it was to go under, the flags, and the time
@@ -2895,6 +2918,8 @@ the sandbox, in `tools/windows_sandbox.ps1`.
   (`ICollection<MediaClip>.Add`). Pillow says which pictures differ from the one before. Which
   photos a picture shows follows from the places in `photos.ini` and from the thumbnails of the
   profile: that is how the 27 lowest of 153 were found to be the ones that were left.
+  `tools/video_frames.ps1` takes the pictures out of a video, and `tools/frame_sheets.py` says
+  which differ, puts them on a sheet, and compares two of them at the places of the photos.
 
 ## Shell and encoding
 
@@ -2929,7 +2954,42 @@ the sandbox, in `tools/windows_sandbox.ps1`.
   `$ErrorActionPreference = 'SilentlyContinue'` the script goes on with its next line. A check at
   the top of a script that must not run where it is, as the scripts of the sessions in Windows
   Sandbox, which sign out at their end, is only a check once the script has set the preference
-  itself. Try such a check with every value of it.
+  itself. Try such a check with every value of it. Where the lines of a script are run one by
+  one, as when they are pasted into a console, a `throw` ends nothing either, and a `finally`
+  at the end still runs: `tools/desk_trial/session.ps1` keeps the answer of its check, asks it
+  again as the first line of its `try`, and signs out only if it was yes. A copy whose `try`
+  had nothing but that line, with a text in the place of `logoff`, was fed to `powershell.exe
+  -Command -`, which runs a script so, and did not get to the text.
+- **A path in square brackets is a pattern to `Set-Content` and `Test-Path`, unless they are
+  given `-LiteralPath`.** `Set-Content (Join-Path $folder 'settings.json') -Encoding UTF8` in a
+  folder `work [1]` failed with "A parameter cannot be found that matches parameter name
+  'Encoding'", and `Test-Path` said that a file which was there was not. `New-Item` with such a
+  path for a folder, and `Copy-Item` with one as its destination, took the brackets as they are.
+- **How a path is written does not say which folder it is, so a script deletes only what it has
+  made in the same run.** A tool that deleted its work folder first compared the whole paths of
+  the folders that were to stay with it, letter by letter. A blank or a dot at the end of the
+  name, the short name that Windows gives a folder with a long one, and a link to the folder
+  from elsewhere each went past that, and a profile in the folder was deleted. A file with a
+  name of its own, put into the folder and looked for in the others and the folders over them,
+  held against those, and not against a link to a folder in it. Three reviews found a way past
+  each check. `tools/desk_in_sandbox.ps1` now makes a folder for each run, with a name that
+  nothing else has, in the folder that it is given, and deletes that one alone: there is
+  nothing left to compare.
+- **Windows PowerShell 5.1 gives a program a path that ends in a backslash with the closing
+  quote eaten,** when the path has a blank: `robocopy 'D:\my copies\profile\' ...` ended with
+  16, and PowerShell 7 copied. Tab completion writes a folder that way. Take the backslash off
+  before the call.
+- **`Add-Type -ReferencedAssemblies` of PowerShell 7 takes the assemblies that are named, and
+  not those that it takes by itself.** C# that Windows PowerShell 5.1 compiles with
+  `-ReferencedAssemblies System.Drawing` then has no `List<>` and no `Thread`, and `Bitmap` is
+  in another assembly there. `tools/watch_windows.ps1`, which loads `tools/desk_trial/desk.cs`,
+  and `tools/video_frames.ps1`, which calls the Windows Runtime, say that they are for Windows
+  PowerShell 5.1, and stop in PowerShell 7.
+- **`-f` comes before `+`.** In `('a {0} ' + 'b' -f $x)` only `'b'` is formatted, and `{0}`
+  stays as it is. A text that a line has no room for goes into a variable first.
+- **`powershell.exe -Command` with a script and more arguments joins them to one text,** and the
+  script gets no `$args`. `-EncodedCommand` takes a script with quotes of both kinds as it is,
+  with the values written into it.
 
 ### Encodings and line ends
 

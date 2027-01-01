@@ -132,6 +132,18 @@ How it works:
   project again with Ninja, into `out/compile-db`, without building it. The analysis then runs in
   the environment that `tools/msvc_env.ps1` sets. It includes the test programs in the commands, but
   only the folders in `sonar.sources` are analyzed.
+- **The C++ of `tools/probes` is not to be analyzed:** `sonar.exclusions` names the `.cpp` and
+  `.hpp` files of that folder, see
+  [decision 0126](decisions/0126-the-probes-in-c-are-outside-the-usual-build-and-the-analysis.md).
+  A probe tries one thing, and no test, no workflow, no release and no picture depends on it. The
+  scripts of the folder stay in the analysis, like the rest of `tools`. The line "Excluded
+  sources" in the log of the job "Analysis" says which patterns the scanner has read. Whether
+  these two hold has not been seen, because the folder has no file yet: see
+  [roadmap.md](roadmap.md#working-on-polar-pins).
+- **The C# in `tools` is not analyzed.** The scanner of CI cannot read it, and says so in a
+  warning of its log. `tools/setup_shots/driver.cs` and `tools/desk_trial/desk.cs` are counted as
+  files, and that is all: Windows PowerShell compiles them when a trial runs, and a reviewer reads
+  them before a pull request.
 - SonarQube Cloud keeps what it found in each C++ file, and analyzes only the files that have
   changed: two to six minutes. When GitHub gives the job another version of its image than the
   last run on `main` had, nothing of that fits, and all the files are analyzed again, for 9 to 19
