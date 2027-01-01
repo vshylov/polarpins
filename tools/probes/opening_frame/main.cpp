@@ -38,23 +38,25 @@
 // The last lines of the log count, for each kind of window: the openings with a flash, those
 // with one at the corner, those in which Windows had put together a picture that the probe
 // did not see alone, where a flash of one picture can hide, and those that were not recorded
-// and are not in the other counts. With the animations a window comes in a dozen pictures or
-// more, and an opening with fewer than ten of them was not recorded, nor was one during which
-// the access to the screen was lost. Without the animations, and in the six ways that hide a
-// window or make it transparent before it is seen, a window comes in three to nine pictures,
-// and the probe cannot tell. The log ends with how many pictures there were, and
-// how far apart.
+// and are not in the other counts, with how many of these had a flash at the corner all the
+// same. With the animations a window comes in a dozen pictures or more, and an opening with
+// fewer than ten of them was not recorded. Without the animations, and in the six ways that
+// hide a window or make it transparent before it is seen, a window comes in one to ten
+// pictures after the one from before it, and only an opening with none was not recorded. Nor
+// was one during which the access to the screen was lost. The log ends with how many pictures
+// there were, and how far apart. Nothing of this is in the log of messages.
 //
-// Kept are the first 16 pictures of the first opening of each kind, every picture with a flash
-// at the corner, up to 60, the first four with another flash in the first two openings of a
-// kind that had one, and for the program the last picture of the first three openings.
+// Kept are the first 16 pictures of the first opening of each kind that was recorded, every
+// picture with a flash at the corner, up to 60, the first four with another flash in the
+// first two openings of a kind that had one, and for the program the last picture of the
+// first three openings.
 //
 // It ends with 0 if it could do its work, with 2 for a command line that it cannot read or a
 // LOG that it cannot write, 4 if the program did not start, 5 if the five photos of a new
-// profile did not come, 6 if no picture of the screen came, the pictures were not what the
-// screen showed or were not those of Desktop Duplication, or no opening of a kind was
-// recorded, 7 if the Photo Manager or a window that was asked for never came, and 9 outside
-// that session.
+// profile did not come or their list could not be changed, 6 if no picture of the screen came,
+// the pictures were not what the screen showed, were not those of Desktop Duplication or did
+// not come every 15 ms, or no opening of a kind was recorded, 7 if the Photo Manager or a
+// window that was asked for never came, and 9 outside that session.
 
 #include <windows.h>
 
@@ -73,6 +75,7 @@
 #include <iterator>
 #include <map>
 #include <mutex>
+#include <set>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -117,6 +120,7 @@ struct Change {
 // flashes on purpose has three.
 int g_keptAtCorner = 0;
 std::map<std::string, int> g_keptElsewhere;
+std::set<std::string> g_keptFromItsBeginning;  // the kinds of which 16 pictures are kept
 bool g_animated = false;
 
 struct Seen {
@@ -128,7 +132,7 @@ struct Seen {
 
 // A flash: pixels away from the window that differ both from the first frame and from the last.
 Seen Tell(const std::string& kind, const std::string& name, const std::vector<Frame>& frames,
-          const RECT& window, double shownAt, bool save, bool animated) {
+          const RECT& window, double shownAt, bool animated) {
     const int width = g_recorder.width();
     const int height = g_recorder.height() - 70;  // without the taskbar
     RECT place = window;
@@ -179,6 +183,8 @@ Seen Tell(const std::string& kind, const std::string& name, const std::vector<Fr
             lines += "\n";
         }
     }
+    // The first pictures of the first opening of its kind that was recorded.
+    const bool save = seen.recorded && g_keptFromItsBeginning.insert(kind).second;
     const bool keepElsewhere = g_keptElsewhere[kind] < 2;
     int elsewhere = 0;
     for (size_t i = 0; i < frames.size(); ++i) {
@@ -273,11 +279,13 @@ struct Count {
     int found = 0;
     int atCorner = 0;
     int notRecorded = 0;
+    int notRecordedAtCorner = 0;  // too few pictures can hide a flash, and cannot make one
     int withMissed = 0;
 
     void Add(const Seen& seen) {
         if (!seen.recorded) {
             ++notRecorded;
+            notRecordedAtCorner += seen.atCorner;
             return;
         }
         ++shown;
@@ -288,10 +296,11 @@ struct Count {
 
     // The line of the kind at the end of the log. None of them recorded is no answer.
     void Tell(const char* name) const {
-        Log(
-            std::format("{:18} flashes in {} of {}, at the top left corner in {}; a picture was "
-                        "not seen alone in {} of them; not recorded {}",
-                        name, found, shown, atCorner, withMissed, notRecorded));
+        Log(std::format(
+            "{:18} flashes in {} of {}, at the top left corner in {}; a picture was "
+            "not seen alone in {} of them; not recorded {}, {} of them with a flash "
+            "at the corner",
+            name, found, shown, atCorner, withMissed, notRecorded, notRecordedAtCorner));
         if (shown == 0 && notRecorded > 0) {
             opening::Fail(opening::kNoPictures);
         }
@@ -597,8 +606,15 @@ void Variants(int rounds, bool animated, bool busy, double limit,
             GetWindowRect(window, &rect);
             const std::vector<Frame> frames = g_recorder.Stop();
             counts[i].Add(Tell(variants[i].name, std::format("{}-{}", variants[i].name, round),
-                               frames, rect, shownAt, round == 0, animated && !variants[i].atOnce));
+                               frames, rect, shownAt, animated && !variants[i].atOnce));
+            // The picture from before the next window has to be one without this window. In
+            // 2027-01 a quarter of the openings without the animations began with the window
+            // of the opening before in their first picture.
             DestroyWindow(window);
+            const double destroyed = Now();
+            while (g_recorder.lastAt() < destroyed && Now() < destroyed + 1000) {
+                Pump(5);
+            }
         }
     }
     Log("");
@@ -702,8 +718,7 @@ bool WatchOne(int number, double milliseconds, int round, Count& count) {
         opening::SavePng(frames.back(), g_recorder.width(), g_recorder.height(),
                          g_out / std::format("final-{:02}.png", number));
     }
-    count.Add(Tell(plain, std::format("window-{:02}", number), frames, rect, shownAt, round == 0,
-                   g_animated));
+    count.Add(Tell(plain, std::format("window-{:02}", number), frames, rect, shownAt, g_animated));
     return true;
 }
 

@@ -35,17 +35,20 @@
 // the first four openings of each window, the picture with the most light boxes and the last
 // picture are kept.
 //
-// The animations of Windows are on, so a window comes in a dozen pictures or more. An opening
-// with fewer than ten, or one during which the access to the screen was lost, was not
-// recorded: its line says so, and the line of its window counts it apart. Each line of an
-// opening also has the pictures that Windows had put together and the probe did not see alone.
+// The animations of Windows are on, so a window of the program comes in a dozen pictures or
+// more. An opening with fewer than ten, or one during which the access to the screen was lost,
+// was not recorded: its line says so, and the line of its window counts it apart, with how
+// many of those had bright pictures all the same. Each line of an opening also has the
+// pictures that Windows had put together and the probe did not see alone, and the log ends
+// with how many pictures there were, and how far apart. The window of the probe is not weighed
+// so: its lines have the moment of each picture in which a color changed.
 //
 // It ends with 0 if it could do its work, with 2 for a command line that it cannot read or a
 // LOG that it cannot write, 4 if the program did not start, 5 if the five photos of a new
 // profile did not come, 6 if no picture of the screen came, the pictures were not what the
-// screen showed or were not those of Desktop Duplication, or no opening of a window was
-// recorded, 7 if the Photo Manager or a window that was asked for never came, 8 if the program
-// could not be slowed down, and 9 outside that session.
+// screen showed, were not those of Desktop Duplication or did not come every 15 ms, or no
+// opening of a window was recorded, 7 if the Photo Manager or a window that was asked for
+// never came, 8 if the program could not be slowed down, and 9 outside that session.
 
 #include <windows.h>
 
@@ -492,6 +495,7 @@ void OfProgram(int rounds, int slow, const std::string& only) {
         }
         std::vector<int> worsts;
         int notRecorded = 0;
+        int notRecordedBright = 0;  // too few pictures can hide white, and cannot make it
         std::vector<int> brightFrames;
         std::vector<double> askedFor;
         double lastAll = 0;
@@ -582,6 +586,7 @@ void OfProgram(int rounds, int slow, const std::string& only) {
                 lastAll = std::max(lastAll, lastBright);
             } else {
                 ++notRecorded;
+                notRecordedBright += bright > 0;
             }
             if (round < 4) {
                 SaveFrame(frames[worstIndex], std::format("{}-{}-worst", scene.name, round));
@@ -603,12 +608,12 @@ void OfProgram(int rounds, int slow, const std::string& only) {
             with += b > 0;
             sum += b;
         }
-        Log(
-            std::format("== {:11} openings with bright frames {} of {}, bright frames {}, worst "
-                        "boxes median {} max {}, last at {:.0f} ms, shown after {:.0f} ms; not "
-                        "recorded {}",
-                        scene.name, with, worsts.size(), sum, worsts[worsts.size() / 2],
-                        worsts.back(), lastAll, askedFor[askedFor.size() / 2], notRecorded));
+        Log(std::format(
+            "== {:11} openings with bright frames {} of {}, bright frames {}, worst "
+            "boxes median {} max {}, last at {:.0f} ms, shown after {:.0f} ms; not "
+            "recorded {}, {} of them with bright frames",
+            scene.name, with, worsts.size(), sum, worsts[worsts.size() / 2], worsts.back(), lastAll,
+            askedFor[askedFor.size() / 2], notRecorded, notRecordedBright));
     }
 }
 

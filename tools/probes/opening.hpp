@@ -97,7 +97,8 @@ struct Frame {
 // Not every one of them: when Windows has put together two before the recorder asks again, it
 // gets the second, and the number of those that it did not see alone. At 60 pictures a second
 // in a session of Remote Desktop, that was one picture in four or five while the recorder went
-// over each picture three times, until 2027-01, and one in ten to one in twenty since.
+// over each picture three times, until 2027-01. Since then it is one in ten to one in twenty
+// for the windows of the program, and fewer for the windows of a probe.
 // Where there is no duplication, it looks at the screen again and again, and the probe ends
 // with the number for no pictures: those are not the pictures of DWM.
 class Recorder {
@@ -204,6 +205,9 @@ public:
     // Whether the access to the screen was lost between the last Start and Stop.
     bool interrupted() const { return interrupted_; }
 
+    // When Windows put together the last picture that came, in the time of Now.
+    double lastAt() const { return lastAt_; }
+
     // Whether the last picture is what the screen shows, while nothing moves there. In one
     // run of 2026-12 and in one of 2027-01, Desktop Duplication gave pictures with seven
     // tenths of their pixels black and the rest in broken lines, two to five of them for a
@@ -263,6 +267,7 @@ private:
     void Keep(Frame frame) {
         const std::scoped_lock lock(mutex_);
         last_ = frame.pixels;
+        lastAt_ = frame.at;
         if (recording_) {
             frames_.push_back(std::move(frame));
         }
@@ -372,6 +377,7 @@ private:
     std::mutex mutex_;
     bool recording_ = false;
     std::atomic<int> lost_ = 0;
+    std::atomic<double> lastAt_ = 0;
     int lostAtStart_ = 0;
     bool interrupted_ = false;
     Microsoft::WRL::ComPtr<IDXGIOutput1> output_;
@@ -396,10 +402,12 @@ inline std::vector<double> g_between;  // from one picture of an opening to the 
 inline int g_seen = 0;
 inline int g_missed = 0;
 
-// With the animations of Windows, a window comes in a dozen pictures or more: 12 to 30 in the
-// logs of 2026-12 and of 2027-01. Some openings there have two to five, in pictures that are
-// right: nothing was seen of the window while it came, and such an opening says nothing about
-// it. Without the animations a window comes in four to six, and the probe cannot tell.
+// With the animations of Windows, a window of the program comes in a dozen pictures or more
+// after the one from before it: 12 to 32 in the logs of 2026-12 and of 2027-01. Some openings
+// there have two to five, in pictures that are right: nothing was seen of the window while it
+// came, and such an opening says nothing about it. Without the animations, and in the ways of
+// showing a window that bring it at once, it comes in one to ten pictures, and only an opening
+// with none after the one from before it is known to say nothing.
 inline Pictures Weigh(const std::vector<Frame>& frames, bool animated, bool interrupted) {
     Pictures pictures;
     const std::scoped_lock lock(g_timesMutex);
@@ -411,11 +419,14 @@ inline Pictures Weigh(const std::vector<Frame>& frames, bool animated, bool inte
     }
     g_seen += static_cast<int>(frames.size()) - 1;
     g_missed += pictures.missed;
-    pictures.recorded = !interrupted && (!animated || frames.size() >= 10);
+    pictures.recorded = !interrupted && frames.size() >= (animated ? 10u : 2u);
     return pictures;
 }
 
-// How fast the pictures came, which is what says whether the session had 60 of them a second.
+// How fast the pictures came, which is what says whether the session had a picture every
+// 15 ms, as tools\probe_in_sandbox.ps1 sets it. With the 33 ms of a session of Remote Desktop
+// as it comes, a window would have half as many pictures, and ten would be no measure for an
+// opening that was recorded.
 inline void LogPictures() {
     const std::scoped_lock lock(g_timesMutex);
     if (g_between.empty()) {
@@ -423,10 +434,15 @@ inline void LogPictures() {
     }
     const auto middle = static_cast<std::ptrdiff_t>(g_between.size() / 2);
     std::ranges::nth_element(g_between, g_between.begin() + middle);
+    const double median = g_between[g_between.size() / 2];
     Log(
         std::format("{} pictures of the openings, {:.1f} ms from one to the next in the median, "
                     "and {} more that were not seen alone",
-                    g_seen, g_between[g_between.size() / 2], g_missed));
+                    g_seen, median, g_missed));
+    if (median > 20) {
+        Log("the session does not have a picture every 15 ms, which the probe counts on");
+        Fail(kNoPictures);
+    }
     g_between.clear();
 }
 

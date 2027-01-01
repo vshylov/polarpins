@@ -37,8 +37,8 @@ opening-frame  Whether the frame of a window that opens is seen for a moment in 
                for the Crop Board and the properties of a photo, opened from the Photo Manager
                of the program, "variants" for windows of the probe, which are placed and
                shown in twenty ways, or "messages"; then the rounds (40, and 60 for
-               "variants"); then "animate" (by default), "still" or "as-is" for the
-               animations of Windows; and for "variants" more, as
+               "variants"); then "animate" (by default, and "still" for "messages"), "still"
+               or "as-is" for the animations of Windows; and for "variants" more, as
                tools\probes\opening_frame\main.cpp says at its top. In the folder of a run:
                log.txt, with a line for each opening and the counts at its end, of which the
                one "at the top left corner" is the answer, and pictures of the screen as PNG
@@ -62,9 +62,10 @@ the whole tool, with the sandbox, for one program that is run once. From its sec
 on, the help takes two seconds longer to be there on that desktop, as docs\tried.md says.
 
 The two probes of a window that opens keep the pictures of the screen that Windows puts
-together meanwhile, as Desktop Duplication hands them over: one in ten or twenty comes together
-with the one before it, which is then not seen alone, and the log counts those. An opening
-that has too few pictures is not counted, and the log says so. For the two probes the session
+together meanwhile, as Desktop Duplication hands them over: some come together with the one
+before them, which is then not seen alone, and the log counts those. With the animations, an
+opening of which fewer than ten pictures came is not counted, and without them one of which
+none came: the log says so. For the two probes the session
 has 60 pictures a second, as a monitor has, and not the 30 of a session of Remote Desktop, and
 a screen of 1920 by 1080 pixels. The one of the frame was written for a display scale of 125%:
 it takes the lowest 70 pixels of the screen for the taskbar.
@@ -194,9 +195,9 @@ Assert-WindowsSandbox
 
 # What each probe is: its target, what its command line begins with, which the session fills
 # in, and what comes after that unless -Arguments says it. A probe with a console prints what
-# it found. One that needs the photos of a new profile can have no options.ini. One that keeps
-# every picture of the screen gets 60 of them a second, a smaller screen and, if white is what
-# it looks for, the dark palette.
+# it found. One that needs the photos of a new profile can have no options.ini. One that
+# records the screen gets 60 pictures of it a second, a smaller screen and, if white is what it
+# looks for, the dark palette.
 $known = @{
     'touch' = @{
         Target = 'polarpins_probe_touch'; Begins = '{app}', '{out}', '{log}'
