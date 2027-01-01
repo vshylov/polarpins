@@ -90,11 +90,12 @@ called in the code. Read the parts that fit your work:
   60 pictures a second. The two probes of a window that opens have both.
 - **A recording of the screen begins late, misses pictures, and can be of something else.**
   In the first seconds of a session of Remote Desktop, `AcquireNextFrame` of Desktop Duplication
-  fails 50 to 170 times in a row, mostly with `DXGI_ERROR_ACCESS_LOST`: make the duplication
+  fails 45 to 175 times in a row, mostly with `DXGI_ERROR_ACCESS_LOST`: make the duplication
   anew each time, and wait for the first picture, which came after 3 to 17 s. With a picture
   every 15 ms, some come together with the one before them, which is then not seen alone
-  (`AccumulatedFrames`): one in four while the recorder went over each picture three times, and
-  one in ten to one in twenty since it copies it once. Count them, for a flash of one picture
+  (`AccumulatedFrames`): one in four while the recorder went over each picture three times,
+  and one in ten to one in twenty of a window of the program since it copies it once. Count
+  them, for a flash of one picture
   can hide there. Now and then a window that opens has two to five pictures where there are
   twenty, or none. Once in 2026-12 and once in 2027-01 every opening of a run had so few, in
   pictures that were seven tenths black, and a probe that counted white in them found none and
