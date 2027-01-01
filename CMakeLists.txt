@@ -399,6 +399,33 @@ add_executable(polarpins_icon_frames tools/icon_frames/main.cpp)
 target_link_libraries(polarpins_icon_frames PRIVATE polarpins_render)
 polarpins_note(polarpins_icon_frames icon-frames)
 
+# The probes: each tries one thing which no test can, when its question comes up again, and
+# tools/probe_in_sandbox.ps1 runs it in Windows Sandbox. Not a part of the usual build, and
+# SonarQube Cloud does not analyze their C++: see docs/decisions/0126. polarpins_probes is all of
+# them, and CI builds it, so that a probe goes on compiling without warnings. A new probe is one
+# more line of the list: its target has the name of its folder, polarpins_probe_touch and so on.
+add_custom_target(polarpins_probes)
+foreach(source IN ITEMS
+    tools/probes/help_leak/main.cpp
+    tools/probes/help_scroll/main.cpp
+    tools/probes/help_speed/main.cpp
+    tools/probes/touch/main.cpp
+)
+    cmake_path(GET source PARENT_PATH folder)
+    cmake_path(GET folder FILENAME name)
+    # probe_session.hpp keeps a probe from doing anything outside the session of the tool.
+    add_executable(polarpins_probe_${name} EXCLUDE_FROM_ALL
+        ${source} tools/probes/probe_session.hpp)
+    target_include_directories(polarpins_probe_${name} PRIVATE tools/probes)
+    target_link_libraries(polarpins_probe_${name} PRIVATE polarpins_build)
+    polarpins_note(polarpins_probe_${name} probes)
+    add_dependencies(polarpins_probes polarpins_probe_${name})
+endforeach()
+# The touches: without a console, whose window would lie over the photos.
+set_target_properties(polarpins_probe_touch PROPERTIES WIN32_EXECUTABLE ON)
+target_link_options(polarpins_probe_touch PRIVATE /ENTRY:wmainCRTStartup)
+target_link_libraries(polarpins_probe_touch PRIVATE winmm)
+
 enable_testing()
 # The tests themselves are not optimized, also in Release: that took the compiler as long as the
 # whole program. What they test is optimized, since the libraries and the program are built as

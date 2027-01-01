@@ -76,10 +76,11 @@ jobs:
         run: cmake --build --preset release -- /v:m
       - name: Test
         run: ctest --preset release
-      # The usual build leaves these two out, so nothing else notices when a change of the
-      # program breaks them. They are not run: only a person can say whether a picture is right.
-      - name: Build the tools for the pictures of the help
-        run: cmake --build --preset release --target polarpins_help_shots polarpins_sandbox_session -- /v:m
+      # The usual build leaves these out, so nothing else notices when a change of the program
+      # breaks them, or when one of them compiles with a warning. They are not run: only a
+      # person can say whether a picture is right, and a probe is run when its question comes up.
+      - name: Build the tools for the pictures of the help, and the probes
+        run: cmake --build --preset release --target polarpins_help_shots polarpins_sandbox_session polarpins_probes -- /v:m
       - name: Install Inno Setup
         run: .\tools\install_inno.ps1
       - name: Make the installer
