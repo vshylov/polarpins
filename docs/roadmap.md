@@ -9,6 +9,13 @@ item here.
 
 ### Windows
 
+- **A window that is shown long after it was asked for**
+  ([tried](tried.md#the-probes-of-a-window-that-opens-kept-as-tools)). In the sessions of the
+  probes in Windows Sandbox in 2027-01, most windows of the program were shown 0.3 to 0.6 s
+  after the command, with the program of now and with two of 2026-12, whose logs of then have
+  6 to 46 ms for most. Not tried: the same on a desktop that somebody sees, a program that
+  the probe has not started itself, and where the time goes. The help that takes 2.2 s on the
+  hidden desktop of a probe, [below](#the-help), may be the same wait or another.
 - **[Windows 10 before version 22H2](tried.md#windows-10-before-version-22h2).** Not tried: versions
   1703 to 21H2, among them 1809 and 21H2, which live on as LTSC 2019 and LTSC 2021, and the other
   items below that name Windows 10, such as a Remote Desktop session.
