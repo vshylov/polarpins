@@ -12,30 +12,55 @@ docs\tried.md says what the probes found when they were written.
 
 -Probe:
 
-touch        Touches of one and two fingers, injected on the desktop of the session, and what
-             windows of the probe and of the program get of them. -Arguments: "all" (by
-             default), "menu", "shake" or "grip", as tools\probes\touch\main.cpp says at
-             its top. In the folder of a run: log.txt, pictures of the screen at half their
-             size as BMP files, copies of photos.ini, and shake-*.csv of "shake". A minute
-             for "menu" or "grip", two for "shake", three and a half for "all".
-help-speed   The help opened and closed, each time with every topic opened twice: how long
-             that took, and the memory, handles, GDI and USER objects of the program.
-             -Arguments: the rounds (8 by default), then a folder for a picture of the help at
-             each topic, for which {out} is the folder of the run and '' is none, then words
-             for the command line of the program, as --theme=dark. Two minutes for 8 rounds.
-help-scroll  The wheel turned over the page of the help, opened maximized, from its beginning
-             to its end, back and down again: how long the thread of the help did not answer.
-             -Arguments: the milliseconds of rest after the help has opened and those between
-             two notches (300 and 50 by default), then words for the command line of the
-             program. A minute and a half.
-help-leak    The help opened and closed again and again: what the program holds after a round.
-             -Arguments: the rounds (300 by default), and after how many of them a line is
-             printed. Fourteen minutes for 300 rounds.
+touch          Touches of one and two fingers, injected on the desktop of the session, and what
+               windows of the probe and of the program get of them. -Arguments: "all" (by
+               default), "menu", "shake" or "grip", as tools\probes\touch\main.cpp says at
+               its top. In the folder of a run: log.txt, pictures of the screen at half their
+               size as BMP files, copies of photos.ini, and shake-*.csv of "shake". A minute
+               for "menu" or "grip", two for "shake", three and a half for "all".
+help-speed     The help opened and closed, each time with every topic opened twice: how long
+               that took, and the memory, handles, GDI and USER objects of the program.
+               -Arguments: the rounds (8 by default), then a folder for a picture of the help
+               at each topic, for which {out} is the folder of the run and '' is none, then
+               words for the command line of the program, as --theme=dark. Two minutes for 8
+               rounds.
+help-scroll    The wheel turned over the page of the help, opened maximized, from its
+               beginning to its end, back and down again: how long the thread of the help did
+               not answer. -Arguments: the milliseconds of rest after the help has opened and
+               those between two notches (300 and 50 by default), then words for the command
+               line of the program. A minute and a half.
+help-leak      The help opened and closed again and again: what the program holds after a
+               round. -Arguments: the rounds (300 by default), and after how many of them a
+               line is printed. Fourteen minutes for 300 rounds.
+opening-frame  Whether the frame of a window that opens is seen for a moment in another place,
+               such as the top left corner of the screen. -Arguments: "program" (by default)
+               for the Crop Board and the properties of a photo, opened from the Photo Manager
+               of the program, "variants" for windows of the probe, which are placed and
+               shown in twenty ways, or "messages"; then the rounds (40 by default); then
+               "animate" (by default) or "still" for the animations of Windows; and for
+               "variants" more, as tools\probes\opening_frame\main.cpp says at its top. In
+               the folder of a run: log.txt, with a line for each opening and the counts at
+               its end, and pictures of the screen as PNG files. Four minutes for "program",
+               six for "variants" without more words, one for "messages".
+opening-paint  Whether a window has white places while it opens, where its controls have not
+               painted yet. -Arguments: "program" (by default) for seven windows of the
+               program, or "own" for a window of the probe; then the rounds (6 by default);
+               then how the program is slowed down (6 by default: its thread of the windows
+               stands still for 6 ms after every millisecond that it runs; 0 for its own
+               speed); then one of the windows, as tools\probes\opening_paint\main.cpp says
+               at its top. In the folder of a run: log.txt, with a line for each opening and
+               one for each window, and pictures of the screen as PNG files. Three minutes for
+               "program", one and a half for "own".
 
 The three probes of the help start the program on a hidden desktop of the session, and print
 lines with commas: output.csv in the folder of a run, errors.txt beside it. The times are of
 the whole tool, with the sandbox, for one program that is run once. From its second opening
 on, the help takes two seconds longer to be there on that desktop, as docs\tried.md says.
+
+The two probes of a window that opens keep every picture of the screen that Windows puts
+together meanwhile. For them the session has 60 pictures a second, as a monitor has, and not
+the 30 of a session of Remote Desktop, and a screen of 1920 by 1080 pixels. They were written
+for a display scale of 125%: they take the lowest 70 pixels of the screen for the taskbar.
 
 A probe does nothing outside the session of this tool: see tools\probes\probe_session.hpp.
 
@@ -73,8 +98,14 @@ How often each program is run.
 
 .PARAMETER Options
 Lines for the options.ini of the new profile. By default none, and for help-scroll those that
-open the help maximized. Name an empty text for none. Not for touch: a profile that has the
-file is not a new one, and the program puts no photos on the desktop for it.
+open the help maximized. Name an empty text for none. Not for touch, opening-frame and
+opening-paint: a profile that has the file is not a new one, and the program puts no photos on
+the desktop for it.
+
+.PARAMETER Theme
+What the windows of the session look like: "light", as the sandbox begins, "dark" for the dark
+mode of Windows for programs, which Polar Pins follows, or "contrast" for the contrast theme
+of Windows. By default light, and dark for opening-paint.
 
 .PARAMETER Minutes
 After how many minutes a run of the probe is stopped. By default, what the probe needs with
@@ -84,7 +115,8 @@ its usual arguments, and some more.
 The display scale of the session, in percent.
 
 .PARAMETER Size
-The size of the screen of the session, in pixels.
+The size of the screen of the session, in pixels. By default 2560x1440, and 1920x1080 for
+opening-frame and opening-paint.
 
 .PARAMETER Output
 Where the results go: a folder that is not there yet, or an empty one. By default, a new
@@ -117,18 +149,27 @@ cmake --build --preset release
 
 .EXAMPLE
 .\tools\probe_in_sandbox.ps1 -Probe help-speed -Arguments 8, '', --theme=dark
+
+.EXAMPLE
+.\tools\probe_in_sandbox.ps1 -Probe opening-frame -Arguments program, 40, still
+
+.EXAMPLE
+.\tools\probe_in_sandbox.ps1 -Probe opening-paint -Arguments program, 4, 0, crop `
+    -Program build\Release\PolarPins.exe, out\build-main\Release\PolarPins.exe
 #>
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('touch', 'help-speed', 'help-scroll', 'help-leak')]
+    [ValidateSet('touch', 'help-speed', 'help-scroll', 'help-leak', 'opening-frame',
+        'opening-paint')]
     [string]$Probe,
     [string[]]$Arguments,
     [string[]]$Program,
     [ValidateRange(1, 10)] [int]$Repeat = 1,
     [string[]]$Options,
+    [ValidateSet('light', 'dark', 'contrast')] [string]$Theme,
     [ValidateRange(1, 120)] [int]$Minutes,
     [ValidateRange(100, 500)] [int]$Scale = 125,
-    [ValidatePattern('^\d+x\d+$')] [string]$Size = '2560x1440',
+    [ValidatePattern('^\d+x\d+$')] [string]$Size,
     [string]$Output,
     [ValidateNotNullOrEmpty()]
     [string]$Work = (Join-Path (Split-Path $PSScriptRoot -Parent) 'out\probes\work'),
@@ -146,11 +187,23 @@ Assert-WindowsSandbox
 
 # What each probe is: its target, what its command line begins with, which the session fills
 # in, and what comes after that unless -Arguments says it. A probe with a console prints what
-# it found.
+# it found. One that needs the photos of a new profile can have no options.ini. One that keeps
+# every picture of the screen gets 60 of them a second, a smaller screen and, if white is what
+# it looks for, the dark palette.
 $known = @{
     'touch' = @{
         Target = 'polarpins_probe_touch'; Begins = '{app}', '{out}', '{log}'
-        Arguments = @('all'); Console = $false; Minutes = 10; Options = @()
+        Arguments = @('all'); Console = $false; Minutes = 10; Options = @(); NewProfile = $true
+    }
+    'opening-frame' = @{
+        Target = 'polarpins_probe_opening_frame'; Begins = '{app}', '{out}', '{log}'
+        Arguments = 'program', '40', 'animate'; Console = $false; Minutes = 12; Options = @()
+        NewProfile = $true; Size = '1920x1080'; Pictures = 60
+    }
+    'opening-paint' = @{
+        Target = 'polarpins_probe_opening_paint'; Begins = '{app}', '{out}', '{log}'
+        Arguments = 'program', '6', '6'; Console = $false; Minutes = 10; Options = @()
+        NewProfile = $true; Size = '1920x1080'; Pictures = 60; Theme = 'dark'
     }
     'help-speed' = @{
         Target = 'polarpins_probe_help_speed'; Begins = '{exe}', '{profile}'
@@ -169,6 +222,9 @@ $known = @{
 if (-not $PSBoundParameters.ContainsKey('Arguments')) { $Arguments = $known.Arguments }
 if (-not $PSBoundParameters.ContainsKey('Options')) { $Options = $known.Options }
 if (-not $Minutes) { $Minutes = $known.Minutes }
+if (-not $Size) { $Size = if ($known.Size) { $known.Size } else { '2560x1440' } }
+if (-not $Theme) { $Theme = if ($known.Theme) { $known.Theme } else { 'light' } }
+$pictures = if ($known.Pictures) { $known.Pictures } else { 30 }
 # An empty word keeps its place, since a probe reads its words by their places. Those at the
 # end say nothing.
 $Arguments = @($Arguments)
@@ -176,9 +232,9 @@ while ($Arguments.Count -and -not $Arguments[-1]) {
     $Arguments = @($Arguments | Select-Object -SkipLast 1)
 }
 $Options = @($Options | Where-Object { $_ })
-if ($Probe -eq 'touch' -and $Options) {
+if ($known.NewProfile -and $Options) {
     throw ('-Options: a profile with an options.ini is not a new one, so the program puts no ' +
-        'photos on the desktop, and the probe of the touches has nothing to touch')
+        "photos on the desktop, and the probe $Probe has nothing to work with")
 }
 foreach ($word in $Arguments) {
     if ($word -and $word.Contains('"')) {
@@ -275,7 +331,8 @@ try {
     }
     Copy-Item -LiteralPath $probeFile, $sessionScript -Destination $in
     $words = @($Arguments | ForEach-Object { if ($_) { $_ } else { "''" } }) -join ' '
-    $programs = @('probe {0}, arguments: {1}; screen {2} at {3}%' -f $Probe, $words, $Size, $Scale)
+    $programs = @('probe {0}, arguments: {1}; screen {2} at {3}%, {4}, {5} pictures a second' -f
+        $Probe, $words, $Size, $Scale, $Theme, $pictures)
     foreach ($index in 1..$Program.Count) {
         $file = Get-Item -LiteralPath $Program[$index - 1]
         $folder = Join-Path $in "programs\$index"
@@ -286,7 +343,8 @@ try {
     }
     @{
         probe = Split-Path $probeFile -Leaf; arguments = @($known.Begins) + $Arguments
-        console = $known.Console; minutes = $Minutes; options = $Options; runs = $runs
+        console = $known.Console; minutes = $Minutes; options = $Options; theme = $Theme
+        runs = $runs
     } | ConvertTo-Json -Depth 4 |
         Set-Content -LiteralPath (Join-Path $in 'settings.json') -Encoding UTF8
 
@@ -294,6 +352,24 @@ try {
     $id = Start-WindowsSandbox @(
         @{ Host = $in; Sandbox = 'C:\probe\in'; ReadOnly = $true },
         @{ Host = $out; Sandbox = 'C:\probe\out'; ReadOnly = $false })
+
+    if ($pictures -eq 60) {
+        # Before Remote Desktop is set up, which restarts its service: a session that has
+        # begun keeps its 30 pictures a second. The first command can come before Windows in
+        # the sandbox is ready for it, so it says when it is done.
+        $taken = Join-Path $out 'pictures.txt'
+        $setting = "New-ItemProperty -Force -PropertyType DWord -Name DWMFRAMEINTERVAL -Value 15 " +
+            "-Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations' | " +
+            "Out-Null; Set-Content 'C:\probe\out\pictures.txt' 60"
+        $deadline = (Get-Date).AddMinutes(3)
+        while (-not (Test-Path -LiteralPath $taken)) {
+            $code = Invoke-InSandbox $id $setting
+            if ((Get-Date) -gt $deadline) {
+                throw "Windows Sandbox does not run commands (exit $code)"
+            }
+            if (-not (Test-Path -LiteralPath $taken)) { Start-Sleep -Seconds 3 }
+        }
+    }
 
     # The script of the session and the probes look for this name of the user before they do
     # anything.

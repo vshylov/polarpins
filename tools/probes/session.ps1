@@ -34,6 +34,37 @@ try {
     $windows = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
     $runs.Add("Windows build $($windows.CurrentBuild).$($windows.UBR)")
 
+    # What the windows look like, before a program of a run starts: the program follows the
+    # mode that Windows has for programs, and the contrast theme.
+    if ($settings.theme -eq 'dark') {
+        $personalize = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+        if (-not (Test-Path $personalize)) { New-Item $personalize -Force | Out-Null }
+        Set-ItemProperty $personalize -Name AppsUseLightTheme -Value 0 -Type DWord `
+            -ErrorAction Stop
+    } elseif ($settings.theme -eq 'contrast') {
+        Add-Type -ErrorAction Stop -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class ProbeContrast {
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct HighContrast { public int size; public int flags; public string scheme; }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern bool SystemParametersInfoW(int action, int size, ref HighContrast value,
+        int change);
+    // SPI_SETHIGHCONTRAST with HCF_HIGHCONTRASTON, told to every window.
+    public static bool TurnOn() {
+        HighContrast value = new HighContrast();
+        value.size = Marshal.SizeOf(typeof(HighContrast));
+        value.flags = 1;
+        return SystemParametersInfoW(0x43, value.size, ref value, 2);
+    }
+}
+'@
+        if (-not [ProbeContrast]::TurnOn()) { throw 'Windows did not turn the contrast theme on' }
+        # Windows takes some seconds to change its colors.
+        Start-Sleep -Seconds 12
+    }
+
     foreach ($run in $settings.runs) {
         # On a disk of the sandbox: lines that are added to a file of the shared folder can get
         # lost. What the run leaves goes there when it has ended, each file written once.
