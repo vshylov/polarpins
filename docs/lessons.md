@@ -72,10 +72,13 @@ called in the code. Read the parts that fit your work:
   of its own, which has to be stopped by itself. Set a thread free before the probe ends, or the
   program hangs.
 - **`Sleep(1)` can take 16 ms, whatever `timeBeginPeriod` has asked for.** In 2027-01 the probe
-  that stops a thread so waited 16 ms where it asked for 6 and for 1, in a session in Windows
-  Sandbox, and a program that should have shown its white controls for a fifth of a second hardly
-  showed them. A waitable timer made with `CREATE_WAITABLE_TIMER_HIGH_RESOLUTION` waited 6.4 and
-  1.6 ms. Whatever waits to a rhythm measures the rhythm that it got, and writes it down.
+  that stops a thread in this way waited 16 ms where it asked for 6 and for 1, in a session in
+  Windows Sandbox, and a program that should have shown its white controls for a fifth of a
+  second hardly showed them. Microsoft writes that since Windows 11 a program of whose windows
+  none is seen is not promised the clock that it asked for, and the probe has only hidden
+  windows of its own. A waitable timer made with `CREATE_WAITABLE_TIMER_HIGH_RESOLUTION` waited
+  6.4 and 1.6 ms. Whatever waits to a rhythm measures the rhythm that it got, and writes it
+  down.
 - **`WM_DWMNCRENDERINGCHANGED` is posted and can come when it is no longer true.** If the drawing of
   the frame is turned off and on again at once, the window hears of the first after the second, and
   `DefWindowProc` paints the blue frame of Windows Vista. `Window::WindowProc` asks Windows first
@@ -85,13 +88,17 @@ called in the code. Read the parts that fit your work:
   owner saw it at once. `SystemParametersInfoW` with `SPI_SETDROPSHADOW` turns the shadows on. With
   `DWMFRAMEINTERVAL` = 15 under `Terminal Server\WinStations`, set before the session begins, it has
   60 pictures a second. The two probes of a window that opens have both.
-- **A recording of the screen begins late in a session, and can be of something else.** For the
-  first 5 to 9 seconds of a session of Remote Desktop, `AcquireNextFrame` of Desktop Duplication
-  fails with `DXGI_ERROR_ACCESS_LOST` again and again: make the duplication anew, and wait for the
-  first picture. Once in 2027-01 it then gave pictures that were half black, three of them for a
-  window that opened where there are twenty, and a probe that counted white in them found none
-  and said that all was well. Compare a picture with what `BitBlt` reads from the screen, before
-  the work and after it, as `tools/probes/opening.hpp` does
+- **A recording of the screen begins late, misses pictures, and can be of something else.**
+  When a probe first records in a session of Remote Desktop, `AcquireNextFrame` of Desktop
+  Duplication fails 50 to 170 times in a row, mostly with `DXGI_ERROR_ACCESS_LOST`: make the
+  duplication anew each time, and wait for the first picture, which came after 3 to 17 s. At 60
+  pictures a second, one picture in ten to one in four comes together with the one before it,
+  which is then not seen alone (`AccumulatedFrames`): count them, for a flash of one picture
+  can hide there, and copy a picture only once before asking for the next. Now and then a window that opens has two to five pictures where there are twenty. Once
+  in 2026-12 and once in 2027-01 a whole run had, in pictures that were seven tenths black, and a
+  probe that counted white in them found none and said that all was well. Do not count an
+  opening with so few pictures, and compare a picture with what `BitBlt` reads from the screen,
+  before the work and after it, as `tools/probes/opening.hpp` does
   ([what was tried](tried.md#the-probes-of-a-window-that-opens-kept-as-tools)).
 - **In a program that Explorer has started, each window that is shown gives the pointer the ring
   of a starting program,** until any thread of the program looks at its messages next. It does not
