@@ -11,6 +11,7 @@ fuzz-targets.svg       polarpins_fuzz_*             a die
 help-shots.svg         polarpins_help_shots         a camera
 sandbox-session.svg    polarpins_sandbox_session    a castle of sand
 icon-frames.svg        polarpins_icon_frames        a brush
+probes.svg             polarpins_probe_*            a magnifying glass
 
 paper-tests.svg and paper-tools.svg have the paper and the pin under them.
 

@@ -253,6 +253,9 @@ test does instead, and where its helper is.
   place of `GetPointerType`, where all the fingers are at the moment of a message, in place of
   `GetPointerFrameInfo`, and what the units of the touch screen are, in place of
   `GetPointerDeviceRects`, again through the import table. See `Fingers` in `test_photo_window.cpp`.
+  What Windows itself makes of touches, and what the real program does with those, is not a
+  test: `.\tools\probe_in_sandbox.ps1 -Probe touch` injects touches in Windows Sandbox and writes
+  down what came of them, for a reader to look at.
 - **What the photos do when a display gets another resolution or scale, or when their list names a
   display that is not there**: the computer of a test has the displays that it has. A test lists
   displays of its own for the code, in place of `EnumDisplayMonitors`, `GetMonitorInfoW` and
