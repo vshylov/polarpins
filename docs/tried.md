@@ -3925,7 +3925,14 @@ the program as it was built on 2026-12-30.
   given, and deletes that one at its end. A run of one step, with a file that had been in the
   given folder before, left the file there and took its own folder away. A made-up profile with
   the folder of a run in it, named by the short name of the profile, was copied once, and
-  without that folder. Nobody has read this last change but its writer.
+  without that folder.
+- **A fourth reviewer read that change,** tried its lines on 29 made-up cases under both shells,
+  with a list of every file before and after, and found nothing gone or changed. It found that
+  a blank or a dot before a backslash at the end of a path named two folders, that a folder for
+  the notes which cannot be made was noticed only after the session, and four smaller things.
+  They are put right: twelve ways of writing a path gave the folder that was named, six folders
+  that the tool is to refuse were refused before anything was made, and one step ran again.
+  Nobody has read these last lines but their writer.
 - **The order of the windows on the desktop of a person** is noted by `tools/watch_windows.ps1`,
   which only looks. In the sandbox, beside the program with the five photos of a first start, it
   noted the five photos, the windows that were there by their classes, every change of the
