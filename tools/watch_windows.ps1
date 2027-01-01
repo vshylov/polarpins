@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-Writes down how the windows of Polar Pins lie among the others, some 200 times a second, for
-as long as the program runs.
+Writes down how the windows of Polar Pins lie among the others, more than a hundred times a
+second, for as long as the program runs.
 
 .DESCRIPTION
 For the desktop of a person who sees the photos flash, stay dimmed or lie in a wrong order,
@@ -88,11 +88,16 @@ if ($folder) { New-Item $folder -ItemType Directory -Force | Out-Null }
 Set-Content -LiteralPath $Notes -Value $lines -Encoding UTF8
 
 [Recorder]::Start()
-$end = (Get-Date).AddSeconds($Seconds)
-while ((Get-Date) -lt $end -and (Get-Process PolarPins -ErrorAction SilentlyContinue)) {
-    Start-Sleep -Milliseconds 500
-    $taken = [Recorder]::Take()
-    if ($taken.Count -gt 0) { Add-Content -LiteralPath $Notes -Value $taken -Encoding UTF8 }
+try {
+    $end = (Get-Date).AddSeconds($Seconds)
+    while ((Get-Date) -lt $end -and (Get-Process PolarPins -ErrorAction SilentlyContinue)) {
+        Start-Sleep -Milliseconds 500
+        $taken = [Recorder]::Take()
+        if ($taken.Count -gt 0) { Add-Content -LiteralPath $Notes -Value $taken -Encoding UTF8 }
+    }
+} finally {
+    # In a console that stays open, the thread that looks would go on after this script.
+    [Recorder]::Stop()
 }
 $taken = [Recorder]::Take()
 if ($taken.Count -gt 0) { Add-Content -LiteralPath $Notes -Value $taken -Encoding UTF8 }

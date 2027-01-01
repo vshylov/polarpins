@@ -109,7 +109,9 @@ for ($moment = $From; $moment -le $To; $moment += $Step) {
     $reader.CopyTo($memory)
     $reader.Close()
     $bytes = $memory.ToArray()
-    $name = 'f{0:00000}{1}' -f [int][Math]::Round($moment * 1000), (Get-PictureExtension $bytes)
+    # Eight digits, so that the names are in the order of the moments for all of a day, which
+    # is as far as -To goes.
+    $name = 'f{0:00000000}{1}' -f [int][Math]::Round($moment * 1000), (Get-PictureExtension $bytes)
     [System.IO.File]::WriteAllBytes((Join-Path $folder $name), $bytes)
     $saved++
 }

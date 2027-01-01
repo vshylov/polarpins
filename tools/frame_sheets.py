@@ -44,10 +44,14 @@ def one_or_more(text):
     return number
 
 
-def pictures_of(folder, prefix=""):
-    """The pictures of the folder whose names begin so, in the order of their names."""
+def pictures_of(folder, sheet, prefix=""):
+    """The pictures of the folder whose names begin so, in the order of their names.
+
+    Without the sheet itself, which an earlier run may have left among them.
+    """
     names = sorted(path for path in folder.iterdir()
-                   if path.suffix.lower() in PICTURES and path.name.startswith(prefix))
+                   if path.suffix.lower() in PICTURES and path.name.startswith(prefix)
+                   and path != sheet)
     if not names:
         sys.exit(f"{folder} has no pictures whose names begin with '{prefix}'")
     return names
@@ -75,7 +79,7 @@ def save_sheet(cells, columns, sheet):
 
 
 def changes(arguments):
-    names = pictures_of(arguments.frames)
+    names = pictures_of(arguments.frames, arguments.sheet)
     chosen = []
     previous = None
     for name in names:
@@ -92,7 +96,7 @@ def changes(arguments):
 
 
 def strip(arguments):
-    names = pictures_of(arguments.frames, arguments.prefix)
+    names = pictures_of(arguments.frames, arguments.sheet, arguments.prefix)
     cells = [(name.stem[len(arguments.prefix):], narrowed(name, arguments.width))
              for name in names]
     width, height = save_sheet(cells, arguments.columns, arguments.sheet)

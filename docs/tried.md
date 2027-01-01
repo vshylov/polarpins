@@ -3907,6 +3907,25 @@ the program as it was built on 2026-12-30.
   middle of its own title beside them. And that step, run alone, left "Bring forward selected
   photos" off, so that a selection changed nothing: it turns it on now, as the step before it
   does.
+- **A reviewer that had not written the tool found more,** by reading it and by trying lines of
+  it on made-up folders. The click "on the desktop" went to the window of Explorer in every
+  second round of that step, since the script had put the window where it had found the desktop
+  empty at its start: in the run above, Explorer had the foreground when the properties opened
+  in such a round. The tool deleted its work folder first, and a profile or a program in that
+  folder with it. Pictures of a part that failed came out under the name of the next part. A
+  folder with a square bracket in its name, and under Windows PowerShell 5.1 a profile folder
+  with a blank and a backslash at its end, stopped the tool when it had deleted its folder
+  already. All of these were put right, with some smaller ones.
+- **A second and a third reviewer read the changes,** and each found a way past the new check
+  of what is in the folder that is deleted. A comparison of the paths did not hold against a
+  blank or a dot at the end of a name, a short name or a link. A file with a name of its own,
+  put into the folder and looked for in the others, held against eleven such ways, and not
+  against a link to a folder in it. So the tool deletes nothing now that it did not make in the
+  same run: each run makes a folder with a name that nothing else has, in the folder that it is
+  given, and deletes that one at its end. A run of one step, with a file that had been in the
+  given folder before, left the file there and took its own folder away. A made-up profile with
+  the folder of a run in it, named by the short name of the profile, was copied once, and
+  without that folder. Nobody has read this last change but its writer.
 - **The order of the windows on the desktop of a person** is noted by `tools/watch_windows.ps1`,
   which only looks. In the sandbox, beside the program with the five photos of a first start, it
   noted the five photos, the windows that were there by their classes, every change of the
@@ -3919,16 +3938,31 @@ the program as it was built on 2026-12-30.
   differ, with the same number of columns, and a sheet of four pictures of the trial above. For
   two pictures and a list of photos, it printed the line of the script of that day.
 - **The script of the session** clicks, presses keys and signs out, so it stops at once where the
-  folder of its sandbox is missing. Its beginning, up to that check, was run outside a sandbox
-  under Windows PowerShell 5.1 and PowerShell 7, with four ways of treating errors each, and
-  stopped in all eight. Without the line that sets the way itself, it went past the check in
-  both. The rest of it never ran outside a sandbox.
+  folder of its sandbox or the user of that sandbox is missing. Its beginning, up to that check,
+  was run outside a sandbox under Windows PowerShell 5.1 and PowerShell 7, with four ways of
+  treating errors each, and stopped in all eight. Without the line that sets the way itself, it
+  went past the check in both. Run line by line, as in a console, a script goes on after such
+  a check: a copy with nothing between its checks and its end, and a text in the place of the
+  sign-out, did not get to that text, and got to it with the answer of the check turned round.
+  The rest of the script never ran outside a sandbox.
+- **After the changes that the first two reviews asked for,** all six steps were gone through again
+  on the thirty photos, in 326 seconds: 1,062 lines of notes, 72 parts and 48 pictures, and no part
+  failed. The parts ended as in the run above, each of the counts there the same. In the second
+  round of the step that closes both windows, the desktop had the foreground when the properties
+  opened. The other three tools were changed too, and ran again. The watcher did in the sandbox
+  what it had done before. The pictures of the same second of the recording were the same to the
+  byte, under names of eight digits now, and the sheets of the pictures of the script of that day
+  were its sheets to the byte. The beginning of the script of the session, and its copy run line by
+  line, were tried as above with the script as it is now.
 - Not tried: a profile of the owner, with its 153 photos. Another size of the screen than 2560 x
   1440, and a scale over 125%. The four steps that were left out at 125%. A Windows in another
   language than English, where the taskbar names the buttons otherwise. A profile that does not
-  ask before a deletion, and one whose Photo Manager opens maximized. The steps in another order
-  than the usual one. The fourth script of those days, which opened a window in
-  the background with a program that was built to note it
+  ask before a deletion, one whose Photo Manager opens maximized, and one with the smallest
+  thumbnails there, where the click for the first photo may go beside it. The steps in another
+  order than the usual one. A part that fails since the review: its pictures under a name of
+  their own, a Run dialog that does not start the program, and a keyboard without a key for a
+  letter of the path. A computer on its battery. The fourth script of those days, which opened
+  a window in the background with a program that was built to note it
   ([an editor that opens in the background](#an-editor-that-opens-in-the-background)), was not
   taken over, nor was the build that notes what Windows asks of a window.
 

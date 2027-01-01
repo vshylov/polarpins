@@ -55,9 +55,11 @@ notes.txt    Everything, part by part. A line "order" is how the windows lay fro
              Each line begins with the counter that all programs share, in milliseconds.
 ends.txt     How the windows lay at the end of each part, one line for each.
 frames       Pictures of the screen while a question or a window came and went, in the steps
-             "other" and "closing": each picture that differed from the one before, half the
-             size, with the milliseconds in its name. tools\frame_sheets.py puts them on a
-             sheet.
+             "other" and "closing": each picture that differed from the one before, at most
+             90 of one film, half the size. The number in the name of a picture is its
+             moment, as the second number of a line of the notes has it. What was being
+             filmed when a part failed has "failed" in its name. tools\frame_sheets.py puts
+             pictures on a sheet.
 program-*    The log of the program.
 photos.ini   The list of the photos as the program left it, with the place of each: the
              command "photos" of tools\frame_sheets.py says with it which photos a picture
@@ -74,9 +76,10 @@ The program. By default, build\Release\PolarPins.exe.
 
 .PARAMETER ProfileFolder
 A profile to try instead of the heap. It is only read: a copy of it goes into the sandbox,
-without the copies and the log that the program keeps there. The pictures in frames then show
-its photos. With a profile that does not ask before it deletes a photo, the steps that answer
-that question delete a photo of the copy, and fail.
+without the copies and the log that the program keeps there, so -Work and -Output must not be
+folders in it. The pictures in frames then show its photos. With a profile that does not ask
+before it deletes a photo, the steps that answer that question delete a photo of the copy,
+and fail.
 
 .PARAMETER Photos
 How many photos the heap has, six in a row around the middle of the screen, each with a
@@ -96,11 +99,15 @@ The size of the screen of the session, in pixels.
 
 .PARAMETER Output
 Where the notes go: a folder that is not there yet, or an empty one. By default, a new folder
-in out\desk-trial with the time in its name.
+in out\desk-trial with the time in its name. A run that brings nothing takes the folder away
+again, if it has made it.
 
 .PARAMETER Work
-Where the sandbox gets the files and leaves what it wrote. The folder is deleted first, and
-again after a run that got to its end, so it is for nothing else.
+The folder in which each run makes a folder of its own, where the sandbox gets the files and
+leaves what it wrote. Nothing that is there already is changed or deleted. A run in which
+every part was done deletes its own folder at its end. Any other run leaves it and says where
+it is: delete it when you have looked at it, since it has a copy of the program, and of the
+profile if one was given.
 
 .PARAMETER Build
 The build folder of CMake, where polarpins_sandbox_session is built in Release if it is not
@@ -126,7 +133,9 @@ param(
     [ValidateRange(100, 500)] [int]$Scale = 100,
     [ValidatePattern('^\d+x\d+$')] [string]$Size = '2560x1440',
     [string]$Output,
+    [ValidateNotNullOrEmpty()]
     [string]$Work = (Join-Path (Split-Path $PSScriptRoot -Parent) 'out\desk-trial\work'),
+    [ValidateNotNullOrEmpty()]
     [string]$Build = (Join-Path (Split-Path $PSScriptRoot -Parent) 'build')
 )
 
@@ -138,28 +147,56 @@ $scripts = Join-Path $PSScriptRoot 'desk_trial'
 . (Join-Path $PSScriptRoot 'windows_sandbox.ps1')
 Assert-WindowsSandbox
 
+# Whole paths from here on, as Windows reads them: the sandbox is told of folders, and robocopy
+# of one. Without a backslash at the end, which the root of a drive keeps, and then read once
+# more: a blank or a dot before that backslash is no part of the name either.
+function Get-FullPath([string]$path) {
+    $full = [IO.Path]::GetFullPath(
+        $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path))
+    if ($full.Length -gt [IO.Path]::GetPathRoot($full).Length) {
+        $full = [IO.Path]::GetFullPath($full.TrimEnd('\'))
+    }
+    return $full
+}
+# By how the paths are written, which is not every way to name a folder.
+function Test-Under([string]$path, [string]$folder) {
+    $over = $folder.TrimEnd('\') + '\'
+    return ($path + '\').StartsWith($over, [StringComparison]::OrdinalIgnoreCase)
+}
+$Work = Get-FullPath $Work
+$Build = Get-FullPath $Build
 if (-not $Program) { $Program = Join-Path $Build 'Release\PolarPins.exe' }
+$Program = Get-FullPath $Program
 if (-not (Test-Path -LiteralPath $Program -PathType Leaf)) {
     throw "There is no $Program. Build it with: cmake --build --preset release"
-}
-if ($ProfileFolder -and -not (Test-Path -LiteralPath (Join-Path $ProfileFolder 'photos.ini'))) {
-    throw "$ProfileFolder is no profile: it has no photos.ini"
 }
 if (-not $Output) {
     $Output = Join-Path $root ('out\desk-trial\run-{0:yyyyMMdd-HHmmss}' -f (Get-Date))
 }
-if ((Test-Path -LiteralPath $Output) -and @(Get-ChildItem -LiteralPath $Output -Force).Count) {
+$Output = Get-FullPath $Output
+if ($ProfileFolder) {
+    $ProfileFolder = Get-FullPath $ProfileFolder
+    if (-not (Test-Path -LiteralPath (Join-Path $ProfileFolder 'photos.ini'))) {
+        throw "$ProfileFolder is no profile: it has no photos.ini"
+    }
+    # The profile is only to be read. Where these two miss a folder in it that is named in
+    # another way, the copy below still leaves the folders of the runs out.
+    if (Test-Under $Work $ProfileFolder) {
+        throw "-Work $Work is in -ProfileFolder $ProfileFolder, which is only to be read"
+    }
+    if (Test-Under $Output $ProfileFolder) {
+        throw "-Output $Output is in -ProfileFolder $ProfileFolder, which is only to be read"
+    }
+}
+$madeOutput = -not (Test-Path -LiteralPath $Output)
+if (-not $madeOutput -and @(Get-ChildItem -LiteralPath $Output -Force).Count) {
     throw "-Output $Output has files already. Name a folder that is not there yet"
 }
-
-# -Work is deleted, so the notes must not be in it.
-function Get-FullPath([string]$path) {
-    $full = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
-    return $full.TrimEnd('\') + '\'
-}
-$deleted = Get-FullPath $Work
-if ((Get-FullPath $Output).StartsWith($deleted, [StringComparison]::OrdinalIgnoreCase)) {
-    throw "-Output $Output is in -Work $Work, which is deleted"
+# Now, and not after the session: a folder that cannot be made would cost the run. New-Item
+# says nothing when a file is in the way.
+New-Item $Output -ItemType Directory -Force | Out-Null
+if (-not (Test-Path -LiteralPath $Output -PathType Container)) {
+    throw "-Output $Output cannot be made"
 }
 
 # The number of a command of the program, from the list in src\ui\commands.hpp: a name without
@@ -189,7 +226,7 @@ $deferredMessage = 0x8000 + [int]$Matches[1]
 
 $session = Join-Path $Build 'Release\polarpins_sandbox_session.exe'
 if (-not (Test-Path -LiteralPath $session)) {
-    if (-not (Test-Path (Join-Path $Build 'CMakeCache.txt'))) {
+    if (-not (Test-Path -LiteralPath (Join-Path $Build 'CMakeCache.txt'))) {
         cmake -S $root -B $Build
         if ($LASTEXITCODE) { throw 'CMake configuration failed' }
     }
@@ -206,38 +243,53 @@ $unreadable = powershell.exe -NoProfile -EncodedCommand (
     [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($reading)))
 if ($unreadable) { throw "Windows PowerShell 5.1 cannot read ${sessionScript}: $unreadable" }
 
-# Everything the sandbox reads has to be in place before it starts.
-if (Test-Path -LiteralPath $Work) { Remove-Item -LiteralPath $Work -Recurse -Force }
-$in = Join-Path $Work 'in'
-$out = Join-Path $Work 'out'
-New-Item $in, $out -ItemType Directory -Force | Out-Null
-Copy-Item -LiteralPath $Program -Destination (Join-Path $in 'PolarPins.exe')
-foreach ($file in 'desk.cs', 'session.ps1') {
-    Copy-Item -LiteralPath (Join-Path $scripts $file) -Destination $in
-}
-@{
-    photos = $Photos; profile = [bool]$ProfileFolder; steps = @($Steps); rounds = $Rounds
-    managerCommand = $managerCommand; deferredMessage = $deferredMessage
-} | ConvertTo-Json | Set-Content (Join-Path $in 'settings.json') -Encoding UTF8
-$folders = @(
-    @{ Host = $in; Sandbox = 'C:\desk\in'; ReadOnly = $true },
-    @{ Host = $out; Sandbox = 'C:\desk\out'; ReadOnly = $false })
-if ($ProfileFolder) {
-    # The profile as it is, without the copies that the program keeps of its lists, and its log.
-    $copy = Join-Path $Work 'profile'
-    robocopy $ProfileFolder $copy /E /XF *.bak *.log *.tmp /NFL /NDL /NJH /NJS /NP | Out-Null
-    if ($LASTEXITCODE -ge 8) { throw "The profile could not be copied (robocopy $LASTEXITCODE)" }
-    $folders += @{ Host = $copy; Sandbox = 'C:\desk\profile'; ReadOnly = $true }
-}
+# Everything the sandbox reads has to be in place before it starts. It goes into a folder of
+# this run alone, with a name that nothing else has. So nothing that was there before is
+# deleted, whatever -Work is and however it is written, and at the end only that folder is.
+$run = Join-Path $Work ('desk-run-{0:yyyyMMdd-HHmmss}-{1}' -f (Get-Date),
+    [guid]::NewGuid().ToString('N').Substring(0, 8))
+if (Test-Path -LiteralPath $run) { throw "$run is there already" }
+$in = Join-Path $run 'in'
+$out = Join-Path $run 'out'
 
-$password = New-SandboxPassword
-$id = Start-WindowsSandbox $folders
-
+$id = $null
 $done = $false
 try {
+    New-Item $in, $out -ItemType Directory -Force | Out-Null
+    if (-not (Test-Path -LiteralPath $out -PathType Container)) {
+        throw "No folder for the run can be made in -Work $Work"
+    }
+    Copy-Item -LiteralPath $Program -Destination (Join-Path $in 'PolarPins.exe')
+    foreach ($file in 'desk.cs', 'session.ps1') {
+        Copy-Item -LiteralPath (Join-Path $scripts $file) -Destination $in
+    }
+    @{
+        photos = $Photos; profile = [bool]$ProfileFolder; steps = @($Steps); rounds = $Rounds
+        managerCommand = $managerCommand; deferredMessage = $deferredMessage
+    } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $in 'settings.json') -Encoding UTF8
+    $folders = @(
+        @{ Host = $in; Sandbox = 'C:\desk\in'; ReadOnly = $true },
+        @{ Host = $out; Sandbox = 'C:\desk\out'; ReadOnly = $false })
+    if ($ProfileFolder) {
+        # The profile as it is, without the copies that the program keeps of its lists, and its
+        # log. And without the folders of the runs, by their names: if -Work is in the profile
+        # after all, the copy would hold itself and those of the runs before it.
+        $copy = Join-Path $run 'profile'
+        robocopy $ProfileFolder $copy /E /XD desk-run-* /XF *.bak *.log *.tmp `
+            /NFL /NDL /NJH /NJS /NP | Out-Null
+        if ($LASTEXITCODE -ge 8) {
+            throw "The profile could not be copied (robocopy $LASTEXITCODE)"
+        }
+        $folders += @{ Host = $copy; Sandbox = 'C:\desk\profile'; ReadOnly = $true }
+    }
+
+    $password = New-SandboxPassword
+    $id = Start-WindowsSandbox $folders
+
+    # The script of the session looks for this name of the user before it does anything.
     $computer = Initialize-SandboxSession -Id $id -User desk -Password $password `
         -Task PolarPinsDeskTrial -Script 'C:\desk\in\session.ps1' -Out $out `
-        -OutInSandbox 'C:\desk\out'
+        -OutInSandbox 'C:\desk\out' -StartOnBattery
     $address = Wait-SandboxRemoteDesktop $id
     # Four minutes for the sandbox and the program, four more for a profile with many photos,
     # and for each step a minute and half a minute for every round.
@@ -282,10 +334,19 @@ try {
     Write-Host "The steps $($Steps -join ', ') were gone through. The notes are in $Output"
     $done = $true
 } finally {
-    Stop-WindowsSandbox $id
+    if ($id) { Stop-WindowsSandbox $id }
     if ($done) {
-        Remove-Item -LiteralPath $Work -Recurse -Force
-    } else {
-        Write-Warning "What the sandbox left is in $Work"
+        try {
+            Remove-Item -LiteralPath $run -Recurse -Force
+        } catch {
+            Write-Warning "The folder of this run could not be deleted: $run ($_)"
+        }
+    } elseif (Test-Path -LiteralPath $run) {
+        Write-Warning "What this run left is in $run. Delete it when you have looked at it"
+    }
+    # No empty folder for notes that never came.
+    if ($madeOutput -and (Test-Path -LiteralPath $Output) -and
+        -not @(Get-ChildItem -LiteralPath $Output -Force).Count) {
+        Remove-Item -LiteralPath $Output -Force
     }
 }

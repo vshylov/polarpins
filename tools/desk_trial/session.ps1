@@ -8,8 +8,10 @@
 $ErrorActionPreference = 'Continue'
 $in = 'C:\desk\in'
 $out = 'C:\desk\out'
-# This script clicks, presses keys and signs out. Only the sandbox has the folder of its files.
-if (-not (Test-Path (Join-Path $in 'settings.json'))) {
+# This script clicks, presses keys and signs out. Only the sandbox has the folder of its files
+# together with the user that tools\desk_in_sandbox.ps1 makes for it.
+$inSandbox = $env:USERNAME -eq 'desk' -and (Test-Path (Join-Path $in 'settings.json'))
+if (-not $inSandbox) {
     throw 'This script is for the session in Windows Sandbox of tools\desk_in_sandbox.ps1'
 }
 $settings = Get-Content -Raw -LiteralPath (Join-Path $in 'settings.json') | ConvertFrom-Json
@@ -46,6 +48,17 @@ function Write-Seen([string]$Title) {
     $now = [Recorder]::Now()
     Add-Note "        now     $now"
     $ends.Add("${Title}: $now")
+}
+
+# What was being filmed when a part failed, under a name of its own, or the next film would have
+# it. A failure here must not end the step: it is noted, and the pictures are dropped.
+function Save-FailedFilm([string]$Name) {
+    [Screen]::Film($false)
+    try {
+        [Screen]::Save($frames, $Name) | Out-Null
+    } catch {
+        Add-Note "the pictures $Name could not be saved: $_"
+    }
 }
 
 # A part that did not get to its end. Escape closes a menu or a question that it left open.
@@ -92,17 +105,20 @@ function Send-Close([IntPtr]$Window) {
 # An empty place of the desktop, away from the icons at its left edge.
 function Find-EmptyDesktop {
     $desktop = '^(SysListView32|SHELLDLL_DefView|Progman|WorkerW) in (Progman|WorkerW)$'
-    foreach ($y in @(($height - 160), ($height - 300), 120)) {
-        foreach ($x in @(($width - 160), ($width - 420), ($width - 700))) {
+    # The right half of the screen, from its lower corner up and to the left.
+    for ($y = $height - 160; $y -ge 100; $y -= 140) {
+        for ($x = $width - 160; $x -ge [int]($width / 2); $x -= 260) {
             if ([Native]::At($x, $y) -match $desktop) { return @($x, $y) }
         }
     }
     throw 'no empty place on the desktop'
 }
 
+# The place is looked for each time: a window may lie where the desktop was empty before.
 function Invoke-DesktopClick {
-    [Recorder]::Mark('click on the desktop')
-    [Native]::Click($desk[0], $desk[1])
+    $place = Find-EmptyDesktop
+    [Recorder]::Mark(('click on the desktop at {0},{1}' -f $place[0], $place[1]))
+    [Native]::Click($place[0], $place[1])
 }
 
 function Invoke-TitleClick([IntPtr]$Window, [string]$Name) {
@@ -195,11 +211,12 @@ function Show-OtherInFront {
     Start-Sleep -Milliseconds 700
 }
 
-# The other program in a corner of the screen, at its usual size.
+# The other program in the upper right corner of the screen, at its usual size. The lower right
+# corner is where the desktop is clicked.
 function Show-OtherInCorner {
     $other = Get-Other
     [Native]::ShowWindow($other, 1) | Out-Null
-    [Native]::MoveWindow($other, $width - 760, $height - 560, 700, 460, $true) | Out-Null
+    [Native]::MoveWindow($other, $width - 760, 60, 700, 460, $true) | Out-Null
     Start-Sleep -Milliseconds 800
 }
 
@@ -489,7 +506,7 @@ function Invoke-OtherStep {
             }
             Write-Seen "No in the question, round $round ($pictures pictures)"
         } catch {
-            [Screen]::Film($false)
+            Save-FailedFilm "other-round$round-failed"
             Add-Failure $what $_
         }
     }
@@ -563,7 +580,7 @@ function Invoke-ClosingStep {
             Confirm-Closed $manager 'the Photo Manager'
             Write-Seen "the Photo Manager closed, round $round ($pictures pictures)"
         } catch {
-            [Screen]::Film($false)
+            Save-FailedFilm "closing-round$round-failed"
             Add-Failure $what $_
             foreach ($title in 'Photo properties', 'Photo Manager') {
                 $window = [Native]::VisibleTitled($title)
@@ -613,6 +630,12 @@ function Invoke-StartStep {
         Start-Sleep -Milliseconds 300
         [Native]::Key(0x0D)
         Start-Sleep -Seconds 3
+        # Still a dialog of Windows in front: the path was not typed as it is, or was not found.
+        if ([Native]::ClassOf([Native]::GetForegroundWindow()) -eq '#32770') {
+            $front = Get-ForegroundText
+            [Native]::Key(0x1B)
+            throw "the Run dialog did not start the program, foreground: $front"
+        }
     }
 
     try {
@@ -699,6 +722,8 @@ function New-Heap([string]$Folder, [int]$Count) {
 }
 
 try {
+    # Once more: where these lines are run one by one, the throw above ends nothing.
+    if (-not $inSandbox) { throw 'This is not the session in Windows Sandbox' }
     # Let the first sign-in of the user settle.
     Start-Sleep -Seconds 12
     Add-Type -TypeDefinition (Get-Content -Raw -LiteralPath (Join-Path $in 'desk.cs')) `
@@ -725,8 +750,9 @@ try {
     } else {
         New-Heap $profileFolder ([int]$settings.photos)
     }
+    # Every section of the list but the first is a photo.
     $photoCount = @(Select-String -LiteralPath (Join-Path $profileFolder 'photos.ini') `
-        -Pattern '^Picture=').Count
+        -Pattern '^\[(?!Format\]).+\]$').Count
     Start-Process $program -ArgumentList "--profile=$profileFolder", '--language=english',
         '--no-welcome', '--no-sounds'
     # A large profile takes its time.
@@ -735,8 +761,7 @@ try {
         ([Native]::Visible('PolarPins.Photo')).Count)
     Start-Sleep -Seconds 5
 
-    $desk = Find-EmptyDesktop
-    [Native]::Click($desk[0], $desk[1])
+    Invoke-DesktopClick
     Start-Sleep -Seconds 2
     $main = [Native]::Find('PolarPins.Main')
     if ($main -eq [IntPtr]::Zero) { throw 'the program has no main window' }
@@ -824,18 +849,21 @@ try {
 } catch {
     Add-Note "FAILED: $_"
     Add-Note $_.ScriptStackTrace
-    $failed.Add("the session: $_")
+    # One line for each part that failed: the script of this computer counts the lines.
+    $failed.Add(("the session: $_" -replace '\s+', ' '))
 } finally {
-    Add-Note ''
-    Add-Note '== how the windows lay at the end of each part'
-    foreach ($line in $ends) { Add-Note $line }
-    Add-Note ''
-    Add-Note "== parts that failed: $($failed.Count)"
-    foreach ($line in $failed) { Add-Note $line }
-    Save-Notes
-    Set-Content -LiteralPath (Join-Path $out 'ends.txt') -Value $ends -Encoding UTF8
-    # Written last: the script of this computer knows by it that the session got to its end.
-    Set-Content -LiteralPath (Join-Path $out 'failed.txt') -Value $failed -Encoding UTF8
-    Start-Sleep -Seconds 1
-    logoff
+    if ($inSandbox) {
+        Add-Note ''
+        Add-Note '== how the windows lay at the end of each part'
+        foreach ($line in $ends) { Add-Note $line }
+        Add-Note ''
+        Add-Note "== parts that failed: $($failed.Count)"
+        foreach ($line in $failed) { Add-Note $line }
+        Save-Notes
+        Set-Content -LiteralPath (Join-Path $out 'ends.txt') -Value $ends -Encoding UTF8
+        # Written last: the script of this computer knows by it that the session got to its end.
+        Set-Content -LiteralPath (Join-Path $out 'failed.txt') -Value $failed -Encoding UTF8
+        Start-Sleep -Seconds 1
+        logoff
+    }
 }

@@ -49,6 +49,7 @@ public static class Native {
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetMenuStringW(IntPtr menu, uint item, StringBuilder text, int count, uint flags);
     [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow();
     [DllImport("winmm.dll")] public static extern uint timeBeginPeriod(uint period);
+    [DllImport("winmm.dll")] public static extern uint timeEndPeriod(uint period);
 
     public static string ClassOf(IntPtr window) {
         var text = new StringBuilder(256);
@@ -235,6 +236,9 @@ public static class Native {
     public static void Type(string text) {
         foreach (char character in text) {
             short key = VkKeyScanW(character);
+            if (key == -1) {
+                throw new InvalidOperationException("The keyboard of this session has no key for '" + character + "'");
+            }
             bool shift = (key & 0x100) != 0;
             if (shift) { keybd_event(0x10, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(20); }
             Key((byte)(key & 0xFF));
@@ -322,6 +326,7 @@ public static class Recorder {
     // The pause between two walks through the windows, in milliseconds.
     public static int PauseMs = 1;
     static volatile bool running;
+    static System.Threading.Thread walker;
 
     // The windows of the photos, the highest first.
     public static IntPtr[] RankPhotos() {
@@ -435,9 +440,10 @@ public static class Recorder {
     }
     public static void Mark(string text) { Add("---- " + text); }
     public static void Start() {
+        if (walker != null) { return; }
         Native.timeBeginPeriod(1);
         running = true;
-        var thread = new System.Threading.Thread(delegate() {
+        walker = new System.Threading.Thread(delegate() {
             string last = null;
             while (running) {
                 string one = Walk();
@@ -449,8 +455,17 @@ public static class Recorder {
                 System.Threading.Thread.Sleep(PauseMs);
             }
         });
-        thread.IsBackground = true;
-        thread.Start();
+        walker.IsBackground = true;
+        walker.Start();
+    }
+    // Ends the walks: in a console that stays open, the thread would go on after its script.
+    public static void Stop() {
+        running = false;
+        if (walker != null) {
+            walker.Join(2000);
+            walker = null;
+            Native.timeEndPeriod(1);
+        }
     }
     public static string[] Take() {
         lock (gate) {
@@ -478,6 +493,8 @@ public static class Screen {
         public int xPerMeter, yPerMeter; public uint used, important; public uint colors;
     }
     class Frame { public long At; public byte[] Bits; }
+    // A film keeps no more pictures than this: each one is the part of the screen in memory.
+    const int MostPictures = 90;
 
     static int left, top, width, height, smallWidth, smallHeight;
     static IntPtr memory, bits, small, smallBits;
@@ -534,8 +551,9 @@ public static class Screen {
         frame.At = Recorder.Clock.ElapsedMilliseconds;
         frame.Bits = new byte[smallWidth * smallHeight * 4];
         Marshal.Copy(smallBits, frame.Bits, 0, frame.Bits.Length);
+        // Not after the film has been stopped: the picture would be saved with the next one.
         lock (gate) {
-            if (film.Count < 90) {
+            if (filming && film.Count < MostPictures) {
                 film.Add(frame);
             }
         }
@@ -601,10 +619,12 @@ public static class Screen {
         return count;
     }
     public static void Film(bool on) {
-        if (on) {
-            lastHash = 0;
+        lock (gate) {
+            if (on) {
+                lastHash = 0;
+            }
+            filming = on;
         }
-        filming = on;
     }
     // Saves the pictures of the film under this name with the moment of each, and forgets them.
     public static int Save(string folder, string name) {
