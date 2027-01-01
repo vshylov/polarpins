@@ -409,6 +409,8 @@ foreach(source IN ITEMS
     tools/probes/help_leak/main.cpp
     tools/probes/help_scroll/main.cpp
     tools/probes/help_speed/main.cpp
+    tools/probes/opening_frame/main.cpp
+    tools/probes/opening_paint/main.cpp
     tools/probes/touch/main.cpp
 )
     cmake_path(GET source PARENT_PATH folder)
@@ -425,6 +427,13 @@ endforeach()
 set_target_properties(polarpins_probe_touch PROPERTIES WIN32_EXECUTABLE ON)
 target_link_options(polarpins_probe_touch PRIVATE /ENTRY:wmainCRTStartup)
 target_link_libraries(polarpins_probe_touch PRIVATE winmm)
+# A window that opens: they record the screen, on which a console would be seen as well.
+foreach(name IN ITEMS opening_frame opening_paint)
+    target_sources(polarpins_probe_${name} PRIVATE tools/probes/opening.hpp)
+    set_target_properties(polarpins_probe_${name} PROPERTIES WIN32_EXECUTABLE ON)
+    target_link_options(polarpins_probe_${name} PRIVATE /ENTRY:wmainCRTStartup)
+    target_link_libraries(polarpins_probe_${name} PRIVATE d3d11 dwmapi dxgi gdiplus)
+endforeach()
 
 enable_testing()
 # The tests themselves are not optimized, also in Release: that took the compiler as long as the

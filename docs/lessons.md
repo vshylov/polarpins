@@ -55,8 +55,9 @@ called in the code. Read the parts that fit your work:
   that was made at its place. Do not look for it in the order of the calls. Show a window that has
   a frame with `win::Window::ShowFramed`
   ([decision 0077](decisions/0077-a-window-has-no-frame-while-it-is-shown.md)). What was seen for one
-  picture is found by recording every picture of the screen (Desktop Duplication, in Windows
-  Sandbox) and looking for pixels that differ from the first one and from the last.
+  picture is found by recording the pictures of the screen (Desktop Duplication, in Windows
+  Sandbox) and looking for pixels that differ from the first one and from the last:
+  `tools/probe_in_sandbox.ps1 -Probe opening-frame` does that.
 - **What a new window has not painted yet is white, and it is seen.** Windows shows the window and
   begins its movement before it asks for any painting. A window with `WS_CLIPCHILDREN` leaves the
   places of its controls out when it paints, and each control paints only when no other message
@@ -65,10 +66,19 @@ called in the code. Read the parts that fit your work:
   ([decision 0122](decisions/0122-a-window-opens-with-a-picture-of-itself.md)). Whoever changes the
   window right after it is shown has the old state seen for a moment: change it before.
 - **To see what a slow computer shows,** stop the thread of the windows for 6 ms after every
-  millisecond that it runs (`SuspendThread`, `ResumeThread`) and record every picture of the screen
-  meanwhile. With the whole program on one processor beside three busy threads, that thread was
-  hardly slower. The help has a thread of its own, which has to be stopped by itself. Set a thread
-  free before the probe ends, or the program hangs.
+  millisecond that it runs (`SuspendThread`, `ResumeThread`) and record the pictures of the screen
+  meanwhile, as `tools/probe_in_sandbox.ps1 -Probe opening-paint` does. With the whole program on
+  one processor beside three busy threads, that thread was hardly slower. The help has a thread
+  of its own, which has to be stopped by itself. Set a thread free before the probe ends, or the
+  program hangs.
+- **`Sleep(1)` can take 16 ms, whatever `timeBeginPeriod` has asked for.** In 2027-01 the probe
+  that stops a thread in this way waited 16 ms where it asked for 6 and for 1, in a session in
+  Windows Sandbox, and a program that should have shown its white controls for a fifth of a
+  second hardly showed them. Microsoft writes that since Windows 11 a program of whose windows
+  none is seen is not promised the clock that it asked for, and the probe has only hidden
+  windows of its own. A waitable timer made with `CREATE_WAITABLE_TIMER_HIGH_RESOLUTION` waited
+  6.4 and 1.6 ms. Whatever waits to a rhythm measures the rhythm that it got, and writes it
+  down.
 - **`WM_DWMNCRENDERINGCHANGED` is posted and can come when it is no longer true.** If the drawing of
   the frame is turned off and on again at once, the window hears of the first after the second, and
   `DefWindowProc` paints the blue frame of Windows Vista. `Window::WindowProc` asks Windows first
@@ -77,7 +87,22 @@ called in the code. Read the parts that fit your work:
   second. In 2026-12 a remedy that left the shadow of a window flashing passed there, and the
   owner saw it at once. `SystemParametersInfoW` with `SPI_SETDROPSHADOW` turns the shadows on. With
   `DWMFRAMEINTERVAL` = 15 under `Terminal Server\WinStations`, set before the session begins, it has
-  60 pictures a second.
+  60 pictures a second. The two probes of a window that opens have both.
+- **A recording of the screen begins late, misses pictures, and can be of something else.**
+  In the first seconds of a session of Remote Desktop, `AcquireNextFrame` of Desktop Duplication
+  fails 45 to 175 times in a row, mostly with `DXGI_ERROR_ACCESS_LOST`: make the duplication
+  anew each time, and wait for the first picture, which came after 3 to 17 s. With a picture
+  every 15 ms, some come together with the one before them, which is then not seen alone
+  (`AccumulatedFrames`): one in four while the recorder went over each picture three times,
+  and one in ten to one in twenty of a window of the program since it copies it once. Count
+  them, for a flash of one picture
+  can hide there. Now and then a window that opens has two to five pictures where there are
+  twenty, or none. Once in 2026-12 and once in 2027-01 every opening of a run had so few, in
+  pictures that were seven tenths black, and a probe that counted white in them found none and
+  said that all was well. Do not count an opening with so few pictures, and compare a picture
+  with what `BitBlt` reads from the screen,
+  before the work and after it, as `tools/probes/opening.hpp` does
+  ([what was tried](tried.md#the-probes-of-a-window-that-opens-kept-as-tools)).
 - **In a program that Explorer has started, each window that is shown gives the pointer the ring
   of a starting program,** until any thread of the program looks at its messages next. It does not
   end after some seconds: it was the same 20 seconds after the start. With 153 photos the pointer

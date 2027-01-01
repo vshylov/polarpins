@@ -9,6 +9,18 @@ item here.
 
 ### Windows
 
+- **A window that is shown long after it was asked for, in a session in Windows Sandbox**
+  ([tried](tried.md#the-probes-of-a-window-that-opens-kept-as-tools)). In one session of a
+  probe in 2027-01, 18 and 20 of 28 windows were shown 0.3 to 0.6 s after the command, with the
+  program of now and with one of 2026-12-28. The logs of then have 6 to 46 ms for the program
+  since, except for its help, which took 169 to 224 ms, and 0 of 42 and 5 of 28 over 0.3 s for
+  that one of before. With the other probe, in seven runs, the Crop Board was shown 71 to
+  78 ms after it was made, in the median of 40 openings, and 14 to 16 ms then. It is not a wait
+  of Polar Pins: a window of the probe itself was made active 75 to 520 ms after it was shown,
+  in 17 of 36 openings of two runs. In other sessions of the same day there was no such wait,
+  for the Crop Board alone and for the window of the probe. Not tried: the same on a desktop
+  that somebody sees, and what Windows waits for. The help that takes 2.2 s on the hidden
+  desktop of a probe, [below](#the-help), may be the same wait or another.
 - **[Windows 10 before version 22H2](tried.md#windows-10-before-version-22h2).** Not tried: versions
   1703 to 21H2, among them 1809 and 21H2, which live on as LTSC 2019 and LTSC 2021, and the other
   items below that name Windows 10, such as a Remote Desktop session.
