@@ -381,6 +381,7 @@ public:
     void Start() {
         changes_.clear();
         looks_.clear();
+        started_ = Now();
         end_ = false;
         thread_ = std::thread([this] {
             Picture last;
@@ -423,11 +424,14 @@ public:
     };
     Gap Blind(double from, double until) const {
         Gap longest;
-        for (size_t i = 1; i < looks_.size(); ++i) {
-            if (looks_[i] > from && looks_[i - 1] < until &&
-                looks_[i] - looks_[i - 1] > longest.length) {
-                longest = {looks_[i] - looks_[i - 1], looks_[i]};
+        // The first picture counts from the start of the watching: its copying can take
+        // half a second as well, and did in the first opening of many a run.
+        double before = started_;
+        for (const double look : looks_) {
+            if (look > from && before < until && look - before > longest.length) {
+                longest = {look - before, look};
             }
+            before = look;
         }
         return longest;
     }
@@ -435,6 +439,7 @@ public:
 private:
     std::vector<Change> changes_;
     std::vector<double> looks_;  // when each picture was there, changed or not
+    double started_ = 0;
     std::atomic<bool> end_ = false;
     std::thread thread_;
 };
