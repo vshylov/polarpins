@@ -4,9 +4,10 @@
 
 #pragma once
 
-// What the two probes of a window that opens share: their log, the numbers that they end with,
+// What the probes of a window that opens share: their log, the numbers that they end with,
 // the pictures of the screen that Windows puts together while they look, and the portable copy
-// of the program that they start.
+// of the program that they start. The probe of the button on the taskbar takes the log, the
+// numbers and the copy, and looks at the screen in its own way.
 
 #include <windows.h>
 
@@ -514,12 +515,25 @@ public:
 
     std::filesystem::path profile() const { return folder_ / L"Data"; }
 
-    // Starts the copy with these words after its name, and waits for the five photos that a
-    // new profile gets. False, and a number for the end of the probe, if they did not come.
-    bool Start(const std::wstring& words) {
+    // The copy that runs, for a probe that looks into it.
+    HANDLE process() const { return process_; }
+    DWORD id() const { return process_ ? GetProcessId(process_) : 0; }
+
+    // Starts the copy with these words after its name, and waits for nothing. False, and a
+    // number for the end of the probe, if it did not start.
+    bool Begin(const std::wstring& words) {
         if (!Run(words)) {
             Log(std::format("PolarPins.exe did not start: {}", GetLastError()));
             Fail(kNoProgram);
+            return false;
+        }
+        return true;
+    }
+
+    // Starts the copy, and waits for the five photos that a new profile gets. False, and a
+    // number for the end of the probe, if they did not come.
+    bool Start(const std::wstring& words) {
+        if (!Begin(words)) {
             return false;
         }
         const double until = Now() + 30000;
