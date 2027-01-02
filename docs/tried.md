@@ -358,8 +358,12 @@ By: a model and the owner.*
 
 One of the 15 [pictures for the Store](#the-pictures-for-the-page-in-the-microsoft-store) that were
 made of the Photo Manager of 1.0.0 had the icon that Windows gives a program without one on the
-button of the taskbar. A script opened windows, copied the button from the screen again and again,
-and asked the thread of the program for an answer every millisecond.
+button of the taskbar. A probe opened windows, copied the button from the screen again and again,
+and asked the thread of the program for an answer again and again. It was not kept in the
+repository then, and is `tools/probe_in_sandbox.ps1 -Probe taskbar-icon` since 2027-01, when it was
+[tried again](#the-probe-of-the-button-on-the-taskbar-kept-as-a-tool). It was to ask every
+millisecond. Its logs show that it asked every 16 ms, as was found then: a pause of the thread
+that was shorter could pass between two questions.
 
 **What the taskbar does** was seen with a window of a test program that has an icon of its own,
 another one in its file, and on request a third one for its class:
@@ -387,6 +391,9 @@ could be tried. The program with the change gives the classes of its windows an 
 
 So it has nothing to do with the picture that a window opens with since
 [decision 0122](decisions/0122-a-window-opens-with-a-picture-of-itself.md), which 0.8.1 does not have.
+How often the wrong icon stays until the window closes is not the same from day to day: in
+2027-01 it stayed only in the first opening after a start of the program, since the taskbar asked
+a second time in every other one.
 
 **What holds the program up by itself.** The Photo Manager was opened 746 times without a hook that
 holds it up, with 1.0.0, 0.8.1, a build of `main` and one that had only the icons of the classes. It
@@ -400,7 +407,8 @@ window looked for the line that Windows draws under its menu bar. It has done so
 
 - **What reading a pixel costs** was measured with a window that does only that. In 597 of 600
   openings the longest of its reads took 10 to 50 ms, and never half a second. Without reading, 411 of
-  450 windows were shown in less than 10 ms, and all of them in less than 50.
+  450 windows were shown in less than 10 ms, and all of them in less than 50. In the sessions of
+  2027-01 some of these windows took almost half a second to be shown, with and without reading.
 - **The program with both changes** reads no pixel of a window that has the display scale at which the
   program was started. In 126 openings of the Photo Manager and 25 of the Crop Board, the thread never
   stood still for half a second. That says little, for it was rare before. The windows do not open
@@ -4441,6 +4449,216 @@ fifteen of the first time.
   on the taskbar, of the dark parts of Windows, of the list of fonts, of the Photo Manager with many
   photos, of what the tests do to the session, and the two that are sources for the program of the
   integration tests.
+
+### The probe of the button on the taskbar, kept as a tool
+
+*When: 2027-01-02 · Windows: Windows Sandbox, Windows 11 build 26100.10251, from Windows 11 Pro
+build 26300 · Screen: 2560 x 1440 at 200% in the sandbox, through Remote Desktop, and at 125% for
+four sessions · By: a model.*
+
+The programs that asked in 2026-12
+[which icon the taskbar shows on the button of a window](#the-icon-on-the-button-of-the-taskbar)
+had been outside the repository, in `out`: a probe with a DLL, a program with a window of its
+own, and one that reads a pixel of a window. They are one probe now, `tools/probes/taskbar_icon`
+([decision 0126](decisions/0126-the-probes-in-c-are-outside-the-usual-build-and-the-analysis.md)),
+with the two other programs as two of its ways, and `tools/probe_in_sandbox.ps1` runs it as
+`-Probe taskbar-icon`. It was tried again in Windows Sandbox, in 56 sessions of five series: 25
+as it was moved, 11 after what those showed, 10 after a review of its code, and 5 and 5 after
+two last changes. The program was the one built on 2026-12-30, and the releases 1.0.0 and 0.8.1,
+whose window classes have no icon. The numbers are of all the series together, unless an item
+says otherwise. Every run has its `runs.txt`, and what the tool printed is kept beside the
+results.
+
+- **What the move changed in it.** The probe of 2026-12 knew where the button is for one screen:
+  2560 by 1440 pixels at 200%, with three buttons on the taskbar before it. A script named the
+  icons by two pictures that had been cut from pictures for the Store. Now a window whose icons
+  are of one color shows the probe where the icon of a new button is, and a window with each
+  icon shows what that icon looks like there, as it is and while its button flashes. Only the
+  pixels that are the same in both are compared: those of the icon, not those around it. The
+  profile is a new one, with its five photos or copies of them, where it was one of the
+  pictures for the Store with eight photos, and one of 160 made from it. The clicks are at
+  shares of the screen, and the second one, into the window, is only for the Photo Manager.
+  The probe names the icons of each opening itself, counts them, and gives the medians, which
+  two scripts had done. It ends with a number of its own when it could not do its work.
+- **How well it knows the icons.** In 78 runs, at 200% and at 125%, a picture that the probe
+  took for an icon was 0.2 of 255 from it at most, a picture that it took for none was 49 from
+  the nearest at least, and the icon of Windows and that of the program were 61 to 64 apart.
+  The icon that a window gets from `LoadIcon` with `IDI_APPLICATION` is what the taskbar shows
+  for a window without an answer, and the icon that `ExtractIconEx` reads from a program file
+  is what it shows for a window without an icon: the probe made its pictures of those two with
+  such windows, and the buttons in question were no farther from them. The script of 2026-12
+  compared every pixel where the icon is, and took 12 for the limit: in its pictures, a button
+  that flashed was 11.7 from the same button a moment before.
+- **It was to ask every millisecond, and asked every 16 ms.** The probe of 2026-12 waited with
+  `Sleep(1)` between two questions to the thread of the program, and between two looks for the
+  window. Its logs show what that was worth. In three of them, every one of 245 windows was
+  seen 15 to 22 or 31 to 37 ms after the command. In two, every question that got a late
+  answer had been asked 0 to 1, 16 to 17, 30 to 32, 46 to 48 or 63 ms after it, but for two of
+  282. So a pause of the thread that was shorter than 16 ms could pass between two questions.
+  The probe waits with a timer of high resolution now, as
+  [the probes of a window that opens](#the-probes-of-a-window-that-opens-kept-as-tools) do, and
+  its log says how often it asked: every 1.8 to 2.4 ms in the mean of a run, in the 14 runs
+  with the program of the last two series. The Photo Manager was seen 11 to 19 ms after the
+  command in the median of 42 runs, and 476 and 477 ms after it in the two runs of one session.
+  The record of 2026-12 says what its probe got.
+- **What the runs and the review changed.** One session of the first 25 showed nothing: every
+  picture of the screen was black, the probe found no button, ended with 6 for both programs
+  of the session, and the tool failed. The probe waits up to 30 s for a taskbar of more than
+  one color now. No later session was black, so that wait has not been seen at work. The
+  window that was to say that it has no icon said so to its own first three questions, then
+  to the first three from outside, after which the taskbar asked a fourth time, and says so to
+  every question from outside now. With the hook, the log counts the openings in which the
+  taskbar asked more than once, and the way that reads a pixel logs how long a window took to
+  be shown whether it reads or not. After the review: an opening in which the hook saw no
+  message or did not hold the thread up is told, and ends the probe with 8. The window of a
+  first start is there before a hook can be, so that gesture takes no hold, and is watched
+  from the start of the program on. A round does not begin while a window of the program is
+  open or the place of the button is not empty. A hook is never set for a thread of 0, and a
+  dump that cannot be written ends the probe with 8. Last, a picture of the button is dated by
+  the end of its copying, the log says how often the thread was asked, and an opening says
+  when the button was not looked at for long: the next item.
+- **What the probe does not see.** It copies the button from the screen every 15 ms, 96 by 96
+  pixels at 200%. In these sessions such a copy took about half a second now and then: 0.41 to
+  0.63 s at the longest, in 15 of the 17 runs of the last two series, and 64 ms in the other
+  two. The probe sees nothing of the button meanwhile. In the last series, where the log says
+  so for each opening, the button was not looked at for 0.42 to 0.54 s at a time in 14 of the
+  40 openings with a hold, in 18 of 51 windows of the probe, and in 2 of 240 openings without
+  a hold. An icon that came and went in such a time was not seen, and the icon of Windows is
+  there for 0.2 s where the taskbar asks a second time. So "the icon of Windows in none" is
+  "in none of the pictures that came", and the earlier series do not say which openings had
+  such a time. Two things in them come from it. In 23 of the 1120 openings without a hold, the
+  first picture of an opening, which was begun before the command was posted, already had the
+  icon of the window that the command opened. And an icon that came "late", most of a second
+  after the window and not half of one, was there when the probe looked again: both windows
+  of the probe with a late icon in the last series say that the button was not looked at
+  until then. It is the wait of these sessions that their windows have, too: see "Reading a
+  pixel" below.
+- **What the tool got for it.** A probe can name files of the build that it needs beside it:
+  this one has its DLL. After a run, the session also ends a start of the probe itself that a
+  stopped probe has left. A session takes a minute and a half for ten openings of a window of
+  one program, and two minutes for the windows of the probe or for the pixels.
+- **What the taskbar does,** seen with 226 windows of the probe in eleven sessions, each window
+  in a program of its own. The window has a green icon, its class a blue one or none, and the
+  program file the note of the probes.
+  - A thread that was busy for up to 400 ms after it had shown its window: the icon of the
+    window in 84 of 84 openings, as in 21 of 21 in 2026-12. Busy for 600 to 1000 ms: the icon of
+    Windows in 47 of 47, as in 12 of 12 for 500 to 800 ms then. Busy for 500 ms: the icon of
+    Windows in 4 of 6, and the icon of the window in 2. That the icon of Windows is still
+    there after 30 seconds was seen once more.
+  - The icon of Windows came 497 to 580 ms after the probe saw the window, for 42 of the 54
+    windows with it that were busy for 500 ms or longer, and 0.69 to 1.01 s after it for the
+    other 12. With an icon for the class, the button had that one in 17 of 17, after 497 to
+    558 ms in 13 of them and after 0.86 to 0.99 s in 4.
+  - A window that has no icon: the icon of the file in 14 of 14. A window that has one and
+    tells whoever asks from outside that it has none: the icon of the file, in 10 of 10 from
+    the second series on. With that answer to the first three questions from outside only,
+    in the first series, a fourth came 3 to 6 ms later, and the button had the icon of the
+    window in 5 of 5.
+  - An icon that the window gives itself after it is shown: on the button in 14 of 14. After
+    a busy second: the icon of Windows in 3 of 3.
+  - An answer that takes longer, to every question from outside: the icon of the window, with
+    50, 150 and 400 ms, 3 of 3 each. Only the first answer 700 ms late: the icon of Windows in
+    3 of 3. Only the second 700 ms late: the icon of the window stays, in 6 of 6, with an icon
+    for the class and without.
+  - The first question for the icon was answered 9 to 60 ms after the window began to show
+    itself, right after that call had returned, for 303 windows that were not busy. It was 10
+    to 21 ms in 2026-12.
+- **The program, held up on purpose** for 600 ms, and its button watched for 2.5 s. In brackets,
+  2026-12:
+
+  | Held up | Program, window | Openings | Icon of Windows | Still at the end |
+  | --- | --- | --- | --- | --- |
+  | when it has answered the taskbar | 1.0.0, Photo Manager | 70 (10) | 70 (10) | 7 (6) |
+  | | 1.0.0, Crop Board | 12 (6) | 12 (6) | 2 (4) |
+  | | 1.0.0, properties | 12 (6) | 11 (6) | 2 (6) |
+  | | of 2026-12-30, the same three | 100 (32) | 0 (0) | 0 (0) |
+  | as soon as the window can be seen | 1.0.0, Photo Manager and Crop Board | 46 (16) | 46 (16) | 0 (0) |
+  | | 0.8.1, Photo Manager | 30 (6) | 30 (6) | 0 (0) |
+  | | of 2026-12-30, Photo Manager and Crop Board | 52 (10) | 0 (0) | 0 (0) |
+
+  Of the Photo Manager held up at its answer, 20 openings of each program were at 125%. The
+  program of 2026-12-30 has 6 openings among them that were asked for while 40 photos still
+  came, and 6 of the two runs in which dumps were written.
+  - With the program of 2026-12-30, the button has no icon until the half second of the
+    taskbar is over, and then the icon of the program, which is that of the class: 0.50 to
+    0.59 s after the window was seen in 135 of 152 openings, and 0.96 to 1.95 s after it in the
+    other 17, four of them with a dump.
+  - With the releases, the icon of Windows comes at the same moment, 0.50 to 0.59 s after the
+    window was seen in 150 of 169 openings, and 0.79 to 1.05 s after it in 19. The icon of the
+    program takes its place 0.71 to 0.79 s after the window was seen in 138 of 158, and 0.90 to
+    1.21 s after it in 20.
+  - Held up when it has answered: the taskbar asked a second time, 0.73 to 0.79 s after the
+    command in most openings, in every opening but the first of a run, in 14 of the 15 runs
+    from the second series on, and in all but the first and the seventh in the other. So it
+    was with one start of the program, and with a start before each opening. With 1.0.0, the
+    first opening is the one that kept the icon of Windows, in all 7 such runs. In 2026-12 the
+    second question came in 4 of 10 openings of such a run, the sixth to the ninth. The one
+    opening of the properties without the icon of Windows had no icon for a second, and then
+    that of the program.
+  - Held up as soon as the window can be seen: the window got one question from outside in
+    every opening of the 8 runs from the second series on, 0.72 to 0.76 s after the command
+    in most and up to 1.19 s after it, and none before it.
+- **The program as it is,** without a hook or with one that only takes notes: 1120 openings,
+  and the icon of Windows on the button in none of the pictures of them, with either
+  program. 960 of them are of the Photo Manager after one start, 120 at a time, four times
+  with each of the two programs. The others: with clicks as the script for the pictures of
+  the Store does them, after a start each time (30 with each program), with the menu of the
+  notification area before (16), on a first start (18 with each), with 160 photos while these
+  still came (24), beside six threads that kept the processor of the program busy (12), and
+  with a click on the title of the window (12). In 2026-12 it was 746 openings with none.
+- **Pauses that came by themselves.** In the 120 openings after one start, the thread answered
+  again 36 to 39 ms after the command with the program of 2026-12-30, and 16 to 43 ms after it
+  with 1.0.0, in the median of each of four runs. The 63 and 65 ms of 2026-12 were of a profile
+  with eight photos, and of a probe that asked every 16 ms. The longest pause of an opening
+  was 11 to 12 ms in the median. The longest of a run was 25 to 33 ms in five of the eight, 73
+  ms in one, and 428 and 433 ms in two. Of eight openings with the menu and a hook that takes
+  notes, the thread did not answer for 437 ms in one and for 220 ms in another: the time
+  passed between two `WM_WINDOWPOSCHANGING` while the window was shown, and the window was
+  seen when it was over. In one session, with a start of the program before each opening, 21
+  of the 30 Photo Managers of the two programs were seen 0.32 to 0.51 s after the command, and
+  the other 9 after 15 to 23 ms. The button had the icon of the program in all of these. It
+  is what the windows of the probe do in these sessions: the next item but one, and
+  [the roadmap](roadmap.md#windows).
+- **Dumps.** With two dumps asked for and the thread held up for 600 ms, twice: the probe
+  wrote two dumps of the program each time, of 0.2 MB in 0.13 to 0.19 s, and two of Explorer,
+  of 1.2 MB in 0.96 to 1.45 s, 91 to 95 ms after the thread had stopped answering, and copied
+  13 libraries of that Windows beside them. Explorer stands still while its dump is written:
+  the button of those openings came 1.2 to 1.9 s after the window. The dumps were not read
+  with a debugger.
+- **Reading a pixel.** With a window that paints a row over its frame and reads three pixels
+  beside it, 300 windows a session: the longest read of a window took 10 to 50 ms in 895 of
+  900 windows of three sessions, and 50 to 200 ms in 5. It was 597 of 600 in 2026-12. Not as
+  then: without reading, 27 and 18 of 300 windows took 0.43 to 0.49 s to be shown, and with
+  reading 25 of 300 took 0.45 to 0.53 s, all of it in the call that shows the window, where
+  411 of 450 had taken less than 10 ms then, and all less than 50. So did 13 of the 480 other
+  windows of the probe, with 0.22 to 0.54 s.
+- **Runs that have to fail:** a word for what to do that the probe does not know, a case of a
+  window that is none, and a first start with a hold: the probe ended with 2 each time. A
+  program file that is none: with 5. The tool failed each time and said which run.
+- **The reviews.** A reviewer that did not write the probe read its code after the second
+  series, with the rules of the repository and not with what its author thought of it. It
+  found no fault that had given a wrong number in a run, and one that could have: a hold that
+  did not happen would have looked like a program that needs none. Four more: the hold with
+  the window of a first start, a round that begins with a window or a button of the one
+  before, a hook for every thread of the desktop if the main window has gone, and smaller
+  things. All were put right before the third series. What the last two series changed, the
+  time of a picture, the count of the questions and the times without a look, was read by
+  nobody but its author. 
+- **Not tried.** What only a desktop that somebody sees can show: the owner saw the wrong icon
+  on a picture for the Store, and tried the program with the change on his own computers in
+  2026-12. Whether the half second without a picture of the button is one in which the screen
+  does not change either. Windows 10, and another build of Windows 11. A display scale other
+  than 200% and 125%, the dark mode of Windows and the contrast theme, and a taskbar that is
+  not at the bottom of the screen with its buttons in the middle. A window at another scale
+  than the one at which the program was started, which still reads pixels. The dumps with a
+  debugger. What the probe does when a thread is not held up, when the hook sees no message,
+  when a window or a button is there before a round, when the screen shows nothing for a
+  while and then something, and when a dump cannot be written: it has a way for each, and
+  none happened. The numbers 4, 7 and 8 for its end. Busy threads together with a hold, and
+  the clicks with another window than the Photo Manager. Two sandboxes at a time. The probes
+  in C++ that are still in `out`: of the dark parts of Windows, of the list of fonts, of the
+  Photo Manager with many photos, of what the tests do to the session, and the two that are
+  sources for the program of the integration tests.
 
 ## Releases
 

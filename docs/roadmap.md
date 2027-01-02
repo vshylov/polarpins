@@ -18,9 +18,15 @@ item here.
   78 ms after it was made, in the median of 40 openings, and 14 to 16 ms then. It is not a wait
   of Polar Pins: a window of the probe itself was made active 75 to 520 ms after it was shown,
   in 17 of 36 openings of two runs. In other sessions of the same day there was no such wait,
-  for the Crop Board alone and for the window of the probe. Not tried: the same on a desktop
-  that somebody sees, and what Windows waits for. The help that takes 2.2 s on the hidden
-  desktop of a probe, [below](#the-help), may be the same wait or another.
+  for the Crop Board alone and for the window of the probe. On the next day, with
+  [the probe of the button on the taskbar](tried.md#the-probe-of-the-button-on-the-taskbar-kept-as-a-tool):
+  18 to 27 of 300 windows that do nothing else took 0.43 to 0.53 s in the call that shows them,
+  in three sessions, and in one session every Photo Manager did, after a start of the program.
+  A hook had noted the messages of one such window of the program: the time passed between two
+  `WM_WINDOWPOSCHANGING`. Copying 96 by 96 pixels from the screen with `BitBlt` took up to
+  0.5 s in those sessions, too. Not tried: the same on a desktop that somebody sees, and what
+  Windows waits for. The help that takes 2.2 s on the hidden desktop of a probe,
+  [below](#the-help), may be the same wait or another.
 - **[Windows 10 before version 22H2](tried.md#windows-10-before-version-22h2).** Not tried: versions
   1703 to 21H2, among them 1809 and 21H2, which live on as LTSC 2019 and LTSC 2021, and the other
   items below that name Windows 10, such as a Remote Desktop session.

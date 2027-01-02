@@ -70,8 +70,8 @@ taskbar-icon   Which icon the taskbar shows on the button of a window that has j
                of a run: log.txt, with a line for each opening and the counts at its end,
                of which "the icon of Windows on the button" is the answer, pictures of the
                button as PNG files, and windows.txt with what the windows of the probe
-               were asked. Two minutes for "program", three for "window", one and a half
-               for "pixel".
+               were asked. A minute and a half for "program" with one program, two minutes
+               for "window" and for "pixel".
 
 The three probes of the help start the program on a hidden desktop of the session, and print
 lines with commas: output.csv in the folder of a run, errors.txt beside it. The times are of
