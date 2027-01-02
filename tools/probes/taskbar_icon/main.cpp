@@ -30,14 +30,18 @@
 //                   window was seen, hold for 0.9 s. early asks for the window while the
 //                   photos still come, 0.2 to 1.9 s after the start. first has a new profile
 //                   for each opening, and watches the window that a first start opens by
-//                   itself. The last two are with fresh.
+//                   itself: its times are from the start of the program on, and it takes
+//                   no HOLD but 0 and no PHOTOS but 5, since the window is there before a
+//                   hook can be. The last two are with fresh.
 //          WATCH    for how many milliseconds the button is watched after the window was seen
 //                   (2500).
 //          HOLD     0 for the program as it is. 1 for the hook that only notes the messages of
 //                   the window. 2 to 9999 to hold the thread of the windows up for so many
 //                   milliseconds as soon as the window can be seen. 10000 and so many
 //                   milliseconds to hold it up when it has answered the first question of
-//                   the taskbar for the icon, before that answer goes back (10600).
+//                   the taskbar for the icon, before that answer goes back (10600, and 0
+//                   with first). An opening in which the thread was not held up, or the
+//                   hook saw no message, is told, and the probe ends with 8.
 //          THREADS  so many threads that never rest, on one processor with the whole program
 //                   (0).
 //          PHOTOS   how many photos the profile has: the five of a new one, or as many
@@ -48,8 +52,9 @@
 //                   Both stand still while that is written, Explorer for a second and more:
 //                   the button of such an opening says nothing.
 // window   ROUNDS WATCH CASE...: a window of the probe itself, in a program of its own each
-//          time, ROUNDS times for each CASE (2), watched for WATCH milliseconds (2500). A CASE
-//          is BUSY:CLASS:ICONS[:SLOW[:WHICH]]. The thread of the window does nothing for BUSY
+//          time, ROUNDS times for each CASE (2). It closes WATCH milliseconds after its busy
+//          time (2500), and is watched until 300 ms before that. A CASE is
+//          BUSY:CLASS:ICONS[:SLOW[:WHICH]]. The thread of the window does nothing for BUSY
 //          milliseconds after it has shown the window. CLASS is 1 for a class that has an
 //          icon, which is blue. ICONS says when the window gives itself its icon, which is
 //          green: before it is shown, after, none, or zero for a window that has one and
@@ -82,9 +87,9 @@
 // It ends with 0 if it could do its work, with 2 for a command line that it cannot read or a
 // LOG that it cannot write, 4 if the program did not start, 5 if its photos did not come, 6 if
 // the button was not found on the taskbar, an icon could not be told from another, or the
-// button had no icon that the probe knows at the end of an opening, 7 if a window that was
-// asked for did not come, 8 if the program could not be held up or slowed down, and 9 outside
-// that session.
+// button had no icon that the probe knows at the end of an opening or was there before one, 7
+// if a window that was asked for did not come or was open already, 8 if the program could not
+// be held up or slowed down or a dump could not be written, and 9 outside that session.
 
 #include <windows.h>
 
@@ -982,6 +987,7 @@ void Dump(DWORD id, const std::wstring& name) {
         OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ | PROCESS_DUP_HANDLE, FALSE, id);
     if (!process) {
         Log(std::format("no dump, the program cannot be read: {}", GetLastError()));
+        opening::Fail(opening::kNotSlowed);
         return;
     }
     const HANDLE file =
@@ -991,6 +997,7 @@ void Dump(DWORD id, const std::wstring& name) {
     if (file == INVALID_HANDLE_VALUE ||
         !MiniDumpWriteDump(process, id, file, what, nullptr, nullptr, nullptr)) {
         Log(std::format("no dump: {:x}", GetLastError()));
+        opening::Fail(opening::kNotSlowed);
     }
     if (file != INVALID_HANDLE_VALUE) {
         CloseHandle(file);
@@ -1196,8 +1203,8 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
                                                            : polarpins::ui::Command::Properties);
     const LONG hold = plan.hold > 1 ? plan.hold : 0;
     Log(std::format(
-        "the program: {}, {} openings, {}, gesture {}, watched for {} ms, {}, {} busy threads, {} "
-        "photos, {} dumps at most",
+        "the program: {}, {} openings, {}, gesture {}, watched for {} ms, {}, {} busy threads, {}, "
+        "{} dumps at most",
         Narrow(plan.window), plan.rounds, fresh ? "a start before each" : "one start",
         Narrow(plan.gesture), plan.watch,
         plan.hold == 0   ? "no hook"
@@ -1206,7 +1213,9 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
             ? std::format("held up for {} ms at the question of the taskbar",
                           hold % taskbar_icon::kAtTheQuestion)
             : std::format("held up for {} ms as soon as the window can be seen", hold),
-        plan.threads, plan.photos, plan.dumps));
+        plan.threads,
+        first ? std::string("the photos of a first start") : std::format("{} photos", plan.photos),
+        plan.dumps));
     if (!first) {
         // A new profile gets five photos, and the window of a first start. So the program is
         // started once and closed before anything is looked at.
@@ -1297,8 +1306,10 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
             }
         }
         if (returned) {
-            hook = SetWindowsHookExW(WH_CALLWNDPROCRET, returned, library,
-                                     GetWindowThreadProcessId(main, nullptr));
+            // Never for a thread of 0, which is every thread of the desktop.
+            const DWORD thread = GetWindowThreadProcessId(main, nullptr);
+            hook = thread != 0 ? SetWindowsHookExW(WH_CALLWNDPROCRET, returned, library, thread)
+                               : nullptr;
             if (!hook) {
                 Log(std::format("the hook was not set: {}", GetLastError()));
                 opening::Fail(opening::kNotSlowed);
@@ -1329,12 +1340,38 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
     int ofWindowsAtEnd = 0;
     int unknownAtEnd = 0;
     int askedAgain = 0;
+    int notHeld = 0;
     bool running = false;
     for (int round = 1; round <= plan.rounds; ++round) {
         Park();
+        // A button that is there already, or a window that is open already, would be taken
+        // for those of this opening.
+        const bool open =
+            running && Find(program.id(), {L"PolarPins.Sdi", L"PolarPins.Dialog"}).window;
+        if (open || Far(Grab(g_button), g_empty, nullptr) >= kSame / 2) {
+            Log(std::format(
+                "round {}: {} before the opening", round,
+                open ? "a window of the program is open" : "the place of the button is not empty"));
+            ++missing;
+            opening::Fail(open ? opening::kNoWindow : kNoButton);
+            if (fresh && running) {
+                stop();
+                running = false;
+            }
+            continue;
+        }
+        // The window of a first start comes by itself, as soon as the program has started.
+        double posted = 0;
+        if (first) {
+            g_watcher.Start();
+            posted = Now();
+        }
         if (fresh || round == 1) {
             running = start();
             if (!running) {
+                if (first) {
+                    g_watcher.Stop();
+                }
                 stop();
                 break;
             }
@@ -1348,22 +1385,20 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
             PostMessageW(main, WM_CANCELMODE, 0, 0);
             Wait(400);
         }
-        if (Far(Grab(g_button), g_empty, nullptr) >= kSame / 2) {
-            Log(std::format("round {}: the place of the button is not empty before the opening",
-                            round));
-        }
         if (shared) {
             shared->count = 0;
             shared->held = 0;
         }
-        g_watcher.Start();
+        if (!first) {
+            g_watcher.Start();
+        }
         if (early) {
             Wait(200 + (round * 173) % 1700);
         }
         Ping ping(main, plan.dumps > 0);
         Wait(5);
-        const double posted = Now();
         if (!first) {
+            posted = Now();
             PostMessageW(main, kDeferredCommand, command, plan.window == L"manager" ? 0 : 1);
         }
         const HWND window =
@@ -1407,16 +1442,21 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
                              SWP_NOZORDER | SWP_NOACTIVATE);
             }
             RECT place{};
-            GetWindowRect(window, &place);
-            click((place.left + place.right) / 2, place.top + MulDiv(15, dpi, 96),
-                  plan.gesture == L"hold" ? 900 : 60);
-            for (int i = 0; i < 60 && GetForegroundWindow() != window; ++i) {
-                Wait(50);
+            // A window that has gone meanwhile has no place, and gets no click.
+            const bool there = GetWindowRect(window, &place) != FALSE;
+            if (there) {
+                click((place.left + place.right) / 2, place.top + MulDiv(15, dpi, 96),
+                      plan.gesture == L"hold" ? 900 : 60);
+                for (int i = 0; i < 60 && GetForegroundWindow() != window; ++i) {
+                    Wait(50);
+                }
+                clicks += std::format(" in front {:.0f}", Now() - posted);
+            } else {
+                clicks += " none, the window has gone";
             }
-            clicks += std::format(" in front {:.0f}", Now() - posted);
             // Into the list of the Photo Manager. In another window, a click there could open
             // something.
-            if (withClicks && manager) {
+            if (there && withClicks && manager) {
                 click(place.left + (place.right - place.left) * 58 / 100,
                       place.top + (place.bottom - place.top) * 28 / 100, 60);
                 Park();
@@ -1479,6 +1519,11 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
             int questions = 0;
             for (LONG i = 0; i < count; ++i) {
                 const Event& event = shared->events[i];
+                // The hook counts a message before it notes it: the last place can still
+                // have a message of an opening before.
+                if (at(event) < -1000) {
+                    continue;
+                }
                 questions += event.message == WM_GETICON && event.sent != 0;
                 if (at(event) < 1500 && at(event) - before > pause) {
                     pause = at(event) - before;
@@ -1513,6 +1558,17 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
                 }
             }
             askedAgain += questions > 1;
+            // A hold that did not happen would look like a program that needs none. The hook
+            // is set for a thread, and Windows loads its DLL there only when a message comes.
+            if (all == 0) {
+                lines += "    the hook saw no message of the window\n";
+                ++notHeld;
+                opening::Fail(opening::kNotSlowed);
+            } else if (hold != 0 && shared->held == 0) {
+                lines += "    the thread was not held up\n";
+                ++notHeld;
+                opening::Fail(opening::kNotSlowed);
+            }
             lines += std::format(
                 "    {} messages, the longest pause between two {:.1f} ms, until "
                 "{:.1f}\n",
@@ -1549,6 +1605,9 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
             std::format("a window was asked for its icon from outside more than once in {} of "
                         "them",
                         askedAgain));
+        Log(hold != 0 ? std::format("the thread was held up in {} of them", openings - notHeld)
+                      : std::format("the hook saw the messages of the window in {} of them",
+                                    openings - notHeld));
     }
     if (openings > 0) {
         std::vector<double> sorted = answeredAfter;
@@ -1764,6 +1823,9 @@ int wmain(int argc, wchar_t** argv) {
         const std::wstring start = Word(argc, argv, 7, L"reuse");
         plan.fresh = start == L"fresh";
         plan.gesture = Word(argc, argv, 8, L"none");
+        // The window of a first start is there before a hook can be: it is not held up, and
+        // its profile is the new one.
+        const bool ofFirstStart = plan.gesture == L"first";
         static const wchar_t* const gestures[] = {L"none", L"clicks", L"menu", L"title",
                                                   L"hold", L"early",  L"first"};
         readable =
@@ -1773,10 +1835,11 @@ int wmain(int argc, wchar_t** argv) {
                                 [&](const wchar_t* one) { return plan.gesture == one; }) &&
             Number(argc, argv, 6, 10, plan.rounds) && plan.rounds >= 1 &&
             Number(argc, argv, 9, 2500, plan.watch) && plan.watch >= 100 &&
-            Number(argc, argv, 10, 10600, plan.hold) && plan.hold >= 0 && plan.hold < 20000 &&
-            Number(argc, argv, 11, 0, plan.threads) && plan.threads >= 0 && plan.threads <= 64 &&
-            Number(argc, argv, 12, 5, plan.photos) && plan.photos >= 1 && plan.photos <= 999 &&
-            Number(argc, argv, 13, 0, plan.dumps) && plan.dumps >= 0 && plan.dumps <= 50;
+            Number(argc, argv, 10, ofFirstStart ? 0 : 10600, plan.hold) && plan.hold >= 0 &&
+            plan.hold < 20000 && Number(argc, argv, 11, 0, plan.threads) && plan.threads >= 0 &&
+            plan.threads <= 64 && Number(argc, argv, 12, 5, plan.photos) && plan.photos >= 1 &&
+            plan.photos <= 999 && Number(argc, argv, 13, 0, plan.dumps) && plan.dumps >= 0 &&
+            plan.dumps <= 50 && !(ofFirstStart && (plan.hold != 0 || plan.photos != 5));
     } else if (mode == L"window") {
         readable = Number(argc, argv, 5, 2, rounds) && rounds >= 1 &&
                    Number(argc, argv, 6, 2500, watch) && watch >= 500;

@@ -14,12 +14,15 @@
 namespace {
 
 taskbar_icon::Shared* g_shared = nullptr;
+bool g_asked = false;
 
 }  // namespace
 
 extern "C" __declspec(dllexport) LRESULT CALLBACK Returned(int code, WPARAM sent, LPARAM data) {
     if (code == HC_ACTION) {
-        if (!g_shared) {
+        // Once: memory that cannot be opened is not asked for with every message.
+        if (!g_asked) {
+            g_asked = true;
             g_shared = taskbar_icon::OpenShared();
         }
         const auto* returned = reinterpret_cast<const CWPRETSTRUCT*>(data);

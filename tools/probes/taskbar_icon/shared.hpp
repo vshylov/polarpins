@@ -15,7 +15,9 @@ namespace taskbar_icon {
 struct Event {
     LONGLONG at;  // of QueryPerformanceCounter
     UINT message;
-    UINT sent;  // not 0: another thread has sent it, as the taskbar does
+    // Not 0 for a message that another program has sent, as the taskbar does, and 0 for one of
+    // the program itself: so it was in every log of 2026-12 and of 2027-01.
+    UINT sent;
     WPARAM wParam;
     LPARAM lParam;
     LRESULT result;
@@ -43,7 +45,12 @@ inline Shared* OpenShared() {
     if (!mapping) {
         return nullptr;
     }
-    return static_cast<Shared*>(MapViewOfFile(mapping, FILE_MAP_ALL_ACCESS, 0, 0, sizeof(Shared)));
+    auto* shared =
+        static_cast<Shared*>(MapViewOfFile(mapping, FILE_MAP_ALL_ACCESS, 0, 0, sizeof(Shared)));
+    if (!shared) {
+        CloseHandle(mapping);
+    }
+    return shared;
 }
 
 }  // namespace taskbar_icon
