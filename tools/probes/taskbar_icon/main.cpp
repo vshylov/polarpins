@@ -78,9 +78,10 @@
 // reference-*.png in RESULTS are those pictures, and taskbar.png the taskbar with the first
 // window.
 //
-// The log has a line for each opening with the icons that the button had and from when on, in
-// milliseconds after the window was seen. "other" is a picture that is none of the icons, as
-// while a button comes, and "none" the taskbar without the button. For the first two openings,
+// The log has a line for each opening with the icons that the button had, and when the probe
+// had the first picture with each, in milliseconds after the window was seen: it looks every
+// 15 ms. "other" is a picture that is none of the icons, as while a button comes, and "none"
+// the taskbar without the button. For the first two openings,
 // and for some of those with the icon of Windows or without a known icon at their end, every
 // picture of the button is kept. The log ends with the counts.
 //
@@ -296,6 +297,7 @@ struct Reference {
 std::vector<Reference> g_references;
 double g_farthestSame = 0;
 double g_nearestOther = 1000;
+std::atomic<double> g_longestCopy = 0;
 
 int Difference(uint32_t a, uint32_t b) {
     return std::abs(static_cast<int>((a >> 16) & 255) - static_cast<int>((b >> 16) & 255)) +
@@ -366,8 +368,13 @@ public:
         thread_ = std::thread([this] {
             Picture last;
             while (!end_) {
-                const double at = Now();
+                const double before = Now();
                 Picture now = Grab(g_button);
+                // What the screen had at some moment of the copying: by its end for sure. Once
+                // in 2027-01 a copy that was begun before a command was posted had the icon
+                // of the window that the command opened.
+                const double at = Now();
+                g_longestCopy = std::max(g_longestCopy.load(), at - before);
                 if (now != last) {
                     changes_.push_back({at, now});
                     last = std::move(now);
@@ -959,6 +966,8 @@ void LogHowFar() {
     if (g_nearestOther < 1000) {
         Log(std::format("the others were {:.1f} from the nearest icon at least", g_nearestOther));
     }
+    Log(std::format("copying the button from the screen took {:.1f} ms at most",
+                    g_longestCopy.load()));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -966,6 +975,9 @@ void LogHowFar() {
 
 int g_dumps = 0;
 int g_dumpsAllowed = 0;
+// How often the thread of the program was asked, to say what "again and again" was worth.
+int g_questions = 0;
+double g_questionTime = 0;
 
 // The libraries of this Windows, which a debugger needs to read a dump of it on another one.
 void CopyTheLibraries() {
@@ -1014,6 +1026,8 @@ public:
         late_.reserve(10000);
         asker_ = std::thread([this] {
             SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+            const double begun = Now();
+            int questions = 0;
             while (!end_) {
                 const double asked = Now();
                 since_ = asked;
@@ -1021,11 +1035,14 @@ public:
                 SendMessageTimeoutW(window_, WM_NULL, 0, 0, SMTO_NORMAL, 20000, &result);
                 const double answered = Now();
                 since_ = 0;
+                ++questions;
                 if (answered - asked > 10) {
                     late_.emplace_back(asked, answered);
                 }
                 Wait(1);
             }
+            g_questions += questions;
+            g_questionTime += Now() - begun;
         });
         if (dumps) {
             dumper_ = std::thread([this] {
@@ -1619,6 +1636,10 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
             Median(seenAfter), Median(answeredAfter),
             sorted[std::min(sorted.size() - 1, sorted.size() * 9 / 10)], Median(longestPause),
             *std::ranges::max_element(longestPause)));
+    }
+    if (g_questions > 0) {
+        Log(std::format("the thread was asked {} times, every {:.1f} ms in the mean", g_questions,
+                        g_questionTime / g_questions));
     }
 }
 
