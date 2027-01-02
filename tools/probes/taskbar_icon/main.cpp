@@ -45,23 +45,25 @@
 //          DUMPS    at most so many times, the memory of the program and of Explorer is
 //                   written to files when the thread of the windows has not answered for
 //                   90 ms, with the libraries of Windows that a debugger needs for them (0).
+//                   Both stand still while that is written, Explorer for a second and more:
+//                   the button of such an opening says nothing.
 // window   ROUNDS WATCH CASE...: a window of the probe itself, in a program of its own each
 //          time, ROUNDS times for each CASE (2), watched for WATCH milliseconds (2500). A CASE
 //          is BUSY:CLASS:ICONS[:SLOW[:WHICH]]. The thread of the window does nothing for BUSY
 //          milliseconds after it has shown the window. CLASS is 1 for a class that has an
 //          icon, which is blue. ICONS says when the window gives itself its icon, which is
 //          green: before it is shown, after, none, or zero for a window that has one and
-//          answers the first three questions for it from outside with none. The thread takes
-//          SLOW milliseconds longer to answer a question for the icon from outside, all of
-//          them or only the one with the number WHICH. The icon of the file is that of the
-//          probe.
+//          tells whoever asks from outside that it has none. The thread takes SLOW
+//          milliseconds longer to answer a question for the icon from outside, all of them or
+//          only the one with the number WHICH. The icon of the file is that of the probe.
 //          Without a CASE: nine that show what the taskbar does.
 // pixel    WINDOWS READ FRAME OPEN: how long it takes to read a pixel of a window that is
 //          just being shown. WINDOWS of the probe (300) are shown for OPEN milliseconds each
 //          (120), and paint a row over their frame as the program covers the line under its
 //          menu bar. READ is 1 to read three pixels beside it each time (1), FRAME is 1 to
-//          show the window while Windows draws no frame for it (0). Nothing is looked at on
-//          the taskbar.
+//          show the window while Windows draws no frame for it (0). The log has how long
+//          the longest read of a window took, and how long it took to show a window and
+//          bring it to the front. Nothing is looked at on the taskbar.
 //
 // Where the button is, and what the icons look like on it, the probe finds out first. A window
 // whose icons are of one color shows it where the icon of a new button is. Then a window with
@@ -518,7 +520,7 @@ HWND WaitForWindow(DWORD process, std::vector<const wchar_t*> classes, int milli
 
 std::ofstream g_childLog;
 double g_shownAt = 0;
-int g_zeros = 0;
+bool g_saysNone = false;
 int g_slow = 0;
 int g_which = 0;
 int g_asked = 0;
@@ -593,10 +595,10 @@ LRESULT CALLBACK ChildProc(HWND window, UINT message, WPARAM wParam, LPARAM lPar
         case WM_GETICON: {
             LRESULT result = DefWindowProcW(window, message, wParam, lParam);
             const bool fromOutside = InSendMessageEx(nullptr) != ISMEX_NOSEND;
-            // Not the questions of the window itself, which draws its title with the icon:
-            // in 2026-12 those got the three answers, and the taskbar the icon.
-            if (fromOutside && g_zeros > 0) {
-                --g_zeros;
+            // Not to the window itself, which draws its title with the icon. In 2026-12 the
+            // first three questions got this answer: those were its own. With the first three
+            // from outside, the taskbar asked a fourth time, and took the icon.
+            if (fromOutside && g_saysNone) {
                 result = 0;
             }
             if (fromOutside) {
@@ -683,9 +685,7 @@ int Child(int argc, wchar_t** argv) {
     if (words.when == L"before" || words.when == L"zero") {
         give();
     }
-    if (words.when == L"zero") {
-        g_zeros = 3;
-    }
+    g_saysNone = words.when == L"zero";
     ChildLog(std::format("icon {} class {} when {} busy {} slow {} which {}", Narrow(words.icon),
                          Narrow(words.classIcon), Narrow(words.when), words.busy, words.slow,
                          words.which));
@@ -760,7 +760,27 @@ bool FindTheButton(const std::filesystem::path& folder) {
     }
     Park();
     Wait(300);
-    const Picture before = Grab(g_taskbar);
+    // A session that has just begun can show nothing: its screen is black all over then, and
+    // so is every picture of it.
+    const double begun = Now();
+    Picture before = Grab(g_taskbar);
+    const auto ofOneColor = [](const Picture& picture) {
+        return std::ranges::all_of(picture, [&](uint32_t pixel) {
+            return (pixel & 0xFFFFFF) == (picture.front() & 0xFFFFFF);
+        });
+    };
+    while (ofOneColor(before) && Now() - begun < 30000) {
+        Wait(500);
+        before = Grab(g_taskbar);
+    }
+    if (ofOneColor(before)) {
+        Log("the taskbar is of one color in the pictures of the screen: the session shows "
+            "nothing");
+        return false;
+    }
+    if (Now() - begun > 1000) {
+        Log(std::format("the screen showed nothing for {:.0f} ms", Now() - begun));
+    }
 
     // A window whose icons are all of one color, which nothing else on the taskbar has.
     ChildWords words;
@@ -1195,6 +1215,8 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
             return;
         }
         program.Quit();
+        // The window of the first start had a button, which takes a moment to go.
+        WaitForEmpty();
         if (plan.photos != 5 && !MorePhotos(program.profile(), plan.photos)) {
             Log("the list of the photos could not be changed");
             opening::Fail(opening::kNoPhotos);
@@ -1237,6 +1259,7 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
     HWND main = nullptr;
     const auto start = [&]() -> bool {
         if (first) {
+            // The profile of the copy that this probe was given, in the session of the tool.
             std::error_code error;
             std::filesystem::remove_all(program.profile(), error);
             std::filesystem::create_directories(program.profile(), error);
@@ -1305,6 +1328,7 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
     int ofWindows = 0;
     int ofWindowsAtEnd = 0;
     int unknownAtEnd = 0;
+    int askedAgain = 0;
     bool running = false;
     for (int round = 1; round <= plan.rounds; ++round) {
         Park();
@@ -1452,8 +1476,10 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
             double before = 0;
             double pause = 0;
             double pauseUntil = 0;
+            int questions = 0;
             for (LONG i = 0; i < count; ++i) {
                 const Event& event = shared->events[i];
+                questions += event.message == WM_GETICON && event.sent != 0;
                 if (at(event) < 1500 && at(event) - before > pause) {
                     pause = at(event) - before;
                     pauseUntil = at(event);
@@ -1486,6 +1512,7 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
                     }
                 }
             }
+            askedAgain += questions > 1;
             lines += std::format(
                 "    {} messages, the longest pause between two {:.1f} ms, until "
                 "{:.1f}\n",
@@ -1516,6 +1543,12 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
                     ofWindows, ofWindowsAtEnd, unknownAtEnd));
     for (const auto& [key, count] : keys) {
         Log(std::format("  {:4} of {}: {}", count, openings, key));
+    }
+    if (shared) {
+        Log(
+            std::format("a window was asked for its icon from outside more than once in {} of "
+                        "them",
+                        askedAgain));
     }
     if (openings > 0) {
         std::vector<double> sorted = answeredAfter;
@@ -1626,6 +1659,16 @@ void Pump() {
     }
 }
 
+int Bin(double milliseconds) {
+    return milliseconds < 1     ? 0
+           : milliseconds < 10  ? 1
+           : milliseconds < 50  ? 2
+           : milliseconds < 200 ? 3
+           : milliseconds < 450 ? 4
+           : milliseconds < 550 ? 5
+                                : 6;
+}
+
 void OfPixels(int windows, bool read, bool noFrame, int open) {
     g_read = read;
     WNDCLASSW windowClass{};
@@ -1634,7 +1677,8 @@ void OfPixels(int windows, bool read, bool noFrame, int open) {
     windowClass.lpszClassName = L"PolarPinsProbePixel";
     windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
     RegisterClassW(&windowClass);
-    int bins[7]{};
+    int shows[7]{};
+    int reads[7]{};
     std::string late;
     for (int i = 0; i < windows; ++i) {
         const HWND window = CreateWindowExW(
@@ -1653,37 +1697,42 @@ void OfPixels(int windows, bool read, bool noFrame, int open) {
         if (noFrame) {
             policy(DWMNCRP_USEWINDOWSTYLE);
         }
+        const double showing = Now() - from;
         SetForegroundWindow(window);
         const double shown = Now() - from;
         for (const double until = Now() + open; Now() < until;) {
             Pump();
             Wait(2);
         }
-        const double worst = read ? g_longestRead : shown;
-        ++bins[worst < 1     ? 0
-               : worst < 10  ? 1
-               : worst < 50  ? 2
-               : worst < 200 ? 3
-               : worst < 450 ? 4
-               : worst < 550 ? 5
-                             : 6];
-        if (worst >= 50) {
+        ++shows[Bin(shown)];
+        if (read) {
+            ++reads[Bin(g_longestRead)];
+        }
+        if (shown >= 50 || g_longestRead >= 50) {
             late += std::format(
                 "  window {}: its longest read took {:.1f} ms, and it was shown "
-                "in {:.1f} ms\n",
-                i, g_longestRead, shown);
+                "in {:.1f} ms, {:.1f} of them before it was asked to the front\n",
+                i, g_longestRead, shown, showing);
         }
         DestroyWindow(window);
         Pump();
         Wait(60);
     }
-    Log(std::format(
-        "{} windows, {}, {}, {} reads. The longest {} of a window took less than 1 ms "
-        "for {}, less than 10 for {}, less than 50 for {}, less than 200 for {}, less "
-        "than 450 for {}, less than 550 for {}, and more for {}",
-        windows, read ? "with reading" : "without reading",
-        noFrame ? "shown without a frame" : "shown with its frame", g_reads,
-        read ? "read" : "showing", bins[0], bins[1], bins[2], bins[3], bins[4], bins[5], bins[6]));
+    const auto told = [](const int* bins) {
+        return std::format(
+            "less than 1 ms for {}, less than 10 for {}, less than 50 for {}, less "
+            "than 200 for {}, less than 450 for {}, less than 550 for {}, and more "
+            "for {}",
+            bins[0], bins[1], bins[2], bins[3], bins[4], bins[5], bins[6]);
+    };
+    Log(std::format("{} windows, {}, {}, {} reads", windows,
+                    read ? "with reading" : "without reading",
+                    noFrame ? "shown without a frame" : "shown with its frame", g_reads));
+    // Until the window was shown and in front, whatever its thread did meanwhile.
+    Log("showing a window took " + told(shows));
+    if (read) {
+        Log("the longest read of a window took " + told(reads));
+    }
     if (!late.empty()) {
         opening::LogLines(late);
     }
