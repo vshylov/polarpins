@@ -81,7 +81,10 @@
 // The log has a line for each opening with the icons that the button had, and when the probe
 // had the first picture with each, in milliseconds after the window was seen: it looks every
 // 15 ms. "other" is a picture that is none of the icons, as while a button comes, and "none"
-// the taskbar without the button. For the first two openings,
+// the taskbar without the button. Copying the button from the screen can take long, up to
+// half a second in a session of 2027-01: an opening in which the button was not looked at
+// for more than 100 ms at a time says so, with the moment when that was over, and the log
+// counts those. An icon that came and went meanwhile was not seen. For the first two openings,
 // and for some of those with the icon of Windows or without a known icon at their end, every
 // picture of the button is kept. The log ends with the counts.
 //
@@ -364,17 +367,24 @@ class Watcher {
 public:
     void Start() {
         changes_.clear();
+        blind_ = 0;
+        blindUntil_ = 0;
         end_ = false;
         thread_ = std::thread([this] {
             Picture last;
             while (!end_) {
                 const double before = Now();
                 Picture now = Grab(g_button);
-                // What the screen had at some moment of the copying: by its end for sure. Once
-                // in 2027-01 a copy that was begun before a command was posted had the icon
-                // of the window that the command opened.
+                // What the screen had at some moment of the copying: by its end for sure. In
+                // the sessions of 2027-01 a copy took up to half a second now and then, and
+                // one that was begun before a command was posted had the icon of the window
+                // that the command opened.
                 const double at = Now();
                 g_longestCopy = std::max(g_longestCopy.load(), at - before);
+                if (at - before > blind_) {
+                    blind_ = at - before;
+                    blindUntil_ = at;
+                }
                 if (now != last) {
                     changes_.push_back({at, now});
                     last = std::move(now);
@@ -392,12 +402,23 @@ public:
         return std::move(changes_);
     }
 
+    // The longest time since Start in which the button was not looked at, because one copy
+    // of it took so long, and when that was over: what came and went meanwhile was not seen.
+    // After Stop.
+    double blind() const { return blind_; }
+    double blindUntil() const { return blindUntil_; }
+
 private:
     std::vector<Change> changes_;
+    double blind_ = 0;
+    double blindUntil_ = 0;
     std::atomic<bool> end_ = false;
     std::thread thread_;
 };
 Watcher g_watcher;
+// A button that was not looked at for longer than this can have had an icon unseen: the icon
+// of Windows was there for 0.2 s in the openings where the taskbar asked again.
+constexpr double kBlind = 100;
 
 // What the button had during one opening.
 struct Told {
@@ -1358,6 +1379,7 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
     int unknownAtEnd = 0;
     int askedAgain = 0;
     int notHeld = 0;
+    int blindOpenings = 0;
     bool running = false;
     for (int round = 1; round <= plan.rounds; ++round) {
         Park();
@@ -1520,6 +1542,11 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
             lines += std::format("    clicks:{}\n", clicks);
         }
         lines += std::format("    the button: {}\n", told.steps);
+        if (g_watcher.blind() > kBlind) {
+            ++blindOpenings;
+            lines += std::format("    not looked at for {:.0f} ms, until {:.0f}\n",
+                                 g_watcher.blind(), g_watcher.blindUntil() - seen);
+        }
         if (shared) {
             LARGE_INTEGER frequency;
             QueryPerformanceFrequency(&frequency);
@@ -1617,6 +1644,10 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
     for (const auto& [key, count] : keys) {
         Log(std::format("  {:4} of {}: {}", count, openings, key));
     }
+    Log(
+        std::format("the button was not looked at for more than {:.0f} ms at a time in {} of "
+                    "them: an icon that came and went meanwhile was not seen",
+                    kBlind, blindOpenings));
     if (shared) {
         Log(
             std::format("a window was asked for its icon from outside more than once in {} of "
@@ -1693,9 +1724,13 @@ void OfWindows(const std::filesystem::path& folder, int rounds, int watch,
             }
             ++keys[told.key.empty() ? "no icon" : told.key];
             Keep(changes, told, seen, number, !known);
-            Log(std::format("round {}: busy {} class {} icons {} slow {} which {}: {}", number,
+            Log(std::format("round {}: busy {} class {} icons {} slow {} which {}: {}{}", number,
                             words.busy, classIcon, Narrow(words.when), words.slow, words.which,
-                            told.steps));
+                            told.steps,
+                            g_watcher.blind() > kBlind
+                                ? std::format("; not looked at for {:.0f} ms, until {:.0f}",
+                                              g_watcher.blind(), g_watcher.blindUntil() - seen)
+                                : std::string()));
             WaitForEmpty();
         }
         for (const auto& [key, count] : keys) {
