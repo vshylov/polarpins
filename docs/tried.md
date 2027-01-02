@@ -4678,7 +4678,9 @@ icon. Every session has its `runs.txt`, and what the tool printed is kept beside
   of the 480 other windows of the probe take 0.22 to 0.54 s.
 - **Runs that have to fail:** a word for what to do that the probe does not know, a case of a
   window that is none, and a first start with a hold: the probe ended with 2 each time. A
-  program file that is none: with 5. The tool failed each time and said which run.
+  program file that is none: with 5. The tool failed each time and said which run. Outside a
+  sandbox, started by hand with each of its four words for what to do, the probe as it is at
+  the end ended with 9 and left no file.
 - **The reviews.** A reviewer that did not write the probe read its code while the second
   series ran, with the rules of the repository and not with what its author thought of it.
   It found no fault that had given a wrong number in a run, and one that could have: a hold
