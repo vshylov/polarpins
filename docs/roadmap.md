@@ -20,13 +20,14 @@ item here.
   in 17 of 36 openings of two runs. In other sessions of the same day there was no such wait,
   for the Crop Board alone and for the window of the probe. On 2027-01-02, with
   [the probe of the button on the taskbar](tried.md#the-probe-of-the-button-on-the-taskbar-kept-as-a-tool):
-  18 to 27 of 300 windows that do nothing else took 0.43 to 0.53 s to be shown, in three
-  sessions. In another session, 21 of 30 Photo Managers were seen 0.32 to 0.51 s after the
-  command, each after a start of the program. In a third, a hook had noted the messages of
-  three Photo Managers whose thread did not answer for 0.19 to 0.44 s: the time passed between
-  two `WM_WINDOWPOSCHANGING` while the window was shown. And in 15 of the 17 runs whose log
-  says it, the longest copy of 96 by 96 pixels from the screen with `BitBlt` took 0.41 to
-  0.63 s. Not tried: the same on a desktop that somebody sees, and what Windows waits for.
+  18 to 33 of 300 windows that do nothing else took 0.43 to 0.53 s to be shown, in four
+  sessions. In two other sessions, 21 of 30 and 10 of 20 Photo Managers were seen 0.29 to
+  0.51 s after the command, each after a start of the program. In one more, a hook had noted
+  the messages of three Photo Managers whose thread did not answer for 0.19 to 0.44 s: the
+  time passed between two `WM_WINDOWPOSCHANGING` while the window was shown. And in 24 of the
+  36 runs whose log says it, the longest copy of 96 by 96 pixels from the screen with `BitBlt`
+  took 0.39 to 0.63 s, and 33 to 75 ms in the other 12, ten of which were one after the other.
+  Not tried: the same on a desktop that somebody sees, and what Windows waits for.
   The help that takes 2.2 s on the hidden desktop of a probe, [below](#the-help), may be the
   same wait or another.
 - **[Windows 10 before version 22H2](tried.md#windows-10-before-version-22h2).** Not tried: versions

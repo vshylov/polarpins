@@ -408,7 +408,7 @@ window looked for the line that Windows draws under its menu bar. It has done so
 - **What reading a pixel costs** was measured with a window that does only that. In 597 of 600
   openings the longest of its reads took 10 to 50 ms, and never half a second. Without reading, 411 of
   450 windows were shown in less than 10 ms, and all of them in less than 50. In the sessions of
-  2027-01, 18 to 27 of 300 such windows took 0.43 to 0.53 s to be shown, with and without reading.
+  2027-01, 18 to 33 of 300 such windows took 0.43 to 0.53 s to be shown, with and without reading.
 - **The program with both changes** reads no pixel of a window that has the display scale at which the
   program was started. In 126 openings of the Photo Manager and 25 of the Crop Board, the thread never
   stood still for half a second. That says little, for it was rare before. The windows do not open
@@ -4531,26 +4531,29 @@ icon. Every session has its `runs.txt`, and what the tool printed is kept beside
   half a second: 0.41 to 0.63 s at the longest, in 15 of the 17 runs of the fourth and fifth
   series, and 64 ms in the other two. The probe sees nothing of the button meanwhile. In the
   fifth series, where the log says so for each opening, a copy took 0.42 to 0.54 s in 14 of the
-  40 openings with a hold, in 18 of 51 windows of the probe, and in 2 of 240 openings without a
-  hold. An icon that came and went in such a time was not seen, and the icon of Windows is there
-  for 0.19 s in the median where the taskbar asks a second time, 0.09 to 0.69 s in 158 openings.
-  So "the icon of Windows in none" is "in none of the pictures that came", and the first four
+  40 openings with a hold, which were watched for 2.5 s each, in 18 of 51 windows of the probe,
+  and in 2 of 240 openings without a hold, which were watched for 0.35 s each. An icon that
+  came and went in such a time was not seen, and the icon of Windows was there for 0.19 s in
+  the median where the icon of the program took its place, 0.09 to 0.69 s in 158 openings. So
+  "the icon of Windows in none" is "in none of the pictures that came", and the first four
   series do not say which openings had such a time. Two things go with it, and neither is shown
   to come from it.
   - In 23 of the 1120 openings without a hold, the first picture of an opening, whose copying
     began before the command was posted, already had the icon of the window that the command
     opened: 10 in the first three series, where a picture had the date of its beginning, and
     13 in the fourth and fifth, 17 to 46 ms after the window was seen. That needs no half
-    second: none of the 7 of the fifth series follows a long copy.
+    second: none of the 7 of the fifth series is the end of a long copy.
   - An icon that came late, most of a second after the window and not half of one. Of the
     four in the fifth series, three came 31 to 48 ms after a time without a look was over, in
     a later picture than the one that ended it, and one did not. In 24 of the 194 openings
     that were held up when the thread had answered, the thread stood still by itself for
-    another 0.19 to 0.48 s right after the hold, and the second question of the taskbar came
-    0.89 to 1.22 s after the command in 23 openings, where it comes 0.73 to 0.79 s after it in
-    the other 147. So the copy, the thread of the program and the taskbar are held up
-    together, as the windows of these sessions are, in "Reading a pixel" below. Whether an
-    icon was on the screen unseen, the logs do not say.
+    another 0.19 to 0.48 s right after the hold. In the 22 of them that had a second question
+    of the taskbar, it came 0.91 to 1.22 s after the command, where it comes 0.73 to 0.79 s
+    after it in 147 others. One more came after 0.89 s, 0.72 s after a first question that
+    was late itself. So the copy, the thread of the program and the taskbar can be held up
+    at the same time, as the windows of these sessions are, in "Reading a pixel" below: in
+    the fifth series, a pause of the thread lay in 4 of the 16 openings of the program with
+    a long copy. Whether an icon was on the screen unseen, the logs do not say.
 - **What the tool got for it.** A probe can name files of the build that it needs beside it:
   this one has its DLL. After a run, the session also ends a start of the probe itself that a
   stopped probe has left. A session took 2 min 21 s to 2 min 27 s for ten openings of a window
@@ -4599,10 +4602,11 @@ icon. Every session has its `runs.txt`, and what the tool printed is kept beside
   | | 0.8.1, Photo Manager | 30 (6) | 30 (6) | 0 (0) |
   | | of 2026-12-30, Photo Manager and Crop Board | 52 (10) | 0 (0) | 0 (0) |
 
-  Of the Photo Manager held up at its answer, 20 openings of each program were at 125%. The
-  program of 2026-12-30 has 6 openings among them that were asked for while 40 photos still
-  came, and 6 of the two runs in which dumps were written. In its two rows, the brackets are
-  of the build with the change of 2026-12-29, and in the last row of its Photo Manager alone.
+  Of the Photo Manager held up at its answer, 20 openings of each program were at 125%, and
+  6 of the program of 2026-12-30 were asked for while 40 photos still came. Of its Photo
+  Manager held up as soon as it can be seen, 6 openings are of the two runs in which dumps
+  were written. In its two rows, the brackets are of the build with the change of
+  2026-12-29, and in the last row of its Photo Manager alone.
   - With the program of 2026-12-30, the button has no icon until the half second of the
     taskbar is over, and then the icon of the program, which is that of the class: 0.50 to
     0.59 s after the window was seen in 135 of 152 openings, and 0.96 to 1.95 s after it in the
@@ -4625,7 +4629,7 @@ icon. Every session has its `runs.txt`, and what the tool printed is kept beside
     say.
   - Held up as soon as the window can be seen: in the 8 runs without dumps from the second
     series on, the window got one question from outside in each of the 80 openings, 0.72 to
-    0.76 s after the command in 68 of them and up to 1.19 s after it in the others, and no
+    0.77 s after the command in 72 of them and 1.06 to 1.19 s after it in the other 8, and no
     question earlier than that.
 - **The program as it is,** without a hook or with one that only takes notes: 1120 openings of
   the Photo Manager, and the icon of Windows on the button in none of the pictures of them.
@@ -4654,8 +4658,10 @@ icon. Every session has its `runs.txt`, and what the tool printed is kept beside
     after 15 to 23 ms. The longest pause without a hold is of that session: 650 ms, beginning
     0.78 s after the command, while the probe clicked.
 
-  The button had the icon of the program in all of these. It is what the windows of the probe
-  do in these sessions: "Reading a pixel" below, and [the roadmap](roadmap.md#windows).
+  Where the program was not held up on purpose, the button had the icon of the program in
+  all of these. The four first openings with 1.0.0 were held up, and had the icon of Windows
+  as the other openings of their runs. It is what the windows of the probe do in these
+  sessions: "Reading a pixel" below, and [the roadmap](roadmap.md#windows).
 - **Dumps.** With two dumps asked for and the thread held up for 600 ms, twice: the probe
   wrote two dumps of the program each time, of 0.2 MB in 0.13 to 0.19 s, and two of Explorer,
   of 1.1 MB in 0.96 to 1.45 s, 91 to 95 ms after the thread had stopped answering, and copied
@@ -4684,7 +4690,10 @@ icon. Every session has its `runs.txt`, and what the tool printed is kept beside
   with scripts of its own: it confirmed the counts and found ten statements that the logs
   did not bear out, most of them in "What the probe does not see" and in the smaller changes
   to other records, and as many that said more than the logs or left something out. They are
-  as the logs have them now.
+  as the logs have them now. A fourth reviewer checked what was written anew after that, with
+  the item on the last three series: one sentence was wrong, two numbers in other records
+  were behind the last series, and six sentences said more than the logs or had the edge of
+  a range wrong. Those are put right, and were read by nobody but their author since.
 - **After the second review of the code.** It found no fault that had given a wrong number
   either. What it found: the time without a look was that of one long copy, counted also
   before the command and after the watching, and not from one picture to the next. A picture
@@ -4709,13 +4718,18 @@ icon. Every session has its `runs.txt`, and what the tool printed is kept beside
     three, no copy took longer than 75 ms in ten runs, and no opening had 100 ms between two
     pictures. In the other two, the longest copy took 0.39 to 0.54 s in each of the nine
     runs, 12 of 8028 pictures came more than 100 ms after the one before, and the log tells
-    11 of 300 openings and 3 of 18 windows with such a time. So the half seconds come and go
-    within the hour. The very last series counts the first picture of an opening, too: in
-    its three runs the first opening was seen 0.39 to 0.43 s after the command, at the end
-    of that first copy.
+    8 openings and 3 windows with such a time. So the half seconds come and go within the
+    hour. The very last series counts the first picture of an opening, too, and tells 3
+    more for it: in its three runs the first opening was seen 0.39 to 0.43 s after the
+    command, at the end of that first copy. The series before it does not tell that: the
+    first openings of two of its runs were seen after 0.39 and 0.40 s, with a longest copy
+    of as much. In that series, 10 of the 20 Photo Managers after a start of the program
+    were seen 0.29 to 0.51 s after the command, as 21 of 30 were in the fourth.
   - One session of the sixth series showed nothing after the probe had made its pictures of
-    the icons. Every picture was black then, each of the ten rounds was told and not begun,
-    and the probe ended with 6. Such a round says now that the session shows nothing.
+    the icons. The place of the button was 226 of 255 from what it had been, in every round,
+    which is what a black picture gives: none was kept. Each of the ten rounds was told and
+    not begun, and the probe ended with 6. Such a round says now that the session shows
+    nothing.
   - Reading a pixel, once more: the longest read took 10 to 50 ms in 300 of 300 windows, and
     33 of 300 took 0.44 to 0.50 s to be shown, in the very series in which no copy of the
     button took long.
@@ -4724,20 +4738,20 @@ icon. Every session has its `runs.txt`, and what the tool printed is kept beside
   2026-12. Whether the half second without a picture of the button is one in which the screen
   does not change either. Windows 10, and another build of Windows 11. Another size of the
   screen, a display scale other than 200% and 125%, the dark mode of Windows and the contrast
-  theme. A taskbar at another edge of the screen, or with its buttons at the left. A window
-  at another scale than the one at which the program was started, which still reads pixels.
-  Without a hold: the Crop Board and the properties, and 1.0.0 with the menu, with 160 photos,
-  beside busy threads and with a click on the title. With a hold: 0.8.1 other than its Photo
-  Manager held up as soon as it can be seen, 1.0.0 with a start before each opening, busy
-  threads, and the clicks with another window than the Photo Manager. The dumps with a
-  debugger. What the probe does when a thread is not held up, when the hook sees no message,
-  when a window is open before a round, when the screen shows nothing for a while and then
-  something, and when a dump cannot be written: it has a way for each, and none happened. So
-  it is, since the third series, with a button that is there before a round. The numbers 4,
-  7, 8 and 9 for its end. Two sandboxes at a time. The probes in C++ that are still in `out`:
-  of the dark parts of Windows, of the list of fonts, of the Photo Manager with many photos,
-  of what the tests do to the session, and the two that are sources for the program of the
-  integration tests.
+  theme. A taskbar at another edge of the screen, or with its buttons at the left. A window at
+  another scale than the one at which the program was started, which still reads pixels. Without
+  a hold: the Crop Board and the properties, and 1.0.0 with the menu, with 160 photos, beside
+  busy threads and with a click on the title. With a hold: 0.8.1 other than its Photo Manager
+  held up as soon as it can be seen, 1.0.0 with a start before each opening, busy threads, and
+  the clicks with another window than the Photo Manager. The dumps with a debugger. What the
+  probe does when a thread is not held up, when the hook sees no message, when a window is open
+  before a round, when the screen shows nothing for a while and then something, and when a dump
+  cannot be written: it has a way for each, and none happened. The way for a place of the button
+  that is not empty before a round ran for the black screen of the sixth series, and for no
+  button. The numbers 4, 7, 8 and 9 for its end. Two sandboxes at a time. The probes in C++ that
+  are still in `out`: of the dark parts of Windows, of the list of fonts, of the Photo Manager
+  with many photos, of what the tests do to the session, and the two that are sources for the
+  program of the integration tests.
 
 ## Releases
 
