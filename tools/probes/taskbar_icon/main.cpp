@@ -87,8 +87,9 @@
 // opening with more than 100 ms from one picture to the next, between the command and the
 // end of the watching, says so, with the moment when that was over, and the log counts
 // those. An icon that came and went meanwhile was not seen. The log also says how long the
-// longest copy took, and for the program how often its thread was asked for an answer: the
-// mean has the time in it during which the thread was held up. For the first two openings,
+// longest copy took and how far apart the pictures came, and for the program how often its
+// thread was asked for an answer: the mean has the time in it during which the thread was
+// held up. For the first two openings,
 // and for some of those with the icon of Windows or without a known icon at their end, every
 // picture of the button is kept. The log ends with the counts.
 //
@@ -368,6 +369,13 @@ struct Change {
     Picture picture;
 };
 
+// A button that was not looked at for longer than this can have had an icon unseen: the icon
+// of Windows was there for 0.2 s in the median of the openings where the taskbar asked again.
+constexpr double kBlind = 100;
+// From one picture of the button to the next, in every time of watching: what "again and
+// again" was worth. A copy takes tens of milliseconds in a session of Remote Desktop.
+std::vector<double> g_between;
+
 class Watcher {
 public:
     void Start() {
@@ -400,6 +408,9 @@ public:
         if (thread_.joinable()) {
             thread_.join();
         }
+        for (size_t i = 1; i < looks_.size(); ++i) {
+            g_between.push_back(looks_[i] - looks_[i - 1]);
+        }
         return std::move(changes_);
     }
 
@@ -428,9 +439,6 @@ private:
     std::thread thread_;
 };
 Watcher g_watcher;
-// A button that was not looked at for longer than this can have had an icon unseen: the icon
-// of Windows was there for 0.2 s in the openings where the taskbar asked again.
-constexpr double kBlind = 100;
 
 // What the button had during one opening.
 struct Told {
@@ -781,6 +789,14 @@ Picture Crop(const Picture& picture, const Box& of, const Box& part) {
     return cropped;
 }
 
+// A session can show nothing, at its beginning or later: every picture of its screen is black
+// all over then.
+bool OfOneColor(const Picture& picture) {
+    return std::ranges::all_of(picture, [&](uint32_t pixel) {
+        return (pixel & 0xFFFFFF) == (picture.front() & 0xFFFFFF);
+    });
+}
+
 // Until the button of the window before has gone: the next one comes to the same place only
 // then.
 bool WaitForEmpty() {
@@ -820,16 +836,11 @@ bool FindTheButton(const std::filesystem::path& folder) {
     // so is every picture of it.
     const double begun = Now();
     Picture before = Grab(g_taskbar);
-    const auto ofOneColor = [](const Picture& picture) {
-        return std::ranges::all_of(picture, [&](uint32_t pixel) {
-            return (pixel & 0xFFFFFF) == (picture.front() & 0xFFFFFF);
-        });
-    };
-    while (ofOneColor(before) && Now() - begun < 30000) {
+    while (OfOneColor(before) && Now() - begun < 30000) {
         Wait(500);
         before = Grab(g_taskbar);
     }
-    if (ofOneColor(before)) {
+    if (OfOneColor(before)) {
         Log("the taskbar is of one color in the pictures of the screen: the session shows "
             "nothing");
         return false;
@@ -1013,6 +1024,17 @@ void LogHowFar() {
     if (g_longestCopy > 0) {
         Log(std::format("copying the button from the screen took {:.1f} ms at most",
                         g_longestCopy.load()));
+    }
+    if (!g_between.empty()) {
+        std::vector<double> sorted = g_between;
+        std::ranges::sort(sorted);
+        const auto longer = std::ranges::count_if(sorted, [](double gap) { return gap > kBlind; });
+        Log(std::format(
+            "a picture of the button came {:.0f} ms after the one before in the "
+            "median, within {:.0f} ms in nine of ten, and after more than {:.0f} ms "
+            "{} times of {}",
+            sorted[sorted.size() / 2], sorted[std::min(sorted.size() - 1, sorted.size() * 9 / 10)],
+            kBlind, longer, sorted.size()));
     }
 }
 
@@ -1411,9 +1433,12 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
         Park();
         // A button that is there already would be taken for that of this opening. Before a
         // start of the program: the window of a first start has its button at once.
-        if (Far(Grab(g_button), g_empty, nullptr) >= kSame / 2) {
-            Log(std::format("round {}: the place of the button is not empty before the opening",
-                            round));
+        if (const Picture place = Grab(g_button); Far(place, g_empty, nullptr) >= kSame / 2) {
+            Log(std::format("round {}: {} before the opening", round,
+                            OfOneColor(place)
+                                ? "the pictures of the screen are of one color: the session shows "
+                                  "nothing"
+                                : "the place of the button is not empty"));
             ++skipped;
             opening::Fail(kNoButton);
             // The next round finds the same if the button does not go.
