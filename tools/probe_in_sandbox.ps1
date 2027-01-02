@@ -69,10 +69,11 @@ taskbar-icon   Which icon the taskbar shows on the button of a window that has j
                that the gesture "first" takes.
                tools\probes\taskbar_icon\main.cpp says the rest at its top. In the folder
                of a run: log.txt, with a line for each opening and the counts at its end,
-               of which "the icon of Windows on the button" is the answer, pictures of the
-               button as PNG files, and windows.txt with what the windows of the probe
-               were asked. A minute and a half for "program" with one program, two minutes
-               for "window" and for "pixel".
+               of which "the icon of Windows on the button" is the answer for "program",
+               and but for "pixel" pictures of the button as PNG files, and windows.txt
+               with what the windows of the probe were asked. About a minute and a half
+               for "program" with one program, and two minutes for "window" and for
+               "pixel".
 
 The three probes of the help start the program on a hidden desktop of the session, and print
 lines with commas: output.csv in the folder of a run, errors.txt beside it. The times are of
@@ -89,8 +90,9 @@ a screen of 1920 by 1080 pixels. The one of the frame was written for a display 
 it takes the lowest 70 pixels of the screen for the taskbar.
 
 The probe of the button on the taskbar finds the button by itself, and learns there what each
-icon looks like, at any -Scale and -Size. It has a DLL beside it, which it has Windows put into
-the program that it starts: the build makes both.
+icon looks like, so it is not bound to one -Scale and -Size: 200% and 125% of 2560 by 1440
+pixels were tried. It has a DLL beside it, which it has Windows put into the program that it
+starts: the build makes both.
 
 A probe does nothing outside the session of this tool: see tools\probes\probe_session.hpp.
 

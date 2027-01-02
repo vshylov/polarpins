@@ -808,8 +808,9 @@ screen, with version 0.6.1 and with the changes that came of it.
 - **The taskbar asks a window that opens for its icon, and waits half a second.** Without an answer
   the button gets the icon of the window class, and if that has none, the one that Windows gives a
   program without an icon. The taskbar does not look into the program file then. It asks a
-  second time in some openings, about 0.7 s after the window was asked for, and takes the icon
-  then: in 4 of 10 on one day and in all but the first after a start on another. So a class
+  second time in some openings, about 0.75 s after the window was asked for, and takes the
+  icon then: in 4 of 10 openings of the Photo Manager on one day, and on another day in all
+  but the first opening of each run of a probe, with one more that was not asked. So a class
   whose windows have a button needs an icon of its own, whatever `WM_SETICON` gives them
   (`WindowIcons::Give`). Measured on build 26100, see
   [what has been tried](tried.md#the-icon-on-the-button-of-the-taskbar).
