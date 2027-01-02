@@ -65,7 +65,8 @@ taskbar-icon   Which icon the taskbar shows on the button of a window that has j
                many milliseconds the button is watched (2500), and how the thread of the
                windows is held up: 10600 by default, which is for 600 ms when the taskbar
                has asked for the icon, 600 for as soon as the window can be seen, 1 for
-               notes of the messages only, and 0 for the program as it is.
+               notes of the messages only, and 0 for the program as it is, which is all
+               that the gesture "first" takes.
                tools\probes\taskbar_icon\main.cpp says the rest at its top. In the folder
                of a run: log.txt, with a line for each opening and the counts at its end,
                of which "the icon of Windows on the button" is the answer, pictures of the

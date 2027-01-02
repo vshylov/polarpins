@@ -30,9 +30,10 @@
 //                   window was seen, hold for 0.9 s. early asks for the window while the
 //                   photos still come, 0.2 to 1.9 s after the start. first has a new profile
 //                   for each opening, and watches the window that a first start opens by
-//                   itself: its times are from the start of the program on, and it takes
-//                   no HOLD but 0 and no PHOTOS but 5, since the window is there before a
-//                   hook can be. The last two are with fresh.
+//                   itself: its times are from the start of the program on. It takes no
+//                   HOLD but 0, since the window is there before a hook can be, and no
+//                   PHOTOS but 5, which are those of a new profile. The last two are with
+//                   fresh.
 //          WATCH    for how many milliseconds the button is watched after the window was seen
 //                   (2500).
 //          HOLD     0 for the program as it is. 1 for the hook that only notes the messages of
@@ -79,12 +80,15 @@
 // window.
 //
 // The log has a line for each opening with the icons that the button had, and when the probe
-// had the first picture with each, in milliseconds after the window was seen: it looks every
-// 15 ms. "other" is a picture that is none of the icons, as while a button comes, and "none"
-// the taskbar without the button. Copying the button from the screen can take long, up to
-// half a second in a session of 2027-01: an opening in which the button was not looked at
-// for more than 100 ms at a time says so, with the moment when that was over, and the log
-// counts those. An icon that came and went meanwhile was not seen. For the first two openings,
+// had the first picture with each, in milliseconds after the window was seen: it begins a
+// picture 15 ms after the one before is there. "other" is a picture that is none of the
+// icons, as while a button comes, and "none" the taskbar without the button. Copying the
+// button from the screen can take long, up to half a second in a session of 2027-01: an
+// opening with more than 100 ms from one picture to the next, between the command and the
+// end of the watching, says so, with the moment when that was over, and the log counts
+// those. An icon that came and went meanwhile was not seen. The log also says how long the
+// longest copy took, and for the program how often its thread was asked for an answer: the
+// mean has the time in it during which the thread was held up. For the first two openings,
 // and for some of those with the icon of Windows or without a known icon at their end, every
 // picture of the button is kept. The log ends with the counts.
 //
@@ -103,6 +107,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <cwchar>
@@ -367,8 +372,7 @@ class Watcher {
 public:
     void Start() {
         changes_.clear();
-        blind_ = 0;
-        blindUntil_ = 0;
+        looks_.clear();
         end_ = false;
         thread_ = std::thread([this] {
             Picture last;
@@ -381,10 +385,7 @@ public:
                 // that the command opened.
                 const double at = Now();
                 g_longestCopy = std::max(g_longestCopy.load(), at - before);
-                if (at - before > blind_) {
-                    blind_ = at - before;
-                    blindUntil_ = at;
-                }
+                looks_.push_back(at);
                 if (now != last) {
                     changes_.push_back({at, now});
                     last = std::move(now);
@@ -402,16 +403,27 @@ public:
         return std::move(changes_);
     }
 
-    // The longest time since Start in which the button was not looked at, because one copy
-    // of it took so long, and when that was over: what came and went meanwhile was not seen.
+    // The longest time from one picture of the button to the next that has a part between
+    // these two moments, and when it was over: what came and went meanwhile was not seen.
     // After Stop.
-    double blind() const { return blind_; }
-    double blindUntil() const { return blindUntil_; }
+    struct Gap {
+        double length = 0;
+        double until = 0;
+    };
+    Gap Blind(double from, double until) const {
+        Gap longest;
+        for (size_t i = 1; i < looks_.size(); ++i) {
+            if (looks_[i] > from && looks_[i - 1] < until &&
+                looks_[i] - looks_[i - 1] > longest.length) {
+                longest = {looks_[i] - looks_[i - 1], looks_[i]};
+            }
+        }
+        return longest;
+    }
 
 private:
     std::vector<Change> changes_;
-    double blind_ = 0;
-    double blindUntil_ = 0;
+    std::vector<double> looks_;  // when each picture was there, changed or not
     std::atomic<bool> end_ = false;
     std::thread thread_;
 };
@@ -422,24 +434,35 @@ constexpr double kBlind = 100;
 
 // What the button had during one opening.
 struct Told {
-    std::string steps;  // "47 program, 509 Windows": from when on, after the window was seen
+    std::string steps;  // "47 program, 509 Windows": the first picture with each, after `from`
     std::string key;    // "program > Windows": the icons in their order
     std::string last;   // what it had at the end
     bool ofWindows = false;
     std::vector<std::string> kinds;  // of each picture
 };
 
-Told Tell(const std::vector<Change>& changes, double from) {
+// A whole number for a log, and never "-0".
+double Whole(double value) {
+    return std::round(value) + 0.0;
+}
+
+Told Tell(const std::vector<Change>& changes, double from, double until) {
     Told told;
     for (const Change& change : changes) {
+        // A copy that ended after the time of watching can show what came after it, such as
+        // the taskbar without the button of a window that has closed.
+        if (change.at > until) {
+            told.kinds.emplace_back("later");
+            continue;
+        }
         const Named named = Name(change.picture);
         told.kinds.push_back(named.kind);
         if (named.kind == told.last) {
             continue;
         }
         told.last = named.kind;
-        told.steps += std::format("{}{:.0f} {}", told.steps.empty() ? "" : ", ", change.at - from,
-                                  named.kind);
+        told.steps += std::format("{}{:.0f} {}", told.steps.empty() ? "" : ", ",
+                                  Whole(change.at - from), named.kind);
         if (named.kind != kNone && named.kind != kOther) {
             told.key += (told.key.empty() ? "" : " > ") + named.kind;
         }
@@ -987,8 +1010,10 @@ void LogHowFar() {
     if (g_nearestOther < 1000) {
         Log(std::format("the others were {:.1f} from the nearest icon at least", g_nearestOther));
     }
-    Log(std::format("copying the button from the screen took {:.1f} ms at most",
-                    g_longestCopy.load()));
+    if (g_longestCopy > 0) {
+        Log(std::format("copying the button from the screen took {:.1f} ms at most",
+                        g_longestCopy.load()));
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1374,6 +1399,7 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
     std::vector<double> longestPause;
     int openings = 0;
     int missing = 0;
+    int skipped = 0;
     int ofWindows = 0;
     int ofWindowsAtEnd = 0;
     int unknownAtEnd = 0;
@@ -1383,20 +1409,15 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
     bool running = false;
     for (int round = 1; round <= plan.rounds; ++round) {
         Park();
-        // A button that is there already, or a window that is open already, would be taken
-        // for those of this opening.
-        const bool open =
-            running && Find(program.id(), {L"PolarPins.Sdi", L"PolarPins.Dialog"}).window;
-        if (open || Far(Grab(g_button), g_empty, nullptr) >= kSame / 2) {
-            Log(std::format(
-                "round {}: {} before the opening", round,
-                open ? "a window of the program is open" : "the place of the button is not empty"));
-            ++missing;
-            opening::Fail(open ? opening::kNoWindow : kNoButton);
-            if (fresh && running) {
-                stop();
-                running = false;
-            }
+        // A button that is there already would be taken for that of this opening. Before a
+        // start of the program: the window of a first start has its button at once.
+        if (Far(Grab(g_button), g_empty, nullptr) >= kSame / 2) {
+            Log(std::format("round {}: the place of the button is not empty before the opening",
+                            round));
+            ++skipped;
+            opening::Fail(kNoButton);
+            // The next round finds the same if the button does not go.
+            WaitForEmpty();
             continue;
         }
         // The window of a first start comes by itself, as soon as the program has started.
@@ -1424,6 +1445,24 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
             PostMessageW(main, WM_CANCELMODE, 0, 0);
             Wait(400);
         }
+        // A window that is open already would be taken for the one that the command opens:
+        // the one of the round before, or one that the program has opened by itself.
+        if (const HWND open =
+                first ? nullptr
+                      : Find(program.id(), {L"PolarPins.Sdi", L"PolarPins.Dialog"}).window) {
+            Log(std::format("round {}: a window of the program is open before the command", round));
+            ++skipped;
+            opening::Fail(opening::kNoWindow);
+            PostMessageW(open, WM_CLOSE, 0, 0);
+            Wait(500);
+            if (fresh) {
+                stop();
+                running = false;
+            }
+            continue;
+        }
+        // What the hook has noted before this moment is of another opening.
+        const double reset = Now();
         if (shared) {
             shared->count = 0;
             shared->held = 0;
@@ -1507,7 +1546,7 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
         const bool inFront = GetForegroundWindow() == window;
 
         ++openings;
-        const Told told = Tell(changes, seen);
+        const Told told = Tell(changes, seen, seen + plan.watch);
         ofWindows += told.ofWindows;
         ofWindowsAtEnd += told.last == kOfWindows;
         const bool known = KnownAtTheEnd(told);
@@ -1528,8 +1567,10 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
                 continue;
             }
             pauses += std::format(" {:.0f}+{:.0f}", from - posted, to - from);
-            // Those that belong to the opening, as the script of 2026-12 counted them.
-            if (from - posted < 250) {
+            // Those that belong to the opening, as the script of 2026-12 counted them: begun
+            // within 250 ms of the command, or of the moment when the window of a first
+            // start was seen.
+            if (from - (first ? seen : posted) < 250) {
                 answered = std::max(answered, to - posted);
                 longest = std::max(longest, to - from);
             }
@@ -1542,10 +1583,12 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
             lines += std::format("    clicks:{}\n", clicks);
         }
         lines += std::format("    the button: {}\n", told.steps);
-        if (g_watcher.blind() > kBlind) {
+        // From the command to the end of the watching: not what was before or comes after.
+        const Watcher::Gap gap = g_watcher.Blind(posted, seen + plan.watch);
+        if (gap.length > kBlind) {
             ++blindOpenings;
-            lines += std::format("    not looked at for {:.0f} ms, until {:.0f}\n",
-                                 g_watcher.blind(), g_watcher.blindUntil() - seen);
+            lines += std::format("    not looked at for {:.0f} ms, until {:.0f}\n", gap.length,
+                                 Whole(gap.until - seen));
         }
         if (shared) {
             LARGE_INTEGER frequency;
@@ -1565,7 +1608,7 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
                 const Event& event = shared->events[i];
                 // The hook counts a message before it notes it: the last place can still
                 // have a message of an opening before.
-                if (at(event) < -1000) {
+                if (at(event) + posted < reset) {
                     continue;
                 }
                 questions += event.message == WM_GETICON && event.sent != 0;
@@ -1636,7 +1679,8 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
         stop();
     }
 
-    Log(std::format("{} openings, and no window {} times", openings, missing));
+    Log(std::format("{} openings, no window {} times, and {} rounds that did not begin", openings,
+                    missing, skipped));
     Log(
         std::format("the icon of Windows on the button in {} of them, and until the end in {}. "
                     "No icon that the probe knows at the end in {}",
@@ -1661,12 +1705,12 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
         std::vector<double> sorted = answeredAfter;
         std::ranges::sort(sorted);
         Log(std::format(
-            "seen {:.0f} ms after the command in the median. The thread answered again after "
+            "seen {:.0f} ms after {} in the median. The thread answered again after "
             "{:.0f} ms in the median, and after {:.0f} ms in nine of ten. Its longest pause: "
             "{:.0f} ms in the median, {:.0f} ms at most",
-            Median(seenAfter), Median(answeredAfter),
-            sorted[std::min(sorted.size() - 1, sorted.size() * 9 / 10)], Median(longestPause),
-            *std::ranges::max_element(longestPause)));
+            Median(seenAfter), first ? "the start of the program" : "the command",
+            Median(answeredAfter), sorted[std::min(sorted.size() - 1, sorted.size() * 9 / 10)],
+            Median(longestPause), *std::ranges::max_element(longestPause)));
     }
     if (g_questions > 0) {
         Log(std::format("the thread was asked {} times, every {:.1f} ms in the mean", g_questions,
@@ -1680,6 +1724,8 @@ void OfProgram(const std::filesystem::path& folder, const Plan& plan) {
 void OfWindows(const std::filesystem::path& folder, int rounds, int watch,
                const std::vector<std::wstring>& cases) {
     int number = 0;
+    int windows = 0;
+    int blindWindows = 0;
     for (const std::wstring& one : cases) {
         ChildWords words;
         int classIcon = 0;
@@ -1699,13 +1745,17 @@ void OfWindows(const std::filesystem::path& folder, int rounds, int watch,
         for (int round = 1; round <= rounds; ++round) {
             ++number;
             Park();
+            const double begun = Now();
             g_watcher.Start();
             const Started child = StartChild(folder, words);
             const HWND window =
                 child.process ? WaitForWindow(child.id, {kWindowClass}, 8000) : nullptr;
             const double seen = Now();
+            // The window closes 300 ms later. A picture from after this moment is not told:
+            // its copying can have taken longer than that.
+            const double until = seen + watch - 300 + words.busy;
             if (window) {
-                Wait(watch - 300 + words.busy);
+                WaitUntil(until);
             }
             const std::vector<Change> changes = g_watcher.Stop();
             if (child.process) {
@@ -1717,26 +1767,32 @@ void OfWindows(const std::filesystem::path& folder, int rounds, int watch,
                 opening::Fail(opening::kNoWindow);
                 continue;
             }
-            const Told told = Tell(changes, seen);
+            const Told told = Tell(changes, seen, until);
             const bool known = KnownAtTheEnd(told);
             if (!known) {
                 opening::Fail(kNoButton);
             }
             ++keys[told.key.empty() ? "no icon" : told.key];
             Keep(changes, told, seen, number, !known);
-            Log(std::format("round {}: busy {} class {} icons {} slow {} which {}: {}{}", number,
-                            words.busy, classIcon, Narrow(words.when), words.slow, words.which,
-                            told.steps,
-                            g_watcher.blind() > kBlind
-                                ? std::format("; not looked at for {:.0f} ms, until {:.0f}",
-                                              g_watcher.blind(), g_watcher.blindUntil() - seen)
-                                : std::string()));
+            const Watcher::Gap gap = g_watcher.Blind(begun, until);
+            ++windows;
+            blindWindows += gap.length > kBlind;
+            Log(std::format(
+                "round {}: busy {} class {} icons {} slow {} which {}: {}{}", number, words.busy,
+                classIcon, Narrow(words.when), words.slow, words.which, told.steps,
+                gap.length > kBlind ? std::format("; not looked at for {:.0f} ms, until {:.0f}",
+                                                  gap.length, Whole(gap.until - seen))
+                                    : std::string()));
             WaitForEmpty();
         }
         for (const auto& [key, count] : keys) {
             Log(std::format("  {} {:4} of {}: {}", Narrow(one), count, rounds, key));
         }
     }
+    Log(
+        std::format("the button was not looked at for more than {:.0f} ms at a time for {} of {} "
+                    "windows: an icon that came and went meanwhile was not seen",
+                    kBlind, blindWindows, windows));
 }
 
 // ---------------------------------------------------------------------------------------------
