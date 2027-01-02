@@ -161,7 +161,7 @@ The other options are in the [README](../README.md#running-it), and the layers o
 | `.\tools\coverage.ps1` | Measures what the tests run, on this desktop as well | 2 minutes |
 | `.\tools\fuzz.ps1` | Feeds made-up files to the code that reads them | 5 minutes |
 | `.\tools\desk_in_sandbox.ps1` | Does with the photos what a person does, on a desktop with Explorer in Windows Sandbox, and brings back notes of how the windows lay. It compares nothing | 6 minutes |
-| `.\tools\probe_in_sandbox.ps1 -Probe touch` | Builds a probe of `tools\probes` and runs it in Windows Sandbox with the program: here touches of one and two fingers. The others measure the help, and keep the pictures of the screen while a window opens. It compares nothing | 4 minutes, and 1 to 14 for the other probes |
+| `.\tools\probe_in_sandbox.ps1 -Probe touch` | Builds a probe of `tools\probes` and runs it in Windows Sandbox with the program: here touches of one and two fingers. The others measure the help, keep the pictures of the screen while a window opens, and watch the icon on the button of a window on the taskbar. It compares nothing | 4 minutes, and 1 to 14 for the other probes |
 
 What shows on the desktop of a person only can be written down there. `tools\watch_windows.ps1`
 notes how the windows of the program lie while it runs, without a click or a key.

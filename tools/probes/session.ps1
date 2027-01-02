@@ -82,6 +82,10 @@ public static class ProbeContrast {
         }
         $probe = Join-Path $folder $settings.probe
         Copy-Item -LiteralPath (Join-Path $in $settings.probe) -Destination $probe
+        # What the probe needs beside it, as a DLL that it loads.
+        foreach ($file in $settings.files) {
+            Copy-Item -LiteralPath (Join-Path $in $file) -Destination $folder
+        }
 
         $words = foreach ($word in $settings.arguments) {
             $word = $word.Replace('{app}', $app).Replace('{exe}', (Join-Path $app 'PolarPins.exe'))
@@ -111,7 +115,9 @@ public static class ProbeContrast {
             $end = "did not start: $_" -replace '\s+', ' '
         }
         # A probe that was stopped has left the program running, and the next run starts its own.
-        Get-Process PolarPins -ErrorAction SilentlyContinue | Stop-Process -Force
+        # It can also have left a start of itself that shows a window.
+        Get-Process PolarPins, ([IO.Path]::GetFileNameWithoutExtension($settings.probe)) `
+            -ErrorAction SilentlyContinue | Stop-Process -Force
         Start-Sleep -Seconds 2
 
         # What did not get into the shared folder was not brought back, however the probe ended.

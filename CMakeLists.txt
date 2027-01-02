@@ -411,6 +411,7 @@ foreach(source IN ITEMS
     tools/probes/help_speed/main.cpp
     tools/probes/opening_frame/main.cpp
     tools/probes/opening_paint/main.cpp
+    tools/probes/taskbar_icon/main.cpp
     tools/probes/touch/main.cpp
 )
     cmake_path(GET source PARENT_PATH folder)
@@ -434,6 +435,18 @@ foreach(name IN ITEMS opening_frame opening_paint)
     target_link_options(polarpins_probe_${name} PRIVATE /ENTRY:wmainCRTStartup)
     target_link_libraries(polarpins_probe_${name} PRIVATE d3d11 dwmapi dxgi gdiplus)
 endforeach()
+# The button on the taskbar: the probe has a DLL, which it has Windows put into the program that
+# it has started, with a hook for the thread of its windows. There it notes the messages of a
+# window that opens, and holds the thread up on request. Nobody else loads it.
+add_library(polarpins_probe_taskbar_icon_hook MODULE EXCLUDE_FROM_ALL
+    tools/probes/taskbar_icon/hook.cpp tools/probes/taskbar_icon/shared.hpp)
+target_link_libraries(polarpins_probe_taskbar_icon_hook PRIVATE polarpins_build)
+add_dependencies(polarpins_probe_taskbar_icon polarpins_probe_taskbar_icon_hook)
+target_sources(polarpins_probe_taskbar_icon PRIVATE
+    tools/probes/opening.hpp tools/probes/taskbar_icon/shared.hpp)
+set_target_properties(polarpins_probe_taskbar_icon PROPERTIES WIN32_EXECUTABLE ON)
+target_link_options(polarpins_probe_taskbar_icon PRIVATE /ENTRY:wmainCRTStartup)
+target_link_libraries(polarpins_probe_taskbar_icon PRIVATE dbghelp dwmapi gdiplus)
 
 enable_testing()
 # The tests themselves are not optimized, also in Release: that took the compiler as long as the

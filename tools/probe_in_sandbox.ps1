@@ -55,6 +55,25 @@ opening-paint  Whether a window has white places while it opens, where its contr
                log.txt, with a line for each opening and one for each window, and for
                "program" pictures of the screen as PNG files. Three minutes for "program", one
                and a half for "own".
+taskbar-icon   Which icon the taskbar shows on the button of a window that has just opened,
+               and whether it changes later. -Arguments: "program" (by default) for a window
+               of the program, "window" for windows of the probe that are busy or have no
+               icon, or "pixel" for what it costs to read a pixel of a window that is just
+               being shown. After "program": the window ("manager" by default, "crop" or
+               "properties"), the rounds (10), "reuse" (by default) or "fresh" for a start
+               of the program before each opening, a gesture ("none" by default), for how
+               many milliseconds the button is watched (2500), and how the thread of the
+               windows is held up: 10600 by default, which is for 600 ms when the taskbar
+               has asked for the icon, 600 for as soon as the window can be seen, 1 for
+               notes of the messages only, and 0 for the program as it is, which is all
+               that the gesture "first" takes.
+               tools\probes\taskbar_icon\main.cpp says the rest at its top. In the folder
+               of a run: log.txt, with a line for each opening and the counts at its end,
+               of which "the icon of Windows on the button" is the answer for "program",
+               and but for "pixel" pictures of the button as PNG files, and windows.txt
+               with what the windows of the probe were asked. About a minute and a half
+               for "program" with one program, and two minutes for "window" and for
+               "pixel".
 
 The three probes of the help start the program on a hidden desktop of the session, and print
 lines with commas: output.csv in the folder of a run, errors.txt beside it. The times are of
@@ -69,6 +88,11 @@ none came: the log says so. For the two probes the session
 has 60 pictures a second, as a monitor has, and not the 30 of a session of Remote Desktop, and
 a screen of 1920 by 1080 pixels. The one of the frame was written for a display scale of 125%:
 it takes the lowest 70 pixels of the screen for the taskbar.
+
+The probe of the button on the taskbar finds the button by itself, and learns there what each
+icon looks like, so it is not bound to one -Scale and -Size: 200% and 125% of 2560 by 1440
+pixels were tried. It has a DLL beside it, which it has Windows put into the program that it
+starts: the build makes both.
 
 A probe does nothing outside the session of this tool: see tools\probes\probe_session.hpp.
 
@@ -106,9 +130,9 @@ How often each program is run.
 
 .PARAMETER Options
 Lines for the options.ini of the new profile. By default none, and for help-scroll those that
-open the help maximized. Name an empty text for none. Not for touch, opening-frame and
-opening-paint: a profile that has the file is not a new one, and the program puts no photos on
-the desktop for it.
+open the help maximized. Name an empty text for none. Not for touch, opening-frame,
+opening-paint and taskbar-icon: a profile that has the file is not a new one, and the program
+puts no photos on the desktop for it.
 
 .PARAMETER Theme
 What the windows of the session look like: "light", as the sandbox begins, "dark" for the dark
@@ -164,11 +188,17 @@ cmake --build --preset release
 .EXAMPLE
 .\tools\probe_in_sandbox.ps1 -Probe opening-paint -Arguments program, 4, 0, crop `
     -Program build\Release\PolarPins.exe, out\build-main\Release\PolarPins.exe
+
+.EXAMPLE
+.\tools\probe_in_sandbox.ps1 -Probe taskbar-icon -Arguments program, crop, 6, reuse, none, 2500, 600
+
+.EXAMPLE
+.\tools\probe_in_sandbox.ps1 -Probe taskbar-icon -Arguments window -Scale 200
 #>
 param(
     [Parameter(Mandatory)]
     [ValidateSet('touch', 'help-speed', 'help-scroll', 'help-leak', 'opening-frame',
-        'opening-paint')]
+        'opening-paint', 'taskbar-icon')]
     [string]$Probe,
     [string[]]$Arguments,
     [string[]]$Program,
@@ -197,7 +227,8 @@ Assert-WindowsSandbox
 # in, and what comes after that unless -Arguments says it. A probe with a console prints what
 # it found. One that needs the photos of a new profile can have no options.ini. One that
 # records the screen gets 60 pictures of it a second, a smaller screen and, if white is what it
-# looks for, the dark palette.
+# looks for, the dark palette. Files are what the build makes for a probe besides its program,
+# and the probe needs beside it.
 $known = @{
     'touch' = @{
         Target = 'polarpins_probe_touch'; Begins = '{app}', '{out}', '{log}'
@@ -212,6 +243,11 @@ $known = @{
         Target = 'polarpins_probe_opening_paint'; Begins = '{app}', '{out}', '{log}'
         Arguments = 'program', '6', '6'; Console = $false; Minutes = 10; Options = @()
         NewProfile = $true; Size = '1920x1080'; Pictures = 60; Theme = 'dark'
+    }
+    'taskbar-icon' = @{
+        Target = 'polarpins_probe_taskbar_icon'; Begins = '{app}', '{out}', '{log}'
+        Arguments = @('program'); Console = $false; Minutes = 10; Options = @()
+        NewProfile = $true; Files = @('polarpins_probe_taskbar_icon_hook.dll')
     }
     'help-speed' = @{
         Target = 'polarpins_probe_help_speed'; Begins = '{exe}', '{profile}'
@@ -291,6 +327,12 @@ if (-not (Test-Path -LiteralPath (Join-Path $Build 'CMakeCache.txt'))) {
 cmake --build $Build --config Release --target $known.Target | Out-Host
 if ($LASTEXITCODE) { throw "The build of $($known.Target) failed" }
 $probeFile = Join-Path $Build "Release\$($known.Target).exe"
+$files = @($known.Files | Where-Object { $_ })
+foreach ($file in $files) {
+    if (-not (Test-Path -LiteralPath (Join-Path $Build "Release\$file") -PathType Leaf)) {
+        throw "The build of $($known.Target) has not made $file"
+    }
+}
 $session = Join-Path $Build 'Release\polarpins_sandbox_session.exe'
 if (-not (Test-Path -LiteralPath $session)) {
     cmake --build $Build --config Release --target polarpins_sandbox_session | Out-Host
@@ -338,6 +380,9 @@ try {
         throw "No folder for the run can be made in -Work $Work"
     }
     Copy-Item -LiteralPath $probeFile, $sessionScript -Destination $in
+    foreach ($file in $files) {
+        Copy-Item -LiteralPath (Join-Path $Build "Release\$file") -Destination $in
+    }
     $words = @($Arguments | ForEach-Object { if ($_) { $_ } else { "''" } }) -join ' '
     $programs = @('probe {0}, arguments: {1}; screen {2} at {3}%, {4}, {5} pictures a second' -f
         $Probe, $words, $Size, $Scale, $Theme, $pictures)
@@ -352,7 +397,7 @@ try {
     @{
         probe = Split-Path $probeFile -Leaf; arguments = @($known.Begins) + $Arguments
         console = $known.Console; minutes = $Minutes; options = $Options; theme = $Theme
-        runs = $runs
+        files = $files; runs = $runs
     } | ConvertTo-Json -Depth 4 |
         Set-Content -LiteralPath (Join-Path $in 'settings.json') -Encoding UTF8
 

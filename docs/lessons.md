@@ -807,10 +807,15 @@ screen, with version 0.6.1 and with the changes that came of it.
   user32 exports and does not document, no message comes (`test_window_icons.cpp`).
 - **The taskbar asks a window that opens for its icon, and waits half a second.** Without an answer
   the button gets the icon of the window class, and if that has none, the one that Windows gives a
-  program without an icon. The taskbar does not look into the program file then, and most windows
-  were not asked again. So a class whose windows have a button needs an icon of its own, whatever
-  `WM_SETICON` gives them (`WindowIcons::Give`). Measured on build 26100, see
+  program without an icon. The taskbar does not look into the program file then. It asks a
+  second time in some openings, about 0.75 s after the window was asked for, and takes the
+  icon then: in 4 of 10 openings of the Photo Manager on one day, and on another day in all
+  but the first opening of each run of a probe, with one more that was not asked. So a class
+  whose windows have a button needs an icon of its own, whatever `WM_SETICON` gives them
+  (`WindowIcons::Give`). Measured on build 26100, see
   [what has been tried](tried.md#the-icon-on-the-button-of-the-taskbar).
+  `tools/probe_in_sandbox.ps1 -Probe taskbar-icon` tries it, with a window of its own and with
+  the program.
 - **Explorer keeps old icons of a program file.** After changing the icon, call `SHChangeNotify`
   with `SHCNE_UPDATEITEM` for the file and then with `SHCNE_ASSOCCHANGED`.
 
@@ -2536,7 +2541,8 @@ a window before.
   So is `interface`, which stands for `struct`: a variable of that name gave errors about a
   conversion, lines away. So are `far` and `near`, which stand for nothing. The test of the
   help pane had a `small` and a `far` in it on its first day, and the test of its screen
-  readers a `near` and a `far`.
+  readers a `near` and a `far`. A probe had a `far` in a struct in 2027-01: the compiler
+  named a syntax error at the `=` after it, and then ended with an internal error.
 - **UI Automation needs the COM headers, which `WIN32_LEAN_AND_MEAN` leaves out of
   `windows.h`.** Without `<ole2.h>` before `<UIAutomation.h>`, `interface` is no macro, and the
   errors point into the Windows SDK as if it were broken.
